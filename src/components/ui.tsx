@@ -2,7 +2,7 @@ import { ChevronDown, Gauge, Star, Volume2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
-import { speechAvailable, speak } from "../engine/speech";
+import { ACCENTS, ACCENT_LABEL, resolveAccent, speechAvailable, speak } from "../engine/speech";
 import type { Accent } from "../types";
 import { spring } from "./presentation";
 
@@ -32,10 +32,20 @@ export function StarButton({ marked, onClick }: { marked: boolean; onClick: () =
   return (
     <motion.button type="button" whileTap={{ scale: 0.88 }} transition={spring}
       className={`icon-button star-button ${marked ? "marked" : ""}`}
-      aria-label={marked ? "取消收藏" : "收藏單字"} aria-pressed={marked} onClick={onClick}>
+      aria-label={marked ? "取消收藏" : "收藏題目"} aria-pressed={marked} onClick={onClick}>
       <Star size={19} fill={marked ? "currentColor" : "none"} />
     </motion.button>
   );
+}
+
+export function AccentPicker({ accent, onAccent, seed }: { accent: Accent; onAccent: (value: Accent) => void; seed: string }) {
+  const resolved = resolveAccent(accent, seed);
+  return <span className="accent-picker">
+    <span aria-hidden="true">{resolved}<span className="accent-name">{ACCENT_LABEL[resolved]}</span><ChevronDown size={12} /></span>
+    <select aria-label={`播放口音，目前為 ${ACCENT_LABEL[resolved]}`} value={accent} onChange={(event) => onAccent(event.target.value as Accent)}>
+      {ACCENTS.map((value) => <option key={value} value={value}>{value === "AUTO" ? ACCENT_LABEL[value] : `${value} ${ACCENT_LABEL[value]}`}</option>)}
+    </select>
+  </span>;
 }
 
 export function AudioControls({ text, accent, onAccent, chinese = false, simple = false }: {
@@ -49,10 +59,7 @@ export function AudioControls({ text, accent, onAccent, chinese = false, simple 
   }
   return (
     <div className="audio-group" aria-label="發音控制">
-      {!chinese && onAccent && (
-        <button type="button" className="icon-button accent-button" aria-label={accent === "US" ? "目前為美式發音，切換英式" : "目前為英式發音，切換美式"}
-          onClick={() => onAccent(accent === "US" ? "UK" : "US")}>{accent}<ChevronDown size={12} /></button>
-      )}
+      {!chinese && onAccent && <AccentPicker accent={accent} onAccent={onAccent} seed={text} />}
       <motion.button type="button" className="icon-button" whileTap={{ scale: 0.9 }} transition={spring}
         aria-label={simple ? "播放例句發音" : "播放正常發音"} title={available ? "播放發音" : "瀏覽器目前無法播放發音"} disabled={!available} onClick={() => play(false)}>
         <Volume2 size={18} />

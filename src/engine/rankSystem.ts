@@ -26,6 +26,8 @@ export const GOLD_MMR = RANKS.find(({ id }) => id === "diamond")!.mmr;
 export const MMR_MIN = 400;
 export const MMR_MAX = 2800;
 export const MAX_RANK_STEP = 30;
+export const DIAMOND_STEP = 24;
+export const PROMOTION_STEPS = [3, 7, 11, 15, 19, 23, 27];
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -40,9 +42,9 @@ export function rankFromMmr(mmr: number): Rank {
 
   if (index < 7) {
     const points = Math.floor(ratio * 399);
-    return { step: index * 4 + Math.floor(points / 100), lp: points % 100, zeroLosses: 0 };
+    return { step: index * 4 + Math.floor(points / 100), lp: points % 100, zeroLosses: 0, promo: null };
   }
-  return { step: 28 + index - 7, lp: Math.floor(ratio * 100), zeroLosses: 0 };
+  return { step: 28 + index - 7, lp: Math.floor(ratio * 100), zeroLosses: 0, promo: null };
 }
 
 export function rankView(rank: Rank): RankView {
@@ -60,26 +62,44 @@ export function rankName(rank: RankView) {
   return [rank.info.zh, rank.division].filter(Boolean).join(" ");
 }
 
-export function changeLp(rank: Rank, delta: number) {
-  if (!delta) return { rank, applied: 0, protected: false };
+export function playPromotion(rank: Rank, correct: boolean) {
+  const promo = rank.promo!;
+  const wins = promo.wins + Number(correct);
+  const losses = promo.losses + Number(!correct);
+  if (wins === 2) return { rank: { step: promo.targetStep, lp: 15, zeroLosses: 0, promo: null }, applied: 15 };
+  if (losses === 2) return { rank: { ...rank, lp: 75, promo: null }, applied: -25 };
+  return { rank: { ...rank, promo: { ...promo, wins, losses } }, applied: 0 };
+}
+
+export function changeLp(rank: Rank, delta: number, shield = 0): {
+  rank: Rank; applied: number; protected: boolean; shieldUsed: boolean;
+} {
+  if (!delta || rank.promo?.active) return { rank, applied: 0, protected: false, shieldUsed: false };
   if (delta > 0) {
     const sum = rank.lp + delta;
+    if (sum >= 100 && PROMOTION_STEPS.includes(rank.step)) {
+      return {
+        rank: { ...rank, lp: 100, zeroLosses: 0, promo: { active: true, wins: 0, losses: 0, targetStep: rank.step + 1 } },
+        applied: 100 - rank.lp, protected: false, shieldUsed: false,
+      };
+    }
     const promotes = sum >= 100 && rank.step < MAX_RANK_STEP;
     return {
-      rank: { step: rank.step + Number(promotes), lp: promotes ? sum - 100 : Math.min(100, sum), zeroLosses: 0 },
+      rank: { step: rank.step + Number(promotes), lp: promotes ? sum - 100 : Math.min(100, sum), zeroLosses: 0, promo: null },
       applied: promotes ? delta : Math.min(100 - rank.lp, delta),
-      protected: false,
+      protected: false, shieldUsed: false,
     };
   }
 
   if (rank.lp > 0) {
     const lp = Math.max(0, rank.lp + delta);
-    return { rank: { ...rank, lp, zeroLosses: 0 }, applied: lp - rank.lp, protected: false };
+    return { rank: { ...rank, lp, zeroLosses: 0 }, applied: lp - rank.lp, protected: false, shieldUsed: false };
   }
 
-  if (!rank.step) return { rank, applied: 0, protected: false };
-  if (!rank.zeroLosses) return { rank: { ...rank, zeroLosses: 1 }, applied: 0, protected: true };
-  return { rank: { step: rank.step - 1, lp: Math.max(0, 100 + delta), zeroLosses: 0 }, applied: delta, protected: false };
+  if (!rank.step) return { rank, applied: 0, protected: false, shieldUsed: false };
+  if (!rank.zeroLosses) return { rank: { ...rank, zeroLosses: 1 }, applied: 0, protected: true, shieldUsed: false };
+  if (shield > 0) return { rank, applied: 0, protected: true, shieldUsed: true };
+  return { rank: { step: rank.step - 1, lp: Math.max(0, 100 + delta), zeroLosses: 0, promo: null }, applied: delta, protected: false, shieldUsed: false };
 }
 
 export function signedLp(value: number) {

@@ -2,26 +2,27 @@ import { Activity, ArrowRight, BookOpen, Check, CircleHelp, CloudOff, Crosshair,
 import { useState } from "react";
 import { BackupButtons, BackupDialog } from "../components/BackupDialog";
 import type { BackupMode } from "../components/BackupDialog";
-import { DailyRing, RankShowcase } from "../components/RankDisplay";
+import { DailyRing, RankShowcase, TrainingBadges } from "../components/RankDisplay";
 import { SkillRadar } from "../components/SkillRadar";
 import { Action, Meter, SectionTitle, SelectField } from "../components/ui";
-import { accuracyLabel, dateLabel } from "../components/presentation";
+import { accuracyLabel, averageResponseLabel, dateLabel } from "../components/presentation";
 import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wordBank";
 import { dailyCount } from "../engine/activity";
-import { aggregate, MODE_LABEL, percentage } from "../engine/adaptiveEngine";
+import { aggregate, grammarDiagnosis, MODE_LABEL, percentage } from "../engine/adaptiveEngine";
 import { GOLD_MMR, rankFromMmr, rankView, signedLp, TIER_LABEL } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import type { Counts, DailyGoal, Progress } from "../types";
 
 function AccuracyRow({ label, counts }: { label: string; counts: Counts }) {
-  return <div className="accuracy-row">
-    <div><span>{label}</span><span><small>{counts.wins} / {counts.total}</small>{accuracyLabel(counts)}</span></div>
+  return <div className={`accuracy-row ${counts.total ? "" : "unattempted"}`}>
+    <div><span>{label}</span><span><small>{counts.total ? `${counts.wins} / ${counts.total}` : "尚未作答"}</small>{accuracyLabel(counts)}</span></div>
     <Meter value={percentage(counts)} label={`${label} 正確率`} className="meter-cyan" />
   </div>;
 }
 
-export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, onReset }: {
+export function ProfileView({ progress, at, saved, onGoal, onRevenge, onGrammar, onImport, onReset }: {
   progress: Progress; at: number; saved: boolean; onGoal: (goal: DailyGoal) => void; onRevenge: () => void;
+  onGrammar: (cat: string) => void;
   onImport: (progress: Progress) => void; onReset: () => void;
 }) {
   const [backup, setBackup] = useState<BackupMode | null>(null);
@@ -31,6 +32,7 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
   const count = dailyCount(progress, at);
   const mastered = Object.keys(progress.items).filter((id) => masteryOf(progress, id) === "已精通").length;
   const mistakes = Object.keys(progress.mistakes);
+  const diagnosis = grammarDiagnosis(progress);
   return (
     <>
       <div className="view-intro">
@@ -51,8 +53,14 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
           </section>
         </div>
 
+        <section className="panel profile-section profile-training">
+          <SectionTitle title="作答速度" icon={<Activity size={18} />} />
+          <p>{averageResponseLabel(progress.totalResponseMs, progress.timedCount)}</p>
+          <TrainingBadges progress={progress} at={at} />
+        </section>
+
         <div className="profile-stats">
-          <article className="panel stat-card"><Target size={18} /><span>排位勝率</span><strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong><small>{progress.wins} 勝 / {progress.played} 場</small></article>
+          <article className="panel stat-card"><Target size={18} /><span>排位正確率</span><strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong><small>答對 {progress.wins} / {progress.played} 題</small></article>
           <article className="panel stat-card"><Flame size={18} /><span>目前連勝</span><strong>{progress.streak}</strong><small>最高 {progress.best} 連勝</small></article>
           <article className="panel stat-card"><BookOpen size={18} /><span>已精通</span><strong>{mastered}</strong><small>{BANK_LABEL}</small></article>
           <article className="panel stat-card daily-stat"><div><Target size={18} /><span>每日目標</span></div><DailyRing count={count} goal={progress.goal} />
@@ -63,6 +71,13 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
         </div>
 
         <div className="profile-columns">
+          <section className="panel profile-section grammar-diagnosis">
+            <SectionTitle title="10 大文法考點診斷" icon={<Crosshair size={18} />} />
+            {diagnosis.map(({ cat, counts }) => <AccuracyRow key={cat} label={cat} counts={counts} />)}
+            <Action className="action-primary" onClick={() => onGrammar(diagnosis[0].cat)}>
+              <Target size={17} />一鍵專攻最弱考點<ArrowRight size={16} />
+            </Action>
+          </section>
           <section className="panel profile-section">
             <SectionTitle title="能力雷達" icon={<Activity size={18} />} />
             <SkillRadar skills={progress.skills} />
@@ -92,7 +107,7 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
         </div>
 
         <section className="panel profile-section">
-          <SectionTitle title="近期對局" icon={<History size={18} />} />
+          <SectionTitle title="近期答題紀錄" icon={<History size={18} />} />
           {progress.history.length ? <ul className="history-list">{progress.history.map((match, index) => {
             const item = ITEM_BY_ID.get(match.id)!;
             return <li key={`${match.at}-${index}`} className={match.correct ? "win" : "loss"}>

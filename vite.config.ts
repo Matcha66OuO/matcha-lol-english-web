@@ -14,6 +14,8 @@ export default defineConfig({
             { name: 'toeic-vocab', test: /\/toeicVocab\.json$/ },
             { name: 'saved-legacy-items', test: /\/legacyWordBank\.ts$/ },
             { name: 'toeic-grammar', test: /\/toeicGrammar\.json$/ },
+            { name: 'toeic-part2', test: /\/toeicPart2\.json$/ },
+            { name: 'toeic-paraphrase', test: /\/toeicParaphrase\.json$/ },
           ],
         },
       },

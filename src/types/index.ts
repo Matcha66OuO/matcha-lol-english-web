@@ -4,6 +4,11 @@ export type Topic = "職場辦公" | "商務合約" | "財務金融" | "行銷�
 export type Triple = [string, string, string];
 export type Grammar = { prompt: string; answer: string; distractors: Triple; note: string };
 export type GrammarItem = Grammar & { id: string; term: string; cefr: Cefr; cat: string; topic: Topic; part: 5 | 6 };
+export type Part2Item = {
+  id: string; question: string; questionZh: string; answer: string; distractors: [string, string];
+  note: string; cefr: Cefr; trap: string; topic: Topic;
+};
+export type ParaphraseItem = Grammar & { id: string; term: string; cefr: Cefr; topic: Topic };
 export type VocabRow = [word: string, ipa: string, pos: string, zh: string, cefr: Cefr, topic: Topic, src: string];
 export type StudyItem = {
   id: string;
@@ -21,6 +26,8 @@ export type StudyItem = {
   distractorsEn?: Triple;
   distractorsZh?: Triple;
   grammar?: Grammar;
+  part2?: Part2Item;
+  paraphrase?: ParaphraseItem;
   part?: 5 | 6;
   archived?: true;
 };
@@ -40,12 +47,13 @@ export type RankDefinition = {
   cut: string;
   wings: string;
 };
-export type Rank = { step: number; lp: number; zeroLosses: number };
+export type PromotionSeries = { active: boolean; wins: number; losses: number; targetStep: number };
+export type Rank = { step: number; lp: number; zeroLosses: number; promo: PromotionSeries | null };
 export type RankView = { info: RankDefinition; division: string; lp: number; group: Tier; position: number };
-export type QuestionMode = "enZh" | "zhEn" | "cloze" | "grammar";
+export type QuestionMode = "enZh" | "zhEn" | "cloze" | "grammar" | "paraphrase" | "part2";
 export type Mode = "mixed" | QuestionMode | "revenge";
 export type Tab = "ranked" | "placement" | "cards" | "profile";
-export type Accent = "US" | "UK";
+export type Accent = "US" | "UK" | "AU" | "CA" | "AUTO";
 export type Difficulty = "auto" | Tier;
 export type Rating = 1 | 3 | 4 | 5;
 export type DailyGoal = 10 | 15 | 20 | 30;
@@ -57,13 +65,18 @@ export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean
 export type PlacementRun = { probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
 export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[] };
 export type Match = PlacementAnswer & { revenge: boolean; delta: number; at: number };
-export type RankedFeedback = { picked: number; delta: number; bonusStreak: number; protected: boolean; promotion: string };
-export type RankedRound = { question: Challenge; feedback: RankedFeedback | null };
-export type Queue = { difficulty: Difficulty; mode: Mode; topic: Topic | "all" };
+export type RankedFeedback = {
+  picked: number; delta: number; bonusStreak: number; protected: boolean; shieldUsed: boolean;
+  promotion: string; timedOut: boolean; responseMs: number;
+};
+export type RankedRound = { question: Challenge; feedback: RankedFeedback | null; startedAt: number | null; timedFrom: number | null };
+export type Queue = { difficulty: Difficulty; mode: Mode; topic: Topic | "all"; grammarCat?: string | "all"; revengeIds?: string[] };
+export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number; cat?: string };
+export type MatchRun = { answers: MatchAnswer[]; firstWinBonus: number };
 export type Skill = "vocabulary" | "grammar" | "workplace" | "context";
 export type Skills = Record<Skill, Counts>;
 export type Progress = {
-  version: 2;
+  version: 3;
   mmr: number;
   rank: Rank;
   streak: number;
@@ -73,13 +86,23 @@ export type Progress = {
   played: number;
   items: Record<string, ItemProgress>;
   skills: Skills;
+  grammarCats: Record<string, Counts>;
   mistakes: Record<string, number>;
   bookmarks: string[];
   day: string;
   daily: number;
+  dailyStreak: number;
+  lastPlayedDay: string;
+  firstWinDay: string;
+  demotionShield: number;
+  pendingDailyLp: number;
   goal: DailyGoal;
   accent: Accent;
   sound: boolean;
+  timedMode: boolean;
+  totalResponseMs: number;
+  timedCount: number;
+  matchRun: MatchRun;
   tab: Tab;
   queue: Queue;
   round: RankedRound | null;

@@ -1,18 +1,30 @@
-import { ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
+import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import type { Challenge, Difficulty, Progress, Topic } from "../types";
 import { localDay } from "./activity";
-import { DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MODE_LABEL, PLACEMENT_LENGTH, QUESTION_MODES, SKILL_LABELS } from "./adaptiveEngine";
+import { DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, MATCH_WIN_THRESHOLD, MAX_RESPONSE_MS, MODE_LABEL, PLACEMENT_LENGTH, QUESTION_MODES, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
-import { MAX_RANK_STEP, MMR_MAX, MMR_MIN } from "./rankSystem";
+import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS } from "./rankSystem";
+import { ACCENTS } from "./speech";
 
 export const STORAGE_KEY = "matcha_lol_english_web_v1";
 const MAX_DATA_SIZE = 2_000_000;
 const MAX_TIMESTAMP = 8_640_000_000_000_000;
+const DAY_FORMAT = /^\d{4}-\d{1,2}-\d{1,2}$/;
+
+function upgradedFields() {
+  return {
+    grammarCats: Object.fromEntries(GRAMMAR_CATEGORIES.map((cat) => [cat, { wins: 0, total: 0 }])),
+    timedMode: false, totalResponseMs: 0, timedCount: 0,
+    matchRun: { answers: [], firstWinBonus: 0 },
+    dailyStreak: 0, lastPlayedDay: "", firstWinDay: "", demotionShield: 0, pendingDailyLp: 0,
+  };
+}
 
 export function initialProgress(at = Date.now()): Progress {
   return enqueue({
-    version: 2, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0 },
+    ...upgradedFields(),
+    version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
     day: localDay(at), daily: 0, goal: 15, accent: "US", sound: true, tab: "ranked",
@@ -38,7 +50,11 @@ function itemId(value: unknown): value is string {
 }
 
 function rank(value: unknown) {
-  return record(value) && integer(value.step, 0, MAX_RANK_STEP) && integer(value.lp, 0, 100) && integer(value.zeroLosses, 0, 1);
+  if (!record(value) || !integer(value.step, 0, MAX_RANK_STEP) || !integer(value.lp, 0, 100) || !integer(value.zeroLosses, 0, 1)) return false;
+  const { promo } = value;
+  return promo === null || (record(promo) && promo.active === true && value.lp === 100 &&
+    PROMOTION_STEPS.includes(value.step) && promo.targetStep === value.step + 1 &&
+    integer(promo.wins, 0, 1) && integer(promo.losses, 0, 1));
 }
 
 function counts(value: unknown): value is Record<string, unknown> & { wins: number; total: number } {
@@ -57,12 +73,14 @@ function challenge(value: unknown): value is Challenge {
   const { options } = value;
   const item = ITEM_BY_ID.get(value.id)!;
   const sentence = value.mode === "grammar" || value.mode === "cloze";
+  if (Boolean(item.part2) !== (value.mode === "part2") || Boolean(item.paraphrase) !== (value.mode === "paraphrase")) return false;
   if (!item.archived && sentence !== !!item.part) return false;
-  if (options.length !== 4 || options.some((option) =>
+  const optionCount = value.mode === "part2" ? 3 : 4;
+  if (options.length !== optionCount || options.some((option) =>
     typeof option !== "string" || !option.trim() || option.length > 400) ||
-    new Set(options.map((option: string) => option.normalize("NFKC").trim().toLowerCase())).size !== 4) return false;
+    new Set(options.map((option: string) => option.normalize("NFKC").trim().toLowerCase())).size !== optionCount) return false;
   const fixed = fixedQuestionChoices(item, value.mode);
-  if (fixed) return value.answer === fixed[0] && fixed.length === 4 && fixed.every((option) => options.includes(option));
+  if (fixed) return value.answer === fixed[0] && fixed.length === optionCount && fixed.every((option) => options.includes(option));
   if (value.mode !== "enZh" && value.mode !== "zhEn") return false;
   const correct = value.mode === "enZh" ? item.zh : item.term;
   return value.answer === correct && isVocabChoiceSet(item, value.mode, options);
@@ -75,8 +93,12 @@ function answer(value: unknown) {
 function rankedRound(value: unknown) {
   if (value === null) return true;
   if (!record(value) || !challenge(value.question)) return false;
+  if (!(value.startedAt === null || integer(value.startedAt, 0, MAX_TIMESTAMP))) return false;
+  if (!(value.timedFrom === null || (typeof value.startedAt === "number" && integer(value.timedFrom, value.startedAt, MAX_TIMESTAMP)))) return false;
   const feedback = value.feedback;
-  return feedback === null || (record(feedback) && integer(feedback.picked, 0, 3) && integer(feedback.delta, -100, 100) &&
+  return feedback === null || (record(feedback) && integer(feedback.picked, -1, value.question.options.length - 1) &&
+    feedback.timedOut === (feedback.picked === -1) && integer(feedback.responseMs, 0, MAX_RESPONSE_MS) &&
+    integer(feedback.delta, -100, 100) && typeof feedback.shieldUsed === "boolean" &&
     integer(feedback.bonusStreak) && typeof feedback.protected === "boolean" &&
     typeof feedback.promotion === "string" && feedback.promotion.length <= 20);
 }
@@ -84,6 +106,7 @@ function rankedRound(value: unknown) {
 function placementRun(value: unknown) {
   if (value === null) return true;
   if (!record(value) || !integer(value.probe, MMR_MIN, MMR_MAX) || !challenge(value.question) ||
+    value.question.mode === "part2" || value.question.mode === "paraphrase" ||
     !Array.isArray(value.answers) || !value.answers.every(answer)) return false;
   if (value.picked === null) return value.answers.length < PLACEMENT_LENGTH;
   const last = value.answers.at(-1);
@@ -91,20 +114,36 @@ function placementRun(value: unknown) {
     last.mode === value.question.mode && last.correct === (value.question.options[value.picked] === value.question.answer);
 }
 
+function validMatch(value: unknown) {
+  if (!record(value) || !Array.isArray(value.answers) || value.answers.length > MATCH_LENGTH) return false;
+  return value.answers.every((entry) => answer(entry) && integer(entry.delta, -100, 100) &&
+    integer(entry.responseMs, 0, MAX_RESPONSE_MS) &&
+    (entry.cat === undefined || member(GRAMMAR_CATEGORIES, entry.cat))) &&
+    (value.firstWinBonus === 0 || (value.firstWinBonus === 15 && value.answers.length === MATCH_LENGTH &&
+      value.answers.filter((entry) => entry.correct).length >= MATCH_WIN_THRESHOLD));
+}
+
 function validProgress(value: unknown): value is Progress {
-  if (!record(value) || value.version !== 2 || !integer(value.mmr, MMR_MIN, MMR_MAX) || !rank(value.rank)) return false;
-  const { items, skills, mistakes, bookmarks, queue, history, placements, recent } = value;
+  if (!record(value) || value.version !== 3 || !integer(value.mmr, MMR_MIN, MMR_MAX) || !rank(value.rank)) return false;
+  const { items, skills, grammarCats, mistakes, bookmarks, queue, history, placements, recent } = value;
   return integer(value.streak) && integer(value.best, value.streak) && integer(value.momentum, -4, 0) &&
     integer(value.played) && integer(value.wins, 0, value.played) &&
     record(items) && Object.entries(items).every(([id, stats]) => itemId(id) && itemProgress(stats)) &&
     record(skills) && Object.keys(SKILL_LABELS).every((key) => counts(skills[key])) &&
+    record(grammarCats) && GRAMMAR_CATEGORIES.every((cat) => counts(grammarCats[cat])) &&
     record(mistakes) && Object.entries(mistakes).every(([id, stage]) => itemId(id) && integer(stage, 0, 1)) &&
     Array.isArray(bookmarks) && bookmarks.length <= ITEM_BY_ID.size && bookmarks.every(itemId) &&
-    typeof value.day === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(value.day) && integer(value.daily) &&
-    member([10, 15, 20, 30], value.goal) && member(["US", "UK"], value.accent) && typeof value.sound === "boolean" &&
+    typeof value.day === "string" && DAY_FORMAT.test(value.day) && integer(value.daily) &&
+    [value.lastPlayedDay, value.firstWinDay].every((day) => typeof day === "string" && (day === "" || DAY_FORMAT.test(day))) &&
+    integer(value.dailyStreak) && integer(value.demotionShield) && integer(value.pendingDailyLp) &&
+    typeof value.timedMode === "boolean" && integer(value.timedCount, 0, value.played) &&
+    integer(value.totalResponseMs, 0, value.timedCount * MAX_RESPONSE_MS) && validMatch(value.matchRun) &&
+    member([10, 15, 20, 30], value.goal) && member(ACCENTS, value.accent) && typeof value.sound === "boolean" &&
     member(["ranked", "placement", "cards", "profile"], value.tab) &&
     record(queue) && member(["auto", ...TIERS], queue.difficulty) &&
     typeof queue.mode === "string" && Object.hasOwn(MODE_LABEL, queue.mode) &&
+    (queue.grammarCat === undefined || queue.grammarCat === "all" || member(GRAMMAR_CATEGORIES, queue.grammarCat)) &&
+    (queue.revengeIds === undefined || (Array.isArray(queue.revengeIds) && queue.revengeIds.length <= MATCH_LENGTH && queue.revengeIds.every(itemId))) &&
     (queue.topic === "all" || member(TOPICS, queue.topic)) && rankedRound(value.round) && integer(value.mixedIndex, 0, 4) &&
     Array.isArray(recent) && recent.length <= 12 && recent.every(itemId) &&
     Array.isArray(history) && history.length <= 30 && history.every((match) =>
@@ -118,7 +157,7 @@ function validProgress(value: unknown): value is Progress {
 
 const LEGACY_DIFFICULTIES: Record<1 | 2 | 3 | 4, Difficulty> = { 1: 1, 2: 2, 3: 4, 4: 5 };
 
-function migrateProgress(value: unknown) {
+function migrateLegacyQueue(value: unknown) {
   if (!record(value) || value.version !== 1 || !record(value.queue)) return value;
   const { difficulty, topic } = value.queue;
   const mappedDifficulty: Difficulty = member([1, 2, 3, 4], difficulty) ? LEGACY_DIFFICULTIES[difficulty] : "auto";
@@ -126,6 +165,35 @@ function migrateProgress(value: unknown) {
     : typeof topic === "string" && Object.hasOwn(LEGACY_TOPICS, topic)
       ? LEGACY_TOPICS[topic as keyof typeof LEGACY_TOPICS] : "all";
   return { ...value, version: 2, queue: { ...value.queue, difficulty: mappedDifficulty, topic: mappedTopic }, mixedIndex: 0 };
+}
+
+function migrateProgress(original: unknown) {
+  const value = migrateLegacyQueue(original);
+  if (!record(value) || value.version !== 2) return value;
+  const defaults = upgradedFields();
+  if (record(value.items)) {
+    for (const [id, stats] of Object.entries(value.items)) {
+      const item = ITEM_BY_ID.get(id);
+      const cat = item?.part && defaults.grammarCats[item.zh];
+      if (cat && counts(stats)) {
+        cat.wins += stats.wins;
+        cat.total += stats.total;
+      }
+    }
+  }
+  const rankWithPromo = (old: unknown) => record(old) ? { ...old, promo: null } : old;
+  const round = record(value.round) ? {
+    ...value.round, startedAt: null, timedFrom: null,
+    feedback: record(value.round.feedback) ? {
+      ...value.round.feedback, shieldUsed: false, timedOut: false, responseMs: 0,
+    } : value.round.feedback,
+  } : value.round;
+  return {
+    ...value, ...defaults, version: 3, round, rank: rankWithPromo(value.rank),
+    placements: Array.isArray(value.placements) ? value.placements.map((entry: unknown) =>
+      record(entry) ? { ...entry, rank: rankWithPromo(entry.rank) } : entry) : value.placements,
+    ...(integer(value.daily, 1) && typeof value.day === "string" ? { lastPlayedDay: value.day, dailyStreak: 1 } : {}),
+  };
 }
 
 export function parseProgress(raw: string | null): Progress | null {

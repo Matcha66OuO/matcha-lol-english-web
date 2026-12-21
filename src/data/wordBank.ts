@@ -1,11 +1,17 @@
-import type { Cefr, GrammarItem, Progress, StudyItem, Tier, Topic, VocabRow } from "../types";
+import type { Cefr, GrammarItem, ParaphraseItem, Part2Item, Progress, StudyItem, Tier, Topic, VocabRow } from "../types";
 import { LEGACY_ITEMS } from "./legacyWordBank";
 import grammarData from "./toeicGrammar.json";
 import vocabData from "./toeicVocab.json";
+import part2Data from "./toeicPart2.json";
+import paraphraseData from "./toeicParaphrase.json";
 
 export const TIERS = [1, 2, 3, 4, 5, 6] as const;
 export const CEFR_LEVELS = ["A2", "B1", "B2", "C1", "C2"] as const;
 export const TOPICS = ["職場辦公", "商務合約", "財務金融", "行銷營運", "人資管理", "旅遊交通", "日常溝通", "文法搭配"] as const;
+export const GRAMMAR_CATEGORIES = [
+  "詞性變化", "時態語態", "主詞動詞一致", "關係子句", "分詞構句",
+  "動名詞不定詞", "連接詞介系詞", "假設與倒裝", "比較與數量", "商務搭配與易混字",
+] as const;
 
 function itemTier(cefr: Cefr, id: string): Tier {
   // Keep the bridge assignment stable across dataset reordering and added rows.
@@ -34,11 +40,22 @@ export const GRAMMAR_ITEMS: StudyItem[] = (grammarData as GrammarItem[]).map((gr
   exampleEn: grammar.prompt.replace("_____", () => grammar.answer), tip: grammar.note,
 }));
 
+export const PART2_ITEMS: StudyItem[] = (part2Data as Part2Item[]).map((part2) => ({
+  id: part2.id, term: part2.question, zh: part2.questionZh, cefr: part2.cefr, topic: part2.topic,
+  tier: itemTier(part2.cefr, part2.id), part2, exampleEn: part2.question,
+  exampleZh: part2.questionZh, tip: part2.note,
+}));
+
+export const PARAPHRASE_ITEMS: StudyItem[] = (paraphraseData as ParaphraseItem[]).map((paraphrase) => ({
+  id: paraphrase.id, term: paraphrase.term, zh: paraphrase.answer, cefr: paraphrase.cefr, topic: paraphrase.topic,
+  tier: itemTier(paraphrase.cefr, paraphrase.id), paraphrase, exampleEn: paraphrase.prompt, tip: paraphrase.note,
+}));
+
 const wordsPerGrammar = Math.ceil(WORDS.length / GRAMMAR_ITEMS.length);
 export const ITEMS = GRAMMAR_ITEMS.flatMap((grammar, index) => [
   ...WORDS.slice(index * wordsPerGrammar, (index + 1) * wordsPerGrammar), grammar,
 ]);
-export const ITEM_BY_ID = new Map([...ITEMS, ...LEGACY_ITEMS].map((item) => [item.id, item]));
+export const ITEM_BY_ID = new Map([...ITEMS, ...LEGACY_ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS].map((item) => [item.id, item]));
 const numberFormat = new Intl.NumberFormat("zh-TW");
 export const BANK_LABEL = `${numberFormat.format(WORDS.length)} 字庫・${numberFormat.format(GRAMMAR_ITEMS.length)} 多益文法`;
 

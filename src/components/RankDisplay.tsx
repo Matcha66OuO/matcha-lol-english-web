@@ -1,6 +1,6 @@
-import { Flame, Target } from "lucide-react";
+import { Flame, Shield, Target, Trophy } from "lucide-react";
 import type { CSSProperties } from "react";
-import { dailyCount } from "../engine/activity";
+import { dailyCount, localDay } from "../engine/activity";
 import { rankFromMmr, rankName, rankView } from "../engine/rankSystem";
 import type { Progress, RankView } from "../types";
 import { RankCrest } from "./RankCrest";
@@ -18,6 +18,7 @@ export function RankStage({ rank, className = "" }: { rank: RankView; className?
 export function RankStrip({ progress }: { progress: Progress }) {
   const rank = rankView(progress.rank);
   const estimate = rankView(rankFromMmr(progress.mmr));
+  const promo = progress.rank.promo;
   return (
     <section className="rank-strip panel framed" aria-label="目前排位">
       <div className="strip-crest"><RankStage rank={rank} /></div>
@@ -25,6 +26,14 @@ export function RankStrip({ progress }: { progress: Progress }) {
         <div className="strip-heading"><span>目前段位</span><span className="strip-lp"><strong>{rank.lp}</strong> / 100 LP</span></div>
         <div className="strip-rank-name">{rankName(rank)}<span>{rank.info.en}</span></div>
         <Meter value={rank.lp} label="段位積分" />
+        {promo?.active && <div className="promotion-pips"
+          aria-label={`BO3 晉級賽，${promo.wins} 勝 ${promo.losses} 敗`}>
+          <strong>BO3 晉級賽</strong>
+          {Array.from({ length: 3 }, (_, index) => {
+            const mark = index < promo.wins ? "✓" : index < promo.wins + promo.losses ? "✕" : "○";
+            return <span key={index} aria-hidden="true" data-outcome={mark}>{mark}</span>;
+          })}
+        </div>}
         <div className="strip-toeic">TOEIC 預估 {estimate.info.toeic} · {estimate.group >= 5 ? "達金色目標" : "金色目標 860+"}</div>
       </div>
       <div className={`streak-stat ${progress.streak >= 3 ? "on-fire" : ""}`}>
@@ -33,6 +42,19 @@ export function RankStrip({ progress }: { progress: Progress }) {
       </div>
     </section>
   );
+}
+
+export function TrainingBadges({ progress, at }: { progress: Progress; at: number }) {
+  const wonToday = progress.firstWinDay === localDay(at);
+  const yesterday = new Date(at);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const streak = [localDay(at), localDay(yesterday.getTime())].includes(progress.lastPlayedDay) ? progress.dailyStreak : 0;
+  return <div className="training-badges" aria-label="每日訓練狀態">
+    <span className="training-chip"><Flame size={15} />連續訓練 {streak} 天</span>
+    <span className="training-chip" data-active={progress.demotionShield > 0}><Shield size={15} />
+      {progress.demotionShield ? "保級護盾已啟動" : "保級護盾未啟動"}</span>
+    <span className="training-chip" data-active={wonToday}><Trophy size={15} />{wonToday ? "每日首勝已達成" : "每日首勝待達成"}</span>
+  </div>;
 }
 
 export function RankShowcase({ rank, title = "目前段位", detail }: { rank: RankView; title?: string; detail?: boolean }) {

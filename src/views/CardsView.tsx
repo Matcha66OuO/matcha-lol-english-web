@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { Action, AudioControls, SelectField, StarButton } from "../components/ui";
 import { spring } from "../components/presentation";
 import { WordExample } from "../components/QuestionCard";
-import { BANK_LABEL, CEFR_LEVELS, ITEMS, ITEM_BY_ID, TIERS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
+import { BANK_LABEL, CEFR_LEVELS, ITEMS, ITEM_BY_ID, PARAPHRASE_ITEMS, PART2_ITEMS, TIERS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
 import { TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
 import { getDeck, masteryOf, reviewSchedule } from "../engine/srsEngine";
 import type { Accent, Cefr, Difficulty, Progress, Rating, StudyItem, Topic } from "../types";
@@ -105,7 +105,7 @@ function searchableText(item: StudyItem) {
     .filter(Boolean).join(" ").toLowerCase();
 }
 
-const vaultIndex = ITEMS.map((item) => ({ item, text: searchableText(item) }));
+const vaultIndex = [...ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS].map((item) => ({ item, text: searchableText(item) }));
 const formatCount = new Intl.NumberFormat("zh-TW");
 
 function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onAccent" | "onStar">) {
@@ -180,8 +180,9 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
             </div>
             {open === item.id && <div className="vault-detail" id={`vault-${item.id}`}>
               <div className="vault-detail-header">
-                <span className="mono">{item.part ? `Part ${item.part} · ${item.topic}` : `${item.ipa} · ${item.pos}`}</span>
-                {!item.part && <AudioControls text={item.term} accent={progress.accent} onAccent={onAccent} />}
+                <span className="mono">{item.part2 ? `Part 2 · ${item.part2.trap}` : item.paraphrase ? `Part 7 · ${item.topic}`
+                  : item.part ? `Part ${item.part} · ${item.topic}` : [item.ipa, item.pos].filter(Boolean).join(" · ")}</span>
+                {!item.part && !item.part2 && <AudioControls text={item.term} accent={progress.accent} onAccent={onAccent} />}
               </div>
               <WordExample item={item} accent={progress.accent} />
               {item.tip && <p>{item.tip}</p>}

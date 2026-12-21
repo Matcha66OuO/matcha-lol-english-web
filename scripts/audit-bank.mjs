@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import simplifiedToTraditional from "opencc-js/dict/STCharacters";
 import traditionalToSimplified from "opencc-js/dict/TSCharacters";
 import taiwanVariants from "opencc-js/dict/TWVariants";
@@ -26,6 +26,8 @@ const simplifiedOnly = new Set(st.map(([key]) => key).filter((key) => !tradition
 const errors = [];
 const vocab = loadBank("toeicVocab.json");
 const grammar = loadBank("toeicGrammar.json");
+const part2 = loadBank("toeicPart2.json");
+const paraphrase = loadBank("toeicParaphrase.json");
 const words = new Set();
 const ids = new Set();
 const prompts = new Set();
@@ -35,6 +37,11 @@ const vocabTopics = counter(topics);
 const grammarTopics = counter(topics);
 const grammarCats = counter(Object.keys(categoryMinimums));
 const grammarParts = counter([5, 6]);
+const part2Cefr = counter(cefrLevels);
+const part2Topics = counter(topics);
+const paraphraseCefr = counter(cefrLevels);
+const paraphraseTopics = counter(topics);
+const traps = counter(["間接回答", "疑問詞陷阱", "同音／近音干擾", "重複用字干擾", "附加問句", "否定問句", "陳述句回應", "提議與請求"]);
 
 function loadBank(name) {
   const json = JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url), "utf8"));
@@ -75,8 +82,23 @@ function auditText(label, value) {
   if (findings.length) errors.push(`${label}: Simplified-only characters ${findings.join(" ")}`);
 }
 
-if (vocab.length < 3000) errors.push(`Expected at least 3,000 vocabulary rows, found ${vocab.length}`);
-if (grammar.length < 420) errors.push(`Expected at least 420 grammar questions, found ${grammar.length}`);
+function auditOptions(row, length, label) {
+  if (!Array.isArray(row.distractors) || row.distractors.length !== length) {
+    errors.push(`${label}: expected exactly ${length} distractors`);
+    return;
+  }
+  const options = new Set();
+  unique(options, row.answer, label);
+  for (const [option, value] of row.distractors.entries()) {
+    auditText(`${label} distractor ${option + 1}`, value);
+    unique(options, value, `${label} option`);
+  }
+}
+
+if (vocab.length < 3529) errors.push(`Expected at least 3,529 vocabulary rows, found ${vocab.length}`);
+if (grammar.length < 440) errors.push(`Expected at least 440 grammar questions, found ${grammar.length}`);
+if (part2.length < 160) errors.push(`Expected at least 160 Part 2 questions, found ${part2.length}`);
+if (paraphrase.length < 230) errors.push(`Expected at least 230 paraphrase questions, found ${paraphrase.length}`);
 
 for (const [index, row] of vocab.entries()) {
   const label = `Vocabulary row ${index + 1}`;
@@ -108,20 +130,57 @@ for (const [index, row] of grammar.entries()) {
   if (typeof row.prompt !== "string" || (row.prompt.match(/_+/g) ?? []).join(",") !== "_____") {
     errors.push(`${label}: prompt must contain exactly one five-underscore blank`);
   }
-  if (!Array.isArray(row.distractors) || row.distractors.length !== 3) {
-    errors.push(`${label}: expected exactly three distractors`);
-  } else {
-    const options = new Set();
-    unique(options, row.answer, label);
-    for (const [option, value] of row.distractors.entries()) {
-      auditText(`${label} distractor ${option + 1}`, value);
-      unique(options, value, `${label} option`);
-    }
-  }
+  auditOptions(row, 3, label);
   count(grammarCefr, row.cefr, `${label} CEFR`);
   count(grammarTopics, row.topic, `${label} topic`);
   count(grammarCats, row.cat, `${label} category`);
   count(grammarParts, row.part, `${label} part`);
+}
+
+const expressions = new Set();
+for (const [kind, bank, idPattern, fields, levels, themes] of [
+  ["Part 2", part2, /^p2_\d{3,}$/, ["question", "questionZh", "trap"], part2Cefr, part2Topics],
+  ["Paraphrase", paraphrase, /^pp_\d{3,}$/, ["term", "prompt"], paraphraseCefr, paraphraseTopics],
+]) {
+  const listening = kind === "Part 2";
+  for (const [index, row] of bank.entries()) {
+    const label = `${kind} row ${index + 1}`;
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      errors.push(`${label}: expected an object`);
+      continue;
+    }
+    for (const key of ["id", "answer", "note", "cefr", "topic", ...fields]) auditText(`${label} ${key}`, row[key]);
+    if (!nonempty(row.id) || !idPattern.test(row.id)) errors.push(`${label}: invalid ID`);
+    unique(ids, row.id, label);
+    unique(prompts, listening ? row.question : row.prompt, label);
+    auditOptions(row, listening ? 2 : 3, label);
+    count(levels, row.cefr, `${label} CEFR`);
+    count(themes, row.topic, `${label} topic`);
+    if (listening) count(traps, row.trap, `${label} trap`);
+    else {
+      unique(expressions, row.term, label);
+      if (nonempty(row.term) && nonempty(row.prompt) && row.prompt.split(row.term).length !== 2) {
+        errors.push(`${label}: prompt must contain the target expression exactly once`);
+      }
+      if (nonempty(row.term) && nonempty(row.answer) && canonical(row.term) === canonical(row.answer)) {
+        errors.push(`${label}: answer repeats the target expression`);
+      }
+    }
+  }
+  for (const [level, quantity] of levels) {
+    if (quantity === 0) errors.push(`${kind}: no questions at ${level}`);
+  }
+}
+for (const [trap, quantity] of traps) {
+  if (quantity === 0) errors.push(`Part 2: no questions for ${trap}`);
+}
+
+const sourceRoot = new URL("../src/", import.meta.url);
+for (const file of readdirSync(sourceRoot, { recursive: true })) {
+  if (/\.(ts|tsx|css|js)$/.test(file)) auditText(`Source ${file}`, readFileSync(new URL(file, sourceRoot), "utf8"));
+}
+for (const file of ["index.html", "public/manifest.webmanifest"]) {
+  auditText(file, readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
 }
 
 for (const [category, minimum] of Object.entries(categoryMinimums)) {
@@ -129,11 +188,17 @@ for (const [category, minimum] of Object.entries(categoryMinimums)) {
   if (actual < minimum) errors.push(`${category}: ${actual} questions, expected at least ${minimum}`);
 }
 
-console.log(`Vocabulary: ${vocab.length.toLocaleString("en-US")} | Grammar: ${grammar.length.toLocaleString("en-US")}`);
+console.log(`Vocabulary: ${vocab.length.toLocaleString("en-US")} | Grammar: ${grammar.length} | Part 2: ${part2.length} | Paraphrase: ${paraphrase.length}`);
 console.log("\nCEFR");
-console.table(Object.fromEntries(cefrLevels.map((key) => [key, { Vocabulary: vocabCefr.get(key), Grammar: grammarCefr.get(key) }])));
+console.table(Object.fromEntries(cefrLevels.map((key) => [key, {
+  Vocabulary: vocabCefr.get(key), Grammar: grammarCefr.get(key), "Part 2": part2Cefr.get(key), Paraphrase: paraphraseCefr.get(key),
+}])));
 console.log("\nTopic (primary context)");
-console.table(Object.fromEntries(topics.map((key) => [key, { Vocabulary: vocabTopics.get(key), Grammar: grammarTopics.get(key) }])));
+console.table(Object.fromEntries(topics.map((key) => [key, {
+  Vocabulary: vocabTopics.get(key), Grammar: grammarTopics.get(key), "Part 2": part2Topics.get(key), Paraphrase: paraphraseTopics.get(key),
+}])));
+console.log("\nPart 2 traps");
+console.table(Object.fromEntries(traps));
 console.log("\nGrammar category");
 console.table(Object.fromEntries(Object.entries(categoryMinimums).map(([key, minimum]) =>
   [key, { Questions: grammarCats.get(key), Minimum: minimum }],

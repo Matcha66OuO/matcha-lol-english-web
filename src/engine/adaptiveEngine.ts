@@ -1,16 +1,21 @@
-import { GRAMMAR_ITEMS, ITEM_BY_ID, WORDS, matchesTopic } from "../data/wordBank";
+import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, PARAPHRASE_ITEMS, PART2_ITEMS, WORDS, matchesTopic } from "../data/wordBank";
 import { vocabChoices } from "../data/vocabChoices";
-import type { Challenge, Counts, ItemProgress, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, Skill, Skills, StudyItem, Tier } from "../types";
+import type { Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
 import { newActivity } from "./activity";
-import { changeLp, clamp, MMR_MAX, MMR_MIN, rankFromMmr, rankName, rankView } from "./rankSystem";
+import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
-  mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配", revenge: "錯題復仇",
+  mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配",
+  part2: "聽力 Part 2", paraphrase: "同義替換", revenge: "錯題復仇",
 };
-export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar"] as const;
-const MIXED_MODES = ["enZh", "grammar", "zhEn", "cloze", "grammar"] as const;
+const PLACEMENT_MODES = ["enZh", "grammar", "zhEn", "cloze", "grammar"] as const;
+export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2"] as const;
+const MIXED_MODES = ["enZh", "grammar", "zhEn", "cloze", "paraphrase"] as const;
 export const DEFAULT_QUEUE: Queue = { difficulty: "auto", mode: "mixed", topic: "all" };
 export const PLACEMENT_LENGTH = 10;
+export const MATCH_LENGTH = 10;
+export const MATCH_WIN_THRESHOLD = 7;
+export const MAX_RESPONSE_MS = 60_000;
 
 // Ratings subdivide each rank band so the placement probe can move within a tier.
 const TIER_RATINGS: Record<Tier, [min: number, max: number]> = {
@@ -45,6 +50,8 @@ function shuffled<T>(items: readonly T[]) {
 }
 
 export function questionPrompt(item: StudyItem, mode: QuestionMode) {
+  if (mode === "part2") return item.part2?.question ?? "";
+  if (mode === "paraphrase") return item.paraphrase?.prompt ?? "";
   if ((mode === "grammar" || mode === "cloze") && item.part) return item.grammar!.prompt;
   if (mode === "grammar") return item.grammar?.prompt ?? "";
   if (mode === "cloze") return item.clozeEn ?? "";
@@ -52,6 +59,10 @@ export function questionPrompt(item: StudyItem, mode: QuestionMode) {
 }
 
 export function fixedQuestionChoices(item: StudyItem, mode: QuestionMode) {
+  if (mode === "part2" || mode === "paraphrase") {
+    const exercise = item[mode];
+    return exercise ? [exercise.answer, ...exercise.distractors] : [];
+  }
   const grammar = mode === "grammar" || (mode === "cloze" && !!item.part);
   if (grammar) return item.grammar ? [item.grammar.answer, ...item.grammar.distractors] : [];
   if (!item.archived) return null;
@@ -102,15 +113,17 @@ function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: 
 }
 
 export function rankedQuestion(progress: Progress, queue: Queue, previous = progress.recent): Challenge | null {
-  const { difficulty, mode, topic } = queue;
+  const { difficulty, mode, topic, grammarCat, revengeIds } = queue;
   if (mode === "revenge") {
     const recent = new Set(previous);
-    const eligible = Object.keys(progress.mistakes).map((id) => ITEM_BY_ID.get(id)!)
+    const eligible = (revengeIds ?? Object.keys(progress.mistakes)).filter((id) => Object.hasOwn(progress.mistakes, id))
+      .map((id) => ITEM_BY_ID.get(id)!)
       .filter((item) => (difficulty === "auto" || item.tier === difficulty) && matchesTopic(item, topic));
     const item = nearest(eligible, (entry) =>
       (entry.id === previous[0] ? 200 : recent.has(entry.id) ? 85 : 0) + progress.mistakes[entry.id] * 40);
     if (!item) return null;
-    const modes: readonly QuestionMode[] = item.part ? [item.part === 6 ? "cloze" : "grammar"]
+    const modes: readonly QuestionMode[] = item.part2 ? ["part2"] : item.paraphrase ? ["paraphrase"]
+      : item.part ? [item.part === 6 ? "cloze" : "grammar"]
       : item.archived ? QUESTION_MODES.filter((value) => !!questionPrompt(item, value))
         : ["enZh", "zhEn"];
     return makeQuestion(item, modes[Math.floor(Math.random() * modes.length)]);
@@ -121,8 +134,11 @@ export function rankedQuestion(progress: Progress, queue: Queue, previous = prog
   const boost = progress.streak >= 3 ? 250 + Math.min(progress.streak - 3, 3) * 90 : 0;
   const mmr = clamp(Math.max(550, progress.mmr) + boost + progress.momentum * 85, MMR_MIN, MMR_MAX);
   for (const candidateMode of modes) {
-    const pool = (isSentence(candidateMode) ? GRAMMAR_ITEMS : WORDS).filter((item) =>
-      (difficulty === "auto" || item.tier === difficulty) && matchesTopic(item, topic),
+    const bank = candidateMode === "part2" ? PART2_ITEMS : candidateMode === "paraphrase" ? PARAPHRASE_ITEMS
+      : isSentence(candidateMode) ? GRAMMAR_ITEMS : WORDS;
+    const pool = bank.filter((item) =>
+      (difficulty === "auto" || item.tier === difficulty) && matchesTopic(item, topic) &&
+      (mode !== "grammar" || !grammarCat || grammarCat === "all" || item.zh === grammarCat),
     );
     const item = chooseRanked(pool, candidateMode, queue, mmr, previous);
     if (item) return makeQuestion(item, candidateMode);
@@ -134,7 +150,7 @@ export function enqueue(progress: Progress, queue = progress.queue): Progress {
   const question = rankedQuestion(progress, queue);
   return {
     ...progress, queue,
-    round: question ? { question, feedback: null } : null,
+    round: question ? { question, feedback: null, startedAt: null, timedFrom: null } : null,
     recent: question ? [question.id, ...progress.recent.filter((id) => id !== question.id)].slice(0, 12) : progress.recent,
   };
 }
@@ -162,7 +178,7 @@ function estimateAbility(answers: PlacementAnswer[]) {
 }
 
 function placementQuestion(probe: number, answers: PlacementAnswer[]): Challenge {
-  const mode = MIXED_MODES[answers.length % MIXED_MODES.length];
+  const mode = PLACEMENT_MODES[answers.length % PLACEMENT_MODES.length];
   const seen = new Set(answers.map(({ id }) => id));
   const categoryCounts = new Map<string, number>();
   for (const { id } of answers) {
@@ -196,7 +212,7 @@ export function emptySkills(): Skills {
 function countSkill(skills: Skills, answer: PlacementAnswer): Skills {
   const item = ITEM_BY_ID.get(answer.id);
   const keys: Skill[] = [];
-  if (answer.mode === "enZh" || answer.mode === "zhEn") keys.push("vocabulary");
+  if (answer.mode === "enZh" || answer.mode === "zhEn" || answer.mode === "paraphrase") keys.push("vocabulary");
   if (answer.mode === "grammar" || answer.mode === "cloze") keys.push("grammar");
   if (item && item.topic !== "日常溝通" && item.topic !== "文法搭配") keys.push("workplace");
   if (answer.mode === "cloze" || (answer.mode === "grammar" && item?.topic === "文法搭配")) keys.push("context");
@@ -224,30 +240,82 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
     else mistakes[id] += 1;
   }
   const skills = countSkill(progress.skills, { id, mode: question.mode, correct });
-  return { items: { ...progress.items, [id]: item }, mistakes, skills };
+  const source = ITEM_BY_ID.get(id)!;
+  const cat = source.part ? source.zh : undefined;
+  const previous = cat ? progress.grammarCats[cat] : undefined;
+  const grammarCats = cat && previous ? {
+    ...progress.grammarCats, [cat]: { wins: previous.wins + Number(correct), total: previous.total + 1 },
+  } : progress.grammarCats;
+  return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats };
 }
 
-export function scoreRanked(progress: Progress, picked: number, at: number): Progress {
+export function rankTimeLimit(question: Challenge) {
+  return question.mode === "part2" || ITEM_BY_ID.get(question.id)?.part === 6 ? 25_000 : 20_000;
+}
+
+export function rankedDeadline(round: RankedRound | null) {
+  return round?.timedFrom != null && !round.feedback ? round.timedFrom + rankTimeLimit(round.question) : null;
+}
+
+export function startRankedClock(progress: Progress, at: number): Progress {
   const round = progress.round;
-  if (!round || round.feedback || !round.question.options[picked]) return progress;
+  if (!round || round.feedback || progress.tab !== "ranked") return progress;
+  const startedAt = round.startedAt ?? at;
+  const timedFrom = progress.timedMode ? round.timedFrom ?? Math.max(at, startedAt) : null;
+  if (round.startedAt === startedAt && round.timedFrom === timedFrom) return progress;
+  return { ...progress, round: { ...round, startedAt, timedFrom } };
+}
+
+export function scoreRanked(progress: Progress, option: number, at: number): Progress {
+  const round = progress.round;
+  if (!round || round.feedback || progress.matchRun.answers.length >= MATCH_LENGTH) return progress;
   const { question } = round;
+  const deadline = progress.timedMode ? rankedDeadline(round) : null;
+  const timedOut = deadline !== null && at >= deadline;
+  if (!timedOut && (!Number.isInteger(option) || option < 0 || option >= question.options.length)) return progress;
+  const picked = timedOut ? -1 : option;
+  const answeredAt = timedOut ? deadline : at;
+  const responseMs = clamp(answeredAt - (round.startedAt ?? answeredAt), 0, MAX_RESPONSE_MS);
   const item = ITEM_BY_ID.get(question.id)!;
   const correct = question.options[picked] === question.answer;
   const streak = correct ? progress.streak + 1 : 0;
   const bonus = streak >= 3 ? Math.min(streak, 8) : 0;
   const offset = (itemMmr(item) - progress.mmr) / 360;
   const delta = correct ? Math.round(clamp(18 + offset, 13, 25)) + bonus : -Math.round(clamp(10 - offset, 5, 16));
-  const changed = changeLp(progress.rank, delta);
-  const promotion = changed.rank.step > progress.rank.step ? rankName(rankView(changed.rank)) : "";
+  const playingPromo = !!progress.rank.promo?.active;
+  const changed = playingPromo
+    ? { ...playPromotion(progress.rank, correct), protected: false, shieldUsed: false }
+    : changeLp(progress.rank, delta, progress.demotionShield);
+  const answer: MatchAnswer = { id: item.id, mode: question.mode, correct, delta: changed.applied, responseMs, cat: item.part ? item.zh : undefined };
+  const answers = [...progress.matchRun.answers, answer];
+  const activity = newActivity(progress, at);
+  const firstWin = answers.length === MATCH_LENGTH && activity.day !== progress.firstWinDay &&
+    answers.filter((entry) => entry.correct).length >= MATCH_WIN_THRESHOLD;
+  const firstWinBonus = firstWin ? 15 : 0;
+  const reward = progress.pendingDailyLp + firstWinBonus;
+  // Keep a series at 100 LP while it is underway and preserve its fixed exit LP.
+  const rewarded = playingPromo ? { rank: changed.rank, applied: 0 } : changeLp(changed.rank, reward);
+  const pendingDailyLp = playingPromo || rewarded.rank.promo?.active ? reward - rewarded.applied : 0;
+  const promotion = rewarded.rank.step > progress.rank.step ? rankName(rankView(rewarded.rank)) : "";
+  const credited = rewarded.rank.step === MAX_RANK_STEP && rewarded.rank.lp === 100
+    ? clamp(rewarded.applied - progress.pendingDailyLp, 0, firstWinBonus) : firstWinBonus;
+  const net = changed.applied + credited;
+  answer.delta = net;
 
   return {
-    ...progress, ...newActivity(progress, at), ...itemAfterAnswer(progress, question, correct, at),
+    ...progress, ...activity, ...itemAfterAnswer(progress, question, correct, at),
     mixedIndex: progress.queue.mode === "mixed" ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
-    rank: changed.rank, mmr: elo(progress.mmr, item, correct, 70),
+    rank: rewarded.rank, mmr: elo(progress.mmr, item, correct, 70),
     streak, best: Math.max(progress.best, streak), momentum: correct ? 0 : Math.max(-4, progress.momentum - 1),
     wins: progress.wins + Number(correct), played: progress.played + 1,
-    history: [{ id: item.id, mode: question.mode, revenge: progress.queue.mode === "revenge", correct, delta: changed.applied, at }, ...progress.history].slice(0, 30),
-    round: { question, feedback: { picked, delta: changed.applied, bonusStreak: bonus ? streak : 0, protected: changed.protected, promotion } },
+    firstWinDay: firstWin ? activity.day : progress.firstWinDay, pendingDailyLp,
+    demotionShield: firstWin ? Math.max(1, progress.demotionShield - Number(changed.shieldUsed))
+      : progress.demotionShield - Number(changed.shieldUsed),
+    timedCount: progress.timedCount + 1, totalResponseMs: progress.totalResponseMs + responseMs,
+    matchRun: { answers, firstWinBonus },
+    history: [{ id: item.id, mode: question.mode, revenge: progress.queue.mode === "revenge", correct, delta: net, at }, ...progress.history].slice(0, 30),
+    round: { ...round, feedback: { picked, delta: net, bonusStreak: bonus ? streak : 0,
+      protected: changed.protected, shieldUsed: changed.shieldUsed, promotion, timedOut, responseMs } },
   };
 }
 
@@ -277,6 +345,12 @@ export function advancePlacement(progress: Progress, at: number): Progress {
 
 export function percentage(counts: Counts) {
   return counts.total ? Math.round(100 * counts.wins / counts.total) : 0;
+}
+
+export function grammarDiagnosis(progress: Progress) {
+  return GRAMMAR_CATEGORIES.map((cat) => ({ cat, counts: progress.grammarCats[cat] }))
+    .sort((a, b) => Number(!a.counts.total) - Number(!b.counts.total) ||
+      a.counts.wins / (a.counts.total || 1) - b.counts.wins / (b.counts.total || 1));
 }
 
 export function aggregate(progress: Progress, include: (item: StudyItem) => boolean): Counts {
