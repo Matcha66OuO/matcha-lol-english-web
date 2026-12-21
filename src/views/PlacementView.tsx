@@ -1,0 +1,68 @@
+import { ArrowRight, Crosshair, Gauge, RotateCcw, ScanLine, Swords, Target } from "lucide-react";
+import { motion } from "framer-motion";
+import { QuestionCard } from "../components/QuestionCard";
+import { RankShowcase } from "../components/RankDisplay";
+import { SkillRadar } from "../components/SkillRadar";
+import { Action, Meter, SectionTitle } from "../components/ui";
+import { spring } from "../components/presentation";
+import { PLACEMENT_LENGTH, placementSkills } from "../engine/adaptiveEngine";
+import { rankFromMmr, rankName, rankView } from "../engine/rankSystem";
+import type { Accent, Progress } from "../types";
+
+export function PlacementView({ progress, onStart, onRanked, onPick, onNext, onAccent, onStar }: {
+  progress: Progress; onStart: () => void; onRanked: () => void; onPick: (index: number) => void;
+  onNext: () => void; onAccent: (value: Accent) => void; onStar: (id: string) => void;
+}) {
+  const { active } = progress;
+  const result = progress.placements[0];
+  const probe = active ? rankView(rankFromMmr(active.probe)) : null;
+  const step = active ? active.answers.length + Number(active.picked === null) : 0;
+  return (
+    <>
+      <div className="view-intro">
+        <p className="overline"><Crosshair size={15} /> 自適應能力檢測</p>
+        <h1>定級賽</h1>
+        <p>完成 10 道自適應題目，取得起始段位與能力分析。</p>
+      </div>
+      {active && probe ? (
+        <div className="focused-layout">
+          <section className="panel framed placement-progress">
+            <div><span><ScanLine size={17} />探測難度 <strong>{rankName(probe)} · {probe.info.cefr}</strong></span><span className="mono">{step} / {PLACEMENT_LENGTH}</span></div>
+            <Meter value={step / PLACEMENT_LENGTH * 100} label="定級賽進度" className="meter-cyan" />
+          </section>
+          <QuestionCard key={active.question.id} question={active.question} picked={active.picked} accent={progress.accent}
+            marked={progress.bookmarks.includes(active.question.id)} onAccent={onAccent} onStar={() => onStar(active.question.id)}
+            onPick={onPick} onNext={onNext} nextLabel={step === PLACEMENT_LENGTH ? "揭曉定級結果" : "下一題"} />
+        </div>
+      ) : result ? (
+        <motion.div className="placement-results" key={result.date} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+          <motion.div initial={{ opacity: 0, scale: .93 }} animate={{ opacity: 1, scale: 1 }} transition={spring}>
+            <RankShowcase title="定級揭曉" rank={rankView(result.rank)} detail />
+          </motion.div>
+          <section className="panel framed results-analysis">
+            <SectionTitle title="定級能力分析" icon={<Gauge size={19} />} />
+            <div className="estimate-grid">
+              <div><span>CEFR 能力等級</span><strong>{rankView(result.rank).info.cefr}</strong></div>
+              <div><span>TOEIC 預估</span><strong>{rankView(result.rank).info.toeic}</strong></div>
+            </div>
+            <SkillRadar skills={placementSkills(result.answers)} />
+            <div className="results-actions">
+              <Action className="action-primary" onClick={onRanked}>開始排位爬分<ArrowRight size={17} /></Action>
+              <Action onClick={onStart}><RotateCcw size={16} />重新定級</Action>
+            </div>
+          </section>
+        </motion.div>
+      ) : (
+        <section className="panel framed placement-welcome">
+          <div className="placement-art" aria-hidden="true" />
+          <div className="placement-welcome-content">
+            <div className="placement-sigil" aria-hidden="true"><Target size={56} strokeWidth={.9} /><i /></div>
+            <h2>找出你的英語段位</h2>
+            <p>難度會依你的每次作答即時調整。定級後可查看 4 項能力、CEFR 等級和 TOEIC 預估分數。</p>
+            <Action className="action-primary" onClick={onStart}><Swords size={18} />開始定級賽<ArrowRight size={18} /></Action>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,92 @@
+export type Tier = 1 | 2 | 3 | 4;
+export type Cefr = "A2" | "B1" | "B2" | "C1" | "C2";
+export type Topic = "科技研發" | "日常口說" | "健身生活" | "商務旅遊" | "文法片語";
+export type Triple = [string, string, string];
+export type Grammar = { prompt: string; answer: string; distractors: Triple; note: string };
+export type VocabItem = {
+  id: string;
+  term: string;
+  ipa: string;
+  pos: string;
+  zh: string;
+  tier: Tier;
+  cefr: Cefr;
+  topic: Topic;
+  exampleEn: string;
+  exampleZh: string;
+  tip: string;
+  clozeEn: string;
+  distractorsEn: Triple;
+  distractorsZh: Triple;
+  grammar?: Grammar;
+};
+export type WordRow = [
+  term: string, ipa: string, pos: string, zh: string, cloze: string,
+  exampleZh: string, tip: string, en: Triple, zhOptions: Triple,
+];
+export type WordGroup = { tier: Tier; cefr: Cefr; topic: Topic; rows: WordRow[] };
+
+export type GrammarRow = [term: string, prompt: string, answer: string, distractors: Triple, note: string];
+
+export type RankId = "iron" | "bronze" | "silver" | "gold" | "platinum" | "emerald" | "diamond" | "master" | "grandmaster" | "challenger";
+export type RankDefinition = {
+  id: RankId;
+  zh: string;
+  en: string;
+  mmr: number;
+  cefr: string;
+  toeic: string;
+  light: string;
+  mid: string;
+  deep: string;
+  cut: string;
+  wings: string;
+};
+export type Rank = { step: number; lp: number; zeroLosses: number };
+export type RankView = { info: RankDefinition; division: string; lp: number; group: Tier; position: number };
+export type QuestionMode = "enZh" | "zhEn" | "cloze" | "grammar";
+export type Mode = "mixed" | QuestionMode | "revenge";
+export type Tab = "ranked" | "placement" | "cards" | "profile";
+export type Accent = "US" | "UK";
+export type Difficulty = "auto" | Tier;
+export type Rating = 1 | 3 | 4 | 5;
+export type DailyGoal = 10 | 15 | 20 | 30;
+export type Counts = { wins: number; total: number };
+export type Srs = { due: number; ease: number; interval: number; reps: number; reviews: number };
+export type ItemProgress = Counts & { run: number; srs?: Srs };
+export type Challenge = { id: string; mode: QuestionMode; options: string[]; answer: string };
+export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
+export type PlacementRun = { probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
+export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[] };
+export type Match = PlacementAnswer & { revenge: boolean; delta: number; at: number };
+export type RankedFeedback = { picked: number; delta: number; bonusStreak: number; protected: boolean; promotion: string };
+export type RankedRound = { question: Challenge; feedback: RankedFeedback | null };
+export type Queue = { difficulty: Difficulty; mode: Mode; topic: Topic | "all" };
+export type Skill = "vocabulary" | "grammar" | "workplace" | "context";
+export type Skills = Record<Skill, Counts>;
+export type Progress = {
+  version: 1;
+  mmr: number;
+  rank: Rank;
+  streak: number;
+  best: number;
+  momentum: number;
+  wins: number;
+  played: number;
+  items: Record<string, ItemProgress>;
+  skills: Skills;
+  mistakes: Record<string, number>;
+  bookmarks: string[];
+  day: string;
+  daily: number;
+  goal: DailyGoal;
+  accent: Accent;
+  sound: boolean;
+  tab: Tab;
+  queue: Queue;
+  round: RankedRound | null;
+  recent: string[];
+  history: Match[];
+  placements: PlacementResult[];
+  active: PlacementRun | null;
+};
