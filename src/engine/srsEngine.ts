@@ -1,4 +1,4 @@
-import { ITEMS } from "../data/wordBank";
+import { ITEMS, savedLegacyItems } from "../data/wordBank";
 import type { Difficulty, Progress, Rating, Srs } from "../types";
 import { newActivity } from "./activity";
 import { rankView } from "./rankSystem";
@@ -36,11 +36,11 @@ export function masteryOf(progress: Progress, id: string) {
 
 export function getDeck(progress: Progress, filter: Difficulty, now: number) {
   const group = rankView(progress.rank).group;
-  const eligible = ITEMS.filter((item) => filter === "auto" || item.tier === filter);
+  const eligible = [...ITEMS, ...savedLegacyItems(progress)].filter((item) => filter === "auto" || item.tier === filter);
   const due = eligible.filter((item) => (progress.items[item.id]?.srs?.due ?? Infinity) <= now)
     .sort((a, b) => (progress.items[a.id]?.srs?.due ?? 0) - (progress.items[b.id]?.srs?.due ?? 0));
   const fresh = eligible.filter((item) => !progress.items[item.id]?.srs);
   const mistakes = fresh.filter((item) => item.id in progress.mistakes);
-  const newCards = fresh.filter((item) => !(item.id in progress.mistakes) && (filter !== "auto" || item.tier === group));
+  const newCards = fresh.filter((item) => !item.archived && !(item.id in progress.mistakes) && (filter !== "auto" || item.tier === group));
   return [...due, ...mistakes, ...newCards];
 }

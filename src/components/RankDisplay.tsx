@@ -1,7 +1,7 @@
 import { Flame, Target } from "lucide-react";
 import type { CSSProperties } from "react";
 import { dailyCount } from "../engine/activity";
-import { rankName, rankView } from "../engine/rankSystem";
+import { rankFromMmr, rankName, rankView } from "../engine/rankSystem";
 import type { Progress, RankView } from "../types";
 import { RankCrest } from "./RankCrest";
 import { Meter, SectionTitle } from "./ui";
@@ -17,6 +17,7 @@ export function RankStage({ rank, className = "" }: { rank: RankView; className?
 
 export function RankStrip({ progress }: { progress: Progress }) {
   const rank = rankView(progress.rank);
+  const estimate = rankView(rankFromMmr(progress.mmr));
   return (
     <section className="rank-strip panel framed" aria-label="目前排位">
       <div className="strip-crest"><RankStage rank={rank} /></div>
@@ -24,6 +25,7 @@ export function RankStrip({ progress }: { progress: Progress }) {
         <div className="strip-heading"><span>目前段位</span><span className="strip-lp"><strong>{rank.lp}</strong> / 100 LP</span></div>
         <div className="strip-rank-name">{rankName(rank)}<span>{rank.info.en}</span></div>
         <Meter value={rank.lp} label="段位積分" />
+        <div className="strip-toeic">TOEIC 預估 {estimate.info.toeic} · {estimate.group >= 5 ? "達金色目標" : "金色目標 860+"}</div>
       </div>
       <div className={`streak-stat ${progress.streak >= 3 ? "on-fire" : ""}`}>
         <div><Flame size={18} /><strong>{progress.streak}</strong></div>
@@ -42,6 +44,7 @@ export function RankShowcase({ rank, title = "目前段位", detail }: { rank: R
         <RankStage rank={rank} />
         <div className="showcase-rank">{rankName(rank)}</div>
         <div lang="en" className="showcase-english">{rank.info.en}{rank.division && ` ${rank.division}`}</div>
+        <div className="showcase-toeic">{rank.info.cefr} · TOEIC {rank.info.toeic}{rank.group >= 5 && " · 金色區間"}</div>
         <div className="showcase-meter">
           <div><span>聯盟積分</span><span><strong>{rank.lp}</strong> / 100 LP</span></div>
           <Meter value={rank.lp} label="聯盟積分" />

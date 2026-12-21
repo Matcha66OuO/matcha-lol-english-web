@@ -2,9 +2,9 @@ import { ArrowRight, BookOpen, Check, CircleHelp, Lightbulb, Shield, Swords, X }
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { ITEM_BY_ID } from "../data/wordBank";
-import { MODE_LABEL } from "../engine/adaptiveEngine";
+import { MODE_LABEL, questionPrompt } from "../engine/adaptiveEngine";
 import { signedLp } from "../engine/rankSystem";
-import type { Accent, Challenge, RankedFeedback, VocabItem } from "../types";
+import type { Accent, Challenge, RankedFeedback, StudyItem } from "../types";
 import { Action, AudioControls, StarButton } from "./ui";
 import { spring } from "./presentation";
 
@@ -15,11 +15,12 @@ const instructions = {
   grammar: "選出最自然、正確的搭配",
 };
 
-export function WordExample({ item, accent }: { item: VocabItem; accent: Accent }) {
+export function WordExample({ item, accent, text = item.exampleEn }: { item: StudyItem; accent: Accent; text?: string }) {
+  if (!text) return null;
   return (
     <div className="example-block">
-      <div><p lang="en">{item.exampleEn}</p><p>{item.exampleZh}</p></div>
-      <AudioControls text={item.exampleEn} accent={accent} simple />
+      <div><p lang="en">{text}</p>{text === item.exampleEn && item.exampleZh && <p>{item.exampleZh}</p>}</div>
+      <AudioControls text={text} accent={accent} simple />
     </div>
   );
 }
@@ -32,7 +33,10 @@ export function QuestionCard({ question, picked, feedback, accent, marked, onAcc
   const item = ITEM_BY_ID.get(question.id)!;
   const mode = question.mode;
   const isSentence = mode === "cloze" || mode === "grammar";
-  const prompt = mode === "grammar" ? item.grammar!.prompt : mode === "cloze" ? item.clozeEn : mode === "zhEn" ? item.zh : item.term;
+  const prompt = questionPrompt(item, mode);
+  const example = isSentence && prompt.includes("_____")
+    ? prompt.replace("_____", () => question.answer) : item.exampleEn;
+  const note = (mode === "grammar" || (mode === "cloze" && item.part)) ? item.grammar?.note : item.tip;
   const correct = picked !== null && question.options[picked] === question.answer;
   const feedbackRef = useRef<HTMLDivElement>(null);
   const scrollFeedback = useRef(false);
@@ -77,13 +81,14 @@ export function QuestionCard({ question, picked, feedback, accent, marked, onAcc
             <span className="mode-tag"><span className="tag-diamond" />{MODE_LABEL[mode]}</span>
             <span className="level-tag">{item.cefr}</span>
             <span className="topic-tag">{item.topic}</span>
+            {item.part && <span className="topic-tag">Part {item.part}</span>}
           </div>
           <StarButton marked={marked} onClick={onStar} />
         </div>
         <p className="question-instructions">{instructions[mode]}</p>
         <div className="prompt-row">
           <div className="question-stem">
-            <h2 className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""}`}
+            <h2 className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""} ${item.part === 6 ? "passage-prompt" : ""}`}
               lang={mode === "zhEn" ? "zh-Hant" : "en"}>
               {prefix}{suffix !== undefined && <><span className="cloze-blank" aria-label="空格">_____</span>{suffix}</>}
             </h2>
@@ -120,9 +125,11 @@ export function QuestionCard({ question, picked, feedback, accent, marked, onAcc
             </div>
             <div className="feedback-word"><strong lang="en">{item.term}</strong><span>{item.ipa}</span></div>
             <p className="feedback-answer">正解 <strong>{question.answer}</strong>{feedback?.bonusStreak ? <span> · {feedback.bonusStreak} 連勝獎勵</span> : null}</p>
-            <div className="feedback-caption"><BookOpen size={14} />例句</div>
-            <WordExample item={item} accent={accent} />
-            <p className="usage-tip"><Lightbulb size={17} /><span>{mode === "grammar" ? item.grammar!.note : item.tip}</span></p>
+            {example && <>
+              <div className="feedback-caption"><BookOpen size={14} />{item.part === 6 ? "完整短文" : "例句"}</div>
+              <WordExample item={item} accent={accent} text={example} />
+            </>}
+            {note && <p className="usage-tip"><Lightbulb size={17} /><span>{note}</span></p>}
             <Action className="action-primary next-action" onClick={onNext}>{nextLabel}<ArrowRight size={18} /></Action>
           </motion.div>
         )}

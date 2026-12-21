@@ -1,23 +1,28 @@
 import type { Rank, RankDefinition, RankView, Tier } from "../types";
 
 export const RANKS: RankDefinition[] = [
-  { id: "iron", zh: "鐵牌", en: "Iron", mmr: 400, cefr: "A1–A2", toeic: "350–440", light: "#ded4ca", mid: "#9a8580", deep: "#423736", cut: "M50 23 64 33 63 48 50 60 37 48 36 33Z", wings: "M42 50 19 36 10 38 23 56 40 64 50 76 60 64 77 56 90 38 81 36 58 50Z" },
-  { id: "bronze", zh: "銅牌", en: "Bronze", mmr: 660, cefr: "A1–A2", toeic: "400–525", light: "#ffc798", mid: "#c27c50", deep: "#5b3029", cut: "M50 19 63 30 67 43 50 61 33 43 37 30Z", wings: "M43 47 28 36 10 28 17 45 27 51 23 56 40 65 50 76 60 65 77 56 73 51 83 45 90 28 72 36 57 47Z" },
-  { id: "silver", zh: "銀牌", en: "Silver", mmr: 920, cefr: "B1", toeic: "525–640", light: "#eef7ff", mid: "#96acc5", deep: "#435167", cut: "M50 18 66 34 62 49 50 63 38 49 34 34Z", wings: "M43 46 25 28 7 24 16 44 31 51 19 54 39 65 50 76 61 65 81 54 69 51 84 44 93 24 75 28 57 46Z" },
-  { id: "gold", zh: "金牌", en: "Gold", mmr: 1200, cefr: "B2", toeic: "640–755", light: "#fff0ab", mid: "#dbab49", deep: "#725031", cut: "M50 14 68 30 69 43 50 64 31 43 32 30Z", wings: "M42 45 23 24 5 20 10 38 23 46 12 47 25 60 40 64 50 77 60 64 75 60 88 47 77 46 90 38 95 20 77 24 58 45Z" },
-  { id: "platinum", zh: "白金", en: "Platinum", mmr: 1480, cefr: "B2+", toeic: "750–840", light: "#d7fff4", mid: "#72c5c5", deep: "#326373", cut: "M50 10 67 28 71 42 60 57 50 65 40 57 29 42 33 28Z", wings: "M42 45 25 24 6 14 13 37 29 47 14 48 25 63 41 66 50 78 59 66 75 63 86 48 71 47 87 37 94 14 75 24 58 45Z" },
-  { id: "emerald", zh: "翡翠", en: "Emerald", mmr: 1760, cefr: "C1", toeic: "825–900", light: "#d3ffbe", mid: "#54c99a", deep: "#22625c", cut: "M50 9 67 23 73 38 62 54 50 65 38 54 27 38 33 23Z", wings: "M42 42 27 21 7 12 14 34 26 44 11 43 18 56 38 66 50 79 62 66 82 56 89 43 74 44 86 34 93 12 73 21 58 42Z" },
-  { id: "diamond", zh: "鑽石", en: "Diamond", mmr: 2000, cefr: "C1", toeic: "890–950", light: "#eff5ff", mid: "#8caaf7", deep: "#413b91", cut: "M50 7 68 23 74 38 65 53 50 67 35 53 26 38 32 23Z", wings: "M42 43 26 19 7 8 12 31 26 43 9 42 18 57 31 62 27 70 42 71 50 80 58 71 73 70 69 62 82 57 91 42 74 43 88 31 93 8 74 19 58 43Z" },
-  { id: "master", zh: "大師", en: "Master", mmr: 2240, cefr: "C1", toeic: "925–970", light: "#fce9ff", mid: "#ce8ce8", deep: "#663b82", cut: "M50 6 60 17 68 19 75 37 65 54 50 68 35 54 25 37 32 19 40 17Z", wings: "M43 43 28 19 9 7 11 29 23 40 6 39 14 55 28 60 22 69 39 70 50 81 61 70 78 69 72 60 86 55 94 39 77 40 89 29 91 7 72 19 57 43Z" },
-  { id: "grandmaster", zh: "宗師", en: "Grandmaster", mmr: 2460, cefr: "C2", toeic: "955–985", light: "#ffe0c5", mid: "#ed776c", deep: "#892f4b", cut: "M50 4 63 16 71 17 77 35 67 50 50 69 33 50 23 35 29 17 37 16Z", wings: "M44 43 29 18 8 5 10 27 23 39 4 35 12 53 26 60 18 69 36 71 50 82 64 71 82 69 74 60 88 53 96 35 77 39 90 27 92 5 71 18 56 43Z" },
-  { id: "challenger", zh: "王者", en: "Challenger", mmr: 2670, cefr: "C2", toeic: "970–990", light: "#fff5be", mid: "#efc06d", deep: "#674996", cut: "M50 3 58 13 69 12 77 31 69 49 50 70 31 49 23 31 31 12 42 13Z", wings: "M43 40 29 16 9 3 12 22 21 34 3 29 9 47 22 55 12 61 30 69 25 75 41 76 50 83 59 76 75 75 70 69 88 61 78 55 91 47 97 29 79 34 88 22 91 3 71 16 57 40Z" },
+  { id: "iron", zh: "鐵牌", en: "Iron", mmr: 400, tier: 1, cefr: "A2", toeic: "350–445", light: "#ded4ca", mid: "#9a8580", deep: "#423736", cut: "M50 23 64 33 63 48 50 60 37 48 36 33Z", wings: "M42 50 19 36 10 38 23 56 40 64 50 76 60 64 77 56 90 38 81 36 58 50Z" },
+  { id: "bronze", zh: "銅牌", en: "Bronze", mmr: 660, tier: 1, cefr: "A2+", toeic: "450–545", light: "#ffc798", mid: "#c27c50", deep: "#5b3029", cut: "M50 19 63 30 67 43 50 61 33 43 37 30Z", wings: "M43 47 28 36 10 28 17 45 27 51 23 56 40 65 50 76 60 65 77 56 73 51 83 45 90 28 72 36 57 47Z" },
+  { id: "silver", zh: "銀牌", en: "Silver", mmr: 920, tier: 2, cefr: "B1", toeic: "550–645", light: "#eef7ff", mid: "#96acc5", deep: "#435167", cut: "M50 18 66 34 62 49 50 63 38 49 34 34Z", wings: "M43 46 25 28 7 24 16 44 31 51 19 54 39 65 50 76 61 65 81 54 69 51 84 44 93 24 75 28 57 46Z" },
+  { id: "gold", zh: "金牌", en: "Gold", mmr: 1200, tier: 3, cefr: "B1+", toeic: "650–725", light: "#fff0ab", mid: "#dbab49", deep: "#725031", cut: "M50 14 68 30 69 43 50 64 31 43 32 30Z", wings: "M42 45 23 24 5 20 10 38 23 46 12 47 25 60 40 64 50 77 60 64 75 60 88 47 77 46 90 38 95 20 77 24 58 45Z" },
+  { id: "platinum", zh: "白金", en: "Platinum", mmr: 1480, tier: 4, cefr: "B2", toeic: "730–795", light: "#d7fff4", mid: "#72c5c5", deep: "#326373", cut: "M50 10 67 28 71 42 60 57 50 65 40 57 29 42 33 28Z", wings: "M42 45 25 24 6 14 13 37 29 47 14 48 25 63 41 66 50 78 59 66 75 63 86 48 71 47 87 37 94 14 75 24 58 45Z" },
+  { id: "emerald", zh: "翡翠", en: "Emerald", mmr: 1760, tier: 4, cefr: "B2+", toeic: "800–855", light: "#d3ffbe", mid: "#54c99a", deep: "#22625c", cut: "M50 9 67 23 73 38 62 54 50 65 38 54 27 38 33 23Z", wings: "M42 42 27 21 7 12 14 34 26 44 11 43 18 56 38 66 50 79 62 66 82 56 89 43 74 44 86 34 93 12 73 21 58 42Z" },
+  { id: "diamond", zh: "鑽石", en: "Diamond", mmr: 2000, tier: 5, cefr: "C1", toeic: "860–905", light: "#eff5ff", mid: "#8caaf7", deep: "#413b91", cut: "M50 7 68 23 74 38 65 53 50 67 35 53 26 38 32 23Z", wings: "M42 43 26 19 7 8 12 31 26 43 9 42 18 57 31 62 27 70 42 71 50 80 58 71 73 70 69 62 82 57 91 42 74 43 88 31 93 8 74 19 58 43Z" },
+  { id: "master", zh: "大師", en: "Master", mmr: 2240, tier: 5, cefr: "C1+", toeic: "910–945", light: "#fce9ff", mid: "#ce8ce8", deep: "#663b82", cut: "M50 6 60 17 68 19 75 37 65 54 50 68 35 54 25 37 32 19 40 17Z", wings: "M43 43 28 19 9 7 11 29 23 40 6 39 14 55 28 60 22 69 39 70 50 81 61 70 78 69 72 60 86 55 94 39 77 40 89 29 91 7 72 19 57 43Z" },
+  { id: "grandmaster", zh: "宗師", en: "Grandmaster", mmr: 2460, tier: 6, cefr: "C2", toeic: "950–975", light: "#ffe0c5", mid: "#ed776c", deep: "#892f4b", cut: "M50 4 63 16 71 17 77 35 67 50 50 69 33 50 23 35 29 17 37 16Z", wings: "M44 43 29 18 8 5 10 27 23 39 4 35 12 53 26 60 18 69 36 71 50 82 64 71 82 69 74 60 88 53 96 35 77 39 90 27 92 5 71 18 56 43Z" },
+  { id: "challenger", zh: "王者", en: "Challenger", mmr: 2670, tier: 6, cefr: "C2+", toeic: "980–990", light: "#fff5be", mid: "#efc06d", deep: "#674996", cut: "M50 3 58 13 69 12 77 31 69 49 50 70 31 49 23 31 31 12 42 13Z", wings: "M43 40 29 16 9 3 12 22 21 34 3 29 9 47 22 55 12 61 30 69 25 75 41 76 50 83 59 76 75 75 70 69 88 61 78 55 91 47 97 29 79 34 88 22 91 3 71 16 57 40Z" },
 ];
 
 const DIVISIONS = ["IV", "III", "II", "I"] as const;
 export const TIER_LABEL: Record<Tier, string> = {
-  1: "鐵銅 A2", 2: "銀金 B1–B2", 3: "白金翡翠 B2+–C1", 4: "鑽石王者 C1–C2",
+  1: "鐵銅 A2", 2: "銀牌 B1", 3: "金牌 B1+", 4: "白金翡翠 B2", 5: "鑽石大師 C1", 6: "宗師王者 C2",
 };
 
+export const TIER_TOEIC: Record<Tier, string> = {
+  1: "350–545", 2: "550–645", 3: "650–725", 4: "730–855", 5: "860–945", 6: "950–990",
+};
+
+export const GOLD_MMR = RANKS.find(({ id }) => id === "diamond")!.mmr;
 export const MMR_MIN = 400;
 export const MMR_MAX = 2800;
 export const MAX_RANK_STEP = 30;
@@ -42,12 +47,11 @@ export function rankFromMmr(mmr: number): Rank {
 
 export function rankView(rank: Rank): RankView {
   const index = rank.step < 28 ? Math.floor(rank.step / 4) : rank.step - 21;
-  const group: Tier = index < 2 ? 1 : index < 4 ? 2 : index < 6 ? 3 : 4;
   return {
     info: RANKS[index],
     division: rank.step < 28 ? DIVISIONS[rank.step % 4] : "",
     lp: rank.lp,
-    group,
+    group: RANKS[index].tier,
     position: rank.lp / 100,
   };
 }

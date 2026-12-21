@@ -6,10 +6,10 @@ import { DailyRing, RankShowcase } from "../components/RankDisplay";
 import { SkillRadar } from "../components/SkillRadar";
 import { Action, Meter, SectionTitle, SelectField } from "../components/ui";
 import { accuracyLabel, dateLabel } from "../components/presentation";
-import { ITEMS, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
+import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wordBank";
 import { dailyCount } from "../engine/activity";
 import { aggregate, MODE_LABEL, percentage } from "../engine/adaptiveEngine";
-import { rankFromMmr, rankView, signedLp, TIER_LABEL } from "../engine/rankSystem";
+import { GOLD_MMR, rankFromMmr, rankView, signedLp, TIER_LABEL } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import type { Counts, DailyGoal, Progress } from "../types";
 
@@ -29,7 +29,7 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
   const rank = rankView(progress.rank);
   const mmrRank = rankView(rankFromMmr(progress.mmr));
   const count = dailyCount(progress, at);
-  const mastered = ITEMS.filter((item) => masteryOf(progress, item.id) === "已精通").length;
+  const mastered = Object.keys(progress.items).filter((id) => masteryOf(progress, id) === "已精通").length;
   const mistakes = Object.keys(progress.mistakes);
   return (
     <>
@@ -45,8 +45,8 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
             <SectionTitle title="實力評估" icon={<Trophy size={19} />} />
             <div className="estimate-grid">
               <div><span>隱藏積分 MMR</span><strong>{progress.mmr}</strong><small>400–2800</small></div>
-              <div><span>CEFR 能力等級</span><strong>{mmrRank.info.cefr}</strong></div>
-              <div><span>TOEIC 預估</span><strong>{mmrRank.info.toeic}</strong><small>參考區間</small></div>
+              <div><span>CEFR 練習分級</span><strong>{mmrRank.info.cefr}</strong></div>
+              <div><span>TOEIC 預估</span><strong>{mmrRank.info.toeic}</strong><small>{progress.mmr >= GOLD_MMR ? "已達金色目標 860+" : `距金色 860+ 差 ${GOLD_MMR - progress.mmr} MMR`}</small></div>
             </div>
           </section>
         </div>
@@ -54,7 +54,7 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
         <div className="profile-stats">
           <article className="panel stat-card"><Target size={18} /><span>排位勝率</span><strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong><small>{progress.wins} 勝 / {progress.played} 場</small></article>
           <article className="panel stat-card"><Flame size={18} /><span>目前連勝</span><strong>{progress.streak}</strong><small>最高 {progress.best} 連勝</small></article>
-          <article className="panel stat-card"><BookOpen size={18} /><span>已精通</span><strong>{mastered}</strong><small>共 {ITEMS.length} 個單字</small></article>
+          <article className="panel stat-card"><BookOpen size={18} /><span>已精通</span><strong>{mastered}</strong><small>{BANK_LABEL}</small></article>
           <article className="panel stat-card daily-stat"><div><Target size={18} /><span>每日目標</span></div><DailyRing count={count} goal={progress.goal} />
             <SelectField label="每日目標題數" value={progress.goal} onChange={(event) => onGoal(Number(event.target.value) as DailyGoal)}>
               {[10, 15, 20, 30].map((value) => <option key={value} value={value}>{value} 題／張</option>)}
@@ -74,7 +74,7 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
           </section>
           <section className="panel profile-section">
             <SectionTitle title="主題正確率" icon={<Crosshair size={18} />} />
-            {TOPICS.map((topic) => <AccuracyRow key={topic} label={topic} counts={aggregate(progress, (item) => item.topic === topic)} />)}
+            {TOPICS.map((topic) => <AccuracyRow key={topic} label={topic} counts={aggregate(progress, (item) => matchesTopic(item, topic))} />)}
           </section>
           <section className="panel profile-section">
             <SectionTitle title="錯題筆記" icon={<CircleHelp size={18} />}><span className="small-count">{mistakes.length} 題</span></SectionTitle>
@@ -87,7 +87,7 @@ export function ProfileView({ progress, at, saved, onGoal, onRevenge, onImport, 
                 })}
               </ul>
               <Action className="action-primary" onClick={onRevenge}><Flame size={17} />錯題復仇<ArrowRight size={16} /></Action>
-            </> : <p className="panel-note">目前沒有錯題。答錯的單字會自動收錄在這裡。</p>}
+            </> : <p className="panel-note">目前沒有錯題。答錯的題目會自動收錄在這裡。</p>}
           </section>
         </div>
 

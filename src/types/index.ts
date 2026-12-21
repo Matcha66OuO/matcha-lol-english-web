@@ -1,32 +1,29 @@
-export type Tier = 1 | 2 | 3 | 4;
+export type Tier = 1 | 2 | 3 | 4 | 5 | 6;
 export type Cefr = "A2" | "B1" | "B2" | "C1" | "C2";
-export type Topic = "科技研發" | "日常口說" | "健身生活" | "商務旅遊" | "文法片語";
+export type Topic = "職場辦公" | "商務合約" | "財務金融" | "行銷營運" | "人資管理" | "旅遊交通" | "日常溝通" | "文法搭配";
 export type Triple = [string, string, string];
 export type Grammar = { prompt: string; answer: string; distractors: Triple; note: string };
-export type VocabItem = {
+export type GrammarItem = Grammar & { id: string; term: string; cefr: Cefr; cat: string; topic: Topic; part: 5 | 6 };
+export type VocabRow = [word: string, ipa: string, pos: string, zh: string, cefr: Cefr, topic: Topic, src: string];
+export type StudyItem = {
   id: string;
   term: string;
-  ipa: string;
-  pos: string;
+  ipa?: string;
+  pos?: string;
   zh: string;
   tier: Tier;
   cefr: Cefr;
   topic: Topic;
-  exampleEn: string;
-  exampleZh: string;
-  tip: string;
-  clozeEn: string;
-  distractorsEn: Triple;
-  distractorsZh: Triple;
+  exampleEn?: string;
+  exampleZh?: string;
+  tip?: string;
+  clozeEn?: string;
+  distractorsEn?: Triple;
+  distractorsZh?: Triple;
   grammar?: Grammar;
+  part?: 5 | 6;
+  archived?: true;
 };
-export type WordRow = [
-  term: string, ipa: string, pos: string, zh: string, cloze: string,
-  exampleZh: string, tip: string, en: Triple, zhOptions: Triple,
-];
-export type WordGroup = { tier: Tier; cefr: Cefr; topic: Topic; rows: WordRow[] };
-
-export type GrammarRow = [term: string, prompt: string, answer: string, distractors: Triple, note: string];
 
 export type RankId = "iron" | "bronze" | "silver" | "gold" | "platinum" | "emerald" | "diamond" | "master" | "grandmaster" | "challenger";
 export type RankDefinition = {
@@ -34,6 +31,7 @@ export type RankDefinition = {
   zh: string;
   en: string;
   mmr: number;
+  tier: Tier;
   cefr: string;
   toeic: string;
   light: string;
@@ -65,7 +63,7 @@ export type Queue = { difficulty: Difficulty; mode: Mode; topic: Topic | "all" }
 export type Skill = "vocabulary" | "grammar" | "workplace" | "context";
 export type Skills = Record<Skill, Counts>;
 export type Progress = {
-  version: 1;
+  version: 2;
   mmr: number;
   rank: Rank;
   streak: number;
@@ -86,6 +84,7 @@ export type Progress = {
   queue: Queue;
   round: RankedRound | null;
   recent: string[];
+  mixedIndex: number;
   history: Match[];
   placements: PlacementResult[];
   active: PlacementRun | null;

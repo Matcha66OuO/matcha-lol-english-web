@@ -6,7 +6,8 @@ import { SkillRadar } from "../components/SkillRadar";
 import { Action, Meter, SectionTitle } from "../components/ui";
 import { spring } from "../components/presentation";
 import { PLACEMENT_LENGTH, placementSkills } from "../engine/adaptiveEngine";
-import { rankFromMmr, rankName, rankView } from "../engine/rankSystem";
+import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
+import { ITEM_BY_ID } from "../data/wordBank";
 import type { Accent, Progress } from "../types";
 
 export function PlacementView({ progress, onStart, onRanked, onPick, onNext, onAccent, onStar }: {
@@ -15,7 +16,7 @@ export function PlacementView({ progress, onStart, onRanked, onPick, onNext, onA
 }) {
   const { active } = progress;
   const result = progress.placements[0];
-  const probe = active ? rankView(rankFromMmr(active.probe)) : null;
+  const tier = active ? ITEM_BY_ID.get(active.question.id)?.tier : undefined;
   const step = active ? active.answers.length + Number(active.picked === null) : 0;
   return (
     <>
@@ -24,10 +25,10 @@ export function PlacementView({ progress, onStart, onRanked, onPick, onNext, onA
         <h1>定級賽</h1>
         <p>完成 10 道自適應題目，取得起始段位與能力分析。</p>
       </div>
-      {active && probe ? (
+      {active && tier ? (
         <div className="focused-layout">
           <section className="panel framed placement-progress">
-            <div><span><ScanLine size={17} />探測難度 <strong>{rankName(probe)} · {probe.info.cefr}</strong></span><span className="mono">{step} / {PLACEMENT_LENGTH}</span></div>
+            <div><span><ScanLine size={17} />探測難度 <strong>{TIER_LABEL[tier]} · {TIER_TOEIC[tier]}</strong></span><span className="mono">{step} / {PLACEMENT_LENGTH}</span></div>
             <Meter value={step / PLACEMENT_LENGTH * 100} label="定級賽進度" className="meter-cyan" />
           </section>
           <QuestionCard key={active.question.id} question={active.question} picked={active.picked} accent={progress.accent}
@@ -42,7 +43,7 @@ export function PlacementView({ progress, onStart, onRanked, onPick, onNext, onA
           <section className="panel framed results-analysis">
             <SectionTitle title="定級能力分析" icon={<Gauge size={19} />} />
             <div className="estimate-grid">
-              <div><span>CEFR 能力等級</span><strong>{rankView(result.rank).info.cefr}</strong></div>
+              <div><span>CEFR 練習分級</span><strong>{rankView(result.rank).info.cefr}</strong></div>
               <div><span>TOEIC 預估</span><strong>{rankView(result.rank).info.toeic}</strong></div>
             </div>
             <SkillRadar skills={placementSkills(result.answers)} />
@@ -58,7 +59,7 @@ export function PlacementView({ progress, onStart, onRanked, onPick, onNext, onA
           <div className="placement-welcome-content">
             <div className="placement-sigil" aria-hidden="true"><Target size={56} strokeWidth={.9} /><i /></div>
             <h2>找出你的英語段位</h2>
-            <p>難度會依你的每次作答即時調整。定級後可查看 4 項能力、CEFR 等級和 TOEIC 預估分數。</p>
+            <p>難度會依你的每次作答即時調整。定級後可查看 4 項能力、CEFR 練習分級和 TOEIC 預估區間。</p>
             <Action className="action-primary" onClick={onStart}><Swords size={18} />開始定級賽<ArrowRight size={18} /></Action>
           </div>
         </section>

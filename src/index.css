@@ -216,6 +216,7 @@ svg { flex-shrink: 0; }
   letter-spacing: -.018em; overflow-wrap: anywhere; text-shadow: 0 4px 30px #a6bbd016;
 }
 .question-prompt.sentence-prompt { font: 600 clamp(19px, 2.6vw, 30px)/1.37 Inter, sans-serif; letter-spacing: -.018em; }
+.question-prompt.passage-prompt { font-size: clamp(16px, 2vw, 22px); line-height: 1.55; }
 .question-prompt.chinese-prompt { font-family: "Noto Sans TC", sans-serif; font-size: clamp(25px, 3.6vw, 38px); line-height: 1.35; }
 .cloze-blank { color: var(--pale-gold); letter-spacing: .045em; }
 .prompt-ipa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; color: #b2c1d4; font-size: 12px; line-height: 1.4; font-family: var(--mono); }
@@ -310,6 +311,7 @@ svg { flex-shrink: 0; }
 .showcase-eyebrow i:last-child { transform: rotate(180deg); }
 .showcase-inner .rank-stage { margin: 8px auto 2px; width: 177px; height: 153px; }
 .showcase-rank { color: #fcf0d6; font: 850 31px/1.15 var(--display); letter-spacing: .10em; text-shadow: 0 4px 12px #000; }
+.strip-toeic, .showcase-toeic { color: var(--pale-gold); font-size: 11px; line-height: 1.4; margin-top: 5px; }
 .showcase-english { margin-top: 4px; color: #d1ad66; font: 650 11px/1.5 var(--display); letter-spacing: .28em; text-transform: uppercase; }
 .showcase-meter { margin: 16px auto 0; padding-top: 12px; border-top: 1px solid #c89b3c2e; max-width: 270px; }
 .showcase-meter > div:first-child { margin-bottom: 7px; }
@@ -420,6 +422,7 @@ svg { flex-shrink: 0; }
   mask-image: radial-gradient(ellipse, transparent 5%, #000 68%);
 }
 .flashcard-term { font: 800 clamp(29px, 6vw, 57px)/1.15 var(--numbers); max-width: 100%; overflow-wrap: anywhere; }
+.flashcard-sentence { font: 600 clamp(15px, 2.6vw, 22px)/1.5 Inter, sans-serif; }
 .card-back .flashcard-term { font: 760 clamp(23px, 4.8vw, 37px)/1.2 "Noto Sans TC", sans-serif; }
 .card-back p { margin: 0; color: #c2d0d8; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .flip-hint { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #afbbc9; font-size: 11px; }
@@ -445,7 +448,9 @@ svg { flex-shrink: 0; }
 .vault-search:focus-within { border-color: var(--cyan); }
 .vault-search input { width: 100%; min-width: 0; min-height: 48px; background: transparent; color: var(--ivory); outline: none; font-size: 16px; }
 .vault-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.vault-count { margin: 0; font-size: 12px; color: var(--slate); }
+.vault-count { margin: 0; font-size: 12px; color: var(--slate); scroll-margin-top: 76px; }
+.vault-pages { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--slate); font-size: 12px; }
+.vault-pages button:disabled { opacity: .45; }
 .vault-count strong { color: var(--pale-gold); }
 .vault-list { display: grid; gap: 7px; min-width: 0; }
 .vault-item { background: linear-gradient(105deg, #111f35, #0b1528); }

@@ -6,6 +6,19 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   base: './',
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'toeic-vocab', test: /\/toeicVocab\.json$/ },
+            { name: 'saved-legacy-items', test: /\/legacyWordBank\.ts$/ },
+            { name: 'toeic-grammar', test: /\/toeicGrammar\.json$/ },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

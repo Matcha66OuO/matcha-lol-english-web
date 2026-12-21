@@ -1,9 +1,9 @@
 import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal, Swords, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { TOPICS } from "../data/wordBank";
+import { BANK_LABEL, TIERS, TOPICS } from "../data/wordBank";
 import { DEFAULT_QUEUE, MODE_LABEL } from "../engine/adaptiveEngine";
-import { rankView, TIER_LABEL } from "../engine/rankSystem";
+import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
 import type { Accent, Difficulty, Mode, Progress, Queue, Topic } from "../types";
 import { QuestionCard } from "../components/QuestionCard";
 import { DailyOverview, RankShowcase, RankStrip } from "../components/RankDisplay";
@@ -25,7 +25,7 @@ export function RankedView({ progress, at, onQueue, onAccent, onStar, onPick, on
       <div className="view-intro">
         <p className="overline"><Swords size={15} /> 英語競技模式</p>
         <h1>排位訓練場</h1>
-        <p>磨練英語實力，贏下你的下一場排位。</p>
+        <p>{BANK_LABEL}</p>
       </div>
       <div className="ranked-layout">
         <div className="training-column">
@@ -42,7 +42,7 @@ export function RankedView({ progress, at, onQueue, onAccent, onStar, onPick, on
                 <motion.div id="match-filters" className="queue-drawer" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring}>
                   <SelectField label="難度" value={queue.difficulty} onChange={(event) => onQueue({ ...queue, difficulty: event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty })}>
                     <option value="auto">自動調整難度</option>
-                    {Object.entries(TIER_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    {TIERS.map((tier) => <option key={tier} value={tier}>{TIER_LABEL[tier]} · {TIER_TOEIC[tier]}</option>)}
                   </SelectField>
                   <SelectField label="題型" value={queue.mode} onChange={(event) => onQueue({ ...queue, mode: event.target.value as Mode })}>
                     {Object.entries(MODE_LABEL).map(([value, label]) => <option key={value} value={value}>{value === "revenge" ? "🔥 " : ""}{label}</option>)}
