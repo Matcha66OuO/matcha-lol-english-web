@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   color-scheme: dark;
   font-family: Inter, "Noto Sans TC", system-ui, sans-serif;
   --base: #050912;
@@ -591,7 +593,7 @@ dialog::backdrop { background: #03060deb; backdrop-filter: blur(7px); -webkit-ba
   .question-head .prompt-row:has(.sentence-prompt) { flex-wrap: wrap; align-items: flex-start; }
   .question-head .prompt-row:has(.sentence-prompt) .question-stem { width: 100%; }
   .answer-list { gap: 6px; }
-  .answer-option { min-height: 49px; padding: 6px 9px 6px 8px; gap: 9px; }
+  .answer-option { min-height: 52px; padding: 6px 9px 6px 8px; gap: 9px; }
   .answer-letter { width: 29px; height: 29px; }
   .answer-text { font-size: 14px; }
   .answers-heading { margin-bottom: 6px; font-size: 11px; }
@@ -736,3 +738,413 @@ button.training-chip:hover { border-color: #c89b3c8c; color: var(--ivory); }
 .match-progression { font-size: 12px; line-height: 1.65; color: #dbca9d; }
 .match-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .match-actions .action { flex: 1 1 135px; }
+
+/* Short Part 7 passages: natural page scroll on phones, no inner scroll trap. */
+.reading-passage{margin:0 0 14px;padding:14px 15px;border:1px solid rgba(200,155,60,.28);border-radius:12px;background:rgba(10,20,40,.55);font:500 16px/1.65 Inter,sans-serif;letter-spacing:.002em;overflow-wrap:anywhere}
+.passage-question{margin:4px 0 0;font:650 clamp(18px,5vw,23px)/1.45 Inter,sans-serif;overflow-wrap:anywhere}
+@media(max-width:520px){.reading-passage{font-size:16px;line-height:1.7;padding:13px 14px}.passage-question{font-size:19px}}
+.duel-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:12px 14px;text-align:center}
+.duel-bar>div{display:grid;gap:2px;min-width:0}.duel-bar strong{overflow-wrap:anywhere}.duel-bar small{color:var(--muted);font-size:11px}.duel-bar b{font:800 24px var(--numbers);color:var(--pale-gold)}
+.duel-center{justify-items:center;color:#8de2db;font-size:12px}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.collectible{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:5px;min-width:0}
+.collectible.locked{opacity:.48}.collectible button{min-height:48px}
+.showcase-card{display:grid;gap:8px;padding:16px}.showcase-card strong{font-size:20px}
+@media(max-width:430px){.duel-bar{grid-template-columns:1fr 1fr}.duel-center{grid-column:1/-1;order:3}}
+.achievement-toast{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border:1px solid var(--gold);border-radius:8px;background:#0a1428f2;color:var(--pale-gold);box-shadow:0 12px 32px #0008}
+
+html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:auto;overscroll-behavior:contain}button.training-chip,.transcript-toggle,.accent-picker{min-height:44px}.match-close{min-width:44px;min-height:44px}.option-audio{min-width:44px}.accent-picker select{font-size:16px}.strip-rank-name{overflow:hidden;text-overflow:ellipsis}.audio-error{white-space:normal;max-width:min(80vw,320px)}
+
+.weakness-row{display:grid;gap:6px}
+.weakness-detail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--slate);font-size:12px;line-height:1.5}
+.weakness-detail .training-chip{min-height:44px}
+.install-row{margin-top:12px}
+.usage-tip>span{display:grid;gap:7px;min-width:0}
+.usage-tip strong{color:var(--pale-gold);font-size:12px;letter-spacing:.08em}
+.usage-note{overflow-wrap:anywhere}
+.weakness-tags{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:719px){
+  /* 88px clears the bottom nav (67px) + dock padding (14px/safe-area):
+     at 76px the sticky next button slid under the nav on 390px phones. */
+  .feedback-panel .next-action{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 10px 26px #0009}
+  .weakness-detail{align-items:flex-start}
+  .weakness-detail .training-chip{flex:0 0 auto}
+}
+
+/* Original skins: avatar, card, theme, victory */
+.avatar-skin{display:block;margin:0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.duel-player{align-items:center}.showcase-avatar{display:flex;align-items:center;gap:14px}
+.showcase-avatar .avatar-skin{margin:0}
+.app-shell[data-theme="theme-matcha"]{background:radial-gradient(900px 500px at 50% -10%,#14532d66,transparent),#07130c}
+.app-shell[data-theme="theme-library"]{background:radial-gradient(900px 500px at 50% -10%,#312e8166,transparent),#070914}
+.app-shell[data-theme="theme-harbor"]{background:radial-gradient(900px 500px at 50% -10%,#9a341266,transparent),#160b12}
+.app-shell[data-card-skin="card-neon"] .question-card{background:linear-gradient(147deg,#082f3a,#0b1026 72%);border-color:#22d3ee88;box-shadow:0 0 24px #22d3ee33}
+.app-shell[data-card-skin="card-parchment"] .question-card{background:linear-gradient(147deg,#3a2c18,#171008 72%);border-color:#d6b25e88}
+.app-shell[data-card-skin="card-sakura"] .question-card{background:linear-gradient(147deg,#3b1530,#160a1e 72%);border-color:#f9a8d488;box-shadow:0 0 24px #ec489933}
+.app-shell[data-card-skin="card-galaxy"] .question-card{background:radial-gradient(500px 260px at 80% 0,#7c3aed55,transparent),linear-gradient(147deg,#171233,#050816 72%);border-color:#a78bfa99}
+.victory-fx{position:relative;height:34px;overflow:hidden}
+.victory-fx i{position:absolute;top:0;width:8px;height:14px;border-radius:2px;background:#facc15;animation:victory-fall 1.4s ease-in infinite}
+.victory-fx i:nth-child(1){left:12%}.victory-fx i:nth-child(2){left:28%;background:#22d3ee;animation-delay:.15s}
+.victory-fx i:nth-child(3){left:44%;background:#f472b6;animation-delay:.3s}.victory-fx i:nth-child(4){left:60%;background:#a3e635;animation-delay:.45s}
+.victory-fx i:nth-child(5){left:76%;background:#fb923c;animation-delay:.6s}.victory-fx i:nth-child(6){left:90%;background:#e879f9;animation-delay:.75s}
+.victory-victory-petals .victory-fx i{border-radius:80% 0 80% 0;background:#f9a8d4}
+.victory-victory-fireworks .victory-fx i{width:5px;height:5px;border-radius:50%}
+.victory-victory-lightning .victory-fx i{background:#fef08a;clip-path:polygon(55% 0,100% 0,62% 42%,95% 42%,30% 100%,45% 55%,8% 55%)}
+@keyframes victory-fall{from{transform:translateY(-18px) rotate(0)}to{transform:translateY(38px) rotate(260deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.victory-fx i{animation:none}}
+
+.app-shell[data-theme="theme-aurora"]{background:radial-gradient(900px 500px at 20% -10%,#0d948866,transparent),radial-gradient(700px 420px at 85% 0,#7c3aed55,transparent),#04141a}
+.victory-victory-aurora .victory-fx i{width:6px;height:22px;border-radius:99px;background:linear-gradient(#2dd4bf,#818cf8)}
+
+/* Chest odds are live (owned items never repeat), so the panel shows the
+   renormalised next-chest rates and remaining pool instead of static copy. */
+.chest-odds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.chest-odds>span{display:grid;gap:2px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(10,20,40,.45);min-width:0}
+.chest-odds strong{color:var(--pale-gold);font-size:14px;overflow-wrap:anywhere}
+.chest-odds small{color:var(--slate);font-size:12px}
+.chest-pity{display:grid;gap:7px;margin:0 0 12px;color:#c8d5e8;font-size:13px;line-height:1.55}
+.chest-pity-track{display:block;height:8px;overflow:hidden;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.06)}
+.chest-pity-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0ac8b9,#c89b3c);transition:width .25s ease}
+.collection-filters{display:flex;gap:7px;margin:14px 0 8px;padding-bottom:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.collection-filters .training-chip{flex:0 0 auto;min-height:44px}
+@media(max-width:520px){
+  .chest-odds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .collectible{padding:10px}
+}
+@media(max-width:350px){.collection-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.chest-pity-track i{transition:none}}
+.weakness-diagnosed{border-color:#ef444488!important;color:#fecaca!important;background:rgba(239,68,68,.14)}
+
+/* Equipped avatar frames must be visible, not just a name on the showcase. */
+.avatar-frame{display:inline-grid;place-items:center;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#785a28,#f0e6d2,#c89b3c,#785a28);box-shadow:0 0 0 1px #0008,0 0 14px #c89b3c44;flex:0 0 auto}
+.avatar-frame .avatar-skin{display:block;border-radius:50%}
+.avatar-frame[data-frame="frame-silver"]{background:conic-gradient(from 210deg,#64748b,#f8fafc,#94a3b8,#64748b);box-shadow:0 0 12px #cbd5e155}
+.avatar-frame[data-frame="frame-cyan"]{background:conic-gradient(from 210deg,#0369a1,#67e8f9,#0ac8b9,#0369a1);box-shadow:0 0 16px #0ac8b966}
+.avatar-frame[data-frame="frame-violet"]{background:conic-gradient(from 210deg,#6d28d9,#e9d5ff,#a78bfa,#6d28d9);box-shadow:0 0 16px #a78bfa66}
+.avatar-frame[data-frame="frame-amber"]{background:conic-gradient(from 210deg,#92400e,#fde68a,#f59e0b,#92400e);box-shadow:0 0 16px #f59e0b66}
+.avatar-frame[data-frame="frame-emerald"]{background:conic-gradient(from 210deg,#065f46,#a7f3d0,#10b981,#065f46);box-shadow:0 0 18px #10b98166}
+.avatar-frame[data-frame="frame-crimson"]{background:conic-gradient(from 210deg,#7f1d1d,#fecaca,#ef4444,#7f1d1d);box-shadow:0 0 18px #ef444466}
+.avatar-frame[data-frame="frame-pearl"]{background:conic-gradient(from 210deg,#cbd5e1,#fff,#fbcfe8,#bae6fd,#cbd5e1);box-shadow:0 0 18px #e0e7ff77}
+.avatar-frame[data-frame="frame-star"]{background:conic-gradient(from 210deg,#312e81,#f0e6d2,#818cf8,#facc15,#312e81);box-shadow:0 0 22px #818cf888}
+
+.match-summary{position:relative;overflow:hidden}.match-header .victory-fx{position:absolute;top:0;left:0;right:0;height:44px;pointer-events:none}
+
+.avatar-frame{box-sizing:border-box;justify-self:center}
+.avatar-frame .avatar-skin{width:100%;height:100%}
+.collectible.locked .avatar-frame{filter:grayscale(1) brightness(.6)}
+
+/* Collection grid: dozens of avatars scroll together on phones, so the
+   per-avatar drop-shadow filter is paint-expensive there. The equipped
+   showcase/duel avatar keeps its shadow. */
+.collection-grid .avatar-skin{filter:none}
+.collection-grid .collectible{contain:layout style paint}
+
+/* Long rule/weakness chips must wrap inside the card on narrow phones
+   instead of being clipped by the global overflow-x guard. */
+.listening-tools .training-chip,.queue-training .training-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.next-action:disabled{opacity:.55;cursor:wait}
+
+/* Landscape notch / home-indicator: centred dialogs and the achievement
+   toast sized against the full viewport can slide under the safe-area
+   insets; subtract them so close buttons stay tappable. */
+.backup-dialog,.rank-dialog{width:min(480px,calc(100% - 26px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.match-dialog{width:min(520px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.achievement-toast{max-width:calc(100dvw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+
+/* Global PWA install banner: in-flow (never covers the question, sticky
+   next button or bottom nav), shown only after some play and snoozed on
+   dismissal so it cannot nag every visit. */
+.install-banner{display:flex;align-items:center;gap:12px;margin:16px 0 2px;padding:12px 12px 12px 14px;border:1px solid #c89b3c66;border-radius:10px;background:linear-gradient(120deg,#13233e,#0a1428);box-shadow:0 12px 28px #01030838}
+.install-banner img{flex:0 0 auto;border-radius:10px}
+.install-banner>div{flex:1 1 auto;min-width:0}
+.install-banner strong{display:block;color:var(--ivory);font-size:14px;line-height:1.4}
+.install-banner p{margin:3px 0 0;color:var(--slate);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.install-banner-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--gold);color:#14100a;font-weight:750}
+.install-banner-close{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--slate)}
+.install-banner-close:hover{color:var(--ivory);background:#ffffff0d}
+@media(max-width:520px){.install-banner{align-items:flex-start;gap:10px;padding:11px}.install-banner img{width:38px;height:38px}.install-banner-action{padding:0 12px}}
+
+/* Passage-set Q1 verdict stays hidden until the companion is answered:
+   LP/streak/first-win changes would otherwise disclose correctness. */
+.companion-masked .strip-lp,.companion-masked .meter,.companion-masked .promotion-pips,
+.companion-masked .strip-toeic,.companion-masked .streak-stat,.companion-masked .training-chip{
+  filter:blur(5px);user-select:none;pointer-events:none;
+}
+/* PWA install banner on narrow phones: the one-row flex squeezed the copy
+   between icon, install and close buttons. Keep copy full-width and put
+   actions on their own row; 44px targets and safe-area padding remain. */
+@media(max-width:520px){
+  .install-banner{display:grid;grid-template-columns:38px minmax(0,1fr) 44px;align-items:start}
+  .install-banner img{grid-row:1}
+  .install-banner>div{grid-column:2;min-width:0}
+  .install-banner-close{grid-column:3;grid-row:1}
+  .install-banner-action{grid-column:2/4;grid-row:2;width:100%;min-height:48px}
+  .answer-option{min-height:52px}
+  .answer-text{overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+  .header-status{display:none}
+  .top-inner,.page-container{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+}
+
+/* Achievement toast is display-only: without pointer-events:none it sits
+   over the header for 4s swallowing taps meant for the brand/sound button
+   underneath. Centre it within the safe area (landscape notch is one-sided,
+   so plain left:50% can slide it under the inset) and let long chest names
+   wrap instead of clipping at 390px. */
+.achievement-toast{pointer-events:none;text-align:center;overflow-wrap:anywhere;left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2)}
+
+/* Deferred set verdict: the base feedback panel is green (correct) and
+   .incorrect is red, so a pending panel must override both colours or
+   the panel tint alone discloses Q1 before the companion is answered. */
+.feedback-panel.pending{border-color:#c89b3c66;background:linear-gradient(145deg,#1a2438a9,#101a2b58%)}
+.feedback-panel.pending .feedback-heading{color:var(--pale-gold)}
+
+/* Narrow phones hide the routine saved indicator for header room, but a
+   save failure is exactly what must stay visible mid-match at 390px:
+   without it the player only learns progress is memory-only on Profile. */
+@media(max-width:520px){
+  .header-status.status-off{display:flex}
+}
+/* Centred dialogs subtract both safe-area insets from their width but
+   margin:auto still centres them in the full viewport, so a one-sided
+   landscape notch could cover the dialog's left edge (and its close
+   button). Shift by half the inset difference, like the toast. */
+.backup-dialog,.rank-dialog,.match-dialog{transform:translateX(calc((env(safe-area-inset-left) - env(safe-area-inset-right)) / 2))}
+
+/* Landscape phones are wider than the 719px breakpoint, so the select
+   kept its 14px desktop size there and iOS Safari zoomed the page on
+   focus (and stayed zoomed, shifting the bottom nav). Key the 16px
+   no-zoom size off the pointer, not the width; vault search, the backup
+   textarea and the accent picker already sit at 16px. */
+@media(pointer:coarse){
+  .select-wrap select{font-size:16px}
+}
+/* A Part 6 sentence-insertion term in the mistake list is a full
+   sentence: without min-width:0 its flex item refuses to shrink and
+   pushes the Chinese gloss off the 390px card (clipped by the global
+   overflow-x guard instead of wrapping). */
+.mistake-list li>*{min-width:0;overflow-wrap:anywhere}
+
+/* Display-only overlays must not swallow taps: the absolute audio-error
+   bubble hangs below the prompt-row audio buttons over the answers
+   heading / first option on a 390px phone, and it stays up until the
+   next play, so the covered strip of the first answer was untappable
+   (the achievement toast already opts out the same way). The countdown
+   label is likewise pure display over the question head. */
+.audio-error,.countdown-label{pointer-events:none}
+/* The backup textarea is user-resizable (resize:vertical): dragged or
+   keyboard-grown past the dialog height it pushed the import/export
+   actions below the dialog's scroll fold on phones. Cap it to a share
+   of the dynamic viewport; the save code scrolls inside the field. */
+.backup-dialog textarea{max-height:min(45dvh,320px)}
+
+/* Landscape phones are wider than the 900px breakpoint, so the base 32px
+   page padding applied there -- less than the ~59px landscape notch
+   inset, sliding the brand and page content under it. The narrower
+   breakpoints already max() against the insets; the base rule must too.
+   Re-asserted in breakpoint order because this block sits after them. */
+.top-inner,.page-container{padding-left:max(32px,env(safe-area-inset-left));padding-right:max(32px,env(safe-area-inset-right))}
+@media(max-width:900px){.top-inner,.page-container{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}}
+@media(max-width:719px){.top-inner,.page-container{padding-left:max(13px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right))}}
+@media(max-width:520px){.top-inner,.page-container{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}}
+
+/* Accuracy/weakness row: the label and the mono count are flex items
+   with min-width:auto, so a long label (category + confidence) plus a
+   three-digit count could refuse to shrink and clip at 390px instead
+   of the label wrapping (same guard as the mistake list). */
+.accuracy-row>div:first-child>*{min-width:0;overflow-wrap:anywhere}
+.accuracy-row>div:first-child>span:last-child{flex:0 0 auto;text-align:right}
+
+/* Short viewport = keyboard open (resizes-content shrinks dvh) or a
+   landscape phone: the backup dialog scrolls, and its confirm/cancel
+   row sat below the fold behind the keyboard. Stick the actions to
+   the dialog's visible bottom there; tall portrait keeps the plain
+   in-flow row. */
+@media(max-height:600px){
+  .backup-dialog .dialog-actions{position:sticky;bottom:0;margin-top:4px;padding:8px 0 2px;background:#0d1a30;box-shadow:0 -10px 18px #0d1a30}
+}
+/* iOS keyboard: layout height never shrinks there, so the media query
+   above cannot fire; BackupDialog flags the visual-viewport shrink
+   with data-keyboard and pins the dialog into the visible strip. */
+.backup-dialog[data-keyboard="true"] .dialog-actions{position:sticky;bottom:0;margin-top:4px;padding:8px 0 2px;background:#0d1a30;box-shadow:0 -10px 18px #0d1a30}
+
+/* The queue drawer's two-column phone layout keyed off 390px, but
+   common 393-430px phones fell back to three columns: at 412px each
+   select is ~118px, and with 16px no-zoom text plus chevron padding
+   only ~87px shows -- 自動調整難度 / 情境聽力 Part 3/4 truncated to
+   ellipses, so the current filter could not be read without opening
+   the native picker. Two columns up to 520px (third select full width,
+   or 2x2 when the grammar-category select makes four) keeps every
+   label whole. */
+@media(max-width:520px){
+  .queue-drawer{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .queue-drawer .select-field:last-child{grid-column:1/-1}
+  .queue-drawer:has(> .select-field:nth-child(4)) .select-field:last-child{grid-column:auto}
+}
+
+/* Narrow-phone overflow guards (390px, and 320px foldables): several
+   nowrap/flex rows could refuse to shrink and were clipped by the
+   global overflow-x guard instead of truncating or wrapping --
+   the queue mode label (情境聽力 Part 3/4) beside the pill, the rank
+   strip's English name, the feedback heading's LP badge, and long
+   unbroken words in transcripts/reveals/flashcard sentences. */
+.queue-left{flex:1 1 auto}
+.queue-right{flex:0 0 auto}
+.queue-mode{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.strip-rank{min-width:0}
+.strip-rank-name>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.feedback-heading{flex-wrap:wrap}
+.feedback-word>*,.vault-detail-header>*{min-width:0;overflow-wrap:anywhere}
+.listening-transcript,.listening-reveal,.flashcard-sentence{overflow-wrap:anywhere}
+.weakness-detail .training-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+
+/* The vault detail header wraps its audio controls onto their own
+   line when the mono meta line is long; the error bubble is
+   right-aligned to the audio group, so from that left-edge line it
+   extended past the card's left edge and its text was clipped.
+   Anchor it to the header row instead: below the row, right-aligned
+   inside the card wherever the controls wrapped. */
+.vault-detail-header{position:relative}
+.vault-detail-header .audio-group{position:static}
+
+/* Long counters/titles in grid and flex cells (played counts in the
+   tens of thousands, opponent titles, the showcase rank + equipped
+   title) refused to shrink at 390px and were clipped by the global
+   overflow-x guard instead of wrapping inside their card. */
+.stat-card>strong,.estimate-grid strong,.match-stats strong{overflow-wrap:anywhere}
+.duel-bar small,.showcase-avatar>strong{min-width:0;overflow-wrap:anywhere}
+
+/* Rank-strip heading at 320px: the middle column is ~125px (62px crest
+   + 65px streak + gaps/padding/page padding), but 目前段位 plus the
+   nowrap LP count needs ~133px, so the count slid under the streak
+   column. Let the label truncate and keep the count whole; the
+   showcase meter heading shares the flex rule and the same guard. */
+.strip-heading>*,.showcase-meter>div:first-child>*{min-width:0}
+.strip-heading>span:first-child,.showcase-meter>div:first-child>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip-lp,.showcase-meter>div:first-child>span:last-child{flex:0 0 auto}
+
+/* Vault filters at 320px: three select columns leave ~84px each, and
+   with 16px no-zoom text plus chevron padding only ~53px shows -- a
+   four-character topic (職場辦公) needs ~64px, so the current filter
+   truncated to an ellipsis and could not be read without opening the
+   native picker (the queue drawer got the same two-column treatment
+   for the same reason). Two columns with mastery full-width below. */
+@media(max-width:350px){
+  .vault-selects{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vault-selects .select-field:last-child{grid-column:1/-1}
+}
+
+/* Counted formal play in flight: the play button stays enabled for
+   focus/aria-busy (re-taps are ignored by the card's guards), so
+   aria-disabled carries the visual state instead; the accent picker
+   is genuinely disabled then, and its invisible select must not keep
+   the hover border or pointer cursor over a dead 44px target. */
+.listening-play[aria-disabled="true"]{opacity:.78}
+.accent-picker:has(select:disabled){opacity:.55}
+.accent-picker select:disabled{cursor:default}
+.accent-picker:has(select:disabled):hover{border-color:#5a799170}
+
+/* Promotion particles fly up to 161px from the dialog centre
+   (RankUpOverlay distance 95 + (index % 4) * 22): at 320px the rank
+   dialog is 294px wide, so the outermost particles land ~18px past
+   both edges, and the dialog's overflow-y:auto turned that into a
+   horizontal scroll region that could shift the centred content and
+   its continue button sideways. Clip the burst at the content edge,
+   like the match summary already clips its victory effect. */
+.promotion-content{overflow:hidden}
+
+.duel-settings{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:end;min-width:0}
+.duel-settings>div{display:flex;gap:6px}
+.duel-settings button{flex:1;min-height:48px}
+.duel-settings small{grid-column:1/-1;color:#a4b8cc}
+.achievement-group{display:flex;align-items:center;gap:12px;color:#ebcc88;font-size:16px;margin:18px 0 10px}
+.achievement-group:after{content:"";height:1px;background:linear-gradient(90deg,#a37d39,transparent);flex:1}
+.showcase-card{grid-template-columns:minmax(0,1fr);background:radial-gradient(ellipse at top,#233249,#080f1f 80%)}
+.player-card{width:100%;height:auto;max-width:690px;justify-self:center}
+.export-card{justify-self:center;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:min(100%,320px);font-weight:800;color:#201708;background:linear-gradient(112deg,#ba893d,#f5db97,#c89b45);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+@media(max-width:640px){
+  .top-inner{min-height:52px}.brand img{width:36px;height:36px}
+  .view-intro:has(+ .ranked-layout){margin:9px 0}
+  .view-intro:has(+ .ranked-layout) p{display:none}
+  .view-intro:has(+ .ranked-layout) h1{font-size:20px}
+  .training-column{gap:7px}
+  .rank-strip{min-height:66px;padding-block:4px;grid-template-columns:48px minmax(0,1fr) 58px}
+  .strip-crest .rank-stage{width:48px;height:48px}
+  .duel-bar{grid-template-columns:1fr .85fr 1fr;gap:4px;padding:8px 5px;background:linear-gradient(108deg,#103038,#0b1425 48%,#322331)}
+  .duel-center{grid-column:auto;order:0}
+  .duel-bar strong{font-size:13px}
+  .duel-bar b{font-size:22px;line-height:1.1}
+  .duel-player{grid-template-columns:40px 1fr}
+  .duel-player .avatar-frame{grid-row:1/3;width:38px!important;height:38px!important}
+  .duel-player small{grid-row:3;grid-column:1/-1}
+  .training-column:has(.queue-panel[data-open=false])>.training-badges,.queue-panel[data-open=false] .queue-training{display:none}
+  .duel-settings{grid-template-columns:minmax(0,1fr)}
+  .showcase-card{padding:10px}
+}
+
+/* Keep the dock visible in its own row, including while the page scrolls. */
+@media (min-width: 1024px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    padding-bottom: 0;
+  }
+  .page-container {
+    width: 100%;
+    max-width: none;
+    overflow-y: auto;
+    padding-inline: max(32px, (100% - 1160px) / 2);
+    padding-bottom: 24px;
+  }
+  .bottom-dock {
+    position: static;
+    padding-block: 7px max(8px, env(safe-area-inset-bottom));
+    background: #070c16;
+    border-top: 1px solid #c89b3c33;
+  }
+  .bottom-nav button { min-height: 48px; }
+
+  .top-inner { min-height: 62px; }
+  .view-intro:has(+ .ranked-layout) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 3px 20px;
+    margin: 12px 0 14px;
+  }
+  .view-intro:has(+ .ranked-layout) .overline { grid-column: 1 / -1; margin: 0; }
+  .view-intro:has(+ .ranked-layout) h1 { font-size: 30px; }
+  .view-intro:has(+ .ranked-layout) > p:last-child { margin: 0; }
+  .training-column { gap: 9px; }
+  .rank-strip { min-height: 76px; padding-block: 5px; }
+  .strip-crest .rank-stage { width: 64px; height: 60px; }
+  .duel-bar { padding-block: 7px; }
+  .duel-player { grid-template-columns: 52px minmax(0, 1fr); }
+  .duel-player .avatar-frame { grid-row: 1 / 4; }
+  .training-badges { gap: 4px; }
+  .queue-panel[data-open="false"] {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto;
+    align-items: center;
+  }
+  .queue-toggle { min-height: 46px; }
+  .queue-panel[data-open="false"] .queue-training {
+    padding: 4px 10px;
+    border-top: 0;
+    border-left: 1px solid #52618056;
+  }
+  .ranked-layout .question-head { padding-block: 12px; }
+  .ranked-layout .question-prompt:not(.sentence-prompt, .chinese-prompt, .passage-prompt) { font-size: 48px; }
+  .ranked-layout .question-options { padding-block: 10px 14px; }
+  .ranked-layout .question-card:has(.prompt-ipa, .chinese-prompt) .answer-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 850px) {
+  .page-container:has(.profile-layout) { scroll-padding-bottom: 24px; }
+  .view-intro:has(~ .profile-layout) { margin: 12px 0 14px; }
+  .view-intro:has(~ .profile-layout) h1 { font-size: 30px; }
+}

@@ -2,23 +2,163 @@
 <html lang="zh-Hant-TW">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- interactive-widget=resizes-content: with the default
+         resizes-visual, the on-screen keyboard overlays the layout
+         viewport, so a centred dialog (100dvh-based max-height in
+         index.css) keeps its full height and its actions sit behind
+         the keyboard while the backup textarea is focused. Resizing
+         the content shrinks dvh with the keyboard and the dialog
+         re-centres/scrolls inside the visible area instead. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#050912" />
     <meta name="description" content="Matcha 英文排位訓練機。自適應排位、十題定級、間隔複習與完整單字題庫。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:title" content="Matcha · 英文排位訓練機" />
+    <meta property="og:description" content="黑金電競風 TOEIC 英文訓練：自適應排位、十題定級、間隔複習與完整題庫。" />
+    <meta property="og:url" content="https://matcha66ouo.github.io/matcha-lol-english-web/" />
+    <meta property="og:image" content="https://matcha66ouo.github.io/matcha-lol-english-web/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Matcha 英文排位" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg" />
-    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+    <!-- Non-render-blocking font CSS: as a plain stylesheet it blocks first
+         paint (including the inline boot shell below) until Google Fonts
+         answers, which on a stalled connection is the service worker's
+         15s asset timeout of blank screen. display=swap already intends
+         fallback text first; preload+onload lets the shell paint at once
+         and swaps fonts in whenever they arrive (or from SW cache). -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="preload" as="style" crossorigin onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" crossorigin /></noscript>
     <title>Matcha · 英文排位訓練機</title>
+    <!-- Inline boot shell: dark background before CSS arrives, and a
+         retryable placeholder if the main bundle chunk cannot load
+         (offline with an incomplete cache) instead of a white screen.
+         main.tsx removes it once the app mounts. -->
+    <style>
+      html, body { margin: 0; background: #050912; color: #f0e6d2; }
+      #boot-fallback { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; box-sizing: border-box; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); text-align: center; font-family: Inter, "Noto Sans TC", system-ui, sans-serif; background: radial-gradient(ellipse at 65% -3%, #172237 0, transparent 55%), #050912; }
+      #boot-fallback strong { color: #e8c778; letter-spacing: 3px; font-size: 20px; }
+      #boot-fallback p { margin: 0; color: #a4afc1; font-size: 13px; line-height: 1.6; max-width: 320px; }
+      #boot-fallback button { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #c89b3c; color: #0a1428; background: linear-gradient(140deg, #f9e1a3, #dfb358 65%, #c89b3c); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+      #boot-fallback #boot-purge { color: #f0e6d2; background: transparent; border-color: rgba(200,155,60,.55); }
+      /* Buttons stay hidden until the hint shows (8s stall or an entry
+         chunk error): a reload button during a normal slow load invites
+         taps that restart the bank download from zero. */
+      #boot-hint, #boot-reload, #boot-purge { display: none; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-fallback" role="status">
+      <strong>MATCHA</strong>
+      <p>英文排位訓練機載入中…</p>
+      <p id="boot-hint">載入時間較久，可能目前離線且快取不完整。你的本機進度沒有遺失，連上網路後重新載入即可。</p>
+      <button type="button" id="boot-reload">重新載入</button>
+      <button type="button" id="boot-purge">清除離線快取後重載</button>
+    </div>
+    <noscript><style>#boot-fallback{display:none}</style><p style="padding:24px;text-align:center">需要啟用 JavaScript 才能進行英文排位訓練。</p></noscript>
+    <script>
+      // Capture the install prompt here, before the bundle loads: Chrome can
+      // fire beforeinstallprompt as soon as installability is known, which
+      // on a slow phone is before main.tsx registers its listener, and the
+      // event does not repeat. main.tsx keeps its own listener as well;
+      // storing the same event twice is harmless.
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        window.__matchaInstallPrompt = event;
+        window.dispatchEvent(new Event('matcha-install-ready'));
+      });
+      document.getElementById('boot-reload').addEventListener('click', function () { window.location.reload(); });
+      // Poisoned-cache recovery, mirroring main.tsx Boot: plain reload is
+      // cache-first and can serve the same corrupt entry chunk forever.
+      // Deleting only this app's Cache Storage (never localStorage, so
+      // progress survives) and reloading online refetches a clean shell.
+      // Two taps to confirm, and never while offline -- purging then would
+      // discard chunks that might still boot.
+      var purgeButton = document.getElementById('boot-purge');
+      var purgeArmed = false;
+      purgeButton.addEventListener('click', function () {
+        if (!navigator.onLine) {
+          document.getElementById('boot-hint').textContent = '目前離線，先連上網路再清除快取重載；你的本機進度沒有遺失。';
+          return;
+        }
+        if (!purgeArmed) {
+          purgeArmed = true;
+          purgeButton.textContent = '確認清除快取並重載（進度不刪）';
+          return;
+        }
+        var done = function () {
+          if (done.fired) return;
+          done.fired = true;
+          window.location.reload();
+        };
+        // Cache Storage can stall (eviction in progress, browser bug):
+        // without a bound the confirmed purge sat on the boot screen
+        // forever. Reloading after 5s at worst re-serves the poisoned
+        // cache, where the same purge can be retried -- never a hang.
+        window.setTimeout(done, 5000);
+        if (!window.caches) { done(); return; }
+        // Only this deployment's caches (worker names embed the scope):
+        // a sibling deployment on the same origin keeps its offline pack.
+        // Two scope candidates: the directory of the current path, and
+        // the path itself as a directory -- a host serving the shell at
+        // /scope without the trailing-slash redirect made the first
+        // candidate the origin root, so the purge matched nothing and
+        // reload served the same poisoned cache it was meant to clear.
+        var dir = location.origin + location.pathname.replace(/[^/]*$/, '');
+        var prefixes = ['matcha-english:' + dir + ':'];
+        if (!/\/$/.test(location.pathname))
+          prefixes.push('matcha-english:' + location.origin + location.pathname + '/:');
+        // Prefer the registration's exact scope when a worker exists
+        // (the poisoned-cache case): the path candidates above are only
+        // a fallback for a shell served before any registration.
+        var registration = navigator.serviceWorker
+          ? navigator.serviceWorker.getRegistration().catch(function () { return undefined; })
+          : Promise.resolve(undefined);
+        registration.then(function (reg) {
+          if (reg) prefixes = ['matcha-english:' + reg.scope + ':'];
+          return caches.keys();
+        }).then(function (names) {
+          return Promise.all(names.filter(function (name) {
+            return prefixes.some(function (prefix) { return name.indexOf(prefix) === 0; });
+          }).map(function (name) { return caches.delete(name); }));
+        }).then(done, done);
+      });
+      var showBootHint = function () {
+        ['boot-hint', 'boot-reload', 'boot-purge'].forEach(function (id) {
+          var element = document.getElementById(id);
+          if (element && element.isConnected) element.style.display = 'block';
+        });
+      };
+      // Graded like main.tsx's slow timer: entry + vendor chunks
+      // legitimately take over 8s on 2G/3G, and the reload/purge
+      // buttons invite restarting that download from zero. A chunk
+      // that actually fails still shows the hint immediately via the
+      // error listener below, whatever the timer says.
+      var conn = navigator.connection || {};
+      var hintMs = conn.saveData || /2g/.test(conn.effectiveType || '') ? 24000
+        : /3g/.test(conn.effectiveType || '') ? 16000 : 8000;
+      window.setTimeout(showBootHint, hintMs);
+      // An entry/modulepreload chunk that fails fast (offline, rotated
+      // deploy) should explain itself now, not after the 8s stall timer.
+      // Resource errors do not bubble, so listen in the capture phase.
+      // The app CSS chunk counts too (an unstyled shell with a broken
+      // bottom nav is a boot failure on a phone), but the font stylesheet
+      // does not: it only swaps typefaces whenever it lands.
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && (target.tagName === 'SCRIPT' ||
+            (target.tagName === 'LINK' && (target.rel === 'modulepreload' ||
+              (target.rel === 'stylesheet' && /\/assets\/[^/]+\.css($|\?)/.test(target.href || '')))))) showBootHint();
+      }, true);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

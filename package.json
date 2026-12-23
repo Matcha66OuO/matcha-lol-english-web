@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "audit": "node scripts/audit-bank.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",

@@ -15,12 +15,12 @@ export function RankStage({ rank, className = "" }: { rank: RankView; className?
   );
 }
 
-export function RankStrip({ progress }: { progress: Progress }) {
+export function RankStrip({ progress, masked = false }: { progress: Progress; masked?: boolean }) {
   const rank = rankView(progress.rank);
   const estimate = rankView(rankFromMmr(progress.mmr));
   const promo = progress.rank.promo;
   return (
-    <section className="rank-strip panel framed" aria-label="目前排位">
+    <section className={`rank-strip panel framed${masked ? " companion-masked" : ""}`} aria-label="目前排位">
       <div className="strip-crest"><RankStage rank={rank} /></div>
       <div className="strip-rank">
         <div className="strip-heading"><span>目前段位</span><span className="strip-lp"><strong>{rank.lp}</strong> / 100 LP</span></div>
@@ -30,7 +30,8 @@ export function RankStrip({ progress }: { progress: Progress }) {
           aria-label={`BO3 晉級賽，${promo.wins} 勝 ${promo.losses} 敗`}>
           <strong>BO3 晉級賽</strong>
           {Array.from({ length: 3 }, (_, index) => {
-            const mark = index < promo.wins ? "✓" : index < promo.wins + promo.losses ? "✕" : "○";
+            const mark = index >= promo.wins + promo.losses ? "○"
+              : promo.lostFirst ? (index === 0 ? "✕" : "✓") : index < promo.wins ? "✓" : "✕";
             return <span key={index} aria-hidden="true" data-outcome={mark}>{mark}</span>;
           })}
         </div>}
@@ -38,18 +39,18 @@ export function RankStrip({ progress }: { progress: Progress }) {
       </div>
       <div className={`streak-stat ${progress.streak >= 3 ? "on-fire" : ""}`}>
         <div><Flame size={18} /><strong>{progress.streak}</strong></div>
-        <span>連勝</span>
+        <span>連對</span>
       </div>
     </section>
   );
 }
 
-export function TrainingBadges({ progress, at }: { progress: Progress; at: number }) {
+export function TrainingBadges({ progress, at, masked = false }: { progress: Progress; at: number; masked?: boolean }) {
   const wonToday = progress.firstWinDay === localDay(at);
   const yesterday = new Date(at);
   yesterday.setDate(yesterday.getDate() - 1);
   const streak = [localDay(at), localDay(yesterday.getTime())].includes(progress.lastPlayedDay) ? progress.dailyStreak : 0;
-  return <div className="training-badges" aria-label="每日訓練狀態">
+  return <div className={`training-badges${masked ? " companion-masked" : ""}`} aria-label="每日訓練狀態">
     <span className="training-chip"><Flame size={15} />連續訓練 {streak} 天</span>
     <span className="training-chip" data-active={progress.demotionShield > 0}><Shield size={15} />
       {progress.demotionShield ? "保級護盾已啟動" : "保級護盾未啟動"}</span>

@@ -3,13 +3,25 @@ export type Cefr = "A2" | "B1" | "B2" | "C1" | "C2";
 export type Topic = "職場辦公" | "商務合約" | "財務金融" | "行銷營運" | "人資管理" | "旅遊交通" | "日常溝通" | "文法搭配";
 export type Triple = [string, string, string];
 export type Grammar = { prompt: string; answer: string; distractors: Triple; note: string };
-export type GrammarItem = Grammar & { id: string; term: string; cefr: Cefr; cat: string; topic: Topic; part: 5 | 6 };
+export type GrammarItem = Grammar & { id: string; term: string; cefr: Cefr; tier: Tier; cat: string; topic: Topic; part: 5 | 6 };
 export type Part2Item = {
   id: string; question: string; questionZh: string; answer: string; distractors: [string, string];
-  note: string; cefr: Cefr; trap: string; topic: Topic;
+  note: string; cefr: Cefr; tier: Tier; trap: string; topic: Topic;
 };
-export type ParaphraseItem = Grammar & { id: string; term: string; cefr: Cefr; topic: Topic };
-export type VocabRow = [word: string, ipa: string, pos: string, zh: string, cefr: Cefr, topic: Topic, src: string];
+export type ParaphraseItem = Grammar & { id: string; term: string; cefr: Cefr; tier: Tier; topic: Topic };
+export type WordSkill = "詞彙搭配" | "詞形變化" | "同義反義" | "情境填空" | "文法弱點";
+export type WordSkillItem = Grammar & { id: string; skill: WordSkill; term: string; cefr: Cefr; tier: Tier; topic: Topic };
+export type PassageItem = {
+  id: string; kind: "listening" | "reading"; cefr: Cefr; tier: Tier; topic: Topic; skill: string;
+  // Companion questions (questionIndex > 1) omit the text in JSON and
+  // inherit it from the set's first question during bank loading, so a
+  // passage is stored once and cannot drift between its questions.
+  passage?: string; passageZh?: string; question: string; answer: string; distractors: Triple; note: string;
+  // Optional so older data/saves stay valid: questions sharing a groupId
+  // form one TOEIC-style passage set, asked in questionIndex order.
+  groupId?: string; questionIndex?: number; questionCount?: number;
+};
+export type VocabRow = [word: string, ipa: string, pos: string, zh: string, cefr: Cefr, topic: Topic, src: string, tier: Tier];
 export type StudyItem = {
   id: string;
   term: string;
@@ -28,6 +40,8 @@ export type StudyItem = {
   grammar?: Grammar;
   part2?: Part2Item;
   paraphrase?: ParaphraseItem;
+  wordSkill?: WordSkillItem;
+  passage?: PassageItem;
   part?: 5 | 6;
   archived?: true;
 };
@@ -47,10 +61,10 @@ export type RankDefinition = {
   cut: string;
   wings: string;
 };
-export type PromotionSeries = { active: boolean; wins: number; losses: number; targetStep: number };
+export type PromotionSeries = { lostFirst?: boolean; active: boolean; wins: number; losses: number; targetStep: number };
 export type Rank = { step: number; lp: number; zeroLosses: number; promo: PromotionSeries | null };
 export type RankView = { info: RankDefinition; division: string; lp: number; group: Tier; position: number };
-export type QuestionMode = "enZh" | "zhEn" | "cloze" | "grammar" | "paraphrase" | "part2";
+export type QuestionMode = "enZh" | "zhEn" | "cloze" | "grammar" | "paraphrase" | "part2" | "part34" | "reading7" | "wordSkill";
 export type Mode = "mixed" | QuestionMode | "revenge";
 export type Tab = "ranked" | "placement" | "cards" | "profile";
 export type Accent = "US" | "UK" | "AU" | "CA" | "AUTO";
@@ -69,10 +83,28 @@ export type RankedFeedback = {
   picked: number; delta: number; bonusStreak: number; protected: boolean; shieldUsed: boolean;
   promotion: string; timedOut: boolean; responseMs: number;
 };
-export type RankedRound = { question: Challenge; feedback: RankedFeedback | null; startedAt: number | null; timedFrom: number | null };
-export type Queue = { difficulty: Difficulty; mode: Mode; topic: Topic | "all"; grammarCat?: string | "all"; revengeIds?: string[] };
+// pausedAt is optional so saves written before background-pause support (and
+// by older builds reading newer saves, which ignore unknown fields) stay valid
+// under the same localStorage key. While set, the round clock is frozen:
+// startedAt/timedFrom are shifted forward by the hidden span on resume.
+// listeningPlays is optional for old saves: it persists the 990 mock's
+// two-play listening budget across tab switches and PWA relaunches, which
+// component state alone reset every time QuestionCard unmounted.
+export type RankedRound = { question: Challenge; feedback: RankedFeedback | null; startedAt: number | null; timedFrom: number | null; pausedAt?: number | null; listeningPlays?: number };
+// weaknessLabel is optional for old saves: it targets one diagnosed
+// weakness (grammar point, question type or topic) in revenge drills.
+export type Queue = { difficulty: Difficulty; mode: Mode; topic: Topic | "all"; grammarCat?: string | "all"; revengeIds?: string[]; weaknessLabel?: string };
 export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number; cat?: string };
-export type MatchRun = { answers: MatchAnswer[]; firstWinBonus: number };
+// nonce/mock are optional for old saves: nonce seeds the AI's per-match
+// rolls, mock snapshots whether this match was a 990 mock at completion so
+// toggling the mode afterwards cannot relabel the summary.
+export type MatchRun = { length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
+export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
+export type Inventory = string[];
+export type Equipped = { title: string; frame: string; badges: string[];
+  // Skin slots are optional so pre-skin saves stay valid under the same key.
+  avatar?: string; cardSkin?: string; theme?: string; victory?: string; soundPack?: string };
+export type AchievementState = Record<string, number>;
 export type Skill = "vocabulary" | "grammar" | "workplace" | "context";
 export type Skills = Record<Skill, Counts>;
 export type Progress = {
@@ -100,8 +132,10 @@ export type Progress = {
   accent: Accent;
   sound: boolean;
   timedMode: boolean;
+  mockMode?: boolean;
   totalResponseMs: number;
   timedCount: number;
+  duelLength?: 5 | 7; preferredOpponent?: string;
   matchRun: MatchRun;
   tab: Tab;
   queue: Queue;
@@ -111,4 +145,10 @@ export type Progress = {
   history: Match[];
   placements: PlacementResult[];
   active: PlacementRun | null;
+  duelStats?: DuelStats;
+  coins?: number;
+  inventory?: Inventory;
+  equipped?: Equipped;
+  achievements?: AchievementState;
+  chestPity?: number;
 };
