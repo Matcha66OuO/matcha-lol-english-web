@@ -1,0 +1,3696 @@
+[
+  {
+    "id": "p7_013",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "Internal Announcement: To reduce meeting overload, departments are asked to replace routine status meetings with written updates whenever possible. Meetings should be reserved for decisions, problem-solving, or matters requiring discussion among several teams.",
+    "question": "What is the main purpose of the announcement?",
+    "answer": "To reduce unnecessary meetings",
+    "distractors": [
+      "To require daily written reports",
+      "To cancel team discussions",
+      "To hire more managers"
+    ],
+    "note": "公告希望以書面更新取代例行會議。",
+    "passageZh": "為減少會議負擔，例行狀態會議盡量改書面更新，會議保留給決策與跨團隊討論。",
+    "groupId": "p7_013",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_015",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Training Notice: Employees who wish to attend the leadership workshop must obtain approval from their supervisors. Because seating is limited, priority will be given to employees who have not attended a similar workshop in the past year.",
+    "question": "Who will receive priority?",
+    "answer": "Those who have not attended one in the past year",
+    "distractors": [
+      "Anyone who attended a similar workshop last year",
+      "Employees with the longest service records",
+      "Anyone who registers before the deadline"
+    ],
+    "note": "優先給過去一年未參加類似工作坊者。",
+    "passageZh": "領導力工作坊須主管核准，座位有限，優先給過去一年未參加類似課程者。",
+    "groupId": "p7_015",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_016",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "推論",
+    "passage": "Supplier Update: Prices for packaging materials will increase by four percent on July 1. Orders confirmed before that date will be billed at the current rate, even if delivery occurs afterward.",
+    "question": "Which orders will keep the current price?",
+    "answer": "Only orders confirmed before July 1",
+    "distractors": [
+      "Orders delivered before July 1",
+      "Orders placed after July 1",
+      "Orders without confirmation"
+    ],
+    "note": "七月一日前確認的訂單維持現價。",
+    "passageZh": "包裝材料七月一日漲價百分之四，此前確認的訂單即使之後交貨仍維持現價。",
+    "groupId": "p7_016",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_017",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Product Review Summary: Customers praised the vacuum cleaner's suction and light weight, but several said the dust container was difficult to empty. The manufacturer plans to redesign the container in the next model.",
+    "question": "What weakness was mentioned?",
+    "answer": "The dust container is hard to empty",
+    "distractors": [
+      "The vacuum is too heavy",
+      "The suction is weak",
+      "The next model has been canceled this year"
+    ],
+    "note": "評論指出集塵盒不易清空。",
+    "passageZh": "顧客稱讚吸塵器吸力與輕量，但認為集塵盒難清空，製造商計畫重新設計。",
+    "groupId": "p7_017",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_018",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Airline Email: Your flight has been rescheduled to depart two hours later than originally planned. You may accept the new time, choose another flight on the same day at no extra charge, or request a full refund through our website.",
+    "question": "What can the passenger do at no extra charge?",
+    "answer": "Take another flight that day without paying more",
+    "distractors": [
+      "Request a full refund through another airline website",
+      "Accept the new time and pay an extra charge",
+      "Add extra baggage to another flight on the same day"
+    ],
+    "note": "旅客可免費改搭同日其他航班；退款須經原航空公司網站辦理，接受新時間也不需另付費，加購行李不是免費選項。證據句：「You may accept the new time, choose another flight on the same day at no extra charge, or request a full refund through our website.」",
+    "passageZh": "航班延後兩小時，旅客可接受新時間、免費改搭同日航班或申請全額退款。",
+    "groupId": "p7_018",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_020",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Software Update: The new version improves search speed and allows users to share folders with external partners. However, saved passwords will need to be entered again after the update is installed.",
+    "question": "What must users do after updating?",
+    "answer": "Re-enter passwords saved before the update",
+    "distractors": [
+      "Remove saved passwords from shared folders",
+      "Install the old version of the software again",
+      "Search more slowly"
+    ],
+    "note": "更新後須重新輸入已儲存密碼；刪除密碼或重裝舊版都不是公告要求。",
+    "passageZh": "新版軟體提升搜尋速度並可與外部夥伴分享資料夾，但更新後須重新輸入密碼。",
+    "groupId": "p7_020",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_021",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Market Report: Consumer spending remained stable despite higher borrowing costs, largely because employment stayed strong. Analysts warn, however, that households have reduced savings, leaving less room to absorb another increase in interest rates. Economists will review wage growth, credit-card delinquencies, and retail sales again after the central bank publishes its quarterly household finance survey next month for the spring policy meeting.",
+    "question": "What concern do analysts raise?",
+    "answer": "Households have less financial cushion",
+    "distractors": [
+      "Employment has collapsed across sectors",
+      "Spending has stopped",
+      "Interest rates cannot rise"
+    ],
+    "note": "儲蓄減少使家庭較難承受再升息。證據句：「Analysts warn, however, that households have reduced savings, leaving less room to absorb another increase in interest rates.」",
+    "passageZh": "消費因就業強勁而穩定，但家庭儲蓄減少，較難承受利率再上升。經濟學家將在央行下月公布季度家庭財務調查後，再次檢視薪資成長、信用卡逾期與零售銷售，供春季政策會議使用。",
+    "groupId": "p7_021",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_022",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Contract Summary: The vendor will provide technical support during business hours and respond to critical failures within four hours. Routine requests will be handled by the next business day. Support outside business hours requires a separate agreement.",
+    "question": "How quickly must critical failures receive a response?",
+    "answer": "Within four hours",
+    "distractors": [
+      "Within five days",
+      "After a separate agreement is signed",
+      "Within thirty days"
+    ],
+    "note": "重大故障須四小時內回應。",
+    "passageZh": "供應商在營業時間提供支援，重大故障四小時內回應，一般請求下一個工作日處理。",
+    "groupId": "p7_022",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_023",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "目的",
+    "passage": "Policy Update: Employees may work remotely up to two days per week, subject to manager approval and team coverage requirements. Roles involving in-person customer service remain primarily on-site.",
+    "question": "What does the policy allow?",
+    "answer": "Limited remote work with approval",
+    "distractors": [
+      "Unlimited remote work for senior roles",
+      "Remote work without manager approval",
+      "Closure of customer service offices"
+    ],
+    "note": "政策允許經核准每週最多遠端工作兩天。證據句：「Employees may work remotely up to two days per week, subject to manager approval and team coverage requirements.」",
+    "passageZh": "員工經主管核准且團隊人力足夠時，每週可遠端工作最多兩天。",
+    "groupId": "p7_023",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_024",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "passage": "Campaign Analysis: The campaign generated strong engagement among existing customers but attracted few first-time buyers. This suggests that the message reinforced loyalty rather than expanding the company's reach into new market segments. The marketing team will survey recent purchasers, compare coupon redemption by channel, and present revised media allocations at next month's planning session with regional sales managers present.",
+    "question": "What did the campaign mainly accomplish?",
+    "answer": "It strengthened existing customer loyalty",
+    "distractors": [
+      "It attracted many new buyers",
+      "It reduced engagement",
+      "It entered every market segment"
+    ],
+    "note": "活動主要強化既有顧客忠誠度。",
+    "passageZh": "行銷活動在既有顧客中互動高，但新買家少，主要強化忠誠度而非拓展市場。行銷團隊將調查近期購買者、依通路比較優惠券兌換情況，並在下月規劃會議中，與區域銷售經理一起提出修訂媒體配置。",
+    "groupId": "p7_024",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_025",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "passage": "Project Memo: Testing revealed that the database performs well under normal conditions but slows significantly during peak traffic. Before launch, the engineering team will add caching and repeat load testing with twice the expected number of users.",
+    "question": "What will the team do before launch?",
+    "answer": "Improve caching and rerun tests at double the expected load",
+    "distractors": [
+      "Launch before repeating load testing at twice the expected load",
+      "Replace the database before adding any caching",
+      "Reduce the number of users permanently"
+    ],
+    "note": "上線前會加強快取，並以兩倍預期負載重做測試；先上線再重測把順序顛倒。",
+    "passageZh": "資料庫在尖峰流量變慢，工程團隊上線前將加入快取並以兩倍使用者重測。",
+    "groupId": "p7_025",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_026",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Rail Notice: Monthly passes purchased before the fare adjustment will remain valid until their printed expiration dates. Passengers who renew after March 1 will pay the revised fare, regardless of when the previous pass was bought.",
+    "question": "Which passes remain valid at the old fare?",
+    "answer": "Passes bought before the adjustment",
+    "distractors": [
+      "Passes renewed after March 1",
+      "Expired passes from previous months",
+      "Passes without printed dates"
+    ],
+    "note": "調整前購買的月票有效至到期日。",
+    "passageZh": "票價調整前購買的月票有效至到期日，三月一日後續購適用新票價。",
+    "groupId": "p7_026",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_027",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Investment Brief: The fund outperformed its benchmark during the quarter, although most of the excess return came from a single sector. Managers caution that such concentration may not be repeatable and have begun trimming positions to reduce volatility.",
+    "question": "Why are managers trimming positions?",
+    "answer": "To reduce concentration-related volatility",
+    "distractors": [
+      "To raise the fund's benchmark for the quarter",
+      "Because the fund underperformed",
+      "To eliminate concentration-related returns"
+    ],
+    "note": "經理人減倉是為了降低集中風險與波動。證據句：「Managers caution that such concentration may not be repeatable and have begun trimming positions to reduce volatility.」",
+    "passageZh": "基金本季優於基準，但超額報酬集中於單一產業，經理人開始減倉降低波動。",
+    "groupId": "p7_027",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_028",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Legal Notice: Nothing in this agreement grants either party ownership of the other's pre-existing intellectual property. Improvements developed jointly will be jointly owned unless a separate written agreement specifies otherwise. Each party will maintain records of its development contributions, and any license to third parties requires approval under the collaboration steering committee's procedures before external disclosure or commercial use.",
+    "question": "Who owns jointly developed improvements by default?",
+    "answer": "Both parties jointly",
+    "distractors": [
+      "The party that paid for them",
+      "Neither party",
+      "The first party to register them"
+    ],
+    "note": "共同開發改良預設為雙方共同擁有。",
+    "passageZh": "合約不轉移既有智慧財產權，共同開發的改良預設由雙方共同擁有。各方將保留其開發貢獻紀錄，任何授權第三方事項，須依合作指導委員會程序，在對外揭露或商業使用前取得核准。",
+    "groupId": "p7_028",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_029",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "passage": "Brand Strategy: The company will retire its discount-oriented sub-brand and redirect resources toward service quality, arguing that competing solely on price has compressed margins and weakened customer trust. Existing gift cards and loyalty balances will remain valid at main-brand stores, and affected employees will be offered roles in customer service or store operations during the transition.",
+    "question": "Why is the sub-brand being retired?",
+    "answer": "Price-only competition hurt margins and trust",
+    "distractors": [
+      "Customers preferred the main brand's logo",
+      "Customers demanded more discounts and lower prices",
+      "Resources increased unexpectedly"
+    ],
+    "note": "只拚價格壓縮毛利並削弱信任。",
+    "passageZh": "公司將結束折扣導向子品牌，把資源轉向服務品質，因價格競爭傷害毛利與信任。現有禮品卡與忠誠度餘額在主品牌門市仍有效，受影響員工將獲提供客服或門市營運職位，以利轉型。",
+    "groupId": "p7_029",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_030",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Operations Review: Automation reduced processing errors, but exception cases now take longer because fewer employees understand the underlying manual procedure. The report recommends cross-training so staff can intervene effectively when automated rules fail. Training coordinators will schedule monthly practice sessions using archived cases, and supervisors will record which employees can complete manual checks without assistance during peak processing periods each quarter.",
+    "question": "What problem did automation create?",
+    "answer": "Staff are less prepared for exception cases",
+    "distractors": [
+      "Processing errors increased after automation",
+      "Manual procedures may become less necessary for routine work",
+      "Automated rules may fail mainly during peak periods"
+    ],
+    "note": "自動化使員工較不熟悉人工流程，例外案件處理變慢；錯誤其實減少，人工流程在例外時仍需要。證據句：「Automation reduced processing errors, but exception cases now take longer because fewer employees understand the underlying manual procedure.」",
+    "passageZh": "自動化減少錯誤，但員工不熟悉人工流程，例外案件處理變慢，報告建議交叉訓練。培訓協調員將以封存案例安排每月練習，主管則記錄哪些員工能在每季尖峰處理期間無需協助完成人工查核。",
+    "groupId": "p7_030",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_046",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Report: Online revenue increased 12 percent, while store revenue was unchanged. Management attributed the growth to improved mobile checkout and faster delivery.",
+    "question": "What caused online growth?",
+    "answer": "Smoother mobile checkout and quicker delivery",
+    "distractors": [
+      "Faster delivery to stores with unchanged revenue",
+      "Lower prices across the online store",
+      "More advertising in printed catalogs"
+    ],
+    "note": "線上成長來自手機結帳改善與配送加快；實體店營收不變是對照，不是成長原因。",
+    "passageZh": "線上營收成長一成二。",
+    "groupId": "p7_046",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_047",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Email: Your subscription will renew automatically on August 1 unless you cancel before July 31. The monthly price will increase from $15 to $18.",
+    "question": "What happens on August 1?",
+    "answer": "The subscription renews",
+    "distractors": [
+      "It is canceled",
+      "The monthly price drops",
+      "A refund is issued"
+    ],
+    "note": "訂閱八月一日自動續訂，價格是調漲不是調降，也不會自動取消。",
+    "passageZh": "訂閱八月一日自動續訂，月費由十五美元漲至十八美元。",
+    "groupId": "p7_047",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_048",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Notice: The workshop fee includes lunch and materials. Participants who register before May 1 receive a 10 percent discount; group discounts are not available.",
+    "question": "Who receives a discount?",
+    "answer": "Only people who register early",
+    "distractors": [
+      "Groups of participants",
+      "Registered students",
+      "Workshop participants who bring a colleague"
+    ],
+    "note": "五月一日前報名者有折扣。",
+    "passageZh": "工作坊費用含午餐與教材，五月一日前報名享九折，團體不另折扣。",
+    "groupId": "p7_048",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_049",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Memo: Employees may book rail travel for client visits without prior approval when the fare is under $120. Trips above that amount, and any overnight stay, require a manager's written approval before booking.",
+    "question": "When may employees book rail travel without prior approval?",
+    "answer": "When the fare is under $120",
+    "distractors": [
+      "For any overnight client visit",
+      "After a manager approves in writing",
+      "Whenever travel is for a client"
+    ],
+    "note": "票價低於 120 美元時可直接訂票。證據句：「Employees may book rail travel for client visits without prior approval when the fare is under $120.」",
+    "passageZh": "員工拜訪客戶的鐵路票價低於120美元時可直接訂票；超過該金額或任何過夜行程，須事先取得主管書面核准。",
+    "groupId": "p7_049",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_050",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Advertisement: Our accounting software automatically categorizes expenses and generates tax reports. A free trial is available, but credit card information is required to activate it.",
+    "question": "What is required for the trial?",
+    "answer": "Credit-card details to activate the free trial",
+    "distractors": [
+      "Credit card information to categorize expenses",
+      "A paid account with tax documents",
+      "Manager approval to activate the trial"
+    ],
+    "note": "免費試用仍須提供信用卡資訊才能啟用；稅務報告是軟體功能，不是試用要求。",
+    "passageZh": "會計軟體試用需信用卡。",
+    "groupId": "p7_050",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_051",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Email: Although the venue can hold 200 people, fire regulations limit attendance to 160. Registration will therefore close once that number is reached.",
+    "question": "What is the attendance limit?",
+    "answer": "160",
+    "distractors": [
+      "180",
+      "120",
+      "360"
+    ],
+    "note": "消防規定上限一百六十人。",
+    "passageZh": "場地可容二百但法規限一百六十。",
+    "groupId": "p7_051",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_052",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Report: Employee turnover fell after flexible schedules were introduced, particularly among parents. However, managers reported more difficulty scheduling team meetings.",
+    "question": "What was a drawback?",
+    "answer": "Scheduling meetings became harder",
+    "distractors": [
+      "Turnover increased sharply overall",
+      "Team meetings were canceled",
+      "Flexible schedules were removed"
+    ],
+    "note": "彈性工時使離職率下降，但主管反映團隊會議更難安排，這是報告指出的缺點。",
+    "passageZh": "彈性工時降低離職率但會議難排。",
+    "groupId": "p7_052",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_053",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Notice: Refunds will be issued to the original payment method within ten business days. Shipping fees are refundable only when the product arrived damaged.",
+    "question": "When are shipping fees refunded?",
+    "answer": "When the product arrived damaged",
+    "distractors": [
+      "Whenever a refund is issued to a customer",
+      "When the refund is issued within ten days",
+      "Within ten days of the original purchase"
+    ],
+    "note": "產品到貨損壞才退運費；十個工作天是退款時限，不是退運費條件。證據句：「Shipping fees are refundable only when the product arrived damaged.」",
+    "passageZh": "退款十個工作天內退回原付款方式。",
+    "groupId": "p7_053",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_054",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Memo: The proposal was rejected not because of price, but because the timeline was unrealistic. Vendors may resubmit with a phased delivery plan by Friday.",
+    "question": "Why was the proposal rejected?",
+    "answer": "The timeline was unrealistic",
+    "distractors": [
+      "The price was too high for them",
+      "The vendor was late",
+      "The plan was phased"
+    ],
+    "note": "提案因時程不切實際被拒。",
+    "passageZh": "供應商可週五前以分階段計畫重送。"
+  },
+  {
+    "id": "p7_055",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "passage": "Email: Your flight has been rescheduled to depart at 9:15 instead of 7:30. Because the change exceeds two hours, you may change flights once without a fee. Passengers can manage the booking through the airline application, select a new seat, and request an updated itinerary by email after confirming the revised travel arrangements online today.",
+    "question": "Why can the passenger change free?",
+    "answer": "The delay exceeds two hours",
+    "distractors": [
+      "The flight is canceled",
+      "The ticket is fully refundable until Friday",
+      "Departure is earlier"
+    ],
+    "note": "變更超過兩小時可免費改一次。證據句：「Because the change exceeds two hours, you may change flights once without a fee.」",
+    "passageZh": "航班延後超過兩小時。乘客可透過航空公司應用程式管理訂位、選擇新座位，並在線上確認修訂行程後，以電子郵件索取更新行程表。"
+  },
+  {
+    "id": "p7_056",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Report: The company reduced debt, yet cash reserves also declined. Analysts warned that lower borrowing alone does not guarantee financial flexibility.",
+    "question": "What did analysts warn?",
+    "answer": "Lower debt does not guarantee flexibility",
+    "distractors": [
+      "Debt increased while cash reserves declined",
+      "Cash reserves rose despite lower borrowing",
+      "Borrowing is unnecessary for future growth plans"
+    ],
+    "note": "降低借款不保證財務彈性。證據句：「Analysts warned that lower borrowing alone does not guarantee financial flexibility.」",
+    "passageZh": "公司減債但現金也下降。"
+  },
+  {
+    "id": "p7_057",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Notice: Candidates who pass the first interview will complete a work sample. The task should take no more than two hours and will be evaluated anonymously.",
+    "question": "How will the work sample be evaluated?",
+    "answer": "Anonymously",
+    "distractors": [
+      "By candidates",
+      "In interviews",
+      "Over two days"
+    ],
+    "note": "工作樣本匿名評分，兩小時是作答時限，不是評分方式。",
+    "passageZh": "通過初試者需在兩小時內完成工作樣本，採匿名評分。"
+  },
+  {
+    "id": "p7_058",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "passage": "Memo: Marketing will pause the campaign because the advertisement implies a discount that does not apply to all products. A revised version will clarify eligibility.",
+    "question": "Why pause the campaign?",
+    "answer": "The discount claim is misleading",
+    "distractors": [
+      "Sales are too high",
+      "Eligibility is clear",
+      "Products are unavailable in downtown stores"
+    ],
+    "note": "廣告折扣說法可能誤導。",
+    "passageZh": "行銷暫停活動並修訂資格說明。"
+  },
+  {
+    "id": "p7_059",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Email: The contract renews automatically unless either party gives notice 60 days before expiration. Price adjustments require written agreement from both sides.",
+    "question": "How can renewal be prevented?",
+    "answer": "Give notice 60 days before expiration",
+    "distractors": [
+      "Raise prices before the contract expires",
+      "Send an email at any time before expiration",
+      "Wait for the contract to expire naturally"
+    ],
+    "note": "到期前六十天通知可阻止自動續約。",
+    "passageZh": "合約自動續約條款。"
+  },
+  {
+    "id": "p7_060",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "The quarterly review compares subscriber additions, cancellations, and viewing hours across the basic, standard, and premium plans in six regional markets, using data from the past two quarters. Report: Subscription growth slowed despite lower prices, suggesting demand is constrained by content quality rather than cost. Management plans to invest in original programming.",
+    "question": "What likely limits demand?",
+    "answer": "Content quality",
+    "distractors": [
+      "Subscription price",
+      "Advertising",
+      "Availability"
+    ],
+    "note": "需求受內容品質限制。證據句：「Report: Subscription growth slowed despite lower prices, suggesting demand is constrained by content quality rather than cost.」",
+    "passageZh": "季度檢討比較六個區域市場中，基本、標準與高階方案的新增訂閱、取消與觀看時數，資料來自過去兩季。降價仍成長放緩，管理層投資原創內容。"
+  },
+  {
+    "id": "p7_119",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Operations Memo: After the support team began tagging tickets by product line, managers discovered that nearly half of all complaints involved a single discontinued model. Most customers were unaware that free replacement parts were available. The team will now add a notice to the help page and contact registered owners directly.",
+    "question": "What can be inferred about many complaints?",
+    "answer": "They could be fixed with free parts customers overlooked",
+    "distractors": [
+      "They might concern products still advertised to new customers",
+      "They might have been caused by the new tagging system",
+      "They might have come mainly from unregistered retailers"
+    ],
+    "note": "近半投訴涉及停產型號，且多數人不知有免費零件。",
+    "passageZh": "客服依產品標籤後發現近半投訴來自單一停產型號，多數顧客不知可免費換零件，將公告並聯絡登記用戶。"
+  },
+  {
+    "id": "p7_120",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Benefits Notice: Employees who enroll in the dental plan during November will be covered from January 1. Those who miss the enrollment window may join only after a qualifying life event, such as marriage or the birth of a child, and must apply within thirty days of that event.",
+    "question": "When does coverage begin for November enrollees?",
+    "answer": "On January 1 of the next year",
+    "distractors": [
+      "Immediately after enrollment",
+      "Thirty days after marriage",
+      "At the end of November"
+    ],
+    "note": "十一月投保者自一月一日起受保。",
+    "passageZh": "十一月加入牙科計畫者一月一日起生效，錯過者僅能在結婚生子等事件後三十天內申請。"
+  },
+  {
+    "id": "p7_121",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "目的",
+    "passage": "Email: Dear Ms. Foster, We are contacting you because the interest rate on your variable-rate loan will adjust next month in line with the market index specified in your agreement. Your new monthly payment will be $612, an increase of $18. No action is required, and the payment will be deducted as usual.",
+    "question": "Why is the borrower being contacted?",
+    "answer": "To notify the borrower of a rate and payment adjustment",
+    "distractors": [
+      "To offer a fixed-rate loan",
+      "To request an immediate extra payment",
+      "To confirm that the loan has been repaid"
+    ],
+    "note": "目的是通知浮動利率與月付額調整。",
+    "passageZh": "浮動貸款利率下月依合約指數調整，月付增至612美元，無須採取行動照常扣款。"
+  },
+  {
+    "id": "p7_122",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "passage": "Campaign Brief: The new advertisement performed well with viewers under thirty but confused older customers, who thought the product required a subscription. Before the next release, the creative team should revise the final scene to state clearly that the device works without monthly fees and test the revision with both age groups.",
+    "question": "What should the creative team do next?",
+    "answer": "Revise the ending and test it with both age groups",
+    "distractors": [
+      "Target viewers under thirty in the next release",
+      "Add a subscription to the product",
+      "Cancel the next release"
+    ],
+    "note": "須修改結尾澄清免月費並向兩年齡層測試。",
+    "passageZh": "廣告受年輕人歡迎但年長顧客誤以為須訂閱，團隊應改結尾說明免月費並測試兩組。"
+  },
+  {
+    "id": "p7_123",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "主旨",
+    "passage": "Contract Excerpt: Either party may terminate this agreement for convenience by giving ninety days' written notice. Termination does not relieve the client of payment obligations for services already performed, and the provider must return all client data within fifteen days of the effective termination date.",
+    "question": "What does this agreement excerpt mainly address?",
+    "answer": "How the agreement may be ended and what follows",
+    "distractors": [
+      "How service fees may be calculated",
+      "How ownership of newly created data may be assigned",
+      "What penalties may apply for late delivery"
+    ],
+    "note": "主旨是合約終止方式及後續義務。",
+    "passageZh": "任一方提前九十天書面通知可終止，客戶仍須付已完成服務費，供應商十五天內歸還資料。",
+    "groupId": "p7_123",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_932",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "Within how many days must the provider return client data after termination takes effect?",
+    "answer": "Fifteen days",
+    "distractors": [
+      "Ninety days",
+      "Fifteen days after payment",
+      "Ninety days after signing"
+    ],
+    "note": "證據是 return all client data within fifteen days of the effective termination date，生效後十五天內歸還；九十天是終止通知期，付款義務是另一條款，故排除。",
+    "groupId": "p7_123",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_125",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "推論",
+    "passage": "Email: Dear Professor Grant, I attended your lecture on urban transport yesterday and found the discussion of bus lanes particularly useful for my thesis. Would you be willing to share the slides, especially the chart comparing travel times before and after the lanes were introduced? I would be grateful for any additional sources you recommend.",
+    "question": "What can be inferred about the writer?",
+    "answer": "The writer is researching a topic related to the lecture",
+    "distractors": [
+      "The writer disagreed with the lecture conclusion",
+      "The writer is inviting the professor to give a lecture",
+      "The writer missed the lecture yesterday because of a thesis"
+    ],
+    "note": "寫作者論文與講座主題相關，想取得投影片。",
+    "passageZh": "學生因論文需要，請求教授分享都市交通講座投影片，特別是公車專用道前後車程比較圖。",
+    "groupId": "p7_125",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_925",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "question": "Which part of the slides does the writer especially want?",
+    "answer": "The chart of journey times around the lanes' introduction",
+    "distractors": [
+      "The list of additional sources recommended by the professor",
+      "The opening slides introducing urban transport research",
+      "A recording of the discussion held after the lecture"
+    ],
+    "note": "證據是 especially the chart comparing travel times before and after the lanes，特別想要專用道前後車程比較圖；額外資料是另一請求，文中未提錄影。",
+    "groupId": "p7_125",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_128",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Market Note: Shares in the airline rose after it reported fuller planes, even though fuel costs increased. Analysts cautioned that much of the improvement came from one-time charter contracts that may not be renewed. Regular ticket revenue grew only slightly compared with last year.",
+    "question": "What concern did analysts raise?",
+    "answer": "Part of the improvement may not continue",
+    "distractors": [
+      "Planes may have been less full than expected",
+      "Fuel costs may have fallen too quickly",
+      "Ticket revenue may have grown too fast"
+    ],
+    "note": "分析師擔心一次性包機收入未必延續。",
+    "passageZh": "航空股因載客率上升而漲，分析師提醒改善多來自可能不續約的一次性包機合約。"
+  },
+  {
+    "id": "p7_129",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Store Notice: Customers who purchased the Aurora blender between March 1 and April 15 may return it for a full refund because the lid can loosen during use. No receipt is required if the serial number begins with AU24. Replacement models with a redesigned lid will arrive in June.",
+    "question": "Which customers may return the blender without a receipt?",
+    "answer": "Only customers whose serial number begins with AU24",
+    "distractors": [
+      "Anyone who bought the blender in June or July",
+      "Customers who lost the lid",
+      "Customers with a membership card"
+    ],
+    "note": "序號AU24開頭者免收據可退。",
+    "passageZh": "三月一日至四月十五日購買Aurora果汁機者可全額退款，序號AU24開頭免收據，改良款六月到。"
+  },
+  {
+    "id": "p7_130",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "目的",
+    "passage": "Email: Dear Mr. Novak, I am writing to confirm that we accept your revised delivery schedule, provided that the final shipment arrives no later than November 20. If that date cannot be met, we reserve the right to source the remaining units from another supplier without penalty.",
+    "question": "Why did the buyer write to Mr. Novak?",
+    "answer": "To accept a schedule with a firm final deadline",
+    "distractors": [
+      "To cancel the remaining shipments",
+      "To ask for a price reduction",
+      "To introduce a new supplier"
+    ],
+    "note": "目的是有條件接受修訂交期並保留權利。",
+    "passageZh": "寫作者接受修訂交貨表，但最後一批不得晚於十一月二十日，否則可向其他供應商採購而不受罰。"
+  },
+  {
+    "id": "p7_133",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "IT Notice: The password policy will change on Monday. Passwords must contain at least twelve characters and cannot repeat any of the last five passwords. Employees will be prompted to update their passwords at their next login, and the help desk will extend its hours during the first week.",
+    "question": "What is prohibited under the new policy?",
+    "answer": "Reusing any of the last five passwords",
+    "distractors": [
+      "Logging in during the first week",
+      "Using more than twelve characters",
+      "Contacting the help desk for password help"
+    ],
+    "note": "新政策禁止重用最近五組密碼。",
+    "passageZh": "週一起密碼至少十二字元且不可重用最近五組，下次登入時更新，客服首週延長服務。"
+  },
+  {
+    "id": "p7_134",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "目的",
+    "passage": "Memo: Managers are asked to complete performance reviews by November 15 so that salary adjustments can be processed before the December payroll. Reviews submitted late may delay increases for their teams. Human resources will hold two online sessions this week for managers who need guidance on the new form.",
+    "question": "Why must reviews be completed by November 15?",
+    "answer": "So salary adjustments can be processed in time",
+    "distractors": [
+      "So managers can attend online sessions",
+      "So teams can receive new forms",
+      "So payroll can be moved to November"
+    ],
+    "note": "目的是讓調薪能趕上十二月薪資作業。",
+    "passageZh": "主管須十一月十五日前完成績效考核，以免延誤團隊調薪，人資本週辦兩場線上說明。"
+  },
+  {
+    "id": "p7_135",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "主旨",
+    "passage": "Insurance Letter: Your home policy has been renewed for another year at a premium of $540, reflecting the updated replacement value of your property. Coverage for water damage remains unchanged, but the deductible for storm damage has risen from $500 to $750. Please review the enclosed summary for full details.",
+    "question": "What is this letter mainly about?",
+    "answer": "Renewal terms for a home insurance policy",
+    "distractors": [
+      "A claim for storm damage",
+      "The sale of a house",
+      "Changes to a water-damage deductible"
+    ],
+    "note": "主旨是房屋保險續約條款。",
+    "passageZh": "房屋保單續約一年保費540美元，水損保障不變，暴風雨自負額由500升至750美元。",
+    "groupId": "p7_135",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_931",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "細節",
+    "question": "What happened to the deductible for storm damage?",
+    "answer": "It rose from $500 to $750",
+    "distractors": [
+      "It was removed when the policy was renewed",
+      "It now matches the $540 annual premium",
+      "It applies only to water damage after renewal"
+    ],
+    "note": "證據是 deductible for storm damage has risen from $500 to $750，暴風雨自負額上升；540 美元是保費，水損保障則維持不變，故排除。",
+    "groupId": "p7_135",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_136",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Customer Feedback Summary: Diners praised the restaurant's seasonal menu but frequently mentioned that dishes arrived at different times, leaving some guests waiting while others ate. The kitchen has since introduced a coordinator who checks each table's orders before courses are sent out. Early comments suggest the change is helping.",
+    "question": "What problem is the coordinator meant to address?",
+    "answer": "Courses for the same table arriving at inconsistent times",
+    "distractors": [
+      "Guests asking for larger portions",
+      "Orders being taken too slowly",
+      "The restaurant running out of ingredients"
+    ],
+    "note": "協調員旨在解決同桌菜餚上菜時間不一致。",
+    "passageZh": "顧客讚賞季節菜單但抱怨同桌上菜時間不一，廚房增設協調員檢查訂單，初步反應良好。",
+    "groupId": "p7_136",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_928",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "question": "What did diners praise about the restaurant?",
+    "answer": "Its seasonal menu",
+    "distractors": [
+      "The serving speed",
+      "The table coordinator",
+      "The quiet atmosphere"
+    ],
+    "note": "證據是 Diners praised the restaurant's seasonal menu，讚賞對象是季節菜單；上菜時間不一是抱怨，協調員是事後改善措施，故排除。",
+    "groupId": "p7_136",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_137",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Procurement Email: Dear vendors, Proposals for the cleaning contract must be submitted through the portal by 5 p.m. on August 8. Late submissions will not be considered, even if technical problems occur, so vendors are advised to upload documents at least one day early and confirm that each file opens correctly.",
+    "question": "What are vendors advised to do?",
+    "answer": "Upload documents early and check the files",
+    "distractors": [
+      "Submit proposals after August 8",
+      "Bring printed copies to the office",
+      "Report technical problems instead of submitting"
+    ],
+    "note": "建議提前一天上傳並確認檔案可開啟。",
+    "passageZh": "清潔合約提案須八月八日下午五點前經入口網站提交，逾期不受理，建議提前上傳並檢查檔案。",
+    "groupId": "p7_137",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_930",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "What will happen to proposals submitted after the deadline?",
+    "answer": "They will not be considered, even if technical problems occur",
+    "distractors": [
+      "They will be accepted if vendors report technical problems",
+      "They must be delivered in printed form the next day",
+      "They will be reviewed only after all early proposals"
+    ],
+    "note": "證據是 Late submissions will not be considered, even if technical problems occur，逾期一律不受理；提前上傳是建議，文中未提供紙本或延後審查例外，故排除。",
+    "groupId": "p7_137",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_138",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Ferry Notice: The 7:30 a.m. ferry to Green Island will carry foot passengers only this Friday because vehicle-deck repairs are under way. Drivers with reservations may transfer to the 10:00 sailing at no charge or request a refund. Foot passengers should still arrive thirty minutes before departure.",
+    "question": "Who cannot travel on the 7:30 ferry this Friday?",
+    "answer": "Passengers bringing vehicles",
+    "distractors": [
+      "Foot passengers with reservations",
+      "Drivers requesting refunds",
+      "Passengers arriving thirty minutes early"
+    ],
+    "note": "車輛甲板維修，7:30班次僅載步行乘客。",
+    "passageZh": "週五7:30往綠島渡輪因車輛甲板維修僅載步行乘客，駕駛可改十點班次或退款。"
+  },
+  {
+    "id": "p7_139",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "主旨",
+    "passage": "Apartment Notice: Residents are reminded that bicycles should be stored in the basement racks rather than in stairwells, where they obstruct emergency exits. Untagged bicycles left in common areas after June 30 will be moved to storage, and owners will need identification to reclaim them.",
+    "question": "What does this apartment notice mainly concern?",
+    "answer": "Proper bicycle storage in the building",
+    "distractors": [
+      "A sale of basement bicycles after June 30",
+      "New emergency exit signs",
+      "Identification for new residents"
+    ],
+    "note": "主旨是自行車應停地下室而非樓梯間。",
+    "passageZh": "自行車應放地下室架子，不可堵樓梯間緊急出口，六月三十日後未標籤者將移至儲藏室。"
+  },
+  {
+    "id": "p7_140",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "Email: Dear team, I am sharing the draft agenda for next week's planning session so that department heads can add items before Friday. Please keep additions brief and indicate how much discussion time each item requires. A final agenda will be circulated on Monday morning.",
+    "question": "Why did the sender share the draft agenda?",
+    "answer": "To let department heads add items in advance",
+    "distractors": [
+      "To cancel next week's planning session",
+      "To announce the final agenda",
+      "To ask for longer discussion times"
+    ],
+    "note": "目的是讓部門主管事前新增議程項目。",
+    "passageZh": "寄件者分享下週規劃會議草案議程，請主管週五前簡短新增項目並註明所需時間。"
+  },
+  {
+    "id": "p7_141",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Workplace Report: After the company allowed employees to choose their start times within a two-hour window, absenteeism declined and customer-service coverage improved during the early morning. Managers reported no drop in collaboration, although teams with fixed production shifts could not participate in the program.",
+    "question": "What can be inferred about flexible start times?",
+    "answer": "They benefited both attendance and early coverage",
+    "distractors": [
+      "They reduced collaboration among teams",
+      "They were available to new employees in the program",
+      "They increased absenteeism"
+    ],
+    "note": "彈性上班改善出勤與清晨客服覆蓋。",
+    "passageZh": "員工可在兩小時範圍自選上班時間後，缺勤下降、清晨客服改善，固定生產班別無法參加。"
+  },
+  {
+    "id": "p7_142",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Loan Advertisement: Our small-business loan offers fixed rates for the first three years and no application fee for loans under $50,000. Borrowers must have operated for at least two years and provide recent tax returns. Approval decisions are typically made within ten business days.",
+    "question": "Who is eligible to apply for this loan?",
+    "answer": "Businesses operating for at least two years",
+    "distractors": [
+      "New businesses without tax returns",
+      "Businesses borrowing over $50,000",
+      "Individuals seeking a home loan"
+    ],
+    "note": "須營運至少兩年並提供報稅資料。",
+    "passageZh": "小企業貸款前三年固定利率，五萬美元以下免申請費，須營運兩年並附報稅資料。"
+  },
+  {
+    "id": "p7_144",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "推論",
+    "passage": "Email: Dear Ms. Ortiz, The landlord has agreed to repair the loading-dock door before we sign, but he will not reduce the deposit. Given that the location meets our distribution needs and comparable sites are scarce, I recommend accepting these terms rather than risking further delay.",
+    "question": "What can be inferred about the writer's position?",
+    "answer": "She favors accepting the lease despite the deposit",
+    "distractors": [
+      "She wants to abandon the location",
+      "She believes many similar sites are available",
+      "She has already signed the lease"
+    ],
+    "note": "寫作者主張接受條件以免延誤。",
+    "passageZh": "房東同意簽約前修卸貨門但不降押金，寫作者因地點合適且替代少，建議接受。"
+  },
+  {
+    "id": "p7_147",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "主旨",
+    "passage": "Project Memo: The pilot program for automated invoice matching reduced manual processing time by thirty percent in the finance department. Errors did not increase, but invoices with handwritten notes still require staff review. The company will extend the pilot to two more departments before deciding on a full rollout.",
+    "question": "What is this memo mainly reporting?",
+    "answer": "Results of an automated invoice-matching pilot",
+    "distractors": [
+      "The end of manual invoice processing",
+      "A rise in invoice-processing errors",
+      "Training for finance staff"
+    ],
+    "note": "主旨是自動發票比對試點成果。",
+    "passageZh": "自動比對使財務人工處理時間減三成且錯誤未增，手寫註記仍須人工審核，將擴大試點。"
+  },
+  {
+    "id": "p7_149",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Budget Report: The department stayed within its overall budget, but only because travel spending was far below plan after several conferences moved online. Equipment costs exceeded forecasts, and managers warn that the same savings cannot be expected next year if in-person events resume.",
+    "question": "What can be inferred about the department's budget?",
+    "answer": "Unusually low travel costs masked equipment overspending",
+    "distractors": [
+      "Equipment was cheaper than forecast",
+      "Conferences will remain online permanently",
+      "The department exceeded its total budget"
+    ],
+    "note": "差旅節省掩蓋設備超支。",
+    "passageZh": "部門總預算未超支是因會議改線上使差旅大減，設備成本超預測，明年未必再有此節省。"
+  },
+  {
+    "id": "p7_150",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "passage": "Email: Dear retailer, The holiday display kits will arrive during the first week of November. Please assemble the cardboard stand near the entrance and photograph the finished display for our records. Stores that submit photos by November 15 will be entered into a draw for additional promotional stock.",
+    "question": "What should retailers do after assembling the display?",
+    "answer": "Send in a picture of the finished stand by November 15",
+    "distractors": [
+      "Photograph the cardboard stand before assembling it near the entrance",
+      "Return the display kit for additional promotional stock",
+      "Move it away from the entrance"
+    ],
+    "note": "組裝後拍照並於十一月十五日前提交；組裝前拍照或退回展示包都不是信件要求。",
+    "passageZh": "節日展示組十一月首週送達，請在入口組裝並拍照，十一月十五日前提交可參加抽獎。"
+  },
+  {
+    "id": "p7_151",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Service Agreement: The provider will give at least seventy-two hours' notice before scheduled maintenance, which will take place between 1 and 4 a.m. on Sundays. Emergency repairs may begin without notice, but the provider must send a status update every hour until service is restored.",
+    "question": "What must the provider do during emergency repairs?",
+    "answer": "Send hourly status updates until service returns",
+    "distractors": [
+      "Give seventy-two hours' notice before emergency repairs begin",
+      "Wait until Sunday at 1 a.m. to begin emergency repairs",
+      "Restore service within four hours"
+    ],
+    "note": "緊急維修可不預先通知，但須每小時傳送狀態更新直到服務恢復；七十二小時通知與週日凌晨時段只適用排定維護。證據句：「Emergency repairs may begin without notice, but the provider must send a status update every hour until service is restored.」",
+    "passageZh": "排定維護須提前七十二小時通知並在週日凌晨進行；緊急維修可立即開始，但須每小時更新狀態。"
+  },
+  {
+    "id": "p7_152",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "passage": "City Notice: The riverside path will be lit until midnight during the summer festival to help visitors return safely to the station. Temporary signs will mark the shortest route, and volunteers will be stationed at major intersections on Friday and Saturday evenings.",
+    "question": "Why will the riverside path be lit until midnight?",
+    "answer": "To help festival visitors return safely",
+    "distractors": [
+      "To encourage swimming in the river",
+      "To mark construction work on the riverside path",
+      "To extend the festival program"
+    ],
+    "note": "目的是協助節慶遊客安全返回車站。",
+    "passageZh": "夏季節慶期間河濱步道照明至午夜，設臨時指標，週五六晚志工駐守主要路口。"
+  },
+  {
+    "id": "p7_153",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "推論",
+    "passage": "Review: The cooking class was well organized, and the instructor checked each student's technique rather than simply demonstrating from the front. Ingredients were measured in advance, which kept the session moving, though confident cooks might find the pace slow. I left with recipes I will actually use at home.",
+    "question": "What can be inferred about the class?",
+    "answer": "It suits learners who value individual guidance",
+    "distractors": [
+      "It is intended for professional chefs",
+      "Students had to buy their own ingredients",
+      "The instructor rarely interacted with students"
+    ],
+    "note": "課程適合重視個別指導的學習者。",
+    "passageZh": "烹飪課組織良好，講師逐一檢查技巧，食材預先量好，熟手可能覺得節奏慢。"
+  },
+  {
+    "id": "p7_154",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Schedule: The records office will process requests in the order received. Standard requests take five business days, while certified copies require ten. Applicants who need documents sooner may request expedited service for an additional fee, provided the records are not stored off-site.",
+    "question": "Which requests take ten business days?",
+    "answer": "Only certified copies",
+    "distractors": [
+      "Standard requests",
+      "Expedited requests",
+      "Off-site records"
+    ],
+    "note": "認證副本需十個工作天。",
+    "passageZh": "檔案室依序處理，一般申請五個工作天，認證副本十天，非異地存放者可付費加急。"
+  },
+  {
+    "id": "p7_155",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Analyst Note: Although the retailer's revenue rose for the third consecutive quarter, its operating margin narrowed as discounting intensified and logistics costs climbed. Management attributed the pressure to temporary promotions, yet the discounts have now been extended twice. Investors may therefore question whether the higher sales volume is being bought at the expense of sustainable profitability.",
+    "question": "What concern does the note raise?",
+    "answer": "Sales growth may depend on margin-eroding discounts",
+    "distractors": [
+      "Revenue may fall in the next three-month period",
+      "Logistics costs may be the main cause of margin pressure",
+      "Promotions may end earlier than management planned"
+    ],
+    "note": "營收成長靠折扣與物流成本上升，獲利永續性受質疑。",
+    "passageZh": "零售商營收連三季成長但營業利益率因折扣與物流成本收窄，促銷已兩度延長，投資人質疑獲利永續性。",
+    "groupId": "p7_155",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_933",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "目的",
+    "question": "Why does the note mention that discounts have been extended twice?",
+    "answer": "To question management's claim that promotions are temporary",
+    "distractors": [
+      "To show that logistics costs have stopped climbing",
+      "To explain why revenue rose for three quarters",
+      "To prove that investors support the discount strategy"
+    ],
+    "note": "證據是 Management attributed the pressure to temporary promotions, yet the discounts have now been extended twice，提及延長意在質疑「暫時」說法；文中未說物流成本停升或投資人支持折扣，故排除。",
+    "groupId": "p7_155",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_156",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Agreement Excerpt: The consultant shall not disclose confidential information obtained during the engagement, except where disclosure is required by law or authorized in writing by the client. This obligation survives termination of the agreement for five years. It does not apply to information that enters the public domain through no fault of the consultant.",
+    "question": "How long does the confidentiality obligation last after termination?",
+    "answer": "Five years after termination",
+    "distractors": [
+      "Until the engagement ends",
+      "Indefinitely after termination",
+      "Ten years after termination"
+    ],
+    "note": "保密義務在合約終止後存續五年。證據句：「This obligation survives termination of the agreement for five years.」",
+    "passageZh": "顧問不得披露機密，除非法律要求或客戶書面授權，義務終止後存續五年，公開資訊除外。",
+    "groupId": "p7_156",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_935",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "推論",
+    "question": "What can be inferred about information that becomes public through no fault of the consultant?",
+    "answer": "The confidentiality obligation does not apply to it",
+    "distractors": [
+      "The consultant may still have to keep it secret after termination",
+      "The client may have to authorize its release in writing",
+      "It may be disclosed only when required by law"
+    ],
+    "note": "證據是 It does not apply to information that enters the public domain through no fault of the consultant，此類公開資訊不受保密義務拘束，故排除其餘。",
+    "groupId": "p7_156",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_157",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "主旨",
+    "passage": "Transport Report: The city's new bus lanes have cut average journey times on two corridors, but enforcement remains inconsistent, with delivery vehicles frequently blocking lanes during morning peaks. Officials propose camera enforcement and designated loading bays, arguing that infrastructure alone will not deliver reliable services without measures to keep lanes clear.",
+    "question": "What is the transport report mainly concerned with?",
+    "answer": "Bus-lane benefits being undermined by weak enforcement",
+    "distractors": [
+      "The cost of building new bus corridors",
+      "The cost of bus-corridor construction",
+      "Plans to remove bus lanes at peak times"
+    ],
+    "note": "主旨是執法不一致削弱公車專用道效益。",
+    "passageZh": "新專用道縮短車程，但送貨車常佔道，官員建議攝影執法與專用卸貨區。",
+    "groupId": "p7_157",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_934",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "question": "What measures do officials propose to keep bus lanes clear?",
+    "answer": "Use cameras to enforce the lanes and mark out loading areas",
+    "distractors": [
+      "Block bus lanes with delivery vehicles during morning peaks",
+      "Building additional bus corridors across the city",
+      "Charging delivery companies for using the lanes"
+    ],
+    "note": "證據是 propose camera enforcement and designated loading bays，建議攝影執法與專用卸貨區；送貨車堵住專用道是問題本身，不是官員的提議，文中也未提擴建走廊或收費。",
+    "groupId": "p7_157",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_158",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "passage": "Email: Dear Dr. Alvarez, I am writing to request permission to reproduce the diagram from your 2023 article in a training manual for nonprofit staff. The manual will be distributed free of charge, and full credit will be given. Please let me know whether any conditions apply.",
+    "question": "Why did the writer contact Dr. Alvarez?",
+    "answer": "To seek permission to reuse a diagram",
+    "distractors": [
+      "To invite her to write a training manual",
+      "To criticize her 2023 article",
+      "To sell copies of the manual"
+    ],
+    "note": "目的是請求授權重製圖表。證據句：「Alvarez, I am writing to request permission to reproduce the diagram from your 2023 article in a training manual for nonprofit staff.」",
+    "passageZh": "寫作者請求在非營利員工免費訓練手冊中重製2023年文章圖表並註明出處。"
+  },
+  {
+    "id": "p7_159",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "passage": "Board Memo: The audit found no evidence of deliberate misconduct, but approval records for purchases under $5,000 were often incomplete. Department heads should therefore verify that every purchase in their area has a documented business purpose by the end of the quarter, after which internal audit will sample transactions again.",
+    "question": "What should department heads do by quarter-end?",
+    "answer": "Ensure purchases have documented business purposes",
+    "distractors": [
+      "Investigate deliberate misconduct in their departments",
+      "Approve purchases under $5,000 personally",
+      "Stop purchases under $5,000 until records improve"
+    ],
+    "note": "部門主管須確保每筆採購有書面業務目的。",
+    "passageZh": "稽核未發現故意不當行為，但五千美元以下核准紀錄常不完整，主管須季末前補齊業務目的。",
+    "groupId": "p7_159",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_938",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "question": "What did the audit find about deliberate misconduct?",
+    "answer": "It found no evidence of it",
+    "distractors": [
+      "It traced it to purchases under $5,000",
+      "It required department heads to investigate it",
+      "It would sample transactions again to confirm it"
+    ],
+    "note": "證據是 audit found no evidence of deliberate misconduct，稽核未發現故意不當行為；紀錄不完整是另一問題，再抽查是後續驗證，故排除。",
+    "groupId": "p7_159",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_160",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Survey Analysis: Remote employees reported higher satisfaction with work-life balance but were less likely than office-based colleagues to say they understood how promotion decisions were made. The gap was widest among staff hired during the past year, suggesting that informal exposure to decision-makers still shapes perceptions of fairness.",
+    "question": "What does the analysis suggest?",
+    "answer": "Limited informal contact may make promotion processes seem opaque to remote staff",
+    "distractors": [
+      "Remote staff may be dissatisfied with work-life balance",
+      "New hires may understand promotions better than others",
+      "Office staff may consider promotion decisions unfair"
+    ],
+    "note": "非正式接觸不足使遠距員工覺得晉升不透明。",
+    "passageZh": "遠距員工生活平衡滿意度高，但較不了解晉升決策，近一年新進人員差距最大。",
+    "groupId": "p7_160",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_936",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "Among which employees was the understanding gap widest?",
+    "answer": "Those hired during the past year",
+    "distractors": [
+      "Remote employees satisfied with work-life balance",
+      "Office-based colleagues who knew decision-makers",
+      "Employees who had recently been promoted"
+    ],
+    "note": "證據是 gap was widest among staff hired during the past year，近一年新進人員差距最大；遠距與辦公室是比較組別，文中未提近期升遷者，故排除。",
+    "groupId": "p7_160",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_161",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Brand Study: Consumers recognized the company's logo readily but associated it primarily with low prices, an image that conflicted with its move into premium products. In tests, packaging that emphasized craftsmanship rather than savings improved willingness to pay, although recognition dropped when the familiar color scheme was abandoned.",
+    "question": "What improved willingness to pay in tests?",
+    "answer": "Packaging stressing craftsmanship instead of savings",
+    "distractors": [
+      "Removing the familiar color scheme from the packaging in tests",
+      "Lowering prices further",
+      "Making the logo less recognizable"
+    ],
+    "note": "強調工藝而非省錢的包裝提升付費意願；移除熟悉配色反而降低辨識。證據句：「In tests, packaging that emphasized craftsmanship rather than savings improved willingness to pay, although recognition dropped when the familiar color scheme was abandoned.」",
+    "passageZh": "消費者認得標誌但聯想到低價，強調工藝的包裝提升付費意願，捨棄熟悉配色則降低辨識。",
+    "groupId": "p7_161",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_937",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "question": "What conflict does the brand's current image create?",
+    "answer": "Its low-price association clashes with the premium move",
+    "distractors": [
+      "Its logo is recognized but its colors are disliked",
+      "Consumers value craftsmanship but reject premium products",
+      "Its familiar colors prevent consumers from recognizing the logo"
+    ],
+    "note": "證據是 associated it primarily with low prices, an image that conflicted with its move into premium products，低價聯想與高端轉型衝突；消費者其實認得標誌，配色影響的是捨棄後辨識下降，故排除。",
+    "groupId": "p7_161",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_162",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "主旨",
+    "passage": "Policy Brief: Small firms often delay investment not because credit is unavailable but because loan applications demand collateral they cannot provide. Guarantee schemes, under which the state absorbs part of the lender's risk, can unlock lending without directly subsidizing interest rates, provided eligibility rules prevent support for businesses with no viable plan.",
+    "question": "What is the brief mainly advocating?",
+    "answer": "Loan guarantees to address collateral shortages",
+    "distractors": [
+      "Direct interest subsidies for small firms regardless of collateral",
+      "Stricter collateral requirements",
+      "State ownership of small businesses"
+    ],
+    "note": "主旨是主張以貸款保證解決擔保品不足。證據句：「Small firms often delay investment not because credit is unavailable but because loan applications demand collateral they cannot provide.」",
+    "passageZh": "小企業常因缺擔保品延後投資，國家分擔風險的保證制度可在不補貼利率下促進放貸。"
+  },
+  {
+    "id": "p7_163",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "目的",
+    "passage": "Letter: Dear Tenant, We are writing to give notice that the building's insurance premium has increased following last year's water damage. Under clause 8 of your lease, a proportionate share of this increase will be added to monthly service charges from September. A breakdown of the calculation is enclosed.",
+    "question": "Why was this letter sent?",
+    "answer": "To notify the tenant of higher service charges",
+    "distractors": [
+      "To claim compensation for last year's water damage",
+      "To terminate the lease in September",
+      "To offer a new insurance policy"
+    ],
+    "note": "目的是通知服務費上調並說明依據。",
+    "passageZh": "建築保險費因去年水損上升，依租約第8條比例分攤至九月起月服務費，附計算明細。"
+  },
+  {
+    "id": "p7_164",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "passage": "Airline Report: The carrier's on-time performance improved after it lengthened scheduled turnaround times, yet aircraft utilization fell, raising unit costs. Executives argue that fewer missed connections will protect premium revenue, but the strategy depends on passengers valuing reliability enough to offset the higher cost base.",
+    "question": "What trade-off does the report describe?",
+    "answer": "Better reliability at the cost of lower aircraft utilization",
+    "distractors": [
+      "Faster turnarounds with more missed connections",
+      "Lower costs with fewer premium passengers",
+      "Improved utilization with worse punctuality"
+    ],
+    "note": "準點改善與飛機利用率下降之間的取捨。證據句：「The carrier's on-time performance improved after it lengthened scheduled turnaround times, yet aircraft utilization fell, raising unit costs.」",
+    "passageZh": "延長周轉時間改善準點但降低飛機利用率推高單位成本，策略取決於乘客是否重視可靠度。"
+  },
+  {
+    "id": "p7_165",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "下一步",
+    "passage": "Email: Dear Mr. Hughes, Your manuscript has passed initial screening and will now be sent to two external reviewers. Please do not submit the work elsewhere while it is under consideration. If reviewers request revisions, you will have six weeks to respond, and acceptance will remain subject to final editorial approval.",
+    "question": "What should Mr. Hughes avoid doing now?",
+    "answer": "Submitting the manuscript to another publisher",
+    "distractors": [
+      "Responding to reviewer comments within six weeks",
+      "Waiting for editorial approval",
+      "Revising the manuscript if asked"
+    ],
+    "note": "審查期間不可同時投稿他處。",
+    "passageZh": "稿件通過初篩送外審，期間請勿另投，若需修訂有六週回覆，最終仍待編輯核准。",
+    "groupId": "p7_165",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_939",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "主旨",
+    "question": "What is this email mainly about?",
+    "answer": "The next stages of manuscript review",
+    "distractors": [
+      "A request for Mr. Hughes to revise his manuscript now",
+      "An acceptance decision subject only to editorial approval",
+      "An invitation to submit the work to external reviewers"
+    ],
+    "note": "證據是稿件通過初篩、送兩位外審、審查期勿另投且可能修訂，全信主旨是後續審查流程；尚未要求修訂、未錄取，也不是邀請作者自行送審，故排除。",
+    "groupId": "p7_165",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_166",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Facilities Report: Energy use fell twelve percent after motion sensors were installed in meeting rooms, but complaints rose because lights switched off during long discussions when occupants remained still. The settings have been adjusted to a thirty-minute delay, which should preserve most savings while reducing interruptions.",
+    "question": "Why were the sensor settings adjusted?",
+    "answer": "Lights were turning off during meetings",
+    "distractors": [
+      "Energy use had increased",
+      "Meeting rooms were rarely used",
+      "Occupants requested brighter lights"
+    ],
+    "note": "感應器在會議中誤關燈，故延長時間。",
+    "passageZh": "會議室裝動作感應器後用電降一成二，但靜坐討論時燈會熄滅，延遲已調至三十分鐘。"
+  },
+  {
+    "id": "p7_167",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "主旨",
+    "passage": "Labor Report: Vacancies in skilled trades remain high despite rising wages, partly because training pipelines take years to expand and experienced workers are retiring faster than replacements qualify. Employers are increasingly funding apprenticeships, though smaller firms worry that trainees will leave once certified.",
+    "question": "What is the labor report mainly concerned with?",
+    "answer": "Skilled-trade shortages and responses to them",
+    "distractors": [
+      "Wages falling in trade-school programs despite high vacancies",
+      "Apprentices refusing certification",
+      "Retirement ages being lowered"
+    ],
+    "note": "主旨是技術工短缺持續及僱主因應。",
+    "passageZh": "技術職缺雖薪資上升仍高，訓練需時且退休快於補充，僱主資助學徒制但小企業憂人才流失。",
+    "groupId": "p7_167",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_940",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "推論",
+    "question": "What concern might discourage smaller firms from funding apprenticeships?",
+    "answer": "Trainees may leave once they are certified",
+    "distractors": [
+      "Apprenticeships may take years to expand training capacity",
+      "Experienced workers may retire faster than replacements qualify",
+      "Rising wages may have failed to fill skilled-trade vacancies"
+    ],
+    "note": "證據是 smaller firms worry that trainees will leave once certified，小企業擔心培訓後人才流失；其餘是整體短缺成因，文中未說它們因此不願資助學徒，故排除。",
+    "groupId": "p7_167",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_168",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "passage": "Email: Dear subscribers, We are pausing publication of the printed magazine for two months while we redesign its layout and negotiate printing costs. Digital editions will continue weekly, and print subscriptions will be extended automatically so that no paid issues are lost.",
+    "question": "What is the purpose of this email to subscribers?",
+    "answer": "To explain a temporary pause in print publication",
+    "distractors": [
+      "To cancel subscriptions to the magazine",
+      "To announce a price increase for subscribers",
+      "To recruit printing staff for the magazine"
+    ],
+    "note": "目的是說明紙本暫停兩個月及訂戶權益。",
+    "passageZh": "紙本雜誌暫停兩個月以改版並談印刷成本，數位版照常，紙本訂閱自動延長。"
+  },
+  {
+    "id": "p7_169",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "passage": "Email: Dear Ms. Rao, Before we can release the funds, we require certified copies of the company's registration documents and identification for each director. Please upload these through the secure portal rather than sending them by ordinary email. Once verified, the transfer will be processed within two business days.",
+    "question": "How should Ms. Rao send the documents?",
+    "answer": "Through the secure portal",
+    "distractors": [
+      "By ordinary email instead",
+      "By fax to each director",
+      "With the fund transfer"
+    ],
+    "note": "須透過安全入口網站上傳認證文件。",
+    "passageZh": "放款前須公司登記文件認證副本與董事身分證明，請經安全入口上傳，驗證後兩工作天撥款。"
+  },
+  {
+    "id": "p7_170",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "推論",
+    "passage": "Negotiation Summary: The two firms agreed on price quickly but spent weeks on liability for delayed components, reflecting the buyer's experience of a production shutdown last year. The final clause caps penalties while allowing termination if delays exceed thirty days, balancing the supplier's reluctance to accept open-ended risk.",
+    "question": "What shaped the prolonged negotiation?",
+    "answer": "The buyer's prior shutdown made delay liability a priority",
+    "distractors": [
+      "Disagreement over the basic price",
+      "The supplier's demand for unlimited penalties",
+      "A wish to terminate immediately"
+    ],
+    "note": "買方去年停產經驗使延遲責任成為談判焦點。",
+    "passageZh": "雙方價格迅速達成共識，但延遲零件責任談判數週，最終設罰款上限並允許延遲逾三十天終止。"
+  },
+  {
+    "id": "p7_171",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Cruise Notice: Passengers joining the ship in Lisbon must complete online check-in at least seventy-two hours before sailing and present the same passport used during booking. Those arriving after the check-in desk closes at 3 p.m. may be denied boarding, even if the ship has not yet departed.",
+    "question": "What must passengers do at least seventy-two hours before sailing?",
+    "answer": "Check in online at least three days ahead",
+    "distractors": [
+      "Present the same passport at the Lisbon check-in desk",
+      "Collect a new passport at the Lisbon check-in desk",
+      "Pay the boarding fee at the desk"
+    ],
+    "note": "乘客須至少提前七十二小時完成線上報到；護照是抵達時出示，不是提前三天要辦的事項。",
+    "passageZh": "里斯本登船乘客須提前七十二小時線上報到並出示訂票護照，三點櫃檯關閉後可能拒載。"
+  },
+  {
+    "id": "p7_172",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "主旨",
+    "passage": "Editorial: Public libraries are often judged by book loans, yet their meeting rooms, internet access, and advice services support residents who may never borrow a title. Funding formulas based solely on circulation therefore undervalue institutions whose greatest contribution may be providing a trusted public space.",
+    "question": "What is the editorial's main argument?",
+    "answer": "Library funding should reflect more than book lending",
+    "distractors": [
+      "Libraries should lend more books",
+      "Meeting rooms should replace book collections in libraries",
+      "Internet access has reduced library use"
+    ],
+    "note": "主旨是圖書館經費應反映借書以外的服務。",
+    "passageZh": "圖書館價值不只借書量，會議室網路與諮詢服務重要，僅依流通量撥款低估其公共空間貢獻。"
+  },
+  {
+    "id": "p7_173",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "Memo: To reduce the risk of a single supplier failure disrupting production, procurement will qualify a second source for critical components over the next two quarters. This may raise unit costs slightly, but continuity of supply is judged more important than securing the lowest possible price.",
+    "question": "Why is a second supplier being qualified?",
+    "answer": "To protect production against a single supplier failure",
+    "distractors": [
+      "To obtain the lowest possible price",
+      "To replace the procurement staff with outside contractors",
+      "To increase component inventories immediately"
+    ],
+    "note": "目的是降低單一供應商中斷生產的風險。證據句：「To reduce the risk of a single supplier failure disrupting production, procurement will qualify a second source for critical components over the next two quarters.」",
+    "passageZh": "採購將在兩季內認證關鍵零件第二來源，成本可能略升，但供應連續性優先於最低價。"
+  },
+  {
+    "id": "p7_174",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "passage": "Email: Dear candidate, Following your final interview, we would like to check references before making an offer. Please provide contact details for two referees, one of whom should be your most recent manager, and confirm that they are willing to be contacted this week.",
+    "question": "What is the candidate asked to provide?",
+    "answer": "Contact details for two referees",
+    "distractors": [
+      "An acceptance of the job offer",
+      "A new resume",
+      "Permission to contact former employers"
+    ],
+    "note": "須提供兩位推薦人聯絡方式。",
+    "passageZh": "終面後公司欲查核推薦人，請提供兩位聯絡資料，其中一位為最近主管並確認本週可聯繫。"
+  },
+  {
+    "id": "p7_175",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Market Research: Shoppers said sustainability influenced their choices, yet sales data showed that eco-labeled products sold well only when priced within five percent of conventional alternatives. The findings suggest that environmental claims may break ties between similar products rather than justify substantial premiums for most buyers.",
+    "question": "What do the findings suggest?",
+    "answer": "Eco-labels rarely justify large price premiums",
+    "distractors": [
+      "Shoppers pay no attention to sustainability claims",
+      "Eco-labeled goods outsell alternatives regardless of price",
+      "Environmental claims matter more than price to most buyers"
+    ],
+    "note": "環保標籤多在價格接近時影響選擇，難支撐大幅溢價。證據句：「The findings suggest that environmental claims may break ties between similar products rather than justify substantial premiums for most buyers.」",
+    "passageZh": "消費者稱重視永續，但環保產品僅在價格高出不逾百分之五時暢銷，顯示標籤多為同類決勝因素。"
+  },
+  {
+    "id": "p7_176",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Fund Report: The fund returned six percent over the year, trailing its benchmark by one percentage point. A decision to hold more cash than usual protected it during the spring decline but limited gains when markets recovered quickly in the summer. Fees remained unchanged at 0.8 percent.",
+    "question": "Why did the fund lag during the recovery?",
+    "answer": "Its unusually large cash position limited gains",
+    "distractors": [
+      "Holding more cash protected it during the spring decline",
+      "Its fees increased during the summer",
+      "The benchmark fell sharply in spring"
+    ],
+    "note": "現金部位偏高在春季下跌時有保護作用，但市場復甦時限制了漲幅；費用並未增加。",
+    "passageZh": "基金年報酬百分之六落後基準一點，較高現金在春季護盤但夏季復甦時限制漲幅，費用不變。"
+  },
+  {
+    "id": "p7_177",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Policy Summary: Suppliers must notify the company within twenty-four hours of discovering a data breach affecting shared systems and cooperate with forensic investigators. Notification does not by itself establish fault, but late reporting may lead to suspension of system access even where the breach originated elsewhere, because delayed notice prevents the company from containing exposure across shared systems.",
+    "question": "What does the policy treat as grounds for suspension?",
+    "answer": "Late reporting, regardless of where the breach originated",
+    "distractors": [
+      "Proof that the supplier caused the breach",
+      "Failure to hire forensic investigators directly",
+      "Refusal to insure shared systems"
+    ],
+    "note": "停權理由是遲報本身，與外洩起源無關；通報也不等於承認過失。證據句：「Notification does not by itself establish fault, but late reporting may lead to suspension of system access even where the breach originated elsewhere, because delayed notice prevents the company from containing exposure across shared systems.」",
+    "passageZh": "供應商發現影響共享系統的外洩須二十四小時內通報並配合調查；通報本身不代表過失，但遲報即使外洩源自他處也可能被停權，因延誤使公司無法控制共享系統的暴露。"
+  },
+  {
+    "id": "p7_178",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "passage": "Notice: The mountain railway will operate a reduced timetable during track renewal in November, with trains every two hours instead of hourly. Replacement buses will serve the two closed stations, and season-ticket holders may use them without additional charge.",
+    "question": "Why will the timetable be reduced?",
+    "answer": "Because of track renewal work",
+    "distractors": [
+      "Because season tickets expired",
+      "Because buses are faster",
+      "Because stations are being demolished"
+    ],
+    "note": "減班是因軌道更新工程。證據句：「The mountain railway will operate a reduced timetable during track renewal in November, with trains every two hours instead of hourly.」",
+    "passageZh": "登山鐵路十一月軌道更新減班為兩小時一班，接駁巴士服務關閉車站，季票免費搭乘。"
+  },
+  {
+    "id": "p7_179",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "日常溝通",
+    "skill": "推論",
+    "passage": "Letter to the Editor: The council's plan to pedestrianize the high street is welcome, but closing it before improving bus services risks shifting traffic into residential roads. Shopkeepers' fears deserve a hearing, yet the greater danger is implementing a sound idea in the wrong sequence.",
+    "question": "What is the writer's main concern?",
+    "answer": "The order in which changes are implemented",
+    "distractors": [
+      "Pedestrian areas in principle",
+      "Shopkeepers refusing to be heard",
+      "Buses using the high street"
+    ],
+    "note": "作者憂心實施順序錯誤。",
+    "passageZh": "作者支持行人專用區，但認為公車改善前封街會把車流推入住宅道路，順序至關重要。"
+  },
+  {
+    "id": "p7_180",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Training Evaluation: Participants rated the negotiation workshop highly for its realistic role-plays, although several found the legal section too compressed. Follow-up coaching, offered to a third of attendees, was associated with larger improvements in subsequent deal outcomes than the workshop alone.",
+    "question": "What was linked to larger improvements in deal outcomes?",
+    "answer": "Follow-up coaching after the workshop",
+    "distractors": [
+      "A longer legal section in the workshop",
+      "Realistic role-plays alone",
+      "Attending without coaching"
+    ],
+    "note": "後續輔導與談判成果較大改善相關。",
+    "passageZh": "談判工作坊角色扮演受好評，法律部分太濃縮，三分之一參加者的後續輔導帶來更大成果改善。"
+  },
+  {
+    "id": "p7_181",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Announcement: The company will publish salary ranges in all job advertisements from January, in response to candidate feedback that opaque pay deterred applications. Ranges will reflect the full span for each role, and hiring managers must not offer below the advertised minimum without executive approval. The company expects wider advertised ranges to draw more applicants, although managers worry that candidates will anchor on the maximum even where experience justifies an offer nearer the minimum.",
+    "question": "What tension does the announcement acknowledge?",
+    "answer": "Transparency may attract applicants but raise salary expectations",
+    "distractors": [
+      "Publishing ranges will reduce applications from qualified candidates",
+      "Managers may offer below the minimum without approval",
+      "Wider ranges will eliminate negotiation over starting pay"
+    ],
+    "note": "公布範圍可吸引更多求職者，但候選人可能錨定上限，即使經驗只支持接近下限的報價。證據句：「The company expects wider advertised ranges to draw more applicants, although managers worry that candidates will anchor on the maximum even where experience justifies an offer nearer the minimum.」",
+    "passageZh": "公司一月起徵才廣告公布完整薪資範圍，未經高層核准不得低於下限；透明化可望吸引更多求職者，但主管擔心候選人錨定上限，即使經驗只支持接近下限的報價。"
+  },
+  {
+    "id": "p7_182",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "passage": "Strategy Review: The firm's premium repositioning has succeeded in raising average prices, but it has also narrowed the customer base to a segment whose spending is highly sensitive to asset-market fluctuations. Diversification into adjacent services is therefore less an expansionary ambition than a hedge against concentration risk that the original strategy inadvertently created.",
+    "question": "What is the main point of this review?",
+    "answer": "Premium positioning created a concentration risk to hedge",
+    "distractors": [
+      "Average prices have fallen under the new strategy",
+      "Adjacent services are unrelated to customer spending patterns",
+      "Asset markets no longer affect premium customers"
+    ],
+    "note": "高端定位造成客群集中風險，多角化是避險。證據句：「Diversification into adjacent services is therefore less an expansionary ambition than a hedge against concentration risk that the original strategy inadvertently created.」",
+    "passageZh": "高端重新定位提高均價但客群縮小且對資產市場敏感，拓展相鄰服務是對集中風險的避險。",
+    "groupId": "p7_182",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_943",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "question": "What has the premium repositioning succeeded in doing?",
+    "answer": "Raising average prices",
+    "distractors": [
+      "Broadening the customer base",
+      "Reducing sensitivity to asset markets",
+      "Launching new services"
+    ],
+    "note": "回顧明說高端重新定位成功提高平均價格；客群反而縮小，相鄰服務多角化仍是因應風險的方向。",
+    "groupId": "p7_182",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_183",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Credit Assessment: The borrower's leverage appears modest when measured against earnings, yet a substantial share of its debt matures within eighteen months and its cash generation is seasonal. Refinancing risk, rather than current profitability, is thus the principal constraint on its credit quality, particularly if lenders tighten standards for the sector.",
+    "question": "What most limits the borrower's credit quality?",
+    "answer": "Refinancing risk from near-term maturities",
+    "distractors": [
+      "Current unprofitability in near-term operations",
+      "Excessive cash reserves held by the borrower",
+      "Seasonal earnings growth in recent quarters"
+    ],
+    "note": "債務集中到期造成的再融資風險是主要限制。證據句：「Refinancing risk, rather than current profitability, is thus the principal constraint on its credit quality, particularly if lenders tighten standards for the sector.」",
+    "passageZh": "借款人槓桿看似不高，但大量債務十八個月內到期且現金流季節性強，再融資風險限制信用品質。"
+  },
+  {
+    "id": "p7_184",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Clause Summary: Indemnification under this section does not extend to losses arising from the indemnified party's gross negligence or willful misconduct. Claims must be notified promptly, although failure to do so relieves the indemnitor only to the extent that the delay materially prejudices its ability to defend the claim.",
+    "question": "When does late notification relieve the indemnitor?",
+    "answer": "Only where delay materially harms its defense",
+    "distractors": [
+      "Whenever notice is not immediate after a claim",
+      "When losses involve ordinary negligence",
+      "After the claim has been settled"
+    ],
+    "note": "遲延通知僅在實質損害抗辯時才免責。證據句：「Claims must be notified promptly, although failure to do so relieves the indemnitor only to the extent that the delay materially prejudices its ability to defend the claim.」",
+    "passageZh": "賠償不涵蓋受償方重大過失或故意不當，索賠遲報僅在實質損害抗辯能力時免除賠償方責任。"
+  },
+  {
+    "id": "p7_185",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "passage": "Consultation Document: The authority proposes consolidating lightly used rural bus routes into demand-responsive services booked by phone or app. The consultation seeks views on minimum notice periods and safeguards for passengers without smartphones, before any decision is taken on routes whose withdrawal would isolate elderly residents.",
+    "question": "Why was this document issued?",
+    "answer": "To gather views before changing rural bus services",
+    "distractors": [
+      "To announce immediate route withdrawals",
+      "To announce new fares for rural bus routes",
+      "To recruit bus drivers for rural routes"
+    ],
+    "note": "目的是在變更鄉村公車前徵求意見。證據句：「The authority proposes consolidating lightly used rural bus routes into demand-responsive services booked by phone or app.」",
+    "passageZh": "主管機關提議將低使用率鄉村路線改為預約制，徵求預約時限與無智慧手機乘客保障的意見。",
+    "groupId": "p7_185",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_946",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "question": "Which passengers may need special safeguards under the proposal?",
+    "answer": "Those without smartphones",
+    "distractors": [
+      "Residents who prefer booking by app",
+      "Passengers using lightly used rural bus routes",
+      "People who need more notice before traveling"
+    ],
+    "note": "證據是 safeguards for passengers without smartphones，無智慧手機者需特別保障；偏好 App 預約者不在此列，低使用率路線是調整對象，預告期是制度設計，故排除。",
+    "groupId": "p7_185",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_186",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "下一步",
+    "passage": "Email: Dear Ms. Whitfield, The committee was impressed by your proposal but cannot approve funding until the safeguarding arrangements for volunteers are clarified. Please submit a revised statement identifying who is responsible for training and incident reporting. A decision will be made at the next meeting on June 4.",
+    "question": "What must Ms. Whitfield submit?",
+    "answer": "A revised statement on safeguarding duties",
+    "distractors": [
+      "A new funding proposal for volunteer training",
+      "Names of the volunteers on duty",
+      "An incident report from June 4"
+    ],
+    "note": "須提交修訂的志工安全責任說明。證據句：「Please submit a revised statement identifying who is responsible for training and incident reporting.」",
+    "passageZh": "委員會肯定提案但須先釐清志工安全安排，請提交修訂說明指出訓練與事件通報負責人。"
+  },
+  {
+    "id": "p7_187",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Governance Review: Although the board receives extensive performance data, papers are circulated so late that directors have little opportunity to interrogate assumptions before meetings. The problem is therefore not information scarcity but a timetable that converts oversight into ratification of decisions management has effectively already taken.",
+    "question": "What problem does the review identify?",
+    "answer": "Late papers prevent meaningful board scrutiny",
+    "distractors": [
+      "Directors receive far too little useful data before meetings",
+      "Management refuses to attend meetings",
+      "Performance data are inaccurate"
+    ],
+    "note": "文件太晚送達使董事會監督淪為追認。",
+    "passageZh": "董事會資料雖多但送達太晚，董事無暇質疑假設，監督淪為追認管理層已定決策。"
+  },
+  {
+    "id": "p7_188",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Employment Notice: Where an employee's role is eliminated during restructuring, the company will first seek suitable alternative vacancies before considering compulsory redundancy. Employees who unreasonably refuse a comparable role may forfeit enhanced severance, although each case will be assessed on its individual circumstances, including travel time and caring responsibilities.",
+    "question": "What may happen if an employee unreasonably refuses a comparable role?",
+    "answer": "Enhanced severance may be forfeited",
+    "distractors": [
+      "Employment may end immediately without assessment",
+      "Travel time may be ignored in the assessment",
+      "A promotion may be offered instead of severance"
+    ],
+    "note": "無理拒絕相近職位可能喪失優於法定的資遣給付。",
+    "passageZh": "重組裁撤職位時先尋找替代空缺，無理拒絕相近職位者可能喪失優惠資遣，仍依個案評估。",
+    "groupId": "p7_188",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_942",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "question": "What will the company do first when a role is eliminated?",
+    "answer": "Seek suitable alternative vacancies for the employee",
+    "distractors": [
+      "Begin compulsory redundancy proceedings immediately",
+      "Assess travel time and caring responsibilities",
+      "Ask the employee to refuse any comparable role"
+    ],
+    "note": "證據是 will first seek suitable alternative vacancies before considering compulsory redundancy，先尋找合適替代職缺；立即啟動強制裁員與先評估個案因素都不是第一步，故排除。",
+    "groupId": "p7_188",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_189",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "passage": "Research Brief: This study examines whether loyalty schemes genuinely change purchasing behavior or merely reward customers who would have bought anyway. By comparing matched stores with and without the scheme over eighteen months, the researchers aim to separate incremental sales from subsidized habitual purchases.",
+    "question": "What is the study trying to determine?",
+    "answer": "Whether loyalty schemes add sales or subsidize existing habits",
+    "distractors": [
+      "Which stores have the most loyal staff",
+      "How long customers keep loyalty cards",
+      "Whether prices differ between matched stores with loyalty schemes"
+    ],
+    "note": "研究旨在區分忠誠計畫的新增銷售與補貼既有習慣。證據句：「This study examines whether loyalty schemes genuinely change purchasing behavior or merely reward customers who would have bought anyway.」",
+    "passageZh": "研究比較有無忠誠計畫的配對門市十八個月，判斷其是否真改變購買或只是獎勵原有顧客。"
+  },
+  {
+    "id": "p7_190",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "主旨",
+    "passage": "Economic Commentary: Headline inflation has eased, but services prices continue to rise at a pace inconsistent with the central bank's target, largely because wage growth in labor-intensive sectors remains elevated. Policymakers therefore face a familiar dilemma: tightening further risks weakening employment, while easing prematurely could entrench expectations of persistent inflation.",
+    "question": "What dilemma does the commentary describe?",
+    "answer": "Restraining services inflation without unnecessarily weakening employment",
+    "distractors": [
+      "Choosing between wage growth and headline inflation",
+      "Whether services should be labor-intensive",
+      "How to raise the inflation target"
+    ],
+    "note": "主旨是抑制服務通膨與避免就業走弱的兩難。證據句：「Headline inflation has eased, but services prices continue to rise at a pace inconsistent with the central bank's target, largely because wage growth in labor-intensive sectors remains elevated.」",
+    "passageZh": "整體通膨趨緩但服務價格仍高，勞動密集產業薪資成長推升，政策面臨緊縮傷就業與寬鬆固化預期的兩難。",
+    "groupId": "p7_190",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_941",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "推論",
+    "question": "What risk would easing policy prematurely create?",
+    "answer": "Entrenching expectations of persistent inflation",
+    "distractors": [
+      "Weakening employment in labor-intensive sectors",
+      "Raising wage growth above the central bank target",
+      "Making services prices rise more slowly than headline inflation"
+    ],
+    "note": "證據是 easing prematurely could entrench expectations of persistent inflation，過早寬鬆恐固化通膨預期；就業走弱是進一步緊縮的風險，文中未說寬鬆會推升薪資，故排除。",
+    "groupId": "p7_190",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_191",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Email: Dear counsel, We are prepared to settle provided the agreement contains no admission of liability and each party bears its own costs. Please circulate a draft reflecting those terms, together with a confidentiality clause that permits disclosure to insurers and auditors. We will not, however, accept restrictions on future dealings with the claimant's competitors.",
+    "question": "What should counsel circulate?",
+    "answer": "A draft settlement reflecting the stated terms",
+    "distractors": [
+      "A claim against the competitors",
+      "An admission of liability",
+      "Invoices for both parties' costs and legal fees"
+    ],
+    "note": "律師應傳閱反映和解條件的草案。證據句：「Please circulate a draft reflecting those terms, together with a confidentiality clause that permits disclosure to insurers and auditors.」",
+    "passageZh": "當事人願和解，前提是不承認責任、各自負擔費用，保密條款可向保險與稽核揭露，不接受競業限制。",
+    "groupId": "p7_191",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_944",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "What restriction will the sender not accept in a settlement?",
+    "answer": "Limits on future dealings with the claimant's competitors",
+    "distractors": [
+      "A confidentiality clause covering insurers and auditors",
+      "A requirement that each party bear its own costs",
+      "Any settlement that contains no admission of liability"
+    ],
+    "note": "證據是 We will not, however, accept restrictions on future dealings with the claimant's competitors，不接受與對方競爭者往來的限制；其餘三項反而是其和解條件，故排除。",
+    "groupId": "p7_191",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_192",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "passage": "Infrastructure Report: The new terminal has relieved congestion at peak hours, but its retail rents were set on passenger forecasts that assumed a second runway. With that project indefinitely postponed, several tenants are seeking rent reductions, exposing how ancillary commercial income can amplify rather than cushion aviation risk.",
+    "question": "What can be inferred about terminal rents?",
+    "answer": "They were based on traffic assumptions that have not materialized",
+    "distractors": [
+      "They are unaffected by passenger numbers at all",
+      "Tenants want rents increased at the terminal",
+      "The second runway opened earlier than planned"
+    ],
+    "note": "租金依未實現的第二跑道客流預測設定。",
+    "passageZh": "新航廈紓解尖峰擁擠，但租金依第二跑道預測設定，工程無限延期使租戶要求減租。"
+  },
+  {
+    "id": "p7_193",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "passage": "Museum Notice: Conservation work on the manuscript will require its removal from display for approximately eight months. A facsimile will be exhibited in its place, accompanied by imaging that reveals annotations invisible under normal light. The original will return once humidity controls in the gallery have been upgraded.",
+    "question": "Why was this museum notice issued?",
+    "answer": "To explain the manuscript's temporary removal",
+    "distractors": [
+      "To announce a new manuscript purchase for the gallery",
+      "To invite visitors to restore the manuscript",
+      "To change gallery opening hours"
+    ],
+    "note": "公告目的是說明手稿因保存工作暫時撤展。證據句：「Conservation work on the manuscript will require its removal from display for approximately eight months.」",
+    "passageZh": "手稿保存工作須撤展八個月，以複製品與特殊影像展示，展廳濕度控制升級後原作回歸。",
+    "groupId": "p7_193",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_947",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "下一步",
+    "question": "When will the original manuscript return to display?",
+    "answer": "Once the gallery's humidity controls have been upgraded",
+    "distractors": [
+      "Immediately after the conservation work begins",
+      "As soon as the facsimile is placed in the gallery",
+      "When annotations become visible under normal light"
+    ],
+    "note": "證據是 original will return once humidity controls in the gallery have been upgraded，濕度控制升級後原作回歸；八個月是撤展約略期間，複製品與影像是期間替代展示，故排除。",
+    "groupId": "p7_193",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_194",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "主旨",
+    "passage": "Operations Review: Centralizing procurement delivered the anticipated savings on standardized supplies, yet it lengthened lead times for specialized equipment whose specifications local teams understand best. The emerging consensus is a hybrid model. Central contracts are used where scale matters, and delegated authority applies where technical judgment outweighs marginal price gains.",
+    "question": "What model does the review favor?",
+    "answer": "A hybrid of central contracts and delegated purchasing",
+    "distractors": [
+      "Full centralization of most purchases",
+      "Local purchasing for standardized supplies",
+      "Outsourcing specialized procurement to central suppliers"
+    ],
+    "note": "主旨是主張混合採購模式，而非全面集中或全面地方採購。證據句：「The emerging consensus is a hybrid model.」",
+    "passageZh": "集中採購省標準用品成本但延誤專門設備，共識是規模品集中、技術判斷重要者授權地方。",
+    "groupId": "p7_194",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_945",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "question": "Why is some purchasing authority delegated to local teams?",
+    "answer": "Local technical judgment can outweigh marginal price gains",
+    "distractors": [
+      "Central buying may save little on standardized supplies",
+      "Specialized equipment may be simpler to specify than supplies",
+      "Local teams may understand most purchases better than buyers"
+    ],
+    "note": "證據是 delegated authority applies where technical judgment outweighs marginal price gains，且地方最懂專門設備規格；集中採購對標準用品確有節省，文中也未主張地方全面較懂，故排除。",
+    "groupId": "p7_194",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_195",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "目的",
+    "passage": "Policy Statement: The organization will not use automated tools to reject job applicants without human review. While software may rank applications against published criteria, decisions with adverse consequences must be explicable to candidates, and periodic audits will test whether the tools disadvantage particular groups.",
+    "question": "Why was this statement issued?",
+    "answer": "To set safeguards for automated recruitment decisions",
+    "distractors": [
+      "To ban recruitment software from the organization",
+      "To publish candidate rankings",
+      "To explain a particular rejection"
+    ],
+    "note": "目的是為自動化招募決策設立保障。",
+    "passageZh": "組織不用自動工具在無人工審核下淘汰求職者，不利決定須可向候選人解釋並定期稽核偏見。",
+    "groupId": "p7_195",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_948",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "What may recruitment software still do under the policy?",
+    "answer": "Rank applications against published criteria",
+    "distractors": [
+      "Reject applicants before any human review takes place",
+      "Explain adverse decisions directly to candidates",
+      "Audit itself for disadvantages to particular groups"
+    ],
+    "note": "證據是 software may rank applications against published criteria，軟體可依公開標準排序；無人工審核不得淘汰，解釋與稽核則是組織責任，故排除。",
+    "groupId": "p7_195",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_196",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Media Analysis: The broadcaster's shift to on-demand viewing has expanded total consumption, but it has weakened the shared schedules that once made advertising slots predictably valuable. Advertisers now pay premiums for live sport, one of the few formats still assembling simultaneous mass audiences, while drama inventory is increasingly discounted.",
+    "question": "Why does live sport command premium advertising prices?",
+    "answer": "It still gathers large audiences simultaneously",
+    "distractors": [
+      "Drama is no longer watched on demand",
+      "Total consumption has fallen",
+      "Advertisers dislike predictable slots"
+    ],
+    "note": "直播運動仍能同時聚集大量觀眾，故廣告溢價。證據句：「Advertisers now pay premiums for live sport, one of the few formats still assembling simultaneous mass audiences, while drama inventory is increasingly discounted.」",
+    "passageZh": "隨選觀看擴大總消費但削弱共同時段價值，直播運動仍聚集同步大眾，戲劇廣告庫存折價。"
+  },
+  {
+    "id": "p7_197",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "passage": "Email: Dear trustees, The valuation suggests the pension scheme is fully funded on a buyout basis, but this position is sensitive to gilt yields. Before committing to an insurer, you should obtain updated quotations and consider whether retaining some investment risk could improve member outcomes without imperiling benefit security.",
+    "question": "What should trustees do before committing to an insurer?",
+    "answer": "Get fresh quotations and weigh retaining some risk",
+    "distractors": [
+      "Commit to an insurer before obtaining updated quotations",
+      "Reduce member benefits before seeking quotations",
+      "Assume the valuation is insensitive to gilt yields"
+    ],
+    "note": "承諾保險公司前應取得最新報價並評估保留部分風險；先承諾再詢價把順序顛倒。",
+    "passageZh": "退休金計畫以買斷基礎估值已足額但對公債殖利率敏感，承諾前應更新報價並評估保留投資風險。"
+  },
+  {
+    "id": "p7_198",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Arbitration Clause: Disputes arising under this contract shall be resolved by arbitration seated in Singapore, and the language of proceedings shall be English. Nothing in this clause prevents either party from seeking interim relief from a competent court where urgent measures are needed to preserve assets or evidence.",
+    "question": "What may a party still seek from a court?",
+    "answer": "Urgent interim relief to preserve assets or evidence",
+    "distractors": [
+      "A full trial on the merits in any language",
+      "Arbitration seated elsewhere",
+      "Permission to ignore the contract"
+    ],
+    "note": "仍可向法院聲請保全資產證據的緊急臨時救濟。",
+    "passageZh": "合約爭議在新加坡以英語仲裁，但不妨礙向法院聲請保全資產或證據的緊急臨時措施。"
+  },
+  {
+    "id": "p7_199",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "旅遊交通",
+    "skill": "主旨",
+    "passage": "Policy Paper: Congestion charging is often defended on efficiency grounds, yet its legitimacy depends on whether revenues visibly improve alternatives for those priced off the road. Schemes that earmark proceeds for public transport tend to command broader support than those perceived as general taxation by another name.",
+    "question": "What is the paper's main argument?",
+    "answer": "Congestion-charge acceptance depends on funding alternatives",
+    "distractors": [
+      "Congestion-charge schemes are illegitimate",
+      "Public transport should not receive revenue from road charges",
+      "Efficiency alone guarantees public support"
+    ],
+    "note": "主旨是塞車費正當性取決於收入是否改善替代交通。",
+    "passageZh": "塞車費效率理由之外，正當性取決於收入是否明顯改善大眾運輸，專款專用較獲支持。"
+  },
+  {
+    "id": "p7_200",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "passage": "Email: Dear residents, We are consulting on proposals to convert the disused clinic into twelve affordable homes while retaining its protected facade and mature trees, a constraint that limits both the footprint and the viability of alternative layouts. Plans will be exhibited at the community hall next week, and comments received by May 30 will be summarized for the planning committee, which will weigh them alongside heritage and housing evidence before reaching a decision.",
+    "question": "Why are residents being consulted?",
+    "answer": "To invite comments on converting a clinic into homes",
+    "distractors": [
+      "To announce that building work has been approved",
+      "To ask residents to choose between the facade and the trees",
+      "To offer twelve homes for sale to local residents"
+    ],
+    "note": "目的是徵求診所改建平價住宅的意見，尚未核准施工，也不是讓居民在立面與老樹間二選一或售屋。證據句：「We are consulting on proposals to convert the disused clinic into twelve affordable homes while retaining its protected facade and mature trees, a constraint that limits both the footprint and the viability of alternative layouts.」",
+    "passageZh": "閒置診所擬改建十二戶平價住宅，同時保留受保護立面與老樹，此限制影響基地配置與替代方案可行性；計畫下週展出，五月三十日前意見將與文資及住宅證據一併供委員會權衡。"
+  },
+  {
+    "id": "p7_201",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Board Briefing: Although headline profit rose, operating cash flow fell as receivables expanded faster than sales. The divergence suggests growth is being financed by customers paying later, a pattern that cannot substitute indefinitely for collections discipline.",
+    "question": "What concern does the briefing raise?",
+    "answer": "Profit growth is not converting into cash",
+    "distractors": [
+      "Receivables fell faster than sales during the same period",
+      "Collections discipline has improved",
+      "Operating cash flow rose with profit"
+    ],
+    "note": "獲利上升但應收帳款擴大、營運現金流下降。證據句：「Although headline profit rose, operating cash flow fell as receivables expanded faster than sales.」",
+    "passageZh": "帳面獲利上升，但應收帳款成長快於銷售，營運現金流下降；成長靠顧客晚付融資，無法長期取代收款紀律。"
+  },
+  {
+    "id": "p7_202",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "目的",
+    "passage": "The revised procedure applies to travel, procurement, and remote-work requests submitted after June 1, replacing the interim guidance issued last autumn for all regional offices and subsidiaries. Policy Update: Managers may approve exceptions, but each exception must record the business rationale and expiry date. Without those fields, temporary flexibility hardens into an unreviewed entitlement.",
+    "question": "Why must exceptions include an expiry date?",
+    "answer": "To prevent temporary flexibility becoming permanent",
+    "distractors": [
+      "To eliminate managerial discretion",
+      "To make exceptions easier to renew automatically",
+      "To replace the business rationale"
+    ],
+    "note": "例外須有理由與到期日，避免變成永久權益。",
+    "passageZh": "修訂程序適用於 6 月 1 日後提交的差旅、採購與遠距工作申請，取代去年秋季發布的臨時指引，適用所有區域辦公室與子公司。主管可核准例外，但每項例外須記錄商業理由與到期日，否則暫時彈性會硬化為未經審查的權利。"
+  },
+  {
+    "id": "p7_203",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Retail data for March cover department stores, specialty chains, and online channels, with sales reported separately for premium, mid-range, and entry-level lines across the company's three largest markets. Market Note: Premium sales held up while entry-level demand weakened, indicating polarization rather than a uniform downturn. Strategy should therefore protect the premium proposition without assuming the whole market can bear higher prices.",
+    "question": "What pattern does the note identify?",
+    "answer": "Demand is polarizing by price segment",
+    "distractors": [
+      "Segments declined at similar rates",
+      "Entry-level demand strengthened most",
+      "Premium customers rejected higher prices"
+    ],
+    "note": "高端穩定、低階轉弱顯示需求兩極化。",
+    "passageZh": "三月零售資料涵蓋百貨公司、專門連鎖與線上通路，銷售依高階、中階與入門產品線分別報告，涵蓋公司三大市場。高階銷售持穩、低階需求轉弱，顯示市場兩極化而非全面下滑；策略應保護高階定位，不假設全市場都能承受漲價。"
+  },
+  {
+    "id": "p7_204",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Auditors sampled forty vendor payments from the March ledger and traced each transaction through purchase orders, receiving records, invoices, and bank confirmations across three regional finance centers. Audit Finding: Controls were documented and training was completed, yet approvals were routinely granted after payment. The sequence defeats the preventive purpose of authorization, even though every form appears complete.",
+    "question": "Why are the controls ineffective?",
+    "answer": "Authorization is granted after the payment goes out",
+    "distractors": [
+      "Forms may be missing from files the auditors sampled",
+      "Training may have covered documentation more than authorization",
+      "Payments may require less documentation than approvals"
+    ],
+    "note": "付款後才核准使預防性控制失效。證據句：「Audit Finding: Controls were documented and training was completed, yet approvals were routinely granted after payment.」",
+    "passageZh": "稽核人員抽查三月分類帳中四十筆廠商付款，追蹤每筆交易至採購單、收貨紀錄、發票與銀行確認，涵蓋三座區域財務中心。控制有文件、培訓已完成，但核准常在付款後才給；此順序使授權的預防目的失效，儘管表格看似完整。"
+  },
+  {
+    "id": "p7_205",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "推論",
+    "passage": "The review covers deliveries to four distribution centers during the past two quarters, including lead times, defect rates, and emergency freight charges paid by the vendor or company. Supplier Review: The vendor met delivery targets by air-freighting late production at its own expense. Reliability therefore reflects costly recovery, not a stable process, and should not justify a longer contract without corrective action.",
+    "question": "Why is the vendor’s reliability questionable?",
+    "answer": "It depends on costly emergency recovery",
+    "distractors": [
+      "Deliveries consistently missed targets",
+      "The vendor refused to pay freight",
+      "Production processes are demonstrably stable"
+    ],
+    "note": "準時靠昂貴空運補救，流程並不穩定。證據句：「Reliability therefore reflects costly recovery, not a stable process, and should not justify a longer contract without corrective action.」",
+    "passageZh": "本檢視涵蓋過去兩季送往四座配送中心的交貨，包括交期、缺陷率，以及由廠商或公司支付的緊急運費。供應商靠自費空運遲交產品達成交期；其可靠性反映昂貴的補救而非穩定流程，不應在無改善措施下續長約。"
+  },
+  {
+    "id": "p7_206",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Product Memo: Users praise the new dashboard but rarely act on its alerts. Interviews suggest alerts arrive after decisions are made, so the problem is timing and workflow integration rather than visual design. Product managers will observe morning planning meetings in three warehouses and record when supervisors check inventory alerts before assigning loading crews for the next software release cycle.",
+    "question": "What is the main problem with alerts?",
+    "answer": "They arrive too late to affect decisions",
+    "distractors": [
+      "Users may dislike the dashboard design and color scheme",
+      "Alerts may be displayed in a format supervisors overlook",
+      "Decisions may be made only after alerts are checked"
+    ],
+    "note": "警示太晚到，無法影響決策。證據句：「Interviews suggest alerts arrive after decisions are made, so the problem is timing and workflow integration rather than visual design.」",
+    "passageZh": "使用者稱讚新儀表板卻很少依警示行動；訪談顯示警示在決策後才到，問題在時機與工作流程整合而非視覺設計。產品經理將觀察三座倉庫的晨間規劃會議，記錄主管在指派裝載人員前何時查看庫存警示，供下一版軟體發布週期使用。"
+  },
+  {
+    "id": "p7_207",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "HR Report: Exit interviews cite workload, but teams with the highest overtime do not have the highest turnover. The stronger predictor is whether employees believe priorities are changed without consultation. Human resources will conduct follow-up interviews in the product, sales, and support divisions and report themes to executives at the June review without identifying individual respondents or teams.",
+    "question": "What better predicts turnover?",
+    "answer": "Unconsulted changes to priorities",
+    "distractors": [
+      "Overtime alone, without consultation",
+      "Exit interviews held too frequently",
+      "Team size changes made without notice"
+    ],
+    "note": "未諮詢就改變優先順序更能預測離職。",
+    "passageZh": "離職訪談提及工作量，但加班最高的團隊離職率並非最高；更強的預測因素是員工是否覺得優先順序未經諮詢就被更改。人資將在產品、銷售與支援部門進行後續訪談，並在六月檢討時向高層報告主題，且不識別個別受訪者或團隊。"
+  },
+  {
+    "id": "p7_208",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "This advisory applies to passengers traveling on routes affected by winter storms in the Midwest between January 12 and January 15 on tickets issued before the storm. Travel Advisory: Rebooking fees are waived for flights canceled by the airline, whereas hotel costs are covered only when the delay requires an overnight stay. Passengers who voluntarily change plans remain subject to standard fare rules.",
+    "question": "When are hotel costs covered?",
+    "answer": "When a delay forces passengers to stay overnight",
+    "distractors": [
+      "When passengers voluntarily change plans and stay overnight",
+      "For flights canceled by the airline, whatever the timing",
+      "When rebooking fees are charged"
+    ],
+    "note": "延誤需過夜時才負擔旅館費；自願更改行程適用一般票價規則，航班取消本身不保證旅館費。證據句：「Travel Advisory: Rebooking fees are waived for flights canceled by the airline, whereas hotel costs are covered only when the delay requires an overnight stay.」",
+    "passageZh": "本建議適用於 1 月 12 日至 1 月 15 日間，受中西部冬季風暴影響航線的乘客，票券須在風暴前開立。航空公司取消航班時免改票費，住宿費僅在延誤需過夜時給付；自願更改行程者仍適用標準票價規則。"
+  },
+  {
+    "id": "p7_209",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "This summary covers the three-year technology services agreement between the retailer and its cloud provider, including service levels, fees, and data-return obligations at the end of the term. Contract Summary: Either party may terminate for convenience with forty-five days’ notice, but obligations accrued before termination survive. Confidentiality duties continue for two years after the agreement ends.",
+    "question": "What survives termination?",
+    "answer": "Accrued obligations and confidentiality duties",
+    "distractors": [
+      "Obligations created after termination",
+      "Neither party’s prior obligations",
+      "Confidentiality for forty-five days"
+    ],
+    "note": "終止前已產生義務與兩年保密義務仍存續。證據句：「Either party may terminate for convenience with forty-five days’ notice, but obligations accrued before termination survive.」",
+    "passageZh": "本摘要涵蓋零售商與雲端供應商的三年技術服務合約，包括服務水準、費用，以及期滿時的資料返還義務。任一方可以四十五天通知為便利終止合約，但終止前已產生的義務仍存續；保密義務在合約結束後持續兩年。"
+  },
+  {
+    "id": "p7_210",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "passage": "Operations Review: Automation reduced average handling time, yet the remaining manual cases are more complex and concentrated among new staff. Rostering must therefore match expertise to case difficulty, not merely headcount to volume. Supervisors will review case assignments every Monday, pairing newer employees with experienced mentors for billing disputes, account closures, and technical escalations during the busiest morning support shifts.",
+    "question": "What rostering change is implied?",
+    "answer": "Match staff to cases by skill and complexity",
+    "distractors": [
+      "Assign newer employees the most complex manual cases alone",
+      "Base staffing mainly on total case volume",
+      "Reduce manual cases by expanding automation further"
+    ],
+    "note": "排班應依專業與案件難度匹配；把最複雜案件單獨交給新人與此原則相反。證據句：「Rostering must therefore match expertise to case difficulty, not merely headcount to volume.」",
+    "passageZh": "自動化降低平均處理時間，但剩餘人工案件更複雜且集中在新員工；排班應依專長配案件難度，而非只依人數配量。主管每週一檢視案件指派，在最繁忙的晨間支援班次，將較新員工與資深導師配對處理帳務爭議、帳戶關閉與技術升級案件。"
+  },
+  {
+    "id": "p7_211",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Investor Note: The company reiterated guidance despite weaker orders, relying on cost reductions scheduled for the second half. Credibility now depends less on demand recovery than on whether those savings are structural or merely deferred spending. Management will update investors after the June board meeting, when order intake, restructuring milestones, and working-capital targets for the autumn are reviewed with the audit committee and lenders.",
+    "question": "What will determine credibility?",
+    "answer": "Whether savings are structural",
+    "distractors": [
+      "Whether orders weaken further in the coming quarters",
+      "Whether guidance is repeated again",
+      "Whether spending is deferred indefinitely"
+    ],
+    "note": "可信度取決於節省是否結構性。證據句：「Credibility now depends less on demand recovery than on whether those savings are structural or merely deferred spending.」",
+    "passageZh": "公司在訂單轉弱下重申財測，靠下半年成本削減；可信度取決於節省是結構性的，還是只是延後支出。管理層將在六月董事會後向投資人更新，當時將與稽核委員會及貸款方檢視訂單進展、重組里程碑與秋季營運資金目標。"
+  },
+  {
+    "id": "p7_212",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "The service team reviewed refund requests submitted through the website, mobile application, and retail stores during the first quarter of this year across all major product categories. Customer Insight: Complaints fell after the refund process was simplified, although product defects were unchanged. Easier recovery improved perceived fairness, demonstrating that service design can offset, but not excuse, quality failures.",
+    "question": "Why did complaints fall?",
+    "answer": "Refunds became easier and seemed fairer",
+    "distractors": [
+      "Product defects disappeared",
+      "Customers stopped reporting problems",
+      "Refund eligibility was removed"
+    ],
+    "note": "退款簡化提升公平感，客訴下降。",
+    "passageZh": "服務團隊檢視今年第一季透過網站、行動應用程式與零售門市提交的退款申請，涵蓋所有主要產品類別。退款流程簡化後客訴下降，儘管產品缺陷未變；更容易的補救提升公平感，顯示服務設計可抵銷但不能開脫品質失敗。"
+  },
+  {
+    "id": "p7_213",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "推論",
+    "passage": "Governance Memo: The committee receives risk reports monthly, but no owner is assigned to verify remediation. Oversight without follow-through creates assurance on paper while exposures persist in practice. The next committee pack will include remediation milestones, overdue actions, and evidence submitted by business units for the three highest-rated operational risks, ahead of the quarterly governance meeting.",
+    "question": "What is missing from oversight?",
+    "answer": "An owner to verify remediation",
+    "distractors": [
+      "Monthly risk reports",
+      "A committee to receive reports",
+      "Written assurance documents"
+    ],
+    "note": "缺少負責驗證改善的 owner。證據句：「The committee receives risk reports monthly, but no owner is assigned to verify remediation.」",
+    "passageZh": "委員會每月收到風險報告，但無人負責驗證改善；缺乏追蹤的監督只在紙面給予保證，暴露仍實際存在。下次委員會資料包將包含改善里程碑、逾期行動，以及各業務單位就三項最高評級營運風險提交的證據，供季度治理會議使用。"
+  },
+  {
+    "id": "p7_214",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "passage": "Logistics Update: Port congestion has eased, but warehouse labor remains scarce. Shifting arrivals earlier would move the bottleneck inland rather than increase end-to-end throughput. Terminal operators will publish revised berthing windows on Friday, while carriers are asked to confirm container release times before dispatching trucks inland to avoid queues at the depot gates.",
+    "question": "Why would earlier arrivals not help?",
+    "answer": "Staffing at warehouses, not port capacity, limits throughput",
+    "distractors": [
+      "Earlier arrivals would increase end-to-end throughput inland",
+      "Terminal operators publish revised berthing windows Friday",
+      "Port congestion is worsening at major terminals"
+    ],
+    "note": "瓶頸是倉庫人力不足，提早到港只把瓶頸移往內陸，不會提高整體吞吐；週五公布靠泊時段是另一安排。",
+    "passageZh": "港口壅塞緩解，但倉庫人力仍稀缺；提早到港只會把瓶頸移至內陸，不會提升端到端吞吐量。碼頭營運商將於週五公布修訂靠泊時段，承運商則須在派卡車前往內陸前確認貨櫃放行時間，以免配送站大門排隊。"
+  },
+  {
+    "id": "p7_215",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Pricing Analysis: Discounts lifted conversion among new visitors but trained existing customers to delay purchases. The net effect depends on whether incremental acquisition outweighs margin surrendered on demand that would have converted anyway. Analysts will track repeat purchases, basket size, and unsubscribe rates for customers acquired during the spring promotion over the next two quarters before recommending changes to promotional policy.",
+    "question": "What determines the net effect of discounts?",
+    "answer": "New gains versus margin lost on existing demand",
+    "distractors": [
+      "Conversion among new visitors alone",
+      "Whether customers notice discounts",
+      "The number of products discounted"
+    ],
+    "note": "淨效果取決於新增轉換與既有需求毛利損失。證據句：「The net effect depends on whether incremental acquisition outweighs margin surrendered on demand that would have converted anyway.」",
+    "passageZh": "折扣提升新訪客轉換，卻訓練既有顧客延後購買；淨效應取決於新增獲客是否超過本來就會成交的需求所讓出的毛利。分析師將追蹤春季促銷獲得的顧客在未來兩季的回購、購物籃金額與取消訂閱率，再建議是否調整促銷政策。"
+  },
+  {
+    "id": "p7_216",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "目的",
+    "passage": "This notice applies to employees in procurement, sales, and government affairs who interact with suppliers, distributors, or public officials during company business at conferences, site visits, and negotiations. Compliance Notice: Gifts above the threshold must be declared even if declined. The rule targets the appearance of influence as well as actual benefit, so refusal alone does not remove the reporting duty.",
+    "question": "Why must declined gifts be declared?",
+    "answer": "The rule also addresses perceived influence",
+    "distractors": [
+      "Declined gifts are treated as income",
+      "Reporting replaces the need to decline",
+      "Accepted gifts create influence"
+    ],
+    "note": "即使拒絕也要申報，以處理影響觀感。",
+    "passageZh": "本通知適用於採購、銷售與政府事務員工，他們在公司業務中與供應商、經銷商或公職人員互動，包括會議、現場參訪與談判。超過門檻的禮物即使婉拒也須申報；規則針對影響力的外觀與實際利益，拒絕本身不免除申報義務。"
+  },
+  {
+    "id": "p7_217",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Workforce Plan: Hiring freezes preserve cash but concentrate work among experienced staff, increasing burnout and key-person risk. A selective freeze that protects critical roles may cost more now yet preserve delivery capacity. Department heads must submit critical-role lists by Friday, identifying single points of failure, planned retirements, and projects that cannot be paused safely without affecting regulatory reporting deadlines.",
+    "question": "What risk does a blanket freeze create?",
+    "answer": "Burnout and key-person dependence",
+    "distractors": [
+      "Excess delivery-truck capacity",
+      "Lower workload for experienced staff",
+      "Immediate cash shortages"
+    ],
+    "note": "全面凍結招募造成過勞與關鍵人員風險。證據句：「Hiring freezes preserve cash but concentrate work among experienced staff, increasing burnout and key-person risk.」",
+    "passageZh": "凍結人事保留現金，卻把工作集中在資深員工，提高倦怠與關鍵人物風險；保護關鍵職位的選擇性凍結可能現在花更多，卻保住交付能力。部門主管須於週五前提交關鍵職位清單，識別單點失效、預定退休，以及無法安全暫停而不影響法規申報期限的專案。"
+  },
+  {
+    "id": "p7_218",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "The pilot ran for six months in urban and rural branches, with branch managers submitting weekly implementation logs and customer outcome measures to the central research team. Research Summary: The treatment improved outcomes in large branches but not small ones. Implementation support, rather than the intervention itself, may explain the difference, so rollout should replicate the support model as well.",
+    "question": "What may explain different outcomes?",
+    "answer": "Differences in implementation support",
+    "distractors": [
+      "Branch size had no relationship",
+      "Small branches received more support",
+      "The intervention was not tested"
+    ],
+    "note": "成效差異可能來自實施支援不同。證據句：「Implementation support, rather than the intervention itself, may explain the difference, so rollout should replicate the support model as well.」",
+    "passageZh": "試點在都市與鄉村分行進行六個月，分行經理每週向中央研究團隊提交實施紀錄與顧客成果指標。介入措施改善大型分行成果，但小型分行沒有；差異可能來自實施支援而非措施本身，推廣時應一併複製支援模式。"
+  },
+  {
+    "id": "p7_219",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "The capital plan covers factory equipment, vehicle replacement, and warehouse automation projects scheduled across the next three financial years for regional operations in Asia, Europe, and North America. Finance Memo: Capital expenditure was deferred, flattering free cash flow this year while increasing maintenance risk next year. Analysts should distinguish disciplined prioritization from postponement that merely shifts cost.",
+    "question": "Why is free cash flow flattering?",
+    "answer": "Spending was postponed, not eliminated",
+    "distractors": [
+      "Maintenance risk has disappeared for the foreseeable future",
+      "Capital projects were completed early",
+      "Costs were permanently removed"
+    ],
+    "note": "延後資本支出美化現金流但增加未來風險。",
+    "passageZh": "資本計畫涵蓋亞洲、歐洲與北美區域營運未來三個會計年度的工廠設備、車輛更換與倉庫自動化專案。資本支出被延後，美化今年自由現金流，卻提高明年維護風險；分析師應區分有紀律的優先排序與只是移轉成本的延後。"
+  },
+  {
+    "id": "p7_220",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "passage": "Brand Review: Awareness is high, but consideration is low among younger buyers. More advertising reach would amplify a message that this segment already recognizes yet does not find relevant. Researchers will interview recent purchasers aged eighteen to thirty-four and test revised packaging concepts in two cities before the autumn campaign launch with the creative agency next month.",
+    "question": "What should the brand address first?",
+    "answer": "Relevance to younger buyers",
+    "distractors": [
+      "Awareness among premium buyers",
+      "Advertising reach alone",
+      "Recognition of the current message"
+    ],
+    "note": "年輕買家知道品牌但不覺得相關。證據句：「Awareness is high, but consideration is low among younger buyers.」",
+    "passageZh": "品牌知名度高，但在年輕買家中的考慮度低；更多廣告觸及只會放大該族群已認識卻覺得不相關的訊息。研究人員將訪談十八至三十四歲的近期購買者，並在秋季活動推出前，於兩座城市與創意代理商測試修訂包裝概念。"
+  },
+  {
+    "id": "p7_221",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Representatives from finance, operations, and customer service met on Tuesday to review the delayed billing-system migration and agree on the next milestone for the spring release program. Meeting Minutes: The group agreed on the objective but deferred choosing an owner, assuming another department would volunteer. The action therefore remains unassigned despite unanimous support.",
+    "question": "Why is the action unassigned?",
+    "answer": "No owner was chosen",
+    "distractors": [
+      "The objective was rejected",
+      "Departments opposed the action",
+      "Support was divided evenly"
+    ],
+    "note": "目標獲支持但未指定負責人。",
+    "passageZh": "財務、營運與客服代表週二開會，檢視延遲的帳務系統遷移，並商定春季發布計畫的下一個里程碑。團隊同意目標，卻延後選定負責人，假設其他部門會自願；因此該行動雖獲一致支持，仍無人負責。"
+  },
+  {
+    "id": "p7_222",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Policyholders should photograph damaged property, retain repair invoices, and notify the claims center within thirty days of discovering a covered incident to avoid delays in processing payments. Insurance Notice: Coverage applies to sudden accidental damage, not gradual wear. Claims arising from corrosion that developed over several years fall outside the policy, even if discovered after a single inspection.",
+    "question": "Which claim is excluded?",
+    "answer": "Damage from gradual corrosion",
+    "distractors": [
+      "Sudden accidental damage",
+      "Damage discovered during inspection",
+      "Claims filed under the policy"
+    ],
+    "note": "逐漸鏽蝕不屬突發意外損壞。證據句：「Insurance Notice: Coverage applies to sudden accidental damage, not gradual wear.」",
+    "passageZh": "保險戶應拍攝受損財產、保留維修發票，並在發現承保事故後三十天內通知理賠中心，以免付款處理延誤。保險涵蓋突發意外損壞，不涵蓋漸進磨損；多年形成的腐蝕索賠不在保單範圍，即使在一次檢查後才發現。"
+  },
+  {
+    "id": "p7_223",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Sustainability Report: Emissions per unit fell, but total emissions rose as production expanded. Reporting intensity alone would obscure the company’s growing absolute footprint. Output grew fastest at the newest, least emissions-intensive site, so part of the intensity improvement reflects a changing production mix rather than cleaner processes at older sites.",
+    "question": "Why is intensity reporting insufficient?",
+    "answer": "Total emissions still increased",
+    "distractors": [
+      "Production contracted sharply",
+      "Emissions per unit rose",
+      "Absolute footprint became smaller"
+    ],
+    "note": "單位排放下降部分來自產量轉向較低排放的新廠，總排放仍上升，只看強度會掩蓋絕對足跡。證據句：「Emissions per unit fell, but total emissions rose as production expanded.」",
+    "passageZh": "單位排放下降但總排放隨產量擴大而上升；產量成長最快的是排放強度最低的新廠，強度改善部分反映生產組合改變，而非舊廠製程變乾淨，只報告強度會掩蓋成長中的絕對足跡。"
+  },
+  {
+    "id": "p7_224",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Negotiation Brief: The client’s deadline is fixed by a regulatory filing, whereas price remains negotiable. Trading schedule concessions for minor price gains would therefore sacrifice the variable the client values most. The negotiating team will prepare alternative payment milestones, service credits, and implementation support options for discussion at Thursday's meeting with the client and its regulatory advisers in London.",
+    "question": "What should negotiators protect?",
+    "answer": "The regulatory deadline",
+    "distractors": [
+      "Minor price gains",
+      "Schedule flexibility",
+      "The filing requirement itself"
+    ],
+    "note": "客戶最重視法規期限，不應拿來換小幅價格利益。證據句：「The client’s deadline is fixed by a regulatory filing, whereas price remains negotiable.」",
+    "passageZh": "客戶期限由法規申報固定，價格則可談判；以時程讓步換取小幅價格利益，會犧牲客戶最重視的變數。談判團隊將準備替代付款里程碑、服務抵免與導入支援選項，供週四與客戶及其倫敦法規顧問開會討論。"
+  },
+  {
+    "id": "p7_951",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "question": "Which meetings should still be held?",
+    "answer": "Those for decisions or cross-team discussion",
+    "distractors": [
+      "Routine weekly status meetings without decisions",
+      "Meetings with fewer than three people from one team",
+      "Meetings held in the morning before written updates"
+    ],
+    "note": "原文說會議應保留給決策、解決問題或需多團隊討論的事項；例行狀態會議改書面更新，人數與時段都不是保留條件。證據句：「Meetings should be reserved for decisions, problem-solving, or matters requiring discussion among several teams.」",
+    "groupId": "p7_013",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_952",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "question": "What must employees do before attending?",
+    "answer": "Get approval from their supervisors",
+    "distractors": [
+      "Register before the end of the year",
+      "Complete an online leadership course",
+      "Submit a seating request"
+    ],
+    "note": "原文要求先取得主管核准；座位有限所以優先給近一年未參加者。",
+    "groupId": "p7_015",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_953",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "By how much will packaging-material prices increase?",
+    "answer": "By four percent overall",
+    "distractors": [
+      "By the current rate",
+      "By the delivery charge",
+      "By one percent each week"
+    ],
+    "note": "通知明說包裝材料價格調漲百分之四；現行價格是漲價前確認訂單的計費方式，不是漲幅。",
+    "groupId": "p7_016",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_954",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "question": "What did customers praise about the vacuum cleaner?",
+    "answer": "Its suction and light weight",
+    "distractors": [
+      "Its low price and long warranty",
+      "Its quiet motor and large container",
+      "Its color options and accessories"
+    ],
+    "note": "顧客稱讚吸力與輕量，抱怨的是集塵盒不易清空。",
+    "groupId": "p7_017",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_955",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "question": "How much later will the flight depart?",
+    "answer": "Two hours",
+    "distractors": [
+      "One hour",
+      "Three hours",
+      "Half a day"
+    ],
+    "note": "信件說航班改為比原訂晚兩小時起飛。",
+    "groupId": "p7_018",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_956",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "question": "What does the new version allow users to do?",
+    "answer": "Share folders with external partners",
+    "distractors": [
+      "Search shared folders while working offline",
+      "Recover deleted folders from external partners",
+      "Print shared documents in color"
+    ],
+    "note": "新版提升搜尋速度並可與外部夥伴分享資料夾；離線搜尋、復原刪除資料夾與彩色列印都不是公告功能。",
+    "groupId": "p7_020",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_957",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "細節",
+    "question": "Why did consumer spending remain stable?",
+    "answer": "Employment stayed strong",
+    "distractors": [
+      "Borrowing became cheaper",
+      "Households saved more money",
+      "Interest rates fell sharply"
+    ],
+    "note": "就業強勁支撐消費；借貸成本其實上升，儲蓄反而減少。證據句：「Consumer spending remained stable despite higher borrowing costs, largely because employment stayed strong.」",
+    "groupId": "p7_021",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_958",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約",
+    "skill": "推論",
+    "question": "When are routine requests handled?",
+    "answer": "By the next business day",
+    "distractors": [
+      "Within one hour",
+      "On weekends",
+      "After a separate agreement is signed"
+    ],
+    "note": "例行請求在下一個工作日前處理；一小時與週末處理都不是合約承諾的時限。",
+    "groupId": "p7_022",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_959",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "推論",
+    "question": "Which employees are least likely to work remotely?",
+    "answer": "Those serving customers in person",
+    "distractors": [
+      "Those with manager approval",
+      "Those on teams with full coverage",
+      "Those working two days a week"
+    ],
+    "note": "面對面客服職務仍以到場為主；遠端需主管核准與團隊覆蓋。",
+    "groupId": "p7_023",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_960",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "question": "What will the marketing team do next?",
+    "answer": "Survey recent buyers and compare coupon use by channel",
+    "distractors": [
+      "Present revised media allocations before surveying recent purchasers",
+      "Present the same media allocations without any revision",
+      "Expand the campaign into new segments immediately"
+    ],
+    "note": "證據是 The marketing team will survey recent purchasers, compare coupon redemption by channel, and present revised media allocations，下一步是先調查與比較；先呈報修訂配置再調查把順序顛倒，文中也未說立即拓展新區隔。",
+    "groupId": "p7_024",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_961",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "question": "When does the database slow down?",
+    "answer": "During peak traffic",
+    "distractors": [
+      "Under normal conditions",
+      "After caching is added",
+      "When users log out"
+    ],
+    "note": "正常負載下表現良好，尖峰流量時明顯變慢。",
+    "groupId": "p7_025",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_962",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "question": "What will passengers renewing after March 1 pay?",
+    "answer": "The revised fare",
+    "distractors": [
+      "The old fare",
+      "Half the revised fare",
+      "No fare until expiration"
+    ],
+    "note": "三月一日後續約者付調整後票價，與舊票購買時間無關。",
+    "groupId": "p7_026",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_963",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "細節",
+    "question": "What caution do managers raise about the excess return?",
+    "answer": "It may not be repeatable because it was concentrated in one sector",
+    "distractors": [
+      "It may reverse if management fees rise next quarter",
+      "It may reflect currency movements rather than sector gains",
+      "It may continue only if positions are trimmed further"
+    ],
+    "note": "經理人警告超額報酬集中於單一產業，未必能重複；費用、匯率與繼續減倉都不是文中提出的疑慮。證據句：「Managers caution that such concentration may not be repeatable and have begun trimming positions to reduce volatility.」",
+    "groupId": "p7_027",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_964",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "推論",
+    "question": "What does the agreement say about pre-existing intellectual property?",
+    "answer": "Ownership is not transferred to the other party",
+    "distractors": [
+      "It becomes jointly owned",
+      "It must be licensed within a year",
+      "It expires when the agreement ends"
+    ],
+    "note": "協議不授予對方既有智慧財產的所有權。證據句：「Nothing in this agreement grants either party ownership of the other's pre-existing intellectual property.」",
+    "groupId": "p7_028",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_965",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "question": "Where will resources be redirected?",
+    "answer": "Into better customer service",
+    "distractors": [
+      "Toward gift cards and loyalty balances at main-brand stores",
+      "Toward deeper discounts",
+      "Toward price advertising"
+    ],
+    "note": "資源轉向服務品質，退出折扣導向子品牌；禮品卡與忠誠點數只是在主品牌店維持有效，不是資源投向。",
+    "groupId": "p7_029",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_966",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "question": "What does the report recommend?",
+    "answer": "Cross-training employees",
+    "distractors": [
+      "Reducing automation for exception cases",
+      "Hiring more manual-procedure specialists",
+      "Slowing exception cases during peak periods"
+    ],
+    "note": "報告建議跨部門訓練，讓員工在自動化規則失效時能介入。證據句：「The report recommends cross-training so staff can intervene effectively when automated rules fail.」",
+    "groupId": "p7_030",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_967",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "question": "What happened to store revenue?",
+    "answer": "It stayed the same",
+    "distractors": [
+      "It rose 12 percent",
+      "It fell because of delivery delays",
+      "It passed online revenue"
+    ],
+    "note": "實體店營收持平，成長的是線上營收。",
+    "groupId": "p7_046",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_968",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "question": "What should subscribers do to avoid renewal?",
+    "answer": "Cancel before July 31",
+    "distractors": [
+      "Pay $18 before August 1",
+      "Update their payment method",
+      "Contact support on August 1"
+    ],
+    "note": "八月一日自動續訂，除非七月三十一日前取消。",
+    "groupId": "p7_047",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_969",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "推論",
+    "question": "What does the workshop fee include?",
+    "answer": "Lunch and materials",
+    "distractors": [
+      "Travel and lodging",
+      "A group discount",
+      "A certificate exam"
+    ],
+    "note": "費用包含午餐與教材；團體折扣不提供。",
+    "groupId": "p7_048",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_970",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "推論",
+    "question": "What can be inferred about an overnight trip costing $90?",
+    "answer": "It still needs a manager's written approval",
+    "distractors": [
+      "It can be booked without approval because it is under $120",
+      "It is not allowed for client visits",
+      "It needs approval after booking"
+    ],
+    "note": "過夜行程不論票價多低都須事先書面核准，低於門檻的免核准只適用於非過夜訂票。",
+    "groupId": "p7_049",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_971",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融",
+    "skill": "推論",
+    "question": "What can the software generate?",
+    "answer": "Tax reports",
+    "distractors": [
+      "Bank statements",
+      "Free trial accounts",
+      "Expense receipts"
+    ],
+    "note": "軟體自動分類支出並產生稅務報告。",
+    "groupId": "p7_050",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_972",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通",
+    "skill": "推論",
+    "question": "What can be inferred about the venue?",
+    "answer": "It can hold more people than registration allows",
+    "distractors": [
+      "It can hold exactly the registration limit",
+      "It has no fire regulations",
+      "It is already fully registered"
+    ],
+    "note": "場地本身可容納的人數高於消防法規允許的出席上限，因此報名須在達到法規上限時截止。",
+    "groupId": "p7_051",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_973",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "Which group benefited most from flexible schedules?",
+    "answer": "Parents",
+    "distractors": [
+      "Managers",
+      "New employees",
+      "Remote workers"
+    ],
+    "note": "離職率下降尤其明顯的是有孩子的員工。",
+    "groupId": "p7_052",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_974",
+    "kind": "reading",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "question": "How are refunds issued?",
+    "answer": "To the original payment method",
+    "distractors": [
+      "To a new payment method within ten days",
+      "By shipping-fee credit for damaged products",
+      "Within ten days, in cash at the store"
+    ],
+    "note": "退款在十個工作天內退回原付款方式；不是新付款方式、運費抵用或現金領取。證據句：「Refunds will be issued to the original payment method within ten business days.」",
+    "groupId": "p7_053",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_975",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "skill": "主旨",
+    "passage": "Memo: A shared inbox reduced missed customer messages, but replies slowed when several employees assumed someone else had taken ownership. Each message will now be claimed by name before work begins, and unclaimed items will be escalated after two hours. The change preserves shared visibility while making one person accountable for every response.",
+    "question": "What is the main purpose of the change?",
+    "answer": "To combine shared visibility with clear ownership",
+    "distractors": [
+      "To prevent employees from seeing one another's customer messages",
+      "To reduce the number of messages customers send each day",
+      "To let several employees reply together"
+    ],
+    "note": "新做法保留共用可見性，同時以具名認領建立明確責任。證據句：「The change preserves shared visibility while making one person accountable for every response.」",
+    "passageZh": "備忘錄：共用收件匣減少了漏看客戶訊息，但多名員工以為別人已接手時，回覆反而變慢。今後每封訊息須先具名認領才開始處理，未認領項目兩小時後升級處理。此改變保留共同可見性，同時讓一人對每則回覆負責。",
+    "groupId": "p7_975",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_976",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "question": "Why did replies slow under the shared inbox?",
+    "answer": "Several employees assumed someone else had taken ownership",
+    "distractors": [
+      "Customer messages were missed more often than before",
+      "Unclaimed items were escalated after two hours",
+      "Employees could not see one another’s customer messages"
+    ],
+    "note": "共用收件匣減少漏訊，但多人以為別人已接手，導致回覆變慢；升級處理是新做法，不是變慢原因。證據句：「A shared inbox reduced missed customer messages, but replies slowed when several employees assumed someone else had taken ownership.」",
+    "groupId": "p7_975",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_977",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "推論",
+    "passage": "Notice: If a repaired printer fails again within ninety days, customers may request a replacement rather than another repair. Requests must include the original service report. This allows the company to verify that both faults affected the same component. Damage caused by unauthorized parts is excluded, even when the second failure occurs during the period.",
+    "question": "What can be inferred about replacement eligibility?",
+    "answer": "Eligibility depends on matching fault records",
+    "distractors": [
+      "A second failure qualifies automatically",
+      "Unauthorized parts are covered",
+      "Replacement precedes the first repair"
+    ],
+    "note": "更換資格取決於兩次故障是否屬同一零件，且未授權零件損壞被排除，並非自動取得。證據句：「This allows the company to verify that both faults affected the same component.」",
+    "passageZh": "通知：若維修過的印表機在九十天內再次故障，客戶可要求更換而非再次維修。申請須附原始維修報告，以便公司確認兩次故障影響同一零件。未授權零件造成的損壞不在保障內，即使第二次故障發生於期間內亦然。",
+    "groupId": "p7_977",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_978",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "question": "What must a customer requesting replacement submit?",
+    "answer": "The original service report for the first repair",
+    "distractors": [
+      "A receipt for unauthorized replacement parts purchased elsewhere",
+      "A written promise to accept another repair first",
+      "Photographs of office printers"
+    ],
+    "note": "申請更換須附原始維修報告，以核對兩次故障。證據句：「Requests must include the original service report.」",
+    "groupId": "p7_977",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_979",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Credit Review: The customer's orders have grown steadily, but payments now arrive an average of eighteen days after the due date. Rather than reduce the credit limit immediately, the finance team will require a deposit on unusually large orders and review payment behavior again next quarter. This limits exposure without ending a profitable relationship.",
+    "question": "What contrast does the credit review describe?",
+    "answer": "Orders have grown while payments have fallen behind schedule",
+    "distractors": [
+      "Orders have fallen while payments have become more punctual",
+      "Deposits have grown while the credit limit has been cut",
+      "Payments have averaged eighteen days ahead of schedule"
+    ],
+    "note": "訂單穩定成長，但付款平均逾期十八天，兩者形成對比；訂金是因應措施，信用額度尚未調降。證據句：「The customer's orders have grown steadily, but payments now arrive an average of eighteen days after the due date.」",
+    "passageZh": "信用檢討：該客戶訂單穩定成長，但付款現在平均在到期日後十八天才到。財務團隊不會立即降低信用額度，而是對異常大額訂單要求訂金，並於下季再次檢討付款行為。此舉限制風險暴露，同時不結束有利潤的合作關係。",
+    "groupId": "p7_979",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_980",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "目的",
+    "question": "Why will deposits be required on large orders?",
+    "answer": "It reduces risk while preserving the relationship",
+    "distractors": [
+      "It replaces the need to review payment behavior later",
+      "It encourages the customer to place small orders",
+      "It offsets a withdrawn credit limit"
+    ],
+    "note": "大額訂單訂金用來限制風險，同時避免立即降額或終止合作。證據句：「This limits exposure without ending a profitable relationship.」",
+    "groupId": "p7_979",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_981",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Research Note: Offering a prize increased survey responses, but entrants were disproportionately customers who had recently received discounts. Their satisfaction scores therefore cannot be treated as representative of the full customer base. Future surveys will invite a stratified sample first and use reminders, rather than a larger prize, to improve participation.",
+    "question": "Why are the satisfaction scores not representative?",
+    "answer": "Respondents skewed toward discounted customers",
+    "distractors": [
+      "The prize attracted no responses",
+      "Discounted customers withheld scores",
+      "Everyone was invited before the prize"
+    ],
+    "note": "回覆者偏向近期受折扣者，樣本組成失衡，故不能代表全體客戶。證據句：「Offering a prize increased survey responses, but entrants were disproportionately customers who had recently received discounts.」",
+    "passageZh": "研究備註：提供獎品提高了問卷回覆，但參加者不成比例地多為近期收到折扣的客戶。因此其滿意度分數不能視為全體客戶的代表。未來問卷會先邀請分層樣本，並以提醒而非更大獎品提高參與。",
+    "groupId": "p7_981",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_982",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "question": "How will future surveys improve participation?",
+    "answer": "Invite a stratified sample and send reminders",
+    "distractors": [
+      "Offer a larger prize to recently discounted customers",
+      "Survey customers with the highest satisfaction scores",
+      "Use prize entrants as the sample"
+    ],
+    "note": "未來先邀請分層樣本並寄提醒，而非加大獎品。證據句：「Future surveys will invite a stratified sample first and use reminders, rather than a larger prize, to improve participation.」",
+    "groupId": "p7_981",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_983",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Policy Update: Completing an online safety module will no longer by itself qualify employees to operate the new press. Supervisors must also observe each employee performing the start-up checks correctly. Records will distinguish course completion from demonstrated competence, so expired practical assessments are not hidden by recent online training.",
+    "question": "What is now required to operate the press?",
+    "answer": "Observed performance in addition to coursework",
+    "distractors": [
+      "Recent online training without any practical assessment",
+      "Approval based on attendance",
+      "Repeated completion of the same online safety module"
+    ],
+    "note": "資格需要線上課程加上主管觀察實作，單完成課程已不足。證據句：「Supervisors must also observe each employee performing the start-up checks correctly.」",
+    "passageZh": "政策更新：完成線上安全課程本身將不再使員工取得操作新沖壓機的資格。主管還必須觀察每位員工正確執行啟動檢查。紀錄會區分課程完成與已展現的能力，以免過期的實作評量被近期線上訓練掩蓋。",
+    "groupId": "p7_983",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_984",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "What will records distinguish?",
+    "answer": "Course completion and demonstrated competence",
+    "distractors": [
+      "New staff and their supervisors",
+      "Modules before and after the update",
+      "Operators with unexpired assessments"
+    ],
+    "note": "紀錄要分開課程完成與實際展現的能力，避免過期實作評量被掩蓋。證據句：「Records will distinguish course completion from demonstrated competence, so expired practical assessments are not hidden by recent online training.」",
+    "groupId": "p7_983",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_985",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Travel Notice: Where a connecting service is canceled, passengers may transfer to the next available departure without paying any fare difference, provided the original ticket is presented to station staff before boarding, as online reservations cannot be reassigned automatically. A refund, by contrast, is available only where no alternative service departs within three hours of the canceled connection.",
+    "question": "What must passengers do before boarding an alternative train?",
+    "answer": "Show the original ticket to station staff",
+    "distractors": [
+      "Pay the fare difference through the online reservation system",
+      "Cancel the original ticket at least three hours ahead",
+      "Wait for an automatic transfer of the online reservation"
+    ],
+    "note": "改搭前須向站務人員出示原始車票，因線上訂位不會自動移轉。證據句：「Where a connecting service is canceled, passengers may transfer to the next available departure without paying any fare difference, provided the original ticket is presented to station staff before boarding, as online reservations cannot be reassigned automatically.」",
+    "passageZh": "轉乘班次取消時，乘客可改搭下一班可用列車且免補票價差，但登車前須出示原始車票，因線上訂位無法自動移轉；退款則僅限取消後三小時內無替代班次時。",
+    "groupId": "p7_985",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_986",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "question": "When is a refund available?",
+    "answer": "When no alternative leaves within three hours",
+    "distractors": [
+      "Whenever a connecting train is canceled for any reason",
+      "When passengers hide the original ticket",
+      "When the next service requires a fare difference payment"
+    ],
+    "note": "退款只限三小時內無替代班次；取消本身或票價差都不自動構成退款。證據句：「A refund, by contrast, is available only where no alternative service departs within three hours of the canceled connection.」",
+    "groupId": "p7_985",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_987",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Operations Report: Search traffic to the internal knowledge base has doubled, yet support staff still answer many questions privately because popular articles are outdated. Assigning each article an owner and review date should reduce this hidden work. Usage statistics alone are misleading: frequent visits may signal confusion rather than successful self-service.",
+    "question": "What may frequent knowledge-base visits indicate?",
+    "answer": "They may indicate confusion, not success",
+    "distractors": [
+      "Articles may be updated more often than before",
+      "Private questions may decline as articles improve",
+      "Search may prove that self-service is working well"
+    ],
+    "note": "頻繁造訪也可能源於文章過時造成困惑，不能直接視為自助成功。證據句：「Usage statistics alone are misleading: frequent visits may signal confusion rather than successful self-service.」",
+    "passageZh": "營運報告：內部知識庫搜尋流量已倍增，但熱門文章過時，支援人員仍私下回答許多問題。為每篇文章指派負責人與檢視日期應能減少這類隱藏工作。單看使用統計會誤導：頻繁造訪可能代表困惑，而非成功的自助服務。",
+    "groupId": "p7_987",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_988",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公",
+    "skill": "主旨",
+    "question": "What is the report's main recommendation?",
+    "answer": "Assign owners and review dates to articles",
+    "distractors": [
+      "Measure success by doubling search traffic again",
+      "Move support answers to private messages",
+      "Remove popular articles from the internal knowledge base"
+    ],
+    "note": "主要建議是為文章指派負責人與檢視日期，處理過時內容造成的隱藏工作。證據句：「Assigning each article an owner and review date should reduce this hidden work.」",
+    "groupId": "p7_987",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_989",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Lease Summary: The tenant may renew for three years by giving notice at least six months before expiry. Rent for the renewal term will rise with consumer prices, subject to a four-percent annual cap. If notice is late, the landlord may market the premises to others, although the tenant can still negotiate a new lease.",
+    "question": "How much notice is required to renew?",
+    "answer": "At least six months before expiry",
+    "distractors": [
+      "Four months before the annual rent adjustment date",
+      "Three years before consumer prices are published",
+      "Six weeks after the landlord markets the premises"
+    ],
+    "note": "續租通知須在到期前至少六個月提出；三年是續租期、百分之四是租金上限。證據句：「The tenant may renew for three years by giving notice at least six months before expiry.」",
+    "passageZh": "租約摘要：租戶可在到期前至少六個月通知，以續租三年。續租期租金隨消費者物價上升，但每年上限為百分之四。若通知遲延，房東可向他人招租，不過租戶仍可協商新租約。",
+    "groupId": "p7_989",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_990",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約",
+    "skill": "推論",
+    "question": "What happens if the tenant gives late notice?",
+    "answer": "The tenant loses the guaranteed renewal right",
+    "distractors": [
+      "The lease automatically renews at the capped rent",
+      "The tenant is barred from negotiating any new lease",
+      "Rent rises above the annual cap"
+    ],
+    "note": "遲延通知後房東可另行招租，租戶只剩協商新約的可能，保障續租權不再確定。證據句：「If notice is late, the landlord may market the premises to others, although the tenant can still negotiate a new lease.」",
+    "groupId": "p7_989",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_991",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "主旨",
+    "passage": "Expense Policy: Receipts are required for individual purchases above twenty-five dollars, while smaller items may be grouped by day. Managers may approve an exception when a receipt was genuinely unavailable, but repeated exceptions for the same employee will trigger a review. The threshold is intended to control risk without making minor travel costs burdensome to claim.",
+    "question": "What balance does the policy seek?",
+    "answer": "Balancing expense control with practical claiming",
+    "distractors": [
+      "Requiring receipts for most minor purchases",
+      "Letting managers waive documentation for repeated exceptions",
+      "Grouping purchases above twenty-five dollars by day"
+    ],
+    "note": "政策以門檻控制風險，又允許小額合併與真實例外，避免申報過度繁瑣；不是多數小額都要收據、任意免文件或大額合併。證據句：「The threshold is intended to control risk without making minor travel costs burdensome to claim.」",
+    "passageZh": "費用政策：單筆超過二十五美元的購買須附收據，較小項目可按日合併。若收據確實無法取得，主管可核准例外，但同一員工反覆例外將觸發檢討。此門檻旨在控制風險，同時不讓小額差旅費用申報過於繁瑣。",
+    "groupId": "p7_991",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_992",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "question": "What will repeated receipt exceptions cause?",
+    "answer": "They will trigger a further review",
+    "distractors": [
+      "They raise the receipt threshold",
+      "They are grouped with daily items",
+      "They need managers' approval"
+    ],
+    "note": "同一員工反覆例外會觸發檢討，而非提高門檻或自動核准。證據句：「Managers may approve an exception when a receipt was genuinely unavailable, but repeated exceptions for the same employee will trigger a review.」",
+    "groupId": "p7_991",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_993",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Retention Analysis: Customers who paused subscriptions returned at a higher rate than those offered an immediate discount to stay. The discount mainly delayed cancellation among price-sensitive users, whereas pausing preserved accounts until seasonal demand recovered. The company will therefore present pausing before discounts, while monitoring whether total revenue per account improves.",
+    "question": "What was the main effect of the discount?",
+    "answer": "It postponed rather than prevented cancellations",
+    "distractors": [
+      "It brought back former customers fastest",
+      "It preserved most accounts through the seasonal downturn",
+      "It increased total revenue from most accounts immediately"
+    ],
+    "note": "折扣主要是延後取消，並未像暫停那樣保留到需求恢復。證據句：「The discount mainly delayed cancellation among price-sensitive users, whereas pausing preserved accounts until seasonal demand recovered.」",
+    "passageZh": "留存分析：暫停訂閱的客戶回流率，高於收到立即折扣以挽留者。折扣主要延後價格敏感用戶取消，暫停則保留帳戶直到季節需求恢復。因此公司會先呈現暫停選項再提供折扣，同時監測每帳戶總營收是否改善。",
+    "groupId": "p7_993",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_994",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "question": "Which group returned at the higher rate?",
+    "answer": "Customers who paused their subscriptions",
+    "distractors": [
+      "Price-sensitive users who accepted an immediate discount offer",
+      "Customers whose accounts were closed during seasonal demand",
+      "Subscribers monitored for total revenue per account"
+    ],
+    "note": "回流率較高的是暫停訂閱者，而非接受立即折扣者。證據句：「Customers who paused subscriptions returned at a higher rate than those offered an immediate discount to stay.」",
+    "groupId": "p7_993",
+    "questionIndex": 2,
+    "questionCount": 2
+  }
+]

@@ -1,12 +1,13 @@
 import { ArrowLeftRight, BookOpen, Check, ChevronDown, Layers, Search, Star } from "lucide-react";
 import { motion } from "framer-motion";
-import { useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Action, AudioControls, SelectField, StarButton } from "../components/ui";
 import { spring } from "../components/presentation";
 import { WordExample } from "../components/QuestionCard";
-import { BANK_LABEL, CEFR_LEVELS, ITEMS, ITEM_BY_ID, PARAPHRASE_ITEMS, PART2_ITEMS, TIERS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
+import { BANK_LABEL, CEFR_LEVELS, ITEMS, ITEM_BY_ID, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, TIERS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
 import { TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
 import { getDeck, masteryOf, reviewSchedule } from "../engine/srsEngine";
+import { stopSpeech } from "../engine/speech";
 import type { Accent, Cefr, Difficulty, Progress, Rating, StudyItem, Topic } from "../types";
 
 const ratings: { value: Rating; label: string; tone: string }[] = [
@@ -21,6 +22,7 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
   const prompt = item.part ? item.grammar!.prompt : item.term;
   const answer = item.part ? item.grammar!.answer : item.zh;
   function grade(rating: Rating) {
+    stopSpeech();
     setFlipped(false);
     onReview(item.id, rating);
   }
@@ -28,7 +30,7 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
     <div className="flashcard-wrap">
       <div className="card-perspective">
         <button type="button" className="flip-trigger" aria-pressed={flipped}
-          aria-label={flipped ? `${answer}，翻回正面` : `${prompt}，翻面查看答案`} onClick={() => setFlipped(!flipped)}>
+          aria-label={flipped ? `${answer}，翻回正面` : `${prompt}，翻面查看答案`} onClick={() => { stopSpeech(); setFlipped(!flipped); }}>
           <motion.div className="card-rotator" initial={false} animate={{ rotateY: flipped ? 180 : 0 }} transition={spring}>
             <div className="card-face card-front framed" aria-hidden={flipped}>
               <div className="flashcard-grid" aria-hidden="true" />
@@ -81,6 +83,9 @@ function Deck(props: CardProps) {
       <div className="deck-toolbar">
         <div><strong>{deck.length}</strong><span>張待學習</span>{scheduled > 0 && <span className="deck-scheduled"> · {scheduled} 張已排程</span>}</div>
         <SelectField label="複習範圍" value={difficulty} onChange={(event) => {
+          // The deck item changes with the range; the old card's audio
+          // must not keep playing over the new card's front.
+          stopSpeech();
           setDifficulty(event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty);
           setReviewed(new Set());
         }}>
@@ -101,15 +106,16 @@ function Deck(props: CardProps) {
 const PAGE_SIZE = 40;
 
 function searchableText(item: StudyItem) {
-  return [item.term, item.zh, item.topic, item.exampleEn, item.exampleZh, item.tip, item.grammar?.prompt]
+  return [item.term, item.zh, item.topic, item.exampleEn, item.exampleZh, item.tip, item.grammar?.prompt, item.passage?.passage, item.passage?.question]
     .filter(Boolean).join(" ").toLowerCase();
 }
 
-const vaultIndex = [...ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS].map((item) => ({ item, text: searchableText(item) }));
+const vaultIndex = [...ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS, ...PASSAGE_ITEMS, ...WORD_SKILL_ITEMS].map((item) => ({ item, text: searchableText(item) }));
 const formatCount = new Intl.NumberFormat("zh-TW");
 
 function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onAccent" | "onStar">) {
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [cefr, setCefr] = useState<Cefr | "all">("all");
   const [topic, setTopic] = useState<Topic | "all">("all");
   const [mastery, setMastery] = useState("all");
@@ -119,7 +125,7 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
   const marks = useMemo(() => new Set(progress.bookmarks), [progress.bookmarks]);
 
   const filtered = useMemo(() => {
-    const keyword = query.trim().toLowerCase();
+    const keyword = deferredQuery.trim().toLowerCase();
     const legacy = keyword || mastery !== "all"
       ? savedLegacyItems(progress).map((item) => ({ item, text: searchableText(item) })) : [];
     return [...vaultIndex, ...legacy].filter(({ item, text }) =>
@@ -127,7 +133,7 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
       (mastery === "all" || (mastery === "已收藏" ? marks.has(item.id) : masteryOf(progress, item.id) === mastery)) &&
       (!keyword || text.includes(keyword)),
     );
-  }, [cefr, marks, mastery, progress, query, topic]);
+  }, [cefr, deferredQuery, marks, mastery, progress, topic]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(0, totalPages - 1));
@@ -149,7 +155,7 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
   return (
     <>
       <div className="panel vault-filters">
-        <label className="vault-search"><Search size={18} /><input type="search" value={query} placeholder="搜尋單字、文法或例句"
+        <label className="vault-search"><Search size={18} /><input type="search" autoCapitalize="off" autoCorrect="off" value={query} placeholder="搜尋單字、文法或例句"
           aria-label="搜尋題庫" onChange={(event) => { setQuery(event.target.value); resetPage(); }} /></label>
         <div className="vault-selects">
           <SelectField label="CEFR" value={cefr} onChange={(event) => { setCefr(event.target.value as Cefr | "all"); resetPage(); }}>
@@ -172,7 +178,7 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
           <article className={`panel vault-item ${open === item.id ? "vault-item-open" : ""}`} key={item.id}>
             <div className="vault-item-top">
               <button type="button" aria-expanded={open === item.id} aria-controls={open === item.id ? `vault-${item.id}` : undefined}
-                onClick={() => setOpen(open === item.id ? null : item.id)}>
+                onClick={() => { stopSpeech(); setOpen(open === item.id ? null : item.id); }}>
                 <span className="level-tag">{item.cefr}</span><span className="vault-word"><strong lang="en">{item.term}</strong><span>{item.zh}</span></span>
                 <span className="vault-mastery">{masteryOf(progress, item.id)}</span><ChevronDown className={open === item.id ? "chevron-open" : ""} size={16} />
               </button>
@@ -180,9 +186,9 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
             </div>
             {open === item.id && <div className="vault-detail" id={`vault-${item.id}`}>
               <div className="vault-detail-header">
-                <span className="mono">{item.part2 ? `Part 2 · ${item.part2.trap}` : item.paraphrase ? `Part 7 · ${item.topic}`
+                <span className="mono">{item.passage ? `${item.passage.kind === "listening" ? "Part 3/4" : "Part 7"} · ${item.passage.skill} · ${item.topic}` : item.part2 ? `Part 2 · ${item.part2.trap}` : item.paraphrase ? `Part 7 · ${item.topic}`
                   : item.part ? `Part ${item.part} · ${item.topic}` : [item.ipa, item.pos].filter(Boolean).join(" · ")}</span>
-                {!item.part && !item.part2 && <AudioControls text={item.term} accent={progress.accent} onAccent={onAccent} />}
+                {!item.part && !item.part2 && !item.passage && <AudioControls text={item.term} accent={progress.accent} onAccent={onAccent} />}
               </div>
               <WordExample item={item} accent={progress.accent} />
               {item.tip && <p>{item.tip}</p>}
@@ -211,8 +217,8 @@ export function CardsView(props: CardProps) {
       </div>
       <div className="focused-layout">
         <div className="segmented panel" aria-label="單字卡功能">
-          <button type="button" aria-pressed={view === "deck"} onClick={() => setView("deck")}><Layers size={17} />SRS 單字卡</button>
-          <button type="button" aria-pressed={view === "vault"} onClick={() => setView("vault")}><Star size={17} />題庫總覽</button>
+          <button type="button" aria-pressed={view === "deck"} onClick={() => { stopSpeech(); setView("deck"); }}><Layers size={17} />SRS 單字卡</button>
+          <button type="button" aria-pressed={view === "vault"} onClick={() => { stopSpeech(); setView("vault"); }}><Star size={17} />題庫總覽</button>
         </div>
         {view === "deck" ? <Deck {...props} /> : <Vault {...props} />}
       </div>

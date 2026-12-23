@@ -1,24 +1,59 @@
-import { ChartNoAxesCombined, Crosshair, Layers, Swords, Volume2, VolumeX } from "lucide-react";
+import { ChartNoAxesCombined, Crosshair, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { RankUpOverlay } from "./components/RankUpOverlay";
 import { MatchSummaryModal } from "./components/MatchSummaryModal";
 import { spring } from "./components/presentation";
 import {
-  advancePlacement, DEFAULT_QUEUE, enqueue, MATCH_LENGTH, rankedDeadline, scorePlacement, scoreRanked, startPlacement, startRankedClock,
+  advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, startPlacement, startRankedClock,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
-import { playSound, setSoundMuted } from "./engine/sound";
-import { stopSpeech } from "./engine/speech";
+import { playSound, setSoundMuted, setSoundPack } from "./engine/sound";
+import { pauseSpeech, resumeSpeech, stopSpeech } from "./engine/speech";
 import { reviewCard } from "./engine/srsEngine";
-import { initialProgress, loadProgress, parseProgress, saveProgress, STORAGE_KEY } from "./engine/storage";
+import { initialProgress, lastSeenSaveRaw, loadProgress, parseProgress, saveProgress, STORAGE_KEY } from "./engine/storage";
 import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
+import { ITEM_BY_ID } from "./data/wordBank";
+import { ACHIEVEMENTS, aiTurn, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, duelScores, opponentFor, unlockedCollectibles } from "./engine/duel";
 
-const CardsView = lazy(() => import("./views/CardsView").then((module) => ({ default: module.CardsView })));
-const PlacementView = lazy(() => import("./views/PlacementView").then((module) => ({ default: module.PlacementView })));
-const ProfileView = lazy(() => import("./views/ProfileView").then((module) => ({ default: module.ProfileView })));
+const loadCardsView = () => import("./views/CardsView");
+const loadPlacementView = () => import("./views/PlacementView");
+const loadProfileView = () => import("./views/ProfileView");
+// Built per generation: React.lazy caches a rejected import, so retrying a
+// failed chunk requires fresh lazy components, not just resetting the
+// error boundary.
+function lazyViews() {
+  return {
+    CardsView: lazy(() => loadCardsView().then((module) => ({ default: module.CardsView }))),
+    PlacementView: lazy(() => loadPlacementView().then((module) => ({ default: module.PlacementView }))),
+    ProfileView: lazy(() => loadProfileView().then((module) => ({ default: module.ProfileView }))),
+  };
+}
 const iconPath = `${import.meta.env.BASE_URL}icon.svg`;
+const INSTALL_BANNER_DISMISSED_KEY = "matcha_install_banner_dismissed_at_v1";
+const INSTALL_BANNER_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+function deferredInstallPrompt() {
+  return (window as Window & { __matchaInstallPrompt?: InstallPrompt }).__matchaInstallPrompt;
+}
+function installBannerDismissedAt() {
+  try {
+    const value = Number(window.localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY));
+    // A future timestamp (clock skew / restored backup) would snooze the
+    // banner forever; treat it as never dismissed.
+    return Number.isFinite(value) && value > 0 && value <= Date.now() ? value : 0;
+  } catch { return 0; }
+}
+function isIosSafari() {
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // Chrome/Firefox/Edge and in-app webviews on iOS cannot add to the home
+  // screen from their own share sheet the way Safari can; telling those
+  // users to use "Safari 分享按鈕" while they are not in Safari is a dead end.
+  return ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\//.test(ua);
+}
 const tabs = [
   { id: "ranked", label: "排位", icon: Swords },
   { id: "placement", label: "定級", icon: Crosshair },
@@ -26,49 +61,453 @@ const tabs = [
   { id: "profile", label: "戰績", icon: ChartNoAxesCombined },
 ] as const;
 
+// A formal match (990 mock snapshot or timed mode) is locked for its
+// whole duration, not only while a question is unanswered: between
+// questions the cards vault / SRS deck could be browsed for the known
+// next blueprint section, a placement run could be started (its items
+// then reappearing as free answers), and profile import/reset/drill
+// jumps could abandon or replace the match. Untimed non-mock play keeps
+// the vault as an open-book study aid, and a completed match unlocks.
+function formalMatchActive(progress: Progress) {
+  return progress.matchRun.answers.length < matchLength(progress)
+    && (!!progress.round || progress.matchRun.answers.length > 0)
+    && (progress.timedMode || duelMockMode(progress));
+}
+// Placement likewise locks until the result is revealed (active cleared):
+// browsing the vault or playing ranked between probes -- including after
+// the final probe's feedback, whose items are not in `recent` yet --
+// contaminates the measurement or hands back just-seen items.
+function placementInProgress(progress: Progress) {
+  return !!progress.active;
+}
+// The tab a locked state forces, or null when `tab` is allowed. Used by
+// mount/deep link, storage sync, import (via commit) and navigate so no
+// entry path lands on a lookup screen mid-set, mid-mock or mid-placement.
+// Placement is a lookup risk for a formal ranked question (its feedback
+// can reveal the same item, and starting it pauses the duel clock), and
+// cards/profile/ranked are the same risk for an unanswered placement
+// probe; navigate already blocked both, but sync/import/deep-link saves
+// could land there directly. A ranked lock wins a (normally unreachable)
+// both-unanswered save: the 990/timed question is the formal one.
+function rankedLockedTab(progress: Progress, tab: Tab): Tab | null {
+  // A formal/set lock wins outright, including when the save already
+  // sits on ranked with a placement run also active (import/sync):
+  // falling through to the placement lock there landed the player on
+  // placement mid-formal-match, where probe feedback could disclose
+  // the formal question. Placement waits until the formal match ends.
+  if (setVerdictPending(progress) || formalMatchActive(progress))
+    return tab === "ranked" ? null : "ranked";
+  if (placementInProgress(progress)) return tab === "placement" ? null : "placement";
+  return null;
+}
+
+// --- Pending 1v1 reveal gate (App level) ---------------------------------
+// scoreRanked credits duelStats/coins/achievements/inventory the moment
+// the 7th answer is scored, but the AI's final turn is only revealed
+// after its thinking time (RankedView's aiAnswered timer). Between the
+// two, every screen that renders the credited state -- profile wins /
+// coins / collection / achievement wall, chest odds, save export, the
+// achievement toast -- discloses the result early. The pending reveal
+// therefore lives here, not in RankedView: commit() stamps an optional
+// `duelRevealPending` marker (pre-match snapshot + deferred achievement
+// names) into the save on the completing transition, RankedView reports
+// the reveal back through onDuelReveal, and profile/summary render the
+// snapshot (or a neutral mask) until then. The field is optional and
+// unknown to older builds, which preserve unknown top-level fields on
+// parse, so old saves and the storage key are untouched; a save written
+// before this gate (reload/import/sync of a completed match with no
+// marker) is recognised from lastMatchKey + the final round clock and
+// masked neutrally until the AI time has elapsed or the summary opens.
+export type DuelRevealSnapshot = {
+  duelStats?: Progress["duelStats"]; coins: number;
+  achievements: Record<string, number>; inventory: string[];
+};
+type DuelRevealMarker = {
+  key: string; revealed?: true;
+  snapshot?: DuelRevealSnapshot; deferredAchievements?: string[];
+};
+type ProgressWithReveal = Progress & { duelRevealPending?: DuelRevealMarker };
+export type DuelRevealState = { key: string; snapshot?: DuelRevealSnapshot };
+
+function matchKeyOf(progress: Progress) {
+  // `||`, not `??`: an imported empty-string nonce would otherwise make
+  // the marker key "" (rejected as junk) while scoreRanked recorded
+  // lastMatchKey as "" too -- engineMatchKeyOf mirrors that recording.
+  // The signature suffix closes the same-ids collision: a revenge replay
+  // (or a mixed-version tab's older build preserving the unknown marker
+  // field) can complete a second legacy match over the identical seven
+  // ids, and a revealed tombstone keyed on ids alone then unmasked that
+  // match's credited settlement before its AI turn revealed. Answers'
+  // mode/correct/responseMs + opponent + mock snapshot determine both
+  // scores, so identical keys now imply an identical settlement.
+  // RankedView's matchKey and ProfileView's slot key mirror this formula
+  // exactly -- keep the three in sync. Markers stamped by older builds
+  // (no suffix) simply miss and fall through to the legacy mask below,
+  // which is the safe direction.
+  const base = progress.matchRun.nonce || progress.matchRun.answers.map((entry) => entry.id).join("|");
+  const signature = progress.matchRun.answers
+    .map((entry) => `${entry.id}:${entry.mode}:${entry.correct ? 1 : 0}:${entry.responseMs}`).join("|");
+  let hash = 2166136261;
+  const text = `${progress.matchRun.opponentId ?? ""}:${duelMockMode(progress) ? 1 : 0}:${signature}`;
+  for (let index = 0; index < text.length; index += 1)
+    hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+  return `${base}#${(hash >>> 0).toString(16).padStart(8, "0")}`;
+}
+function engineMatchKeyOf(progress: Progress) {
+  return progress.matchRun.nonce ?? progress.matchRun.answers.map((entry) => entry.id).join("|");
+}
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+function nonNegative(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+// The marker rides in the save as an unknown field, so parse does not
+// validate it: a hand-edited/imported marker must degrade to a neutral
+// mask, never render junk numbers or crash the profile.
+function revealMarker(progress: Progress): DuelRevealMarker | undefined {
+  const raw = (progress as ProgressWithReveal).duelRevealPending;
+  if (!isRecord(raw) || typeof raw.key !== "string" || !raw.key || raw.key.length > 200) return undefined;
+  const marker: DuelRevealMarker = { key: raw.key };
+  if (raw.revealed === true) marker.revealed = true;
+  if (Array.isArray(raw.deferredAchievements))
+    marker.deferredAchievements = raw.deferredAchievements.slice(0, 32)
+      .filter((name): name is string => typeof name === "string" && name.length <= 80);
+  const snapshot = raw.snapshot;
+  // Size caps before the every() scans: revealMarker runs on every
+  // render/commit, so a hand-edited marker carrying a huge achievements
+  // record or inventory array would jank the whole app; an oversized
+  // snapshot degrades to the neutral mask instead.
+  if (isRecord(snapshot) && nonNegative(snapshot.coins) &&
+      isRecord(snapshot.achievements) &&
+      Object.keys(snapshot.achievements).length <= 128 &&
+      Object.values(snapshot.achievements).every(nonNegative) &&
+      Array.isArray(snapshot.inventory) && snapshot.inventory.length <= 500 &&
+      snapshot.inventory.every((id) => typeof id === "string" && id.length <= 60)) {
+    const duel = snapshot.duelStats;
+    const duelOk = duel === undefined || (isRecord(duel) &&
+      nonNegative(duel.matches) && nonNegative(duel.wins) && nonNegative(duel.losses) &&
+      nonNegative(duel.draws) && nonNegative(duel.bestScore) &&
+      Array.isArray(duel.bossWins) && duel.bossWins.length <= 32 &&
+      duel.bossWins.every((id) => typeof id === "string" && id.length <= 40));
+    if (duelOk) marker.snapshot = {
+      duelStats: duel as Progress["duelStats"], coins: snapshot.coins,
+      achievements: snapshot.achievements as Record<string, number>,
+      inventory: (snapshot.inventory as string[]).slice(0, 200),
+    };
+  }
+  return marker;
+}
+// Whether the AI's final thinking time has genuinely elapsed on the
+// persisted round clock (the same derivation RankedView's timer uses:
+// startedAt anchors the question, pausedAt freezes it). A missing clock
+// or a missing round never counts as elapsed.
+function finalAiRemainingMs(progress: Progress, now: number): number | null {
+  const round = progress.round;
+  if (!round?.feedback || round.startedAt == null) return null;
+  const opponent = duelScores(progress).opponent;
+  const nonce = progress.matchRun.nonce ?? "";
+  const aiStreak = progress.matchRun.answers.slice(0, matchLength(progress) - 1)
+    .reduce((streak, answer, answerIndex) =>
+      aiTurn(opponent, answer, answerIndex, streak + 1, nonce, duelMockMode(progress)).correct
+        ? streak + 1 : 0, 0);
+  const responseMs = aiTurn(opponent, round.question, matchLength(progress) - 1,
+    aiStreak + 1, nonce, duelMockMode(progress)).responseMs;
+  const clockElapsed = Math.max(0, (round.pausedAt ?? now) - round.startedAt);
+  const remaining = responseMs - clockElapsed;
+  if (remaining <= 0) return 0;
+  // A paused clock never elapses on its own; the resume commit shifts
+  // startedAt and re-derives, so no wake-up timer is armed while paused.
+  return round.pausedAt != null ? null : remaining;
+}
+function finalAiElapsed(progress: Progress, now: number) {
+  return finalAiRemainingMs(progress, now) === 0;
+}
+// The unrevealed settlement to mask, or null when nothing is pending.
+// A marker for a stranded passage set stays pending while the companion
+// is carried into the next match (setVerdictPending); any other stale
+// marker (already revealed, or a match abandoned before this gate
+// existed) does not mask a later match forever.
+function duelRevealState(progress: Progress, now: number): DuelRevealState | null {
+  const marker = revealMarker(progress);
+  if (progress.matchRun.answers.length < matchLength(progress)) {
+    return marker && !marker.revealed && setVerdictPending(progress)
+      ? { key: marker.key, snapshot: marker.snapshot } : null;
+  }
+  const key = matchKeyOf(progress);
+  if (marker?.key === key) {
+    if (marker.revealed || finalAiElapsed(progress, now)) return null;
+    return { key, snapshot: marker.snapshot };
+  }
+  if (marker && !marker.revealed && setVerdictPending(progress))
+    return { key: marker.key, snapshot: marker.snapshot };
+  // Legacy completed match, no marker: settlement was credited by an
+  // older build (or the marker was pruned as an unknown field). Mask
+  // neutrally -- reconstructing a pre-match snapshot would mean
+  // subtracting the very outcome being hidden.
+  if (progress.duelStats?.lastMatchKey === engineMatchKeyOf(progress) && !finalAiElapsed(progress, now))
+    return { key };
+  return null;
+}
+function withoutRevealMarker(progress: Progress): Progress {
+  const { duelRevealPending: _dropped, ...rest } = progress as ProgressWithReveal;
+  return rest as Progress;
+}
+// Equipped skins are an inventory display too: a legacy/imported save can
+// arrive with a boss/achievement skin already equipped that this very
+// match unlocked (an older build let the player equip it before the AI
+// revealed), and storage sanitize keeps it because it is owned in the
+// credited state. While the settlement is unrevealed only snapshot-owned
+// slots render (neutral mask: defaults, no badges); the saved equipped
+// state itself is untouched and returns at the reveal.
+function maskedEquipped(progress: Progress, reveal: DuelRevealState) {
+  const equipped = progress.equipped;
+  if (!equipped) return equipped;
+  const owned = reveal.snapshot
+    ? new Set(unlockedCollectibles({ ...progress,
+        duelStats: reveal.snapshot.duelStats,
+        achievements: reveal.snapshot.achievements,
+        inventory: reveal.snapshot.inventory }).map((item) => item.id))
+    : new Set<string>();
+  const keep = (id: string | undefined, fallback: string) =>
+    id && owned.has(id) ? id : fallback;
+  return {
+    title: keep(equipped.title, "title-rookie"),
+    frame: keep(equipped.frame, "frame-blackgold"),
+    badges: (equipped.badges ?? []).filter((id) => owned.has(id)),
+    avatar: keep(equipped.avatar, "avatar-matcha"),
+    cardSkin: keep(equipped.cardSkin, "card-classic"),
+    theme: keep(equipped.theme, "theme-obsidian"),
+    victory: keep(equipped.victory, "victory-confetti"),
+    soundPack: keep(equipped.soundPack, "sound-classic"),
+  };
+}
+
+function scrollPageToTop() {
+  const options = { top: 0, behavior: "instant" } as const;
+  document.querySelector("main")?.scrollTo(options);
+  window.scrollTo(options);
+}
+
 function scrollToQuestion() {
   requestAnimationFrame(() => {
     const question = document.querySelector<HTMLElement>(".question-card");
-    if (question && (question.getBoundingClientRect().top < 0 || question.getBoundingClientRect().top > window.innerHeight - 280)) {
+    if (!question) return;
+    const top = question.getBoundingClientRect().top;
+    const page = question.closest("main")?.getBoundingClientRect();
+    if (top < Math.max(0, page?.top ?? 0) || top > Math.min(window.innerHeight, page?.bottom ?? Infinity) - 280) {
       question.scrollIntoView({ block: "start", behavior: "instant" });
     }
   });
 }
 
 export default function App() {
-  const [progress, setProgress] = useState(loadProgress);
+  // Apply the tab lock before the first paint, not only in the mount
+  // effect below: a save landing on cards/profile mid-set or mid-formal
+  // match otherwise rendered that lookup screen for one frame (longer
+  // if the lazy chunk was already warm) before the effect forced it
+  // back to ranked.
+  const [progress, setProgress] = useState(() => {
+    const loaded = loadProgress();
+    const forced = rankedLockedTab(loaded, loaded.tab);
+    return forced ? { ...loaded, tab: forced } : loaded;
+  });
+  const MATCH_LENGTH = matchLength(progress);
   const current = useRef(progress);
   const [at, setAt] = useState(Date.now);
   const [saved, setSaved] = useState(true);
+  const [online, setOnline] = useState(() => navigator.onLine);
   const [promotion, setPromotion] = useState(false);
-  const [summaryDismissed, setSummaryDismissed] = useState(false);
+  const [summaryDismissed, setSummaryDismissed] = useState(true);
+  // Install banner latch: it may only enter the ranked view behind the
+  // match-summary modal (or on a relaunch into a completed match), never
+  // by inserting above the final question's feedback on the last pick.
+  const [installBreakReady, setInstallBreakReady] = useState(
+    () => progress.matchRun.answers.length >= MATCH_LENGTH);
+  const [toast, setToast] = useState("");
+  const [canInstall, setCanInstall] = useState(() => !!deferredInstallPrompt());
+  const [installDismissedAt, setInstallDismissedAt] = useState(installBannerDismissedAt);
+  const [standalone, setStandalone] = useState(() =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  const iosInstall = isIosSafari();
+  const toastTimer = useRef(0);
+  const chestOpenedAt = useRef(0);
+  const pendingAchievementNames = useRef<string[]>([]);
+  const pendingPromotion = useRef(false);
+  function showToast(text: string) {
+    setToast(text);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 4000);
+  }
+  const [chunkGeneration, setChunkGeneration] = useState(0);
+  const { CardsView, PlacementView, ProfileView } = useMemo(() => {
+    void chunkGeneration; // generation bump = recreate lazy views for retry
+    return lazyViews();
+  }, [chunkGeneration]);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get("tab");
+    // A restored save (or ?tab= deep link) must not land on profile/cards
+    // while a passage set's verdict is still deferred: those screens show
+    // history, weakness, mistakes and achievements that disclose Q1.
+    const forcedTab = rankedLockedTab(current.current, current.current.tab);
+    if (forcedTab) {
+      current.current = { ...current.current, tab: forcedTab };
+      setProgress(current.current);
+    } else if (requestedTab === "ranked" || requestedTab === "placement" || requestedTab === "cards" || requestedTab === "profile") {
+      if (!rankedLockedTab(current.current, requestedTab)) {
+        current.current = { ...current.current, tab: requestedTab };
+        setProgress(current.current);
+      } else {
+        showToast("目前題目還沒答完，先答完這一題再切換分頁");
+      }
+    }
     setSaved(saveProgress(current.current));
     setSoundMuted(!current.current.sound);
+    // A pending settlement's equipped sound pack may be a skin this match
+    // unlocked (legacy/imported); play the masked pack until the reveal.
+    const mountReveal = duelRevealState(current.current, Date.now());
+    setSoundPack(mountReveal
+      ? maskedEquipped(current.current, mountReveal)?.soundPack
+      : current.current.equipped?.soundPack);
     const refreshClock = () => setAt(Date.now());
     const timer = window.setInterval(refreshClock, 30_000);
-    window.addEventListener("focus", refreshClock);
+    function adopt(incoming: Progress) {
+      {
+        // Cross-tab adopt stops stale narration: audio started for this
+        // tab's overwritten round (possibly a counted formal listening
+        // passage, or a set's first question) must not keep playing over
+        // the synced round, where it would be an uncounted extra listen.
+        stopSpeech();
+        // Another tab's save can land on profile/cards mid-set or
+        // mid-mock; the mount-time guard does not rerun for sync.
+        const forced = rankedLockedTab(incoming, incoming.tab);
+        const landed = forced ? { ...incoming, tab: forced } : incoming;
+        current.current = landed;
+        setProgress(landed);
+        setSoundMuted(!landed.sound);
+        const landedReveal = duelRevealState(landed, Date.now());
+        setSoundPack(landedReveal
+          ? maskedEquipped(landed, landedReveal)?.soundPack
+          : landed.equipped?.soundPack);
+        setSaved(true);
+        setPromotion(false);
+        // The synced save replaces this tab's state wholesale: a toast or
+        // deferred achievement/promotion from the overwritten state would
+        // read as feedback on the synced question (and could disclose a
+        // deferred set verdict the sync just landed in).
+        setToast(""); window.clearTimeout(toastTimer.current);
+        pendingAchievementNames.current = [];
+        pendingPromotion.current = false;
+        // A synced save never opens the summary by itself: a deferred
+        // set verdict or an unrevealed duel settlement must not pop it
+        // over the feedback, and even a revealed completed match (the
+        // other tab's equip/star/sound commit, or its reveal tombstone)
+        // used to pop it -- with the victory sound -- over this tab's
+        // feedback or on the next ranked visit. Opening the summary is
+        // this tab's own next/queue action.
+        setSummaryDismissed(true);
+        setInstallBreakReady(landed.matchRun.answers.length >= matchLength(landed));
+      }
+    }
     function sync(event: StorageEvent) {
       if (event.key !== STORAGE_KEY) return;
       const incoming = parseProgress(event.newValue);
-      if (incoming) {
-        current.current = incoming;
-        setProgress(incoming);
-        setSoundMuted(!incoming.sound);
-        setSaved(true);
-        setPromotion(false);
-        setSummaryDismissed(false);
-      }
+      if (incoming) adopt(incoming);
     }
+    // Storage events can be missed while a tab is frozen or parked in
+    // the back/forward cache (the normal mobile tab-switch), and
+    // saveProgress now refuses to overwrite a save this tab never saw --
+    // so re-read storage whenever the tab resurfaces and adopt anything
+    // newer than what this tab last saw. Comparing against lastSeen (not
+    // against in-memory state) keeps unsaved local progress safe: when
+    // storage still holds exactly what this tab last saw, nothing is
+    // adopted even if a quota failure left newer state only in memory.
+    function syncFromStorage() {
+      let raw: string | null = null;
+      try { raw = window.localStorage.getItem(STORAGE_KEY); } catch { return; }
+      if (!raw || raw === lastSeenSaveRaw()) return;
+      const incoming = parseProgress(raw);
+      if (incoming) adopt(incoming);
+    }
+    const onResurface = () => { refreshClock(); syncFromStorage(); };
     window.addEventListener("storage", sync);
+    window.addEventListener("focus", onResurface);
+    window.addEventListener("pageshow", onResurface);
+    syncFromStorage();
+    const syncOnline = () => setOnline(navigator.onLine);
+    window.addEventListener("online", syncOnline);
+    window.addEventListener("offline", syncOnline);
+    // Warm the small lazy tab chunks while idle so the first tab switch on a
+    // phone does not stall; respect Data Saver / very slow connections.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    let idleId = 0;
+    let fallbackId = 0;
+    if (!connection?.saveData && connection?.effectiveType !== "slow-2g" && connection?.effectiveType !== "2g") {
+      // Connection-graded preload: on 3G only warm the profile chunk
+      // (weakness/collection entry); the rest load on first tap instead
+      // of competing with the question bank for a thin link.
+      const preload = () => { void Promise.allSettled(connection?.effectiveType === "3g"
+        ? [loadProfileView()] : [loadCardsView(), loadPlacementView(), loadProfileView()]); };
+      if (typeof window.requestIdleCallback === "function") idleId = window.requestIdleCallback(preload, { timeout: 4000 });
+      else fallbackId = window.setTimeout(preload, 1500);
+    }
     return () => {
+      if (idleId) window.cancelIdleCallback(idleId);
+      if (fallbackId) window.clearTimeout(fallbackId);
       window.clearInterval(timer);
-      window.removeEventListener("focus", refreshClock);
+      window.removeEventListener("focus", onResurface);
+      window.removeEventListener("pageshow", onResurface);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("online", syncOnline);
+      window.removeEventListener("offline", syncOnline);
     };
   }, []);
+
+  useEffect(() => {
+    const ready = () => setCanInstall(!!deferredInstallPrompt());
+    const installed = () => { setCanInstall(false); setStandalone(true); };
+    const media = window.matchMedia("(display-mode: standalone)");
+    const onMedia = () => setStandalone(media.matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true);
+    window.addEventListener("matcha-install-ready", ready);
+    window.addEventListener("appinstalled", installed);
+    media.addEventListener?.("change", onMedia);
+    return () => {
+      window.removeEventListener("matcha-install-ready", ready);
+      window.removeEventListener("appinstalled", installed);
+      media.removeEventListener?.("change", onMedia);
+    };
+  }, []);
+
+  function dismissInstallBanner() {
+    const now = Date.now();
+    setInstallDismissedAt(now);
+    try { window.localStorage.setItem(INSTALL_BANNER_DISMISSED_KEY, String(now)); } catch { /* private mode: hide for this session */ }
+  }
+
+  async function installApp() {
+    const prompt = deferredInstallPrompt();
+    if (!prompt) { setCanInstall(false); return; }
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+      // Accepted: hide now instead of waiting for appinstalled (which some
+      // browsers fire late or not at all in the installing tab).
+      if (choice.outcome === "accepted") setStandalone(true);
+      else dismissInstallBanner();
+    } catch {
+      // A consumed/expired prompt throws; drop it and snooze rather than
+      // leaving a dead install button on screen.
+      dismissInstallBanner();
+    } finally {
+      delete (window as Window & { __matchaInstallPrompt?: InstallPrompt }).__matchaInstallPrompt;
+      setCanInstall(false);
+      window.dispatchEvent(new Event("matcha-install-ready"));
+    }
+  }
 
   useEffect(() => {
     const next = startRankedClock(current.current, Date.now());
@@ -76,12 +515,135 @@ export default function App() {
     current.current = next;
     setProgress(next);
     setSaved(saveProgress(next));
-  }, [progress.round, progress.tab, progress.timedMode]);
+  }, [progress.round, progress.tab, progress.timedMode, progress.mockMode]);
 
-  function commit(update: Progress | ((old: Progress) => Progress)) {
+  function commit(update: Progress | ((old: Progress) => Progress), quietAchievements = false) {
     const before = current.current;
-    const next = typeof update === "function" ? update(before) : update;
-    if (before === next) return before;
+    const rawUpdated = typeof update === "function" ? update(before) : update;
+    if (before === rawUpdated) return before;
+    // Repair placement/ranked overlap on every state transition, not
+    // only on parse: a formal match finishing ahead of a waiting
+    // placement run can contaminate the probe mid-play (the formal
+    // answers reveal it), and the redraw must land before placement
+    // becomes reachable again.
+    const repaired = repairPlacementOverlap(rawUpdated);
+    // Stamp the pending-reveal marker on the completing transition,
+    // with the pre-match snapshot profile will show until the AI's
+    // final turn is revealed. Wholesale replacements (import/reset,
+    // quietAchievements) skip this: their snapshot would be the
+    // overwritten save's, and an imported pending match already
+    // carries its own marker (or is masked by the legacy rule).
+    const completedNow = !quietAchievements &&
+      before.matchRun.answers.length < matchLength(before) &&
+      repaired.matchRun.answers.length >= matchLength(repaired) &&
+      repaired.duelStats?.lastMatchKey === engineMatchKeyOf(repaired);
+    const updated: Progress = completedNow
+      ? { ...repaired, duelRevealPending: {
+          key: matchKeyOf(repaired),
+          snapshot: {
+            // Copy, not alias: the snapshot must stay pre-match even if
+            // a later transition mutates the shared stats object/array.
+            duelStats: before.duelStats
+              ? { ...before.duelStats, bossWins: [...before.duelStats.bossWins] }
+              : undefined,
+            coins: before.coins ?? 0,
+            achievements: { ...(before.achievements ?? {}) },
+            inventory: [...(before.inventory ?? [])],
+          },
+          deferredAchievements: [],
+        } } as ProgressWithReveal
+      : repaired;
+    // Central tab guard: import, drill jumps and any future commit path
+    // cannot land on a lookup screen while a set verdict is deferred or
+    // a formal (mock/timed) question is unanswered. A pending duel
+    // reveal deliberately does not lock the tab: profile/cards stay
+    // browsable behind the snapshot mask instead.
+    const now = Date.now();
+    const settled = duelRevealState(updated, now) ? updated : settleDuel(updated);
+    if (settled.rank.step > updated.rank.step && !quietAchievements) {
+      setPromotion(true);
+      if (settled.sound && !completedNow) void playSound("rankUp");
+    }
+    const enriched = quietAchievements ? settled : milestones(before, settled, now);
+    const forced = rankedLockedTab(enriched, enriched.tab);
+    let next = forced ? { ...enriched, tab: forced } : enriched;
+    // A match-winning answer can unlock several achievements at once;
+    // naming only the first hid the rest. showToast also clears the
+    // previous timer so an earlier toast cannot cut this one short.
+    // Import/reset replace the whole save: achievements already present in
+    // the imported save are not newly unlocked here, and diffing them
+    // against the overwritten save toasted (and chimed) every one.
+    const newAchievements = quietAchievements ? []
+      : ACHIEVEMENTS.filter(([id]) => next.achievements?.[id] && !before.achievements?.[id]);
+    // A passage-set first question defers its verdict until the companion
+    // is answered; an achievement toast/sound here would reveal that the
+    // hidden answer was correct (fast/streak achievements) before Q2.
+    // The pending checks below are the gate, not the commit kind: while
+    // either verdict is pending names defer, and once neither is pending
+    // the verdict has been revealed (companion scored, AI time elapsed,
+    // or the tombstone landed), so any commit may flush. Gating the
+    // flush on scored/completed commits stranded the marker when the AI
+    // time elapsed while the player waited on profile: the next drill
+    // jump carried the stale unrevealed marker into a fresh match, where
+    // a later passage set re-masked the profile behind the old snapshot
+    // and the next completion overwrote the deferred names unflushed.
+    // Pending takes precedence over completion: a legacy set stranded on
+    // the final question completes the match before its companion, and
+    // flushing achievements then (or on any later star/sound commit)
+    // disclosed the deferred verdict. A pending duel reveal defers the
+    // same way: first-duel-win / boss-win / final-comeback toasts on
+    // the final pick announced the result before the AI's thinking
+    // time elapsed. Names ride in the marker as well as the ref, so a
+    // reload or cross-tab reveal still flushes them exactly once.
+    const revealPending = duelRevealState(next, now);
+    if (setVerdictPending(next) || revealPending) {
+      // A toast from the previous question still on screen when the set
+      // verdict defers reads as feedback on Q1; clear it on entry.
+      if (!setVerdictPending(before) && !duelRevealState(before, now)) {
+        setToast(""); window.clearTimeout(toastTimer.current);
+      }
+      const names = newAchievements.map(([, name]) => name);
+      pendingAchievementNames.current.push(...names);
+      const marker = revealMarker(next);
+      if (marker && names.length) {
+        next = { ...next, duelRevealPending: {
+          ...marker,
+          deferredAchievements: [...(marker.deferredAchievements ?? []), ...names],
+        } } as ProgressWithReveal;
+      }
+    } else {
+      // Wholesale replacement (import/reset) must not flush the
+      // overwritten save's deferred names: importing a revealed/completed
+      // save while this save's settlement was still unrevealed toasted
+      // (and chimed) its boss-win/first-win achievements over the
+      // imported profile -- the exact early disclosure the marker
+      // exists to defer, for a match the import just replaced.
+      const markerNames = quietAchievements ? [] : revealMarker(before)?.deferredAchievements ?? [];
+      const names = quietAchievements ? [] : [...new Set([...pendingAchievementNames.current, ...markerNames,
+        ...newAchievements.map(([, name]) => name)])];
+      pendingAchievementNames.current = [];
+      // Nothing is pending any more (revealed, AI time elapsed, or the
+      // stranded companion just resolved): drop the marker so its
+      // snapshot/deferred names cannot flush twice or mask a later
+      // match. A revealed tombstone on the completed match stays: with
+      // a missing round clock the legacy rule cannot prove the AI time
+      // elapsed, and dropping it would re-mask a revealed settlement.
+      const nextMarker = revealMarker(next);
+      if (nextMarker && (!nextMarker.revealed || next.matchRun.answers.length < matchLength(next)))
+        next = withoutRevealMarker(next);
+      if (names.length) { showToast(`成就解鎖：${names.join("、")}`); if (next.sound) void playSound("achievement"); }
+    }
+    if (next.equipped?.soundPack !== before.equipped?.soundPack) setSoundPack(next.equipped?.soundPack);
+    // The reveal restores the real equipped pack masked at mount/adopt;
+    // the equipped field itself never changed, so the diff above misses it.
+    else if (duelRevealState(before, now) && !revealPending)
+      setSoundPack(next.equipped?.soundPack);
+    // A fresh completion never auto-opens the summary: a stale
+    // summaryDismissed=false (summary opened last match, then a drill
+    // jump / replay / import) used to pop the masked modal over the
+    // final feedback and unmask it with the victory sound at the AI
+    // reveal, without the player asking for the summary.
+    if (completedNow) setSummaryDismissed(true);
     current.current = next;
     setProgress(next);
     setSaved(saveProgress(next));
@@ -90,19 +652,136 @@ export default function App() {
     return next;
   }
 
+  // The reveal itself, reported by RankedView when the AI's final
+  // thinking time elapses (or by the summary opening for a round-less
+  // legacy match). Writing a revealed tombstone through commit
+  // persists the reveal, so other tabs unmask on sync and a reload
+  // cannot re-mask -- including when the round clock is missing and
+  // the legacy rule could never prove the AI time elapsed. Commit
+  // flushes the deferred achievement toast from the old marker. Only
+  // a still-masked match is tombstoned, never every summary visit.
+  function revealDuel(key: string) {
+    // Tombstone whenever the currently-masked settlement is this key,
+    // whatever marker rides along: a stale marker for an earlier match
+    // (revealed tombstone preserved by an older build that then
+    // completed this match, or an unrevealed marker from an abandoned
+    // match) used to veto the tombstone, and a round-less legacy match
+    // then stayed masked forever -- chest/export/drill blocked, summary
+    // masked -- because no clock could ever prove the AI time elapsed.
+    // Also tombstone when the AI time elapsed while the player was on
+    // another tab: duelRevealState already reads unmasked then, so the
+    // masked check alone left the unrevealed marker (and its deferred
+    // achievement names) in the save for a later match to inherit.
+    const now = Date.now();
+    const marker = revealMarker(current.current);
+    if (duelRevealState(current.current, now)?.key === key ||
+        (marker?.key === key && !marker.revealed &&
+         current.current.matchRun.answers.length >= matchLength(current.current) &&
+         finalAiElapsed(current.current, now))) {
+      commit((old) => ({ ...old, duelRevealPending: { key, revealed: true } } as ProgressWithReveal));
+    }
+  }
+  function duelRevealBlocked() {
+    return duelRevealState(current.current, Date.now());
+  }
+
+  // Background pause: hiding the page freezes the ranked clock (persisted,
+  // so an OS-killed PWA also resumes fairly) and pauses narration; showing
+  // it shifts the clock anchors past the hidden span. The AI timer and the
+  // countdown display pause in their own components.
+  useEffect(() => {
+    function onVisibility() {
+      if (document.hidden) {
+        pauseSpeech();
+        commit((old) => pauseRankedClock(old, Date.now()));
+      } else {
+        commit((old) => resumeRankedClock(old, Date.now()));
+        resumeSpeech();
+        setAt(Date.now());
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    // Reload / OS kill may skip visibilitychange-hidden; pagehide is the
+    // last chance to freeze the ranked clock so an update reload cannot
+    // eat a timed question, and to pause narration before bfcache so it
+    // does not play (or silent-drop) behind the frozen clock.
+    function onPageHide() { pauseSpeech(); commit((old) => pauseRankedClock(old, Date.now())); }
+    window.addEventListener("pagehide", onPageHide);
+    // Back/forward-cache restore may not fire visibilitychange-visible
+    // (iOS Safari especially): without this the clock stayed frozen at
+    // pausedAt and narration stayed paused after returning via history.
+    // Both resumes are no-ops when nothing is paused, so the initial
+    // pageshow is harmless.
+    function onPageShow() {
+      if (document.hidden) return;
+      commit((old) => resumeRankedClock(old, Date.now()));
+      resumeSpeech();
+      setAt(Date.now());
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => { document.removeEventListener("visibilitychange", onVisibility); window.removeEventListener("pagehide", onPageHide); window.removeEventListener("pageshow", onPageShow); };
+    // commit only reads refs and setState, so the first-render closure is safe.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A save that was paused when written (relaunch after background kill, an
+  // imported save code, or another tab's storage sync) resumes as soon as
+  // this page is visible.
+  const pausedAt = progress.round?.pausedAt ?? null;
+  useEffect(() => {
+    if (pausedAt != null && !document.hidden) commit((old) => resumeRankedClock(old, Date.now()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pausedAt]);
+
   function navigate(tab: Tab) {
     if (current.current.tab === tab) {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      scrollPageToTop();
+      return;
+    }
+    // Profile/cards/placement all render state Q1 already updated
+    // (history, weakness, mistakes, achievements, rank): leaving ranked
+    // mid-set disclosed the deferred verdict before Q2 was answered.
+    if (tab !== "ranked" && setVerdictPending(current.current)) {
+      showToast("題組還沒完成，先答完下一題再切換分頁");
+      return;
+    }
+    // Mock/timed questions and placement probes are formal conditions:
+    // the vault/profile lookup screens would hand over the answer while
+    // the clock is paused. Answer first, then browse.
+    if (tab !== "ranked" && formalMatchActive(current.current)) {
+      showToast("990 模擬／限時進行中不能切換分頁查題庫，先完成這場");
+      return;
+    }
+    // Returning to a formal ranked match outranks a waiting placement
+    // run (both-active imported/synced save): blocking it here would
+    // strand the player on placement with the formal clock paused.
+    if (tab !== "placement" && placementInProgress(current.current) &&
+        !(tab === "ranked" && (setVerdictPending(current.current) || formalMatchActive(current.current)))) {
+      showToast("定級賽進行中不能切換分頁查題庫，先完成定級賽");
       return;
     }
     stopSpeech();
-    commit((old) => ({ ...old, tab }));
-    window.scrollTo({ top: 0, behavior: "instant" });
+    // Leaving ranked closes any open summary for good: returning used
+    // to re-pop it (and replay its sound on remount) unasked.
+    if (tab !== "ranked") setSummaryDismissed(true);
+    // Leaving the ranked tab freezes the duel clock exactly like
+    // backgrounding does; otherwise the countdown kept running behind
+    // the profile/cards screens and timed the player out on return,
+    // while the AI timer restarted from zero on remount.
+    commit((old) => {
+      const moved = { ...old, tab };
+      return tab === "ranked" ? resumeRankedClock(moved, Date.now())
+        : old.tab === "ranked" ? pauseRankedClock(moved, Date.now()) : moved;
+    });
+    scrollPageToTop();
     main.current?.focus({ preventScroll: true });
   }
 
   function setAccent(accent: Accent) {
-    stopSpeech();
+    // Never stop narration here: the accent picker sits in the 990
+    // listening tools row, and cancelling a counted play mid-utterance
+    // burned it with no refund (canceled errors are not refunded). The
+    // next play uses the new accent and supersedes any current speech.
     commit((old) => ({ ...old, accent }));
   }
 
@@ -111,35 +790,149 @@ export default function App() {
   }
 
   function queue(filters: Queue) {
-    if (current.current.matchRun.answers.length === MATCH_LENGTH) {
+    // Filter changes mid-set either abandon the companion or reroll it;
+    // both break the deferred reveal. Finish the set first.
+    if (setVerdictPending(current.current)) {
+      showToast("題組還沒完成，先答完下一題再換配對設定");
+      return;
+    }
+    // Pool-exhaustion escape: a niche timed/revenge filter can run out of
+    // unanswered questions mid-match (round === null), and with tab,
+    // toggle and filter changes all locked that soft-locked the save.
+    // Returning to the default mixed queue draws the next question under
+    // the same formal conditions (blueprint slot for a valid mock, timed
+    // mixed otherwise) without rerolling any question already seen;
+    // picking a new niche/easy filter mid-match stays blocked below.
+    const poolExhaustedEscape = !current.current.round &&
+      current.current.matchRun.answers.length > 0 &&
+      current.current.matchRun.answers.length < matchLength(current.current) &&
+      filters.mode === "mixed" && filters.difficulty === "auto" && filters.topic === "all" &&
+      !filters.weaknessLabel && !filters.revengeIds?.length &&
+      (!filters.grammarCat || filters.grammarCat === "all");
+    // A valid 990 mock cannot reroll its current question by changing
+    // filters; the blueprint match must be answered as drawn.
+    if (!poolExhaustedEscape && current.current.matchRun.mockValid &&
+        current.current.matchRun.answers.length < matchLength(current.current)) {
+      showToast("990 模擬進行中不能換題，先完成這場");
+      return;
+    }
+    // A formal (990/timed) question already on screen cannot be rerolled
+    // by changing filters: that escaped its deadline and, for a legacy
+    // mock snapshot without mockValid, swapped a blueprint slot for an
+    // easy off-blueprint question under mock timing. Between questions
+    // (feedback showing) filter changes stay allowed outside a valid mock.
+    if (!poolExhaustedEscape && formalMatchActive(current.current)) {
+      showToast(current.current.round
+        ? "990 模擬／限時進行中不能換題，先完成這場"
+        : "這場題池已用完，請按「返回綜合排位」以原正式條件繼續");
+      return;
+    }
+    if (current.current.matchRun.answers.length === matchLength(current.current)) {
+      // App-level summary gate (RankedView also disables its queue
+      // controls): opening the summary before the AI's final turn is
+      // revealed would disclose the credited result early. A round-less
+      // legacy match has no timer left to wait for, so opening the
+      // summary there IS the reveal.
+      const pending = duelRevealBlocked();
+      if (pending && current.current.round?.feedback) {
+        showToast("對手還在思考，先等 1v1 結算揭曉再看賽後結算");
+        return;
+      }
+      if (pending) revealDuel(pending.key);
+      setInstallBreakReady(true);
       setSummaryDismissed(false);
       return;
     }
+    if (current.current.round?.feedback) {
+      // Filter changes during feedback apply to the next draw only:
+      // enqueueing here replaced the feedback panel and revealed the AI
+      // score before its thinking time elapsed, bypassing the next-button
+      // gate. nextRanked enqueues with this queue when the player moves on.
+      commit((old) => ({ ...old,
+        mockMode: old.mockMode && (filters.mode !== "mixed" || filters.difficulty !== "auto" || filters.topic !== "all")
+          ? false : old.mockMode,
+        queue: filters }));
+      return;
+    }
     stopSpeech();
-    commit((old) => enqueue(old, filters));
+    // Changing mode/difficulty/topic away from the mock composition ends
+    // the 990 mock instead of leaving the chip lit over a non-blueprint
+    // match whose summary would still claim to be a mock.
+    commit((old) => enqueue(old.mockMode && (filters.mode !== "mixed" || filters.difficulty !== "auto" || filters.topic !== "all")
+      ? { ...old, mockMode: false } : old, filters));
   }
 
   function pickRanked(question: Challenge, index: number) {
     const before = current.current;
     if (before.tab !== "ranked" || before.round?.question !== question) return;
     const now = Date.now();
-    const next = commit((old) => {
-      const started = startRankedClock(old, now);
-      const scored = scoreRanked(started, index, now);
-      return scored === started ? old : scored;
-    });
+    // Do not start the clock here: stamping startedAt=now at pick time
+    // made responseMs 0 (max speed points + fast-answer) whenever the
+    // round clock had not started yet. scoreRanked handles a null clock.
+    const next = commit((old) => scoreRanked(old, index, now));
     const feedback = next.round?.feedback;
     if (before === next || !feedback) return;
     stopSpeech();
-    if (next.matchRun.answers.length === MATCH_LENGTH) setSummaryDismissed(false);
     const correct = next.round?.question.options[feedback.picked] === next.round?.question.answer;
-    if (feedback.promotion) setPromotion(true);
+    const item = ITEM_BY_ID.get(question.id);
+    const companionPending = !!item?.passage &&
+      (item.passage.questionIndex ?? 1) < (item.passage.questionCount ?? 1);
+    // Neutral tick only while a companion remains: correct/wrong, combo
+    // and rank-up sounds (and the promotion overlay) would disclose the
+    // deferred Q1 verdict before Q2 is answered.
+    if (companionPending) {
+      if (feedback.promotion) pendingPromotion.current = true;
+      if (next.sound) void playSound("tick");
+      return;
+    }
+    if (feedback.promotion || pendingPromotion.current) setPromotion(true);
+    pendingPromotion.current = false;
     if (next.sound) void playSound(feedback.promotion ? "rankUp" : feedback.bonusStreak ? "combo" : correct ? "correct" : "wrong");
+  }
+
+  function noteListeningPlay() {
+    commit((old) => old.round && !old.round.feedback
+      ? { ...old, round: { ...old.round, listeningPlays: Math.min(99, (old.round.listeningPlays ?? 0) + 1) } }
+      : old);
+  }
+
+  // TTS failure refund: only the same still-unanswered round gets its
+  // counted play back, so a late speech error cannot grant an extra
+  // play on the next question.
+  function refundListeningPlay(questionId: string) {
+    commit((old) => old.round && !old.round.feedback && old.round.question.id === questionId
+      ? { ...old, round: { ...old.round, listeningPlays: Math.max(0, (old.round.listeningPlays ?? 0) - 1) } }
+      : old);
   }
 
   function nextRanked() {
     if (!current.current.round?.feedback) return;
-    if (current.current.matchRun.answers.length === MATCH_LENGTH) {
+    if (current.current.matchRun.answers.length === matchLength(current.current)) {
+      // Legacy stranded set: the match completed before the companion.
+      // The summary stays suppressed (it would reveal the deferred
+      // verdict/score) and "next" carries the companion into a fresh
+      // non-mock match, where the continuation serves it first. The
+      // completed match's summary is the price of not leaking Q1.
+      if (setVerdictPending(current.current)) {
+        stopSpeech();
+        setInstallBreakReady(false);
+        setSummaryDismissed(true);
+        commit((old) => {
+          const cleared = { ...old, mockMode: false, matchRun: { answers: [], firstWinBonus: 0 } };
+          const next = enqueue(cleared, old.queue);
+          return next.round ? next : enqueue(cleared, DEFAULT_QUEUE);
+        });
+        scrollToQuestion();
+        return;
+      }
+      // The next button is disabled until the AI reveals, but the gate
+      // belongs here too: any other caller opening the summary early
+      // would disclose the credited duel result.
+      if (duelRevealBlocked()) {
+        showToast("對手還在思考，先等 1v1 結算揭曉再看賽後結算");
+        return;
+      }
+      setInstallBreakReady(true);
       setSummaryDismissed(false);
       return;
     }
@@ -148,19 +941,116 @@ export default function App() {
     scrollToQuestion();
   }
 
+  function toggleMockMode() {
+    // A set carried into a fresh match has answers.length === 0, so the
+    // mid-match lock below would not catch a redraw that abandons the
+    // companion for a blueprint question and unmasks Q1.
+    if (setVerdictPending(current.current)) {
+      showToast("題組還沒完成，先答完下一題再切換 990 模擬");
+      return;
+    }
+    const enabling = !current.current.mockMode;
+    // A formal Q1 is already drawn and locked even though answers is
+    // still 0: toggling 990 off/on (or converting a timed Q1 into a
+    // mock) used to enqueue a fresh blueprint question, so the player
+    // could repeat the toggle until an easy Q1 appeared. Refuse before
+    // stopSpeech so a refused tap cannot burn a counted listening play.
+    // Entering 990 from a non-formal Q1 below still redraws once into
+    // the blueprint slot; from that draw on, the match is locked.
+    if (formalMatchActive(current.current)) {
+      showToast("990 模擬／限時已抽題鎖定，先完成這場再切換");
+      return;
+    }
+    // Toggling mid-match would instantly change the current question's
+    // deadline, AI clock and duel scoring (mock limits are shorter), and
+    // could time the player out on the spot. The mock state is locked
+    // for the match, like the opponent; toggle between matches.
+    if ((current.current.matchRun.answers.length > 0 &&
+        current.current.matchRun.answers.length < matchLength(current.current)) ||
+        // An answered round with a reset match record (imported/legacy)
+        // is still mid-match: toggling here changed the remaining
+        // questions' timing/composition after one was already played.
+        (current.current.matchRun.answers.length === 0 && !!current.current.round?.feedback)) {
+      showToast("本場進行中不能切換 990 模擬，先完成這場");
+      return;
+    }
+    // Stop narration only once the toggle will actually happen: stopping
+    // before the guards above burned a counted 990 listening play when a
+    // mid-match tap was refused and the audio died with it.
+    stopSpeech();
+    commit((old) => startRankedClock({ ...old, mockMode: enabling, timedMode: enabling ? true : old.timedMode,
+      queue: enabling ? { ...old.queue, mode: "mixed", difficulty: "auto", topic: "all" } : old.queue }, Date.now()));
+    // Replace the unanswered question with this match's blueprint slot; if
+    // feedback is showing, keep it and let "next" draw the blueprint slot.
+    // Disabling before answering likewise redraws: the blueprint question
+    // (tier 5-6) must not linger under relaxed non-mock timing.
+    if (current.current.matchRun.answers.length === 0 && !current.current.round?.feedback) {
+      commit((old) => enqueue(old, old.queue));
+    }
+  }
+
   function toggleTimedMode() {
+    if (setVerdictPending(current.current)) {
+      showToast("題組還沒完成，先答完下一題再切換限時");
+      return;
+    }
+    // Same Q1 lock as toggleMockMode: a drawn 990/timed question
+    // (answers still 0) cannot be rerolled by flipping timed mode off
+    // and back on, nor escaped by turning timed mode off under a mock
+    // snapshot. Refuse before stopSpeech so a refused tap cannot burn
+    // a counted listening play. Entering timed mode from a non-formal
+    // Q1 below still redraws once for a fresh full countdown.
+    if (formalMatchActive(current.current)) {
+      showToast("990 模擬／限時已抽題鎖定，先完成這場再切換");
+      return;
+    }
+    // The deadline is part of the match snapshot: switching timed mode
+    // mid-match either hid the countdown while the 990 snapshot still
+    // timed the player out, or restarted the clock on a read question.
+    if ((current.current.matchRun.answers.length > 0 &&
+        current.current.matchRun.answers.length < matchLength(current.current)) ||
+        // An answered round with a reset match record (imported/legacy)
+        // is still mid-match: toggling here changed the remaining
+        // questions' timing/composition after one was already played.
+        (current.current.matchRun.answers.length === 0 && !!current.current.round?.feedback)) {
+      showToast("本場進行中不能切換限時，先完成這場");
+      return;
+    }
+    // As in toggleMockMode: a refused mid-match tap must not kill (and
+    // burn) a counted 990 listening play.
+    stopSpeech();
     const { round, timedMode } = current.current;
-    const deadline = timedMode ? rankedDeadline(round) : null;
+    const deadline = timedMode ? rankedDeadline(round, duelMockMode(current.current)) : null;
     if (round && deadline !== null && Date.now() >= deadline) pickRanked(round.question, -1);
-    commit((old) => startRankedClock({ ...old, timedMode: !old.timedMode }, Date.now()));
+    commit((old) => startRankedClock({ ...old, timedMode: !old.timedMode, mockMode: old.timedMode ? false : old.mockMode }, Date.now()));
+    // Q1 toggle redraws like the mock toggle: otherwise a player reads the
+    // question untimed, then flips timed mode on for a fresh full countdown
+    // (repeatable), while responseMs still counts the untimed reading.
+    if (current.current.matchRun.answers.length === 0 && !current.current.round?.feedback) {
+      commit((old) => enqueue(old, old.queue));
+    }
   }
 
   function startNextMatch(revenge: boolean) {
+    // Defensive: summary buttons are unreachable while a verdict is
+    // deferred, but a fresh match here would abandon the companion.
+    if (setVerdictPending(current.current)) {
+      showToast("題組還沒完成，先答完下一題再開始下一場");
+      return;
+    }
+    // Starting fresh would strand the unrevealed settlement: the next
+    // profile visit would then show its credited wins/coins with no
+    // reveal moment. Reveal first (summary buttons are post-reveal).
+    if (duelRevealBlocked()) {
+      showToast("先等 1v1 結算揭曉，再開始下一場");
+      return;
+    }
     stopSpeech();
+    setInstallBreakReady(false);
     commit((old) => {
       const missed = [...new Set(old.matchRun.answers.filter((answer) => !answer.correct).map((answer) => answer.id))]
         .filter((id) => Object.hasOwn(old.mistakes, id));
-      const cleared = { ...old, matchRun: { answers: [], firstWinBonus: 0 } };
+      const cleared = { ...old, mockMode: revenge ? false : old.mockMode, matchRun: { answers: [], firstWinBonus: 0 } };
       const filters: Queue = revenge ? { ...DEFAULT_QUEUE, mode: "revenge", revengeIds: missed } : old.queue;
       const next = enqueue(cleared, filters);
       return next.round ? next : enqueue(cleared, DEFAULT_QUEUE);
@@ -169,16 +1059,44 @@ export default function App() {
   }
 
   function jumpToQueue(filters: Queue) {
+    // A weakness/grammar drill jump starts a fresh match; mid-set that
+    // abandons the companion and unmasks the deferred verdict. Profile
+    // is normally unreachable mid-set, but import/sync could land there.
+    if (setVerdictPending(current.current)) {
+      showToast("題組還沒完成，先答完下一題再開始專練");
+      return;
+    }
+    // Weakness/grammar/revenge jumps are the profile-side bypass of the
+    // reveal gate: abandoning the completed match here unmasked its
+    // credited duelStats/coins on the next profile visit.
+    if (duelRevealBlocked()) {
+      showToast("本場 1v1 結算還沒揭曉，先回排位等對手作答揭曉再開始專練");
+      return;
+    }
+    if (formalMatchActive(current.current) || placementInProgress(current.current)) {
+      showToast("正式場次進行中，先完成目前場次再開始專練");
+      return;
+    }
     stopSpeech();
-    commit((old) => enqueue(old.matchRun.answers.length === MATCH_LENGTH
-      ? { ...old, matchRun: { answers: [], firstWinBonus: 0 } } : old, filters));
+    setInstallBreakReady(false);
+    // Weakness/grammar drills are not 990 mocks; entering one ends mock
+    // mode so its summary and time limits are not labelled as a mock.
+    // A drill jump starts a fresh match: mixing drill questions into an
+    // in-progress duel settled it after a few questions and leaked the
+    // drill queue into the next match.
+    commit((old) => enqueue({ ...old, mockMode: false,
+      matchRun: { answers: [], firstWinBonus: 0 } }, filters));
     navigate("ranked");
   }
 
   function pickPlacement(index: number) {
     const before = current.current;
     const next = commit((old) => scorePlacement(old, index, Date.now()));
-    if (before !== next && next.sound) void playSound(next.active?.answers.at(-1)?.correct ? "correct" : "wrong");
+    if (before === next) return;
+    // Like pickRanked: prompt narration must not run on into the feedback
+    // (and compete with the example audio) once the probe is answered.
+    stopSpeech();
+    if (next.sound) void playSound(next.active?.answers.at(-1)?.correct ? "correct" : "wrong");
   }
 
   function nextPlacement() {
@@ -188,14 +1106,40 @@ export default function App() {
     const next = commit((old) => advancePlacement(old, Date.now()));
     if (next.active) scrollToQuestion();
     else {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      scrollPageToTop();
       if (next.sound) void playSound("reveal");
     }
   }
 
+  // Mask state for this render; handlers re-derive with a fresh clock.
+  const duelReveal = duelRevealState(progress, at);
+  // Shell theme/card skin and the ranked avatar/frame/title render the
+  // masked equipped state while pending (see maskedEquipped); handlers
+  // keep working on the real save in current.current.
+  const displayEquipped = duelReveal
+    ? maskedEquipped(progress, duelReveal) : progress.equipped;
+  // Wake the render clock when the AI's thinking time genuinely elapses
+  // while the player waits on profile/cards: the mask is derived from
+  // `at`, which otherwise only ticks every 30s, so chest/export/drill
+  // stayed blocked (and the snapshot stayed up) long after the reveal
+  // was due unless the player went back to ranked. No timer while the
+  // round clock is paused or missing -- those never elapse on their own.
+  const duelRevealKey = duelReveal?.key ?? null;
+  useEffect(() => {
+    if (!duelRevealKey) {
+      if (progress.matchRun.pendingLp && current.current === progress)
+        commit(old => ({ ...old }));
+      return;
+    }
+    const remaining = finalAiRemainingMs(progress, Date.now());
+    if (remaining === null) return;
+    const timer = window.setTimeout(() => setAt(Date.now()), remaining + 50);
+    return () => window.clearTimeout(timer);
+  }, [duelRevealKey, progress]);
+
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
-      <div className="app-shell min-h-[100dvh] pb-28">
+      <div className="app-shell min-h-[100dvh] pb-28" data-theme={displayEquipped?.theme ?? "theme-obsidian"} data-card-skin={displayEquipped?.cardSkin ?? "card-classic"}>
         <header className="top-bar">
           <div className="top-inner">
             <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到排位" onClick={() => navigate("ranked")}>
@@ -203,7 +1147,7 @@ export default function App() {
               <span><strong lang="en">MATCHA</strong><small>英文排位訓練機</small></span>
             </button>
             <div className="header-tools">
-              <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? "本機進度已儲存" : "本機儲存失敗"}</span></span>
+              <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
                 title={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"}
                 onClick={() => commit((old) => ({ ...old, sound: !old.sound }))}>
@@ -214,29 +1158,168 @@ export default function App() {
         </header>
 
         <main className="page-container" ref={main} tabIndex={-1}>
+          {!standalone && progress.played >= 3 && !promotion &&
+            // Natural breaks only: an in-flow banner above a live timed
+            // question shifts the layout mid-answer. Offer install after a
+            // completed match or while browsing flashcards, never during
+            // placement or an unfinished duel.
+            ((progress.tab === "ranked" && installBreakReady && progress.matchRun.answers.length >= MATCH_LENGTH && !setVerdictPending(progress) && !duelReveal) || progress.tab === "cards") &&
+            (canInstall || iosInstall) && at - installDismissedAt >= INSTALL_BANNER_SNOOZE_MS && (
+            <section className="install-banner" aria-label="安裝 Matcha">
+              <img src={iconPath} alt="" width="44" height="44" />
+              <div>
+                <strong>安裝到主畫面，離線也能練</strong>
+                <p>{canInstall ? "進度保存在此裝置，斷網也能繼續排位與複習。"
+                  : "iPhone 先在戰績頁匯出存檔碼，再用 Safari 分享按鈕加入主畫面，安裝後匯入進度。"}</p>
+              </div>
+              {canInstall && <button type="button" className="install-banner-action" onClick={() => void installApp()}>
+                <Download size={17} />安裝</button>}
+              <button type="button" className="install-banner-close" aria-label="稍後再提醒安裝" onClick={dismissInstallBanner}>
+                <X size={18} /></button>
+            </section>
+          )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {progress.tab === "ranked" && <RankedView progress={progress} at={at} onQueue={queue} onAccent={setAccent} onStar={star}
-              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} />}
+            {progress.tab === "ranked" && <RankedView progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
+              commit(old => {
+                const updated = { ...old, duelLength, preferredOpponent };
+                if (!old.matchRun.answers.length && !formalMatchActive(old))
+                  return { ...updated, matchRun: { ...old.matchRun, length: duelLength,
+                    opponentId: opponentFor({ ...updated, matchRun: { ...old.matchRun, opponentId: undefined } }).id } };
+                return updated;
+              });
+            }} onQueue={queue} onAccent={setAccent} onStar={star}
+              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} onMockMode={toggleMockMode} onListeningPlay={noteListeningPlay} onListeningPlayFailed={refundListeningPlay} onDuelReveal={revealDuel} />}
+            {/* Keyed by tab + chunk generation: switching tabs or retrying
+                clears a failed chunk instead of pinning the fallback. */}
+            <ErrorBoundary key={`${progress.tab}:${chunkGeneration}`} label="這個分頁載入失敗"
+              onRetry={() => setChunkGeneration((generation) => generation + 1)}>
             <Suspense fallback={<p className="loading-view" role="status">讀取中…</p>}>
               {progress.tab === "placement" && <PlacementView progress={progress} onRanked={() => navigate("ranked")} onStart={() => {
-                commit((old) => ({ ...old, active: startPlacement() }));
-                window.scrollTo({ top: 0, behavior: "instant" });
+                if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
+                  showToast("正式場次進行中，先完成這場再定級");
+                  return;
+                }
+                // Placement would strand the unrevealed settlement the
+                // same way a drill jump does; reveal it first.
+                if (duelRevealBlocked()) {
+                  showToast("本場 1v1 結算還沒揭曉，先回排位等對手作答揭曉再定級");
+                  return;
+                }
+                commit((old) => ({ ...old, active: startPlacement(old) }));
+                scrollPageToTop();
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView progress={progress} at={at} onAccent={setAccent} onStar={star}
-                onReview={(id, rating) => commit((old) => reviewCard(old, id, rating, Date.now()))} />}
-              {progress.tab === "profile" && <ProfileView progress={progress} at={at} saved={saved}
+                onReview={(id, rating) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now())); }} />}
+              {progress.tab === "profile" && <ProfileView progress={progress} at={at} saved={saved} duelReveal={duelReveal}
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
-                onRevenge={() => jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge" })}
-                onGrammar={(cat) => jumpToQueue({ ...DEFAULT_QUEUE, mode: "grammar", grammarCat: cat })}
-                onImport={(imported) => { setSummaryDismissed(false); commit({ ...imported, tab: "profile" }); }}
+                onRevenge={(label) => jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: label })}
+                onGrammar={(cat) => cat === "Part 6 句子插入"
+                  ? jumpToQueue({ ...DEFAULT_QUEUE, mode: "cloze", grammarCat: cat })
+                  // The diagnosis aggregates Part 5 + Part 6 errors, so the
+                  // drill must too: grammar mode preferred Part 5 and the
+                  // Part 6 half of the weakness never got trained.
+                  : jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: `文法：${cat}` })}
+                onImport={(imported) => {
+                  // Wholesale state replacement: narration from the replaced
+                  // save must not play over the imported round.
+                  stopSpeech();
+                  // Imported mid-set/formal saves land on ranked via the
+                  // commit tab guard instead of disclosing on profile.
+                  // An imported credited-but-unrevealed settlement stays
+                  // on profile behind the snapshot/neutral mask. The
+                  // summary never auto-opens for an imported match --
+                  // revealed or not -- on the next ranked visit.
+                  setSummaryDismissed(true);
+                  setInstallBreakReady(imported.matchRun.answers.length >= matchLength(imported));
+                  const importedReveal = duelRevealState(imported, Date.now());
+                  setSoundPack(importedReveal
+                    ? maskedEquipped(imported, importedReveal)?.soundPack
+                    : imported.equipped?.soundPack);
+                  setPromotion(false);
+                  setToast(""); window.clearTimeout(toastTimer.current);
+                  pendingAchievementNames.current = [];
+                  pendingPromotion.current = false;
+                  commit({ ...imported, tab: "profile" }, true);
+                  if (setVerdictPending(imported)) showToast("匯入的存檔有未完成的題組，先答完下一題");
+                  else if (formalMatchActive(imported)) showToast("匯入的存檔有進行中的 990／限時場次，先完成這場");
+                  else if (placementInProgress(imported)) showToast("匯入的存檔有進行中的定級賽，先完成定級賽");
+                  else if (duelRevealState(imported, Date.now()))
+                    showToast("匯入的存檔有未揭曉的 1v1 結算，戰績先顯示賽前快照，回排位揭曉後更新");
+                }}
+                onEquip={(id, kind) => commit((old) => {
+                  const item = COLLECTIBLES.find((entry) => entry.id === id);
+                  if (!item || item.kind !== kind || !unlockedCollectibles(old).some((entry) => entry.id === id)) return old;
+                  // While the settlement is unrevealed only snapshot-owned
+                  // items may be equipped; wearing a just-unlocked boss
+                  // skin would announce the result. A neutral (legacy)
+                  // mask has no snapshot, so equipping waits for reveal.
+                  const pending = duelRevealState(old, Date.now());
+                  if (pending && !(pending.snapshot && unlockedCollectibles({
+                    ...old, duelStats: pending.snapshot.duelStats,
+                    achievements: pending.snapshot.achievements,
+                    inventory: pending.snapshot.inventory,
+                  }).some((entry) => entry.id === id))) return old;
+                  const badges = old.equipped?.badges ?? [];
+                  const next = { ...old, equipped: {
+                    title: old.equipped?.title ?? "title-rookie",
+                    frame: old.equipped?.frame ?? "frame-blackgold",
+                    avatar: old.equipped?.avatar ?? "avatar-matcha",
+                    cardSkin: old.equipped?.cardSkin ?? "card-classic",
+                    theme: old.equipped?.theme ?? "theme-obsidian",
+                    victory: old.equipped?.victory ?? "victory-confetti",
+                    soundPack: old.equipped?.soundPack ?? "sound-classic",
+                    badges: kind === "badge"
+                      ? badges.includes(id) ? badges.filter((badge) => badge !== id) : [...badges, id].slice(-3)
+                      : badges,
+                    ...(kind !== "badge" ? { [kind]: id } : {}),
+                  } };
+                  if (kind === "soundPack") setSoundPack(id);
+                  return next;
+                })}
+                onOpenChest={() => {
+                  // Spending coins that include the unrevealed reward
+                  // (or rolling against a pool the settlement changed)
+                  // leaks through the balance/odds; wait for reveal.
+                  if (duelRevealBlocked()) return null;
+                  const now = Date.now();
+                  if (now - chestOpenedAt.current < 900) return null;
+                  chestOpenedAt.current = now;
+                  const old = current.current;
+                  if ((old.coins ?? 0) < CHEST_COST) return null;
+                  // Achievement/Boss-limited items are not in the chest pool,
+                  // and owned items never repeat.
+                  const odds = chestOdds(old);
+                  const prize = chooseChestPrize(old);
+                  if (!prize) return null;
+                  const epic = prize.rarity === "史詩" || prize.rarity === "傳說";
+                  // Once no epic-or-better collectible remains, pity can no
+                  // longer trigger; reset it instead of leaving a permanent
+                  // "next chest guaranteed" promise the pool cannot honour.
+                  const epicLeftAfter = odds.epicRemaining - Number(epic);
+                  commit({ ...old, coins: (old.coins ?? 0) - CHEST_COST,
+                    chestPity: epic || epicLeftAfter === 0 ? 0
+                      : Math.min(CHEST_PITY_LIMIT, (old.chestPity ?? 0) + 1),
+                    inventory: [...new Set([...(old.inventory ?? []), prize.id])] });
+                  showToast(`${odds.pityReady ? "保底觸發！" : ""}寶箱獲得【${prize.rarity}】：${prize.name}`);
+                  if (old.sound) void playSound("chest");
+                  return prize;
+                }}
                 onReset={() => {
-                  commit({ ...initialProgress(), tab: "profile" });
-                  window.scrollTo({ top: 0, behavior: "instant" });
+                  stopSpeech();
+                  setSummaryDismissed(true);
+                  setPromotion(false);
+                  setToast(""); window.clearTimeout(toastTimer.current);
+                  pendingAchievementNames.current = [];
+                  pendingPromotion.current = false;
+                  commit({ ...initialProgress(), tab: "profile" }, true);
+                  scrollPageToTop();
                 }} />}
             </Suspense>
+            </ErrorBoundary>
           </motion.div>
         </main>
 
+        {toast && <div className="achievement-toast" role="status">{toast}</div>}
         <div className="bottom-dock">
           <nav className="bottom-nav backdrop-blur-xl" aria-label="主要導覽">
             {tabs.map(({ id, label, icon: Icon }) => (
@@ -257,8 +1340,8 @@ export default function App() {
             feedback?.scrollIntoView({ block: "nearest" });
           });
         }} />}
-        {progress.tab === "ranked" && !promotion && !summaryDismissed && progress.matchRun.answers.length === MATCH_LENGTH &&
-          <MatchSummaryModal match={progress.matchRun} rank={progress.rank} onClose={() => {
+        {progress.tab === "ranked" && !promotion && !summaryDismissed && !setVerdictPending(progress) && progress.matchRun.answers.length >= MATCH_LENGTH &&
+          <MatchSummaryModal match={progress.matchRun} rank={progress.rank} progress={progress} duelMasked={!!duelReveal} onClose={() => {
             setSummaryDismissed(true);
             requestAnimationFrame(() => {
               const feedback = document.querySelector<HTMLElement>(".feedback-panel");

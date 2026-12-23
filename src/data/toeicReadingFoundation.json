@@ -1,0 +1,2324 @@
+[
+  {
+    "id": "p7_001",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Office Notice: The copy machine on the third floor will be repaired on Thursday morning. Please use the machine near the reception desk until the repair is finished. We expect normal service to return by noon.",
+    "question": "When will normal service probably return?",
+    "answer": "By noon on Thursday",
+    "distractors": [
+      "On Friday morning",
+      "Next week",
+      "At the reception desk"
+    ],
+    "note": "公告說預計週四中午前恢復。證據句：「We expect normal service to return by noon.」",
+    "passageZh": "三樓影印機週四上午維修，期間請使用接待櫃檯旁的機器，預計中午前恢復。"
+  },
+  {
+    "id": "p7_002",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "passage": "City Bus Pass: Visitors can buy a one-day pass for six dollars. The pass allows unlimited rides on all city buses until midnight. It cannot be used on airport trains.",
+    "question": "What does the pass allow?",
+    "answer": "Unlimited city bus rides for one day",
+    "distractors": [
+      "Free airport train rides for one day",
+      "A hotel discount for one night",
+      "Unlimited travel for one week"
+    ],
+    "note": "一日票可無限搭乘市區公車。證據句：「The pass allows unlimited rides on all city buses until midnight.」",
+    "passageZh": "遊客可用六美元購買一日票，午夜前無限搭乘市區公車，但不能搭機場火車。"
+  },
+  {
+    "id": "p7_003",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Library Hours: The library will close at five o'clock this Saturday for a staff event. It will open again at nine on Sunday morning. Books may be returned in the box beside the entrance.",
+    "question": "Where can books be returned while the library is closed?",
+    "answer": "In the box beside the entrance",
+    "distractors": [
+      "At the staff event",
+      "Inside the reading room",
+      "At the post office"
+    ],
+    "note": "公告說可投入入口旁還書箱。證據句：「Books may be returned in the box beside the entrance.」",
+    "passageZh": "圖書館本週六五點因員工活動關閉，週日九點開館，閉館時可使用入口旁還書箱。"
+  },
+  {
+    "id": "p7_004",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Store Advertisement: Buy two umbrellas and receive a third umbrella free. This offer is available in our campus bookstore only and ends on Monday. Sale items are not included.",
+    "question": "Where is the offer available?",
+    "answer": "At the campus bookstore",
+    "distractors": [
+      "In the campus bookstore for sale items",
+      "In stores offering a third umbrella",
+      "At a bookstore outside the campus"
+    ],
+    "note": "廣告限定校園書店。證據句：「This offer is available in our campus bookstore only and ends on Monday.」",
+    "passageZh": "校園書店買兩把雨傘送一把，優惠週一截止，特價商品不適用。"
+  },
+  {
+    "id": "p7_005",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "Email: Dear Team, Our weekly meeting will move from Monday at nine to Tuesday at ten beginning next week. This change will allow employees who travel on Mondays to attend. Please update your calendars.",
+    "question": "Why is the meeting time changing?",
+    "answer": "So traveling employees can attend",
+    "distractors": [
+      "Because employees travel on Tuesdays",
+      "To move Monday meetings to nine",
+      "So calendars can be updated on Monday"
+    ],
+    "note": "改時間是為了讓週一出差員工參加。證據句：「This change will allow employees who travel on Mondays to attend.」",
+    "passageZh": "每週會議改到週二十點，讓週一出差的員工也能參加。"
+  },
+  {
+    "id": "p7_006",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Job Notice: We are looking for a part-time receptionist to work weekday afternoons. Applicants should have basic computer skills and experience answering phones. Please send a résumé by May 15.",
+    "question": "What phone-related experience is required?",
+    "answer": "Answering phones",
+    "distractors": [
+      "Basic computer skills",
+      "Answering applicants by phone",
+      "Working weekday afternoons by phone"
+    ],
+    "note": "職缺要求接電話經驗與基本電腦技能。證據句：「Applicants should have basic computer skills and experience answering phones.」",
+    "passageZh": "公司徵平日下午兼職接待員，需基本電腦技能與接電話經驗，五月十五日前寄履歷。"
+  },
+  {
+    "id": "p7_007",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Conference Shuttle Notice: The first shuttle to the convention center leaves the hotel at seven fifteen. Guests who need an earlier ride may reserve a taxi voucher at the front desk the night before.",
+    "question": "What should a guest who must leave before seven fifteen do?",
+    "answer": "Reserve a taxi voucher the night before",
+    "distractors": [
+      "Wait for the first shuttle at seven fifteen",
+      "Call the convention center in the morning",
+      "Take a shuttle from another hotel"
+    ],
+    "note": "需要早於七點十五分出發的客人，須前一晚在櫃台預訂計程車券。證據句：「Guests who need an earlier ride may reserve a taxi voucher at the front desk the night before.」",
+    "passageZh": "會議接駁車首班七點十五分從飯店出發，需更早出發者可前一晚在櫃台預訂計程車券。"
+  },
+  {
+    "id": "p7_008",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Bank Notice: Customers can now deposit checks through our mobile app. Deposits made before eight in the evening will usually appear in the account the next business day. Paper checks should be kept for thirty days.",
+    "question": "When will a deposit made before 8 p.m. usually appear?",
+    "answer": "The next business day",
+    "distractors": [
+      "Immediately after deposit",
+      "After thirty days",
+      "On the following weekend"
+    ],
+    "note": "晚上八點前存入通常下一個工作日入帳。證據句：「Deposits made before eight in the evening will usually appear in the account the next business day.」",
+    "passageZh": "客戶可用手機應用程式存支票，晚上八點前存入通常下一個工作日入帳，紙本支票保留三十天。"
+  },
+  {
+    "id": "p7_009",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Rental Notice: Tenants must give thirty days' notice before moving out. The security deposit will be returned within fourteen days after the final inspection, provided there is no damage beyond normal wear.",
+    "question": "When will the deposit be returned?",
+    "answer": "Within fourteen days after inspection",
+    "distractors": [
+      "Before tenants move out",
+      "Thirty days before inspection",
+      "If there is damage to the property"
+    ],
+    "note": "押金在最後檢查後十四天內退還。證據句：「The security deposit will be returned within fourteen days after the final inspection, provided there is no damage beyond normal wear.」",
+    "passageZh": "房客搬出須提前三十天通知，押金在最後檢查後十四天內退還。"
+  },
+  {
+    "id": "p7_010",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "passage": "Customer Email: Thank you for your recent purchase. We would appreciate your feedback on the delivery service. Complete the short survey by Friday and receive a ten-percent discount on your next order.",
+    "question": "Why was the email sent?",
+    "answer": "To request feedback on delivery",
+    "distractors": [
+      "To cancel a recent online order",
+      "To announce a price increase",
+      "To confirm a refund"
+    ],
+    "note": "郵件邀請顧客填寫配送服務問卷。證據句：「We would appreciate your feedback on the delivery service.」",
+    "passageZh": "商家感謝購買並邀請填寫配送問卷，週五前完成可享下次訂單九折。"
+  },
+  {
+    "id": "p7_011",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "passage": "Memo: The office will be painted this weekend. Please remove personal items from your desks by Friday evening and label any boxes that should not be moved. Computers will remain connected.",
+    "question": "What should employees do by Friday evening?",
+    "answer": "Remove personal items and label boxes that should not be moved",
+    "distractors": [
+      "Disconnect computers that should not be moved",
+      "Label desks and remove boxes by Friday",
+      "Paint the office and move personal items"
+    ],
+    "note": "員工須在週五晚前清空桌面個人物品。證據句：「Please remove personal items from your desks by Friday evening and label any boxes that should not be moved.」",
+    "passageZh": "辦公室週末粉刷，員工須清空桌面個人物品並標記不可移動的箱子。"
+  },
+  {
+    "id": "p7_012",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通",
+    "skill": "推論",
+    "passage": "Weather Notice: Heavy rain is expected tomorrow afternoon, and some streets near the river may flood. Residents are advised to avoid driving through standing water and to allow extra time for travel.",
+    "question": "What are residents advised to do?",
+    "answer": "Avoid standing water and allow extra travel time",
+    "distractors": [
+      "Drive through flooded streets",
+      "Travel by river where possible",
+      "Leave home without checking conditions"
+    ],
+    "note": "公告建議預留額外交通時間。證據句：「Residents are advised to avoid driving through standing water and to allow extra time for travel.」",
+    "passageZh": "明天下午預計大雨，河邊街道可能淹水，居民應避免涉水駕駛並預留時間。"
+  },
+  {
+    "id": "p7_014",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Invoice Note: Payment is due within thirty days of the invoice date. A two-percent discount is available if payment is received within ten days. Late payments may be subject to a monthly service charge.",
+    "question": "How can the customer receive a discount?",
+    "answer": "By paying within ten days",
+    "distractors": [
+      "By paying after thirty days",
+      "By requesting a service charge",
+      "By changing the invoice date"
+    ],
+    "note": "十天內付款可享百分之二折扣。證據句：「A two-percent discount is available if payment is received within ten days.」",
+    "passageZh": "發票三十天內到期，十天內付款可享百分之二折扣，逾期可能收服務費。"
+  },
+  {
+    "id": "p7_019",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "passage": "Community Notice: Volunteers are needed to help plant trees along the river path on Saturday. Tools and gloves will be provided, but participants should bring water and wear closed-toe shoes.",
+    "question": "Why was the notice written?",
+    "answer": "To recruit volunteers",
+    "distractors": [
+      "To sell gardening tools",
+      "To close the river path",
+      "To announce a shoe sale"
+    ],
+    "note": "公告在招募週六植樹志工。證據句：「Volunteers are needed to help plant trees along the river path on Saturday.」",
+    "passageZh": "社區招募志工週六在河岸步道植樹，工具手套由主辦方提供。"
+  },
+  {
+    "id": "p7_031",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Notice: The library will open at 8 a.m. on weekdays and 10 a.m. on weekends. Study rooms can be reserved online up to three days in advance.",
+    "question": "When does the library open on weekends?",
+    "answer": "10 a.m.",
+    "distractors": [
+      "8 a.m.",
+      "11:30 a.m.",
+      "12:00 noon"
+    ],
+    "note": "公告區分平日八點與週末十點，題目問週末，所以選 10 a.m. 而非平日時間。證據句：「The library will open at 8 a.m. on weekdays and 10 a.m. on weekends.」",
+    "passageZh": "圖書館平日八點、週末十點開館。"
+  },
+  {
+    "id": "p7_032",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Email: Thank you for your order. Your books will be delivered on Thursday. If you are not home, the driver will leave the package at the front desk.",
+    "question": "Where may the package be left?",
+    "answer": "At the front desk",
+    "distractors": [
+      "At the driver's home",
+      "At home on Thursday",
+      "At the desk for book orders"
+    ],
+    "note": "不在家時包裹放櫃檯。證據句：「If you are not home, the driver will leave the package at the front desk.」",
+    "passageZh": "書籍週四送達，不在家放櫃檯。"
+  },
+  {
+    "id": "p7_033",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "Memo: Staff should save files in the shared folder, not on personal computers. This allows team members to find documents when someone is away.",
+    "question": "Why use the shared folder?",
+    "answer": "So others can find files",
+    "distractors": [
+      "To save disk space",
+      "To hide documents",
+      "To work faster"
+    ],
+    "note": "共享資料夾方便同事在有人不在時找到文件。證據句：「This allows team members to find documents when someone is away.」",
+    "passageZh": "檔案應存共享資料夾。"
+  },
+  {
+    "id": "p7_034",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Advertisement: Join our gym this month and pay no joining fee. Members also receive one free training session with a certified coach.",
+    "question": "What else do new members receive for free?",
+    "answer": "One training session",
+    "distractors": [
+      "One free month at the gym",
+      "A joining fee for one session",
+      "Monthly coach training"
+    ],
+    "note": "新會員有一堂免費訓練課。證據句：「Members also receive one free training session with a certified coach.」",
+    "passageZh": "本月加入免入會費並送一堂課。"
+  },
+  {
+    "id": "p7_035",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "passage": "Notice: The elevator will be repaired on Tuesday morning. Please use the stairs or the service elevator at the back of the building.",
+    "question": "What should people use Tuesday morning?",
+    "answer": "Stairs or service elevator",
+    "distractors": [
+      "Repair the elevator on Tuesday morning",
+      "The main elevator at the back",
+      "The front entrance stairs"
+    ],
+    "note": "電梯週二上午維修時，改用樓梯或大樓後方的服務電梯。證據句：「Please use the stairs or the service elevator at the back of the building.」",
+    "passageZh": "週二上午電梯維修。"
+  },
+  {
+    "id": "p7_036",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理",
+    "skill": "目的",
+    "passage": "Email: Your interview is scheduled for Friday at 2 p.m. Please bring a photo ID and arrive fifteen minutes early to complete a short form.",
+    "question": "Why arrive early?",
+    "answer": "To complete a form",
+    "distractors": [
+      "To bring a photo ID early",
+      "To complete the interview form at two",
+      "To schedule Friday's interview"
+    ],
+    "note": "提早到是為了填表。證據句：「Please bring a photo ID and arrive fifteen minutes early to complete a short form.」",
+    "passageZh": "面試週五兩點，需提早填表。"
+  },
+  {
+    "id": "p7_037",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Notice: Passengers must show boarding passes before entering the security area. Liquids over 100 milliliters are not allowed in carry-on bags.",
+    "question": "What is not allowed?",
+    "answer": "Large liquids in carry-on bags",
+    "distractors": [
+      "Boarding passes in carry-on bags",
+      "Security checks at the gate",
+      "Carry-on bags of any size"
+    ],
+    "note": "隨身行李不可帶超過一百毫升液體。證據句：「Liquids over 100 milliliters are not allowed in carry-on bags.」",
+    "passageZh": "安檢規定液體上限。"
+  },
+  {
+    "id": "p7_038",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Memo: The company picnic has been moved indoors because rain is expected. It will now be held in the main hall at the same time on Saturday.",
+    "question": "Why was the picnic moved?",
+    "answer": "Rain is expected",
+    "distractors": [
+      "Rain moved the time",
+      "Rain expected indoors",
+      "A larger picnic hall"
+    ],
+    "note": "預期下雨所以野餐移到室內主廳。證據句：「The company picnic has been moved indoors because rain is expected.」",
+    "passageZh": "公司野餐因雨改到大廳。"
+  },
+  {
+    "id": "p7_039",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Advertisement: Our hotel offers free airport shuttle service every hour. Guests should reserve a seat at the front desk at least one day before departure.",
+    "question": "How can guests use the shuttle?",
+    "answer": "Reserve a seat in advance",
+    "distractors": [
+      "Call the airport",
+      "Buy a ticket online",
+      "Wait outside"
+    ],
+    "note": "需提前在櫃檯預約座位。證據句：「Guests should reserve a seat at the front desk at least one day before departure.」",
+    "passageZh": "飯店免費機場接駁需預約。"
+  },
+  {
+    "id": "p7_040",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Email: We received your payment of $240. Your account balance is now zero, and no further action is required.",
+    "question": "What is the account balance?",
+    "answer": "$0",
+    "distractors": [
+      "$240",
+      "$120",
+      "$480"
+    ],
+    "note": "付款後餘額為零，即 $0。證據句：「Your account balance is now zero, and no further action is required.」",
+    "passageZh": "已收到 240 美元，餘額為零。"
+  },
+  {
+    "id": "p7_041",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Notice: Applications for the design position close on June 20. Candidates with portfolio links will be reviewed first, although they are not required.",
+    "question": "Who will be reviewed first?",
+    "answer": "Candidates with portfolio links",
+    "distractors": [
+      "Candidates with required portfolio links",
+      "Early applicants without portfolio links",
+      "Designers reviewed before June 20"
+    ],
+    "note": "有作品集連結者優先審查。證據句：「Candidates with portfolio links will be reviewed first, although they are not required.」",
+    "passageZh": "設計職缺六月二十日截止。"
+  },
+  {
+    "id": "p7_042",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Memo: To reduce printing costs, reports longer than ten pages should be shared electronically unless a client specifically requests paper copies.",
+    "question": "When may long reports be printed?",
+    "answer": "When a client requests paper",
+    "distractors": [
+      "On Fridays after client meetings",
+      "For internal meetings",
+      "When under ten pages"
+    ],
+    "note": "客戶明確要求紙本時，才列印超過十頁的報告。證據句：「To reduce printing costs, reports longer than ten pages should be shared electronically unless a client specifically requests paper copies.」",
+    "passageZh": "長報告原則上電子分享。"
+  },
+  {
+    "id": "p7_043",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Advertisement: Buy two shirts and receive a third at half price. The offer applies to selected styles and ends Sunday.",
+    "question": "When does the offer end?",
+    "answer": "Sunday",
+    "distractors": [
+      "When styles end",
+      "Half price Friday",
+      "After two shirts"
+    ],
+    "note": "優惠到週日結束。證據句：「The offer applies to selected styles and ends Sunday.」",
+    "passageZh": "買二送第三件半價，週日截止。"
+  },
+  {
+    "id": "p7_044",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Email: The supplier confirmed delivery for Monday, but only 300 of the 500 units will arrive. The remaining units are expected the following week.",
+    "question": "How many units arrive Monday?",
+    "answer": "300",
+    "distractors": [
+      "200",
+      "500",
+      "800"
+    ],
+    "note": "週一先到三百件。證據句：「The supplier confirmed delivery for Monday, but only 300 of the 500 units will arrive.」",
+    "passageZh": "供應商週一先交三百件，其餘下週。"
+  },
+  {
+    "id": "p7_045",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Notice: The staff canteen will open thirty minutes earlier during the summer, from 7:30 a.m., so employees on early shifts can buy breakfast before work. Lunch service will continue until 2 p.m. as usual.",
+    "question": "What will change during the summer?",
+    "answer": "The canteen will open earlier in the morning",
+    "distractors": [
+      "Lunch will end earlier than usual",
+      "Breakfast will be free for early shifts",
+      "The canteen will close during the summer"
+    ],
+    "note": "夏季員工餐廳提早三十分鐘、早上七點半開門。證據句：「The staff canteen will open thirty minutes earlier during the summer, from 7:30 a.m., so employees on early shifts can buy breakfast before work.」",
+    "passageZh": "夏季員工餐廳提早至早上七點半開門，方便早班員工買早餐，午餐供應至下午兩點不變。"
+  },
+  {
+    "id": "p7_061",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "主旨",
+    "passage": "Office Notice: The fitness room on the fourth floor will be closed from Monday to Wednesday while workers replace the exercise bikes and repair the floor. Please use the smaller exercise room beside Room 412 during this time. Drinking water will still be available near the elevators.",
+    "question": "What change does this office notice announce?",
+    "answer": "A temporary fitness room closure for repairs",
+    "distractors": [
+      "A new exercise class schedule for employees",
+      "Rules for using the elevators",
+      "The opening of Room 412"
+    ],
+    "note": "主旨是四樓健身房因更換器材與修地板暫時關閉三天。證據句：「The fitness room on the fourth floor will be closed from Monday to Wednesday while workers replace the exercise bikes and repair the floor.」",
+    "passageZh": "四樓健身房週一至週三關閉維修，期間改用412室旁的小運動室，電梯旁仍有飲用水。",
+    "groupId": "p7_061",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_902",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "question": "Where can employees still get drinking water during the repairs?",
+    "answer": "Near the elevators in the building",
+    "distractors": [
+      "Inside the smaller exercise room",
+      "Beside Room 412 on the fourth floor",
+      "At a station in the parking garage"
+    ],
+    "note": "證據是末句 Drinking water will still be available near the elevators；412 旁是替代運動室，停車場也未提飲水站，故排除。",
+    "groupId": "p7_061",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_062",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Text Message: Hi, Mia. I left your blue umbrella at the front desk after lunch because you were in a meeting. The receptionist put a name tag on it. I will be out of the office tomorrow, so please pick it up before six today.",
+    "question": "Where is Mia's umbrella now?",
+    "answer": "At the front desk",
+    "distractors": [
+      "In the meeting room after lunch",
+      "With the receptionist tomorrow",
+      "At the office before six tomorrow"
+    ],
+    "note": "雨傘被放在櫃檯，並已貼上姓名標籤。證據句：「I left your blue umbrella at the front desk after lunch because you were in a meeting.」",
+    "passageZh": "傳訊者把Mia的藍傘留在櫃檯，接待員已貼姓名標籤，請她今天六點前領取。"
+  },
+  {
+    "id": "p7_063",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "passage": "Train Announcement: The 8:10 train to Harbor City will leave from Platform 6 instead of Platform 3 because another train is still waiting there. Passengers with large bags may use the elevator beside the ticket office. Boarding will begin ten minutes before departure.",
+    "question": "What can passengers infer from the announcement?",
+    "answer": "They should go to a different platform than usual",
+    "distractors": [
+      "The train to Harbor City is canceled this morning",
+      "Large bags are not allowed on the train",
+      "Tickets must be bought on Platform 6"
+    ],
+    "note": "原定三號月台被占用，改從六號月台出發。證據句：「The 8:10 train to Harbor City will leave from Platform 6 instead of Platform 3 because another train is still waiting there.」",
+    "passageZh": "8:10往港城的火車改至六號月台，大行李乘客可用售票處旁電梯，發車前十分鐘開始登車。",
+    "groupId": "p7_063",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_901",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "question": "When will boarding for the Harbor City train begin?",
+    "answer": "Ten minutes before departure",
+    "distractors": [
+      "At 8:10, as the train leaves Platform 6",
+      "As soon as the other train leaves Platform 3",
+      "After passengers collect tickets beside the elevator"
+    ],
+    "note": "證據是末句 Boarding will begin ten minutes before departure；8:10 是發車時刻而非登車開始，其餘月台與電梯資訊均未提及登車時間，故排除。",
+    "groupId": "p7_063",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_064",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "passage": "Store Advertisement: FreshMart is giving every customer a free reusable bag this weekend. Spend at least twenty dollars, and show this coupon at the checkout. The offer is limited to one bag per family while supplies last.",
+    "question": "Why was this advertisement written?",
+    "answer": "To encourage customers to shop at FreshMart this weekend",
+    "distractors": [
+      "To give reusable bags for twenty dollars",
+      "To limit families to one coupon",
+      "To sell bags at the checkout this weekend"
+    ],
+    "note": "廣告以滿額贈袋吸引顧客週末到店消費。證據句：「FreshMart is giving every customer a free reusable bag this weekend.」",
+    "passageZh": "FreshMart本週末消費滿二十美元並出示優惠券，可獲免費環保袋，每戶限一個，送完為止。"
+  },
+  {
+    "id": "p7_065",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "passage": "Email: Dear Mr. Lee, Thank you for applying for the sales assistant position. We would like to meet you on Friday at 11 a.m. Please reply to this email by Wednesday to confirm the time, and bring a copy of your resume to the interview.",
+    "question": "What should Mr. Lee do first?",
+    "answer": "Reply by Wednesday to confirm the interview",
+    "distractors": [
+      "Bring a resume copy on Wednesday",
+      "Confirm the sales assistant position by Friday",
+      "Reply to the interview on Friday"
+    ],
+    "note": "他須先在週三前回覆確認面試時間。證據句：「Please reply to this email by Wednesday to confirm the time, and bring a copy of your resume to the interview.」",
+    "passageZh": "公司邀請李先生週五上午十一點面試銷售助理，請他週三前回信確認並攜帶履歷。"
+  },
+  {
+    "id": "p7_066",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "passage": "Bank Message: Your new debit card will arrive by mail within five business days. The old card will stop working when you activate the new one. If the card does not arrive by next Monday, please visit any branch with your photo ID.",
+    "question": "What should the customer do if the new card has not arrived by next Monday?",
+    "answer": "Visit a branch with photo ID",
+    "distractors": [
+      "Activate the old card again",
+      "Wait another five weeks",
+      "Mail the old card to the bank"
+    ],
+    "note": "若下週一仍未收到新卡，請帶證件到分行。證據句：「If the card does not arrive by next Monday, please visit any branch with your photo ID.」",
+    "passageZh": "新金融卡五個工作天內寄達，啟用後舊卡停用；若下週一仍未收到，請帶證件到分行。"
+  },
+  {
+    "id": "p7_067",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "主旨",
+    "passage": "Schedule Notice: From next week, the design team will meet every Monday at 9:30, and the sales team will meet every Wednesday at 2:00. Both meetings will be in Room B. Please update your calendars so that no one misses the new times.",
+    "question": "What is the schedule notice mainly about?",
+    "answer": "New weekly meeting times for two teams",
+    "distractors": [
+      "A change to the office calendar software",
+      "Extra work for the design team",
+      "The closing of Room B"
+    ],
+    "note": "公告說明兩個團隊新的每週會議時間。證據句：「From next week, the design team will meet every Monday at 9:30, and the sales team will meet every Wednesday at 2:00.」",
+    "passageZh": "下週起設計團隊週一9:30、銷售團隊週三2:00在B室開會，請更新行事曆。"
+  },
+  {
+    "id": "p7_068",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "passage": "Email: Dear Ms. Chen, I am writing to thank you for helping our class visit your factory last week. The students learned how bottles are made and enjoyed asking your workers questions. We hope to visit again next year.",
+    "question": "Why did the teacher write to Ms. Chen?",
+    "answer": "To thank Ms. Chen for a factory visit",
+    "distractors": [
+      "To apply for a job at the factory",
+      "To complain about the workers",
+      "To sell bottles to the class"
+    ],
+    "note": "寫信目的是感謝工廠參訪的協助。證據句：「I am writing to thank you for helping our class visit your factory last week.」",
+    "passageZh": "老師感謝陳女士協助學生參觀工廠，學生了解瓶子製作過程，希望明年再訪。"
+  },
+  {
+    "id": "p7_069",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Hotel Notice: Guests who need a taxi to the airport should book at the front desk at least two hours before they leave. The trip usually takes forty minutes, but traffic is heavy between 7 and 9 a.m. Please bring your room key when you check out.",
+    "question": "What should a guest do before leaving for the airport?",
+    "answer": "Book a taxi at least two hours early",
+    "distractors": [
+      "Return the taxi key to the desk",
+      "Leave during the busiest traffic time",
+      "Pay for breakfast at the airport"
+    ],
+    "note": "須至少提前兩小時向櫃檯預訂計程車。證據句：「Guests who need a taxi to the airport should book at the front desk at least two hours before they leave.」",
+    "passageZh": "需要機場計程車的客人請至少提前兩小時預訂，車程約四十分鐘，早上七至九點交通繁忙。"
+  },
+  {
+    "id": "p7_070",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Customer Review: I bought the small desk lamp because it was cheap, but I was surprised by how bright it is. The switch is easy to reach, and the lamp does not get hot. I only wish the cord were a little longer for my desk.",
+    "question": "What can be inferred about the reviewer?",
+    "answer": "The reviewer is mostly satisfied with the lamp",
+    "distractors": [
+      "The reviewer plans to return the lamp",
+      "The reviewer thinks the lamp is too bright",
+      "The reviewer cannot find the switch on the lamp"
+    ],
+    "note": "評論多為正面：亮度佳、開關好按、不發熱，僅希望電線更長。證據句：「The switch is easy to reach, and the lamp does not get hot.」",
+    "passageZh": "顧客覺得小檯燈便宜又亮、開關方便且不發熱，只希望電線再長一點。"
+  },
+  {
+    "id": "p7_071",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Job Advertisement: Sunny Cafe needs a cook for Saturday and Sunday mornings. The job starts at 6 a.m. and ends at noon. Applicants must have at least one year of kitchen experience. Please bring your resume to the cafe before Friday.",
+    "question": "What experience must applicants have?",
+    "answer": "At least one year of kitchen work",
+    "distractors": [
+      "Two years of cafe management",
+      "Experience driving a delivery van",
+      "No experience is required"
+    ],
+    "note": "應徵者須有一年以上廚房經驗。證據句：「Applicants must have at least one year of kitchen experience.」",
+    "passageZh": "Sunny Cafe徵週末上午廚師，六點到中午，須一年以上廚房經驗，週五前帶履歷到店。"
+  },
+  {
+    "id": "p7_072",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "商務合約",
+    "skill": "主旨",
+    "passage": "Rental Notice: Apartment 5B will be available from June 1. The rent is $850 per month and includes water but not electricity. Tenants may keep one small cat, but dogs are not allowed. Please call the office to arrange a visit.",
+    "question": "What does this rental notice mainly explain?",
+    "answer": "An apartment that will be available for rent",
+    "distractors": [
+      "Rules for keeping cats in the city",
+      "A visit to the rental office",
+      "An increase in electricity prices"
+    ],
+    "note": "主旨是5B公寓自六月起出租。證據句：「Apartment 5B will be available from June 1.」",
+    "passageZh": "5B公寓六月一日起出租，月租850美元含水費不含電費，可養一隻小貓但不可養狗。",
+    "groupId": "p7_072",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_908",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "Which pet may a tenant of Apartment 5B keep?",
+    "answer": "One small cat",
+    "distractors": [
+      "One small dog",
+      "Either a cat or a dog",
+      "No pets at all"
+    ],
+    "note": "證據是 Tenants may keep one small cat, but dogs are not allowed，只准一隻小貓；狗被明文禁止，也不能同時養貓狗，故排除。",
+    "groupId": "p7_072",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_073",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "passage": "Email: Dear Customer, We found an unusual payment of $89 on your account this morning. For your safety, we have paused your card. Please open our app and confirm whether you made this payment, or call us if you do not recognize it.",
+    "question": "What should the customer do next?",
+    "answer": "Confirm or report the unusual payment",
+    "distractors": [
+      "Make the unusual payment in the app",
+      "Call the bank to recognize the payment",
+      "Open a new account in the app"
+    ],
+    "note": "客戶須在應用程式確認該筆異常付款是否為本人交易，不認得就來電。證據句：「Please open our app and confirm whether you made this payment, or call us if you do not recognize it.」",
+    "passageZh": "銀行發現89美元異常付款並暫停卡片，請客戶在App確認或來電回報不認識的交易。",
+    "groupId": "p7_073",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_906",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融",
+    "skill": "細節",
+    "question": "What has the bank already done for the customer's safety?",
+    "answer": "Paused the customer's card for safety",
+    "distractors": [
+      "Canceled the customer's account",
+      "Refunded the $89 payment",
+      "Issued a replacement card"
+    ],
+    "note": "證據是 For your safety, we have paused your card，表示已暫停卡片；文中未說銷戶、退款或發新卡，確認交易仍待客戶處理，故排除。",
+    "groupId": "p7_073",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_074",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Memo: Please do not leave boxes in the hallway outside the storage room. Delivery workers need a clear path, and the boxes block the fire exit. Put new supplies on the shelves inside the room, and tell Mr. Park if the shelves are full.",
+    "question": "What can be inferred about the hallway?",
+    "answer": "It must remain clear for safety and deliveries",
+    "distractors": [
+      "It will become a new storage room",
+      "It is reserved for Mr. Park",
+      "It has shelves for new supplies"
+    ],
+    "note": "走廊須保持暢通，以免阻擋送貨與消防出口。證據句：「Delivery workers need a clear path, and the boxes block the fire exit.」",
+    "passageZh": "請勿在儲藏室外走廊放箱子，以免阻擋送貨通道與消防出口，新用品應放室內架上。"
+  },
+  {
+    "id": "p7_075",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Invitation: Our neighborhood clean-up will start at the community center at 9 a.m. on Sunday. We will provide gloves, bags, and drinking water. Please wear comfortable shoes and bring a hat because we will work outside for about two hours.",
+    "question": "What will the organizers provide?",
+    "answer": "Gloves, bags, and drinking water",
+    "distractors": [
+      "Shoes and hats for everyone outside",
+      "Lunch at the community center",
+      "Buses to the river"
+    ],
+    "note": "主辦單位提供手套、袋子和飲用水。證據句：「We will provide gloves, bags, and drinking water.」",
+    "passageZh": "社區清潔週日九點在活動中心集合，主辦單位提供手套、袋子與水，請穿舒適鞋並帶帽子。",
+    "groupId": "p7_075",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_904",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "question": "Why are participants asked to bring a hat?",
+    "answer": "Because they will work outside for about two hours",
+    "distractors": [
+      "Because comfortable shoes are provided outside",
+      "Because every participant starts at the community center",
+      "Because the community center work is outside"
+    ],
+    "note": "證據是 bring a hat because we will work outside for about two hours，帽子是戶外工作防曬用；鞋子要自備舒適款，集合地點不是戴帽原因，故排除。",
+    "groupId": "p7_075",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_076",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "passage": "Airport Sign: Passengers traveling with children under five may use the family security lane on the left. Please prepare your boarding passes and remove metal objects from your pockets before you reach the officer. This lane closes at 10 p.m.",
+    "question": "What is the purpose of this sign?",
+    "answer": "To direct families to a special security lane",
+    "distractors": [
+      "To sell tickets to families",
+      "To announce a flight delay",
+      "To explain airport parking rules"
+    ],
+    "note": "告示引導五歲以下兒童家庭使用左側專用安檢通道。證據句：「Passengers traveling with children under five may use the family security lane on the left.」",
+    "passageZh": "帶五歲以下兒童的旅客可使用左側家庭安檢通道，請先備妥登機證並取出金屬物品。"
+  },
+  {
+    "id": "p7_077",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "passage": "Advertisement: Learn photography in four Saturday classes at the City Arts Center. Beginners will practice with their own cameras and learn about light, color, and composition. The fee is $60, and class size is limited to twelve students.",
+    "question": "What is this advertisement mainly about?",
+    "answer": "A photography course for beginners",
+    "distractors": [
+      "A painting workshop at the Arts Center",
+      "An exhibition of student photos",
+      "A job opening for a photography teacher"
+    ],
+    "note": "廣告主旨是初學者攝影課程。證據句：「Learn photography in four Saturday classes at the City Arts Center.」",
+    "passageZh": "市立藝術中心開設四堂週六攝影課，初學者自備相機學習光線色彩構圖，費用60美元限十二人。",
+    "groupId": "p7_077",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_905",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "question": "What should beginners bring to the photography classes?",
+    "answer": "Their own cameras",
+    "distractors": [
+      "Cameras from the center",
+      "Light photographs",
+      "Twelve cameras"
+    ],
+    "note": "證據是 Beginners will practice with their own cameras，須自備相機；中心不提供相機，照片主題與十二名學員人數都不是攜帶物品，故排除。",
+    "groupId": "p7_077",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_078",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理",
+    "skill": "目的",
+    "passage": "Staff Email: Dear Team, Next month we will welcome two interns from the local college. They will help with filing and customer surveys for eight weeks. Please introduce yourselves when they arrive and show them where to find office supplies.",
+    "question": "What is the purpose of this staff email?",
+    "answer": "To prepare staff for two new interns",
+    "distractors": [
+      "To ask staff to apply to college",
+      "To announce a customer survey result",
+      "To order more office supplies"
+    ],
+    "note": "信件目的是讓員工準備迎接兩名實習生。證據句：「Next month we will welcome two interns from the local college.」",
+    "passageZh": "下個月兩名本地學院實習生將協助歸檔與顧客調查八週，請員工自我介紹並說明用品位置。",
+    "groupId": "p7_078",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_903",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "For how long will the two interns help the team?",
+    "answer": "Eight weeks",
+    "distractors": [
+      "Until the end of next month",
+      "For one week",
+      "Throughout next year"
+    ],
+    "note": "證據是 They will help with filing and customer surveys for eight weeks，明確為八週；下月底是實習開始的約略時間，一週與明年都與原文不符，故排除。",
+    "groupId": "p7_078",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_079",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Service Notice: Your internet service will move to a new plan on May 1. The monthly price will stay the same, but the speed will increase. If you do not want this change, please call us before April 25 to keep your current plan.",
+    "question": "What should customers do if they reject the change?",
+    "answer": "Call before April 25",
+    "distractors": [
+      "Keep the current plan after April 25",
+      "Call in May to reject the new plan",
+      "Change to the new plan on April 25"
+    ],
+    "note": "不接受變更者須在四月二十五日前來電。證據句：「If you do not want this change, please call us before April 25 to keep your current plan.」",
+    "passageZh": "網路服務五月一日換新方案，價格不變速度提升；不接受者請四月二十五日前來電保留原方案。",
+    "groupId": "p7_079",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_907",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "商務合約",
+    "skill": "推論",
+    "question": "What can customers infer about the new internet plan?",
+    "answer": "It offers faster service for the same monthly price",
+    "distractors": [
+      "It will start only for current customers in April",
+      "Faster speed requires a higher monthly price",
+      "The current plan will increase in speed"
+    ],
+    "note": "證據是 price will stay the same, but the speed will increase，可推知同價更快；新方案五月一日開始，漲價與舊方案加速都與原文不符，故排除。",
+    "groupId": "p7_079",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_080",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融",
+    "skill": "推論",
+    "passage": "Receipt Note: Thank you for shopping at Green Market. You saved $4.50 today with member prices. Your points balance is now 320, and 500 points can be exchanged for a $5 coupon. Points expire at the end of December.",
+    "question": "What can be inferred about the customer?",
+    "answer": "The customer needs 180 more points for a coupon",
+    "distractors": [
+      "The customer has already used a $5 coupon",
+      "The customer's points never expire",
+      "The customer is not a store member"
+    ],
+    "note": "500減320，尚差180點。證據句：「Your points balance is now 320, and 500 points can be exchanged for a $5 coupon.」",
+    "passageZh": "顧客今日以會員價省4.50美元，現有320點，500點可換5美元券，點數年底到期。"
+  },
+  {
+    "id": "p7_081",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Email: Hi, David. The client changed our call from 3 p.m. to 4:30 p.m. because her train arrives late. I have updated the calendar invitation and sent her the new video link. Please review the price list before the call.",
+    "question": "Why was the call moved to 4:30?",
+    "answer": "The client's train arrives late",
+    "distractors": [
+      "David asked to move the call later",
+      "The video link stopped working",
+      "The price list is not ready"
+    ],
+    "note": "客戶火車晚到，因此通話延後。證據句：「The client changed our call from 3 p.m. to 4:30 p.m. because her train arrives late.」",
+    "passageZh": "客戶因火車晚到將通話改至4:30，寄件者已更新邀請並寄新連結，請David先看價目表。"
+  },
+  {
+    "id": "p7_082",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "主旨",
+    "passage": "Library Notice: Starting this month, members may borrow up to eight books at a time instead of five. DVDs still have a limit of three. Please return all items by the date printed on your receipt to avoid late fees.",
+    "question": "What is the main change in this notice?",
+    "answer": "Members can borrow more books at once",
+    "distractors": [
+      "The library will stop lending DVDs",
+      "Late fees have been removed",
+      "Receipts will no longer be printed"
+    ],
+    "note": "主要變更是一次可借書籍由五本增至八本。證據句：「Starting this month, members may borrow up to eight books at a time instead of five.」",
+    "passageZh": "本月起會員一次可借八本書，DVD仍限三片，請依收據日期歸還以免逾期費。"
+  },
+  {
+    "id": "p7_083",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Tour Schedule: The morning tour leaves the hotel at 9:00 and visits the old market first. After lunch near the river, the group will tour the castle at 2:00. The bus returns to the hotel at 5:30, and dinner is not included.",
+    "question": "What will the group do after lunch?",
+    "answer": "Tour the castle",
+    "distractors": [
+      "Visit the old market",
+      "Return to the hotel",
+      "Eat dinner on the bus"
+    ],
+    "note": "午餐後兩點參觀城堡。證據句：「After lunch near the river, the group will tour the castle at 2:00.」",
+    "passageZh": "上午團九點出發先訪舊市場，河邊午餐後兩點參觀城堡，五點半回飯店，晚餐不含。"
+  },
+  {
+    "id": "p7_084",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "passage": "Coupon: Show this coupon to receive a free dessert when you order two main dishes at Bella Restaurant. The coupon is valid Monday through Thursday and cannot be used on holidays. Please tell your server about the coupon before you order.",
+    "question": "What should customers do before ordering?",
+    "answer": "Tell the server about the coupon",
+    "distractors": [
+      "Order two desserts with the coupon",
+      "Show the coupon after ordering",
+      "Use the coupon on holidays"
+    ],
+    "note": "點餐前須先告知服務生使用優惠券。證據句：「Please tell your server about the coupon before you order.」",
+    "passageZh": "在Bella餐廳點兩道主菜並出示券可獲免費甜點，週一至週四有效，點餐前請告知服務生。"
+  },
+  {
+    "id": "p7_085",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "Email: Dear colleagues, To cut down on interruptions, the quiet room on the second floor will now be reserved for focused work between 9 and 11 each morning. Phone calls and group discussions should take place in the lounge instead. Please respect the sign on the door when the room is in use.",
+    "question": "Why was this email sent?",
+    "answer": "To explain new rules for the quiet room",
+    "distractors": [
+      "To invite staff to a morning discussion",
+      "To announce repairs in the lounge",
+      "To ask employees to buy new phones"
+    ],
+    "note": "目的是說明安靜室上午專供專注工作的規則。證據句：「To cut down on interruptions, the quiet room on the second floor will now be reserved for focused work between 9 and 11 each morning.」",
+    "passageZh": "二樓安靜室每天上午九至十一點專供專注工作，電話與討論請移至休息區。"
+  },
+  {
+    "id": "p7_086",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "passage": "Training Notice: New warehouse employees must complete the safety course before they operate forklifts. The course is offered on the first Tuesday of each month and lasts three hours. Supervisors should register their staff at least one week in advance through the training portal.",
+    "question": "What should supervisors do before the safety course?",
+    "answer": "Register their staff at least one week in advance",
+    "distractors": [
+      "Buy forklifts for new employees",
+      "Shorten the course to one hour",
+      "Send staff without registration"
+    ],
+    "note": "主管須至少提前一週透過訓練入口網站報名。證據句：「Supervisors should register their staff at least one week in advance through the training portal.」",
+    "passageZh": "新倉庫員工操作堆高機前須完成安全課程，課程每月第一個週二舉行三小時，主管須提前一週報名。"
+  },
+  {
+    "id": "p7_087",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "主旨",
+    "passage": "Bank Email: We are introducing a savings account that pays higher interest when customers keep at least $2,000 in the account for a full month. There is no monthly fee for the first year, although a $10 fee applies later if the balance falls below $500.",
+    "question": "What is this email mainly about?",
+    "answer": "A new savings account with higher-interest conditions",
+    "distractors": [
+      "A loan for customers with low balances and no savings",
+      "A loan for low-balance customers with no savings",
+      "Changes to the bank's opening hours"
+    ],
+    "note": "主旨是介紹有條件高利率的新儲蓄帳戶。證據句：「We are introducing a savings account that pays higher interest when customers keep at least $2,000 in the account for a full month.」",
+    "passageZh": "新儲蓄帳戶整月保持至少兩千美元可享較高利率，首年免月費，之後餘額低於五百美元收十美元。",
+    "groupId": "p7_087",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_914",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "細節",
+    "question": "When would the $10 monthly fee apply after the first year?",
+    "answer": "If the balance falls below $500",
+    "distractors": [
+      "Whenever the balance stays below $2,000 for a month",
+      "If customers withdraw interest before the month ends",
+      "After customers keep $2,000 in the account for a year"
+    ],
+    "note": "證據是 a $10 fee applies later if the balance falls below $500，門檻為五百美元；兩千美元是高利率條件，文中未提提領利息的費用，故排除。",
+    "groupId": "p7_087",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_088",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "passage": "Survey Summary: Most customers said they liked the bakery's bread but found the morning line too long. Since adding a second cashier at 7 a.m., waiting time has fallen by half, and weekday sales have risen. Weekend staffing has not changed.",
+    "question": "What can be inferred from the summary?",
+    "answer": "Waiting time fell and weekday sales rose after a second cashier was added",
+    "distractors": [
+      "Weekend waiting time fell after staffing was increased on Saturdays",
+      "Customers liked the morning line but disliked the bakery bread",
+      "Weekday sales fell because the second cashier arrived too late"
+    ],
+    "note": "增加收銀員後等候時間減半、平日銷售上升；原文只述先後，未明言因果。證據句：「Since adding a second cashier at 7 a.m., waiting time has fallen by half, and weekday sales have risen.」",
+    "passageZh": "顧客喜歡麵包但嫌晨間排隊太久，七點增派收銀員後等候減半、平日銷售上升。"
+  },
+  {
+    "id": "p7_089",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Email: Dear Ms. Park, Attached is the revised service agreement with the delivery date changed to September 15. Please review pages two and three, where we adjusted the warranty period. If the changes are acceptable, sign the final page and return a scanned copy by Friday.",
+    "question": "What should Ms. Park do if she accepts the changes?",
+    "answer": "Sign and return a scanned copy by Friday",
+    "distractors": [
+      "Deliver the products on September 15",
+      "Rewrite pages two and three of the agreement",
+      "Call to extend the warranty"
+    ],
+    "note": "接受修訂後須簽名並於週五前回傳掃描檔。證據句：「If the changes are acceptable, sign the final page and return a scanned copy by Friday.」",
+    "passageZh": "修訂服務協議將交貨日改為九月十五日並調整保固期，接受者請簽末頁並週五前回傳。",
+    "groupId": "p7_089",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_913",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "Besides the delivery date, what was adjusted in the revised agreement?",
+    "answer": "The warranty period",
+    "distractors": [
+      "Delivery address pages",
+      "Price on September 15",
+      "Pages two and three"
+    ],
+    "note": "證據是 pages two and three, where we adjusted the warranty period，調整的是保固期；九月十五日是交貨日期，文中未提價格或送貨地址變更，故排除。",
+    "groupId": "p7_089",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_090",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "City Notice: Because of road work on Pine Street, the Route 9 bus stop will move from the library entrance to the corner of Pine Street and Third Avenue on Monday. Buses will follow the same timetable, and passengers who need help may ask at the station office across from the library.",
+    "question": "What will change on Monday?",
+    "answer": "The location of the Route 9 bus stop",
+    "distractors": [
+      "The Route 9 timetable",
+      "The library opening hours",
+      "The price of a bus ticket"
+    ],
+    "note": "道路施工使九號公車站週一由圖書館入口移到松樹街與第三大道口，班表不變。證據句：「Because of road work on Pine Street, the Route 9 bus stop will move from the library entrance to the corner of Pine Street and Third Avenue on Monday.」",
+    "passageZh": "因松樹街施工，九號公車站週一移到松樹街與第三大道口，班表不變，需要協助可洽圖書館對面的車站辦公室。",
+    "groupId": "p7_090",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_912",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "question": "Where may passengers ask for help?",
+    "answer": "At the station office across from the library",
+    "distractors": [
+      "At the library entrance on Pine Street",
+      "Across from Third Avenue station",
+      "Inside the station office timetable"
+    ],
+    "note": "證據是 passengers who need help may ask at the station office across from the library，應洽圖書館對面的車站辦公室；圖書館入口是舊站牌位置，第三大道是新站牌街角，故排除。",
+    "groupId": "p7_090",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_091",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "passage": "Community Email: Dear residents, The park clean-up planned for Saturday has been postponed. The ground is still wet from this week's rain, so we will meet instead on the following Saturday at the same time. Gloves and tools will be provided, and children are welcome with an adult.",
+    "question": "What is the main purpose of this community email?",
+    "answer": "To announce that the clean-up was postponed",
+    "distractors": [
+      "To ask residents to repair the park",
+      "To ask residents to join a park-repair project",
+      "To sell gloves and garden tools"
+    ],
+    "note": "目的是通知公園清潔延後至下週六同一時間。證據句：「The park clean-up planned for Saturday has been postponed.」",
+    "passageZh": "因地面潮濕，週六公園清潔延至下週六同一時間，提供手套工具，兒童須由成人陪同。",
+    "groupId": "p7_091",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_911",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "question": "Why was the event rescheduled?",
+    "answer": "The ground was still wet from rain",
+    "distractors": [
+      "Gloves and tools were wet from rain",
+      "Children needed adults at the park",
+      "Rain closed the park for repairs"
+    ],
+    "note": "證據是 The ground is still wet from this week's rain，延後主因是地面潮濕；工具將提供、兒童陪同是參加條件，文中未提公園維修，故排除。",
+    "groupId": "p7_091",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_092",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "Memo: Since the company moved project files to a shared drive, employees spend less time searching for documents. However, several folders contain duplicate copies with different names, which sometimes causes confusion about the latest version. Team leaders will review folder names this month.",
+    "question": "What problem still exists with the shared drive?",
+    "answer": "Duplicate files make the latest version unclear",
+    "distractors": [
+      "Employees cannot access the shared drive at work",
+      "Project files take too long to open",
+      "Team leaders refuse to share documents"
+    ],
+    "note": "重複檔案命名不同，造成最新版混淆。證據句：「However, several folders contain duplicate copies with different names, which sometimes causes confusion about the latest version.」",
+    "passageZh": "共享硬碟減少搜尋時間，但重複檔案名稱不同導致版本混淆，組長本月將檢查資料夾命名。",
+    "groupId": "p7_092",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_909",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "question": "What will team leaders do this month?",
+    "answer": "Review folder names on the shared drive",
+    "distractors": [
+      "Delete duplicate copies from the shared drive",
+      "Move project files back to individual computers",
+      "Teach employees how to search for documents faster"
+    ],
+    "note": "證據是 Team leaders will review folder names this month，下一步是檢查命名；文中未說刪除檔案、搬回個人電腦或舉辦搜尋訓練，故排除。",
+    "groupId": "p7_092",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_093",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "passage": "Job Posting: The city museum is hiring a part-time guide who can lead tours in English and Spanish. Weekend availability is required, and museum experience is preferred but not necessary. Interested candidates should submit a resume and a short cover letter through our website by June 10.",
+    "question": "What should interested candidates do?",
+    "answer": "Apply online by June 10",
+    "distractors": [
+      "Visit the museum on weekends",
+      "Lead a tour before applying",
+      "Send a cover letter to the city office"
+    ],
+    "note": "有意者須六月十日前透過網站投遞履歷與求職信。證據句：「Interested candidates should submit a resume and a short cover letter through our website by June 10.」",
+    "passageZh": "市立博物館徵能以英西語導覽的兼職導遊，須週末可上班，六月十日前線上申請。",
+    "groupId": "p7_093",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_910",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "In which languages must the museum guide be able to lead tours?",
+    "answer": "English and Spanish",
+    "distractors": [
+      "English, Spanish, and French",
+      "Spanish for weekend tours",
+      "English for museum experience"
+    ],
+    "note": "證據是 lead tours in English and Spanish，兩種語言皆為要求；法語未提及，週末配合與博物館經驗是其他條件，故排除。",
+    "groupId": "p7_093",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_094",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "主旨",
+    "passage": "Invoice Email: Dear Mr. Alvarez, Your invoice for office supplies totals $436, including a $25 delivery charge. Because one item was out of stock, we removed it from the bill and will ship it separately at no extra cost when it arrives next week.",
+    "question": "What is this invoice email mainly about?",
+    "answer": "A bill adjusted after an item was removed",
+    "distractors": [
+      "A delivery charge added because an item arrived late",
+      "A request for Mr. Alvarez to pay for office supplies twice",
+      "A new order for items that will arrive next week"
+    ],
+    "note": "證據是該品項已從 436 美元帳單移除，全信主旨是帳單調整；25 美元是既有運費，文中未要求重複付款或下新訂單，故排除。",
+    "passageZh": "辦公用品發票共436美元含運費25美元，缺貨品項已從帳單移除，下週免費另寄。",
+    "groupId": "p7_094",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_916",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "細節",
+    "question": "Why will one item be shipped separately?",
+    "answer": "It was out of stock",
+    "distractors": [
+      "The delivery charge was too high",
+      "Mr. Alvarez ordered it twice",
+      "The invoice was paid late"
+    ],
+    "note": "該品項缺貨，將於到貨後免費另寄。證據是「one item was out of stock」，其餘選項的運費、重複下單與遲付都不是另寄原因，故排除。",
+    "groupId": "p7_094",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_095",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "passage": "Advertisement: Tired of carrying heavy grocery bags up the stairs? FreshBox delivers fresh vegetables, eggs, and bread to your door. Deliveries arrive every Tuesday and Friday. Choose a small or family box, pause deliveries anytime, and pay only for the weeks you receive.",
+    "question": "What is this advertisement mainly promoting?",
+    "answer": "A grocery delivery service",
+    "distractors": [
+      "A cooking class for families",
+      "New stairs for apartment buildings",
+      "A store that sells heavy bags"
+    ],
+    "note": "廣告主推生鮮雜貨宅配服務。證據句：「FreshBox delivers fresh vegetables, eggs, and bread to your door.」",
+    "passageZh": "FreshBox每週二、五將蔬菜雞蛋麵包送到府，可選小箱或家庭箱並隨時暫停。",
+    "groupId": "p7_095",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_915",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "question": "On which days does FreshBox deliver groceries?",
+    "answer": "Every Tuesday and Friday",
+    "distractors": [
+      "On weekday mornings",
+      "On Fridays",
+      "Tuesdays and Saturdays"
+    ],
+    "note": "證據是 Deliveries arrive every Tuesday and Friday，固定週二與週五配送；箱型選擇與配送日無關，文中未提平日每天或週六配送，故排除。",
+    "groupId": "p7_095",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_096",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "商務合約",
+    "skill": "目的",
+    "passage": "Notice to Tenants: Building management will inspect smoke alarms in all apartments next Thursday between 10 a.m. and 4 p.m. Tenants do not need to be home, but pets should be kept in a closed room. The inspection should take less than ten minutes per unit.",
+    "question": "Why was this notice sent?",
+    "answer": "To inform tenants about a smoke alarm inspection",
+    "distractors": [
+      "To ask tenants to buy new alarms",
+      "To announce a change in rent",
+      "To invite pets to a building event"
+    ],
+    "note": "目的是通知住戶煙霧警報器檢查時間與配合事項。證據句：「Building management will inspect smoke alarms in all apartments next Thursday between 10 a.m. and 4 p.m.」",
+    "passageZh": "管理單位下週四十點至四點檢查各戶煙霧警報器，住戶不必在家，寵物請關在房內。"
+  },
+  {
+    "id": "p7_097",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "passage": "Hotel Review: The room was clean and the staff remembered our names, which made the stay feel personal. Breakfast, however, ended at 9 a.m., so guests who wanted to sleep late often missed it. The hotel is a five-minute walk from the station.",
+    "question": "What can be inferred about the hotel guest?",
+    "answer": "The reviewer liked the service but noted breakfast ends early",
+    "distractors": [
+      "The reviewer disliked the staff",
+      "The reviewer thought the hotel was far from the station and shops",
+      "The reviewer never ate breakfast anywhere"
+    ],
+    "note": "評論肯定服務但認為早餐結束太早。證據句：「Breakfast, however, ended at 9 a.m., so guests who wanted to sleep late often missed it.」",
+    "passageZh": "房間乾淨、員工親切，但早餐九點結束，晚起客人常錯過，飯店離車站步行五分鐘。"
+  },
+  {
+    "id": "p7_098",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "School Notice: Parents who wish to meet teachers after the open house should sign up for a fifteen-minute appointment online. Meetings will run from 4 to 7 p.m. in the library. Please arrive five minutes early and bring your child's report card.",
+    "question": "Where will the parent meetings be held?",
+    "answer": "In the library",
+    "distractors": [
+      "In each classroom",
+      "At the open house entrance",
+      "Online from home"
+    ],
+    "note": "家長會談在圖書館舉行。證據句：「Meetings will run from 4 to 7 p.m. in the library.」",
+    "passageZh": "開放日後家長可線上預約十五分鐘會談，四至七點在圖書館，請提早五分鐘並帶成績單。"
+  },
+  {
+    "id": "p7_099",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "passage": "Email: Hi, Sara. The client liked our proposal but asked for a clearer breakdown of shipping costs. Could you add a separate table to slide six and send me the updated file by tomorrow noon? I will forward it to the client after a final check.",
+    "question": "What is Sara asked to do?",
+    "answer": "Add a shipping-cost table and send the file by noon tomorrow",
+    "distractors": [
+      "Call the client about the cost-sharing proposal",
+      "Check the final file before Sara edits it",
+      "Remove slide six from the proposal"
+    ],
+    "note": "Sara須新增運費明細表並於明午寄回。證據句：「Could you add a separate table to slide six and send me the updated file by tomorrow noon?」",
+    "passageZh": "客戶希望運費明細更清楚，請Sara在第六張投影片加表並明午寄回更新檔。"
+  },
+  {
+    "id": "p7_100",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "主旨",
+    "passage": "Policy Memo: Beginning in July, employees may take up to three paid volunteer days each year for approved community projects. Requests should be submitted two weeks ahead so managers can arrange coverage. Unused volunteer days cannot be carried into the next year.",
+    "question": "What is the main topic of this memo?",
+    "answer": "Paid time off for volunteering",
+    "distractors": [
+      "New rules for annual holidays",
+      "Community projects that need managers",
+      "Coverage for absent employees"
+    ],
+    "note": "主旨是每年最多三天有薪志工假的新政策。證據句：「Beginning in July, employees may take up to three paid volunteer days each year for approved community projects.」",
+    "passageZh": "七月起員工每年可請最多三天有薪志工假，須提前兩週申請，未用完不可遞延。"
+  },
+  {
+    "id": "p7_101",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "目的",
+    "passage": "Email: Dear Customer, Your credit card payment is due on May 18. If you have already scheduled a payment, please ignore this reminder. To avoid a late fee, make sure your payment reaches us by 5 p.m. on the due date.",
+    "question": "Why did the company write to the customer?",
+    "answer": "To remind the customer of a payment deadline",
+    "distractors": [
+      "To offer a new credit card with a lower rate",
+      "To confirm a late fee refund",
+      "To change the customer's due date"
+    ],
+    "note": "目的是提醒信用卡繳款期限，避免逾期費。證據句：「Your credit card payment is due on May 18.」",
+    "passageZh": "信用卡款項五月十八日到期，已排程者可忽略，須於當天下午五點前入帳以免滯納金。"
+  },
+  {
+    "id": "p7_102",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Campaign Report: The spring coupon brought many first-time shoppers to the clothing store, but most used it only on discounted items. Repeat visits rose slightly in May, while average spending per visit fell. Managers will test a coupon that requires a minimum purchase next season.",
+    "question": "What happened to average spending per visit?",
+    "answer": "It fell in May",
+    "distractors": [
+      "It rose",
+      "It stayed the same",
+      "It was not measured"
+    ],
+    "note": "每客平均消費下降。證據句：「Repeat visits rose slightly in May, while average spending per visit fell.」",
+    "passageZh": "春季優惠券吸引新客但多用於折扣品，五月回訪略增而平均消費下降，下季將測試滿額券。",
+    "groupId": "p7_102",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_918",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "question": "What will managers test next season?",
+    "answer": "A coupon requiring a minimum purchase",
+    "distractors": [
+      "A coupon requiring two full-priced items",
+      "A larger discount for first-time shoppers",
+      "A loyalty program to increase repeat visits in May"
+    ],
+    "note": "證據是 test a coupon that requires a minimum purchase，下季測試滿額優惠券；折扣品使用與回訪變化是本季結果，文中未提忠誠計畫，故排除。",
+    "groupId": "p7_102",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_103",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "商務合約",
+    "skill": "推論",
+    "passage": "Supplier Email: We can meet your requested delivery date if you accept partial shipments: 60 percent of the order next Monday and the remainder the following week. A single complete shipment would not be possible until the end of the month. Please let us know which option you prefer.",
+    "question": "What can be inferred about the supplier?",
+    "answer": "It cannot send the whole order next Monday",
+    "distractors": [
+      "It has already shipped the full order",
+      "It refuses to deliver this month",
+      "It prefers customers to collect goods themselves"
+    ],
+    "note": "供應商下週一只能先出六成。證據句：「We can meet your requested delivery date if you accept partial shipments: 60 percent of the order next Monday and the remainder the following week.」",
+    "passageZh": "供應商可下週一先出六成、其餘下週補齊，整批出貨須等月底，請客戶選擇。"
+  },
+  {
+    "id": "p7_104",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Travel Email: Dear Ms. Grant, Your hotel reservation is confirmed for two nights beginning October 3. Because the hotel is renovating its parking garage, guests should park at the public lot across the street and keep the receipt for reimbursement at check-in.",
+    "question": "What should Ms. Grant do with her parking receipt?",
+    "answer": "Keep it for reimbursement at check-in",
+    "distractors": [
+      "Park across the street without a receipt",
+      "Give the receipt to the parking garage",
+      "For reimbursement from the parking garage"
+    ],
+    "note": "保留停車收據以便入住時報銷。證據句：「Because the hotel is renovating its parking garage, guests should park at the public lot across the street and keep the receipt for reimbursement at check-in.」",
+    "passageZh": "飯店預訂確認十月三日起兩晚，停車場整修，客人停對街公共停車場並保留收據報銷。"
+  },
+  {
+    "id": "p7_105",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通",
+    "skill": "主旨",
+    "passage": "Neighborhood Notice: The community garden will add twelve new plots this spring for residents who have been on the waiting list. Each plot includes access to shared tools and water. Gardeners must attend one orientation session before they begin planting.",
+    "question": "What is the focus of this neighborhood notice?",
+    "answer": "New garden plots for waiting residents",
+    "distractors": [
+      "A sale of gardening tools",
+      "Rules for watering private gardens",
+      "An orientation for new teachers"
+    ],
+    "note": "主旨是社區花園新增十二個菜圃給候補居民。證據句：「The community garden will add twelve new plots this spring for residents who have been on the waiting list.」",
+    "passageZh": "社區花園春季新增十二個菜圃，含共享工具與水，種植前須參加說明會。",
+    "groupId": "p7_105",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_923",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通",
+    "skill": "下一步",
+    "question": "What must gardeners do before they begin planting?",
+    "answer": "Attend one orientation session",
+    "distractors": [
+      "Buy seeds before the orientation session",
+      "Buy shared tools and arrange their own water supply",
+      "Plant something during the spring orientation session"
+    ],
+    "note": "證據是 must attend one orientation session before they begin planting，種植前須參加說明會；先買種子不是要求，工具與水則由花園提供，故排除。",
+    "groupId": "p7_105",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_106",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "Memo: To prevent confidential documents from being left on printers, the office will switch to secure printing next month. Employees will enter a personal code at the printer to release their jobs. Unprinted jobs will be deleted automatically after four hours.",
+    "question": "Why is secure printing being introduced?",
+    "answer": "To keep confidential documents off printers",
+    "distractors": [
+      "To delete personal codes after four hours",
+      "To release confidential jobs automatically",
+      "To switch printers next month"
+    ],
+    "note": "目的是避免機密文件留在印表機上。證據句：「To prevent confidential documents from being left on printers, the office will switch to secure printing next month.」",
+    "passageZh": "辦公室下月改用安全列印，輸入個人碼才輸出，未列印工作四小時後自動刪除。"
+  },
+  {
+    "id": "p7_107",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "推論",
+    "passage": "Staff Survey: Employees rated training opportunities higher this year, especially short online courses they could finish during lunch. However, many said career paths inside the company remain unclear, and younger staff were the most likely to consider leaving within two years.",
+    "question": "What can be inferred from the survey?",
+    "answer": "Unclear career paths may affect retention",
+    "distractors": [
+      "Online courses were unpopular",
+      "Older staff are most likely to leave",
+      "Training has been canceled"
+    ],
+    "note": "職涯路徑不清可能影響留任，尤其年輕員工。證據句：「However, many said career paths inside the company remain unclear, and younger staff were the most likely to consider leaving within two years.」",
+    "passageZh": "員工肯定短線上課程，但認為內部職涯路徑不清，年輕員工最可能兩年內離職。",
+    "groupId": "p7_107",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_920",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "Which training opportunities did employees rate especially highly?",
+    "answer": "Short online courses finished during lunch",
+    "distractors": [
+      "Short classroom courses during lunch",
+      "Online courses rated lower this year",
+      "Training opportunities for younger staff"
+    ],
+    "note": "證據是 especially short online courses they could finish during lunch，受肯定的是午休可完成的短線上課程；教室課程、評價較低與年輕員工都與原文不符，故排除。",
+    "groupId": "p7_107",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_108",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "passage": "Email: Dear Mr. Kim, We noticed that your business account has not been used for eleven months. To keep it active, please make a deposit or withdrawal within the next thirty days. If no activity occurs, the account will be closed and the remaining balance mailed to you.",
+    "question": "What should Mr. Kim do to keep the account active?",
+    "answer": "Make a deposit or withdrawal within thirty days",
+    "distractors": [
+      "Mail his balance to the bank",
+      "Close the account himself today and withdraw the balance",
+      "Open a second business account"
+    ],
+    "note": "三十天內進行存提款即可保持帳戶啟用。證據句：「To keep it active, please make a deposit or withdrawal within the next thirty days.」",
+    "passageZh": "企業帳戶十一個月未使用，請三十天內交易以保持啟用，否則關閉並寄回餘額。"
+  },
+  {
+    "id": "p7_109",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Product Notice: The TrailMix backpack now includes a waterproof pocket for phones and a strap that can hold a water bottle. The price remains $74, but the gray color will be discontinued once current stock runs out. Black and green versions will continue to be sold.",
+    "question": "Which backpack color will be discontinued?",
+    "answer": "Gray",
+    "distractors": [
+      "Black",
+      "Green",
+      "Blue"
+    ],
+    "note": "灰色售完後停產。證據句：「The price remains $74, but the gray color will be discontinued once current stock runs out.」",
+    "passageZh": "TrailMix背包新增防水手機袋與水瓶帶，價格74美元，灰色售完停產，黑綠續售。"
+  },
+  {
+    "id": "p7_110",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "商務合約",
+    "skill": "主旨",
+    "passage": "Lease Summary: The tenant may renew the office lease for one additional year by notifying the landlord at least ninety days before the current term ends. Rent for the renewal year will increase by three percent. All other conditions remain unchanged unless both parties agree in writing.",
+    "question": "What does this lease summary mainly cover?",
+    "answer": "Conditions for renewing an office lease",
+    "distractors": [
+      "Ending an office lease after ninety days",
+      "Notifying a tenant about a landlord",
+      "Renewing a lease without notifying the landlord"
+    ],
+    "note": "主旨是辦公室租約續約條件。證據句：「The tenant may renew the office lease for one additional year by notifying the landlord at least ninety days before the current term ends.」",
+    "passageZh": "租戶須提前九十天通知可續租一年，租金漲百分之三，其餘條件除非書面同意不變。",
+    "groupId": "p7_110",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_917",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "By how much will rent increase in the renewal year?",
+    "answer": "Three percent",
+    "distractors": [
+      "Ninety percent",
+      "Three days before",
+      "One year of rent"
+    ],
+    "note": "證據是 Rent for the renewal year will increase by three percent，漲幅百分之三；九十天是通知期限，一年是續約期間，故排除。",
+    "groupId": "p7_110",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_111",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "passage": "Bus Company Notice: From April 1, Route 18 will stop at the new medical center before continuing to the university. The change adds about five minutes to the full trip, so departure times from the main station will move five minutes earlier to keep arrival times stable.",
+    "question": "Why will departures move five minutes earlier?",
+    "answer": "To offset the extra stop and keep arrivals stable",
+    "distractors": [
+      "To give drivers a longer break",
+      "Because the university opens earlier this semester",
+      "To avoid the medical center"
+    ],
+    "note": "提早出發是為抵銷新增停靠的五分鐘。證據句：「The change adds about five minutes to the full trip, so departure times from the main station will move five minutes earlier to keep arrival times stable.」",
+    "passageZh": "18路公車四月起先停新醫療中心再往大學，全程多五分鐘，故起站提早五分鐘出發。"
+  },
+  {
+    "id": "p7_112",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通",
+    "skill": "推論",
+    "passage": "Message: Hi, Tom. I can lend you my ladder on Saturday, but I need it back by Sunday evening because the painter is coming Monday morning. It is in the garage, and the side door will be unlocked after nine. Please text me when you pick it up.",
+    "question": "What can be inferred about the sender?",
+    "answer": "The sender needs the ladder again early next week",
+    "distractors": [
+      "The sender will paint Tom's house on Monday",
+      "The sender keeps the ladder inside the house",
+      "The sender wants Tom to buy a ladder"
+    ],
+    "note": "寄件者週一油漆工要來，週日晚須收回梯子。證據句：「I can lend you my ladder on Saturday, but I need it back by Sunday evening because the painter is coming Monday morning.」",
+    "passageZh": "Tom可週六借梯子，但週日晚須歸還，因週一油漆工要來，梯子在車庫。"
+  },
+  {
+    "id": "p7_113",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Project Update: The website redesign is two weeks behind schedule because product photos arrived late. The writing and layout are complete, and testing will begin as soon as the final images are uploaded on Thursday. The launch date has moved from June 5 to June 19.",
+    "question": "Why is the redesign behind schedule?",
+    "answer": "Product photos arrived late",
+    "distractors": [
+      "Testing found serious errors",
+      "The writing is not finished",
+      "The launch was moved by the client"
+    ],
+    "note": "產品照片遲到導致進度落後兩週。證據句：「The website redesign is two weeks behind schedule because product photos arrived late.」",
+    "passageZh": "網站改版因產品照片遲到落後兩週，文案版面已完成，上線延至六月十九日。",
+    "groupId": "p7_113",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_922",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "question": "When will testing of the redesigned website begin?",
+    "answer": "As soon as the final images are uploaded on Thursday",
+    "distractors": [
+      "After the launch date moves from June 5 to June 19",
+      "Once the writing and layout have been rewritten",
+      "Two weeks after the writing and layout were completed"
+    ],
+    "note": "證據是 testing will begin as soon as the final images are uploaded on Thursday，週四上傳後立即測試；文案版面已完成，六月十九日是上線日，故排除。",
+    "groupId": "p7_113",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_114",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "passage": "Email: Dear Applicant, Your application is complete except for one reference letter. Please ask your former supervisor to upload the letter through the link below by March 12. We cannot schedule interviews until all required documents have been received.",
+    "question": "What must happen before interviews are scheduled?",
+    "answer": "The reference letter must be received",
+    "distractors": [
+      "The applicant must meet a supervisor",
+      "The link must be changed",
+      "All applicants must reapply by March 12"
+    ],
+    "note": "須先收到前主管的推薦信，才能安排面試。證據句：「We cannot schedule interviews until all required documents have been received.」",
+    "passageZh": "申請只缺一封推薦信，請前主管三月十二日前上傳，文件齊全前無法安排面試。",
+    "groupId": "p7_114",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_924",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "Who is asked to upload the missing reference letter?",
+    "answer": "The applicant's former supervisor",
+    "distractors": [
+      "The applicant, using a link sent to the supervisor",
+      "A member of the interview panel before March 12",
+      "Any supervisor who has worked with the applicant"
+    ],
+    "note": "證據是 ask your former supervisor to upload the letter，應由前主管上傳；申請人負責請託而非自行上傳，文中也未指定面試委員或任意主管，故排除。",
+    "groupId": "p7_114",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_115",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "財務金融",
+    "skill": "主旨",
+    "passage": "Report Excerpt: The city library system saved money this year by sharing delivery vans among branches instead of hiring separate couriers. Fuel costs rose, but total transportation spending fell by eight percent. Savings will be used to extend Sunday hours at two branches.",
+    "question": "What is the main point of this excerpt?",
+    "answer": "Sharing vans reduced transportation spending despite higher fuel costs",
+    "distractors": [
+      "Fuel became cheaper for all branches this year",
+      "Branches will stop sharing delivery vans this year",
+      "Branches will hire more couriers for deliveries"
+    ],
+    "note": "主旨是共享貨車使運輸支出下降，即使油費上升。證據句：「The city library system saved money this year by sharing delivery vans among branches instead of hiring separate couriers.」",
+    "passageZh": "圖書館各分館共享貨車取代個別快遞，雖油價上漲，運輸支出仍降百分之八，節省用於延長週日開放。",
+    "groupId": "p7_115",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_921",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "question": "How will the library system use its transportation savings?",
+    "answer": "To extend Sunday hours at two branches",
+    "distractors": [
+      "To hire separate couriers for the branches again",
+      "To buy delivery vans for branches without Sunday service",
+      "To offset higher fuel costs at the library branches"
+    ],
+    "note": "證據是 Savings will be used to extend Sunday hours at two branches，節省用於延長兩分館週日開放；共享貨車正是取代個別快遞，文中未說購車或補油費，故排除。",
+    "groupId": "p7_115",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_116",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "passage": "Email: Dear loyal customer, We are writing to invite you to preview our autumn collection before it opens to the public. Members may enter the store one hour early on Friday and receive a free scarf with any coat purchase. Please bring your membership card.",
+    "question": "What is the purpose of this invitation email?",
+    "answer": "To invite members to an early preview",
+    "distractors": [
+      "To bring membership cards for coats",
+      "To preview coats after the public opening",
+      "To invite the public one hour early"
+    ],
+    "note": "目的是邀請會員提前預覽秋季系列。證據句：「We are writing to invite you to preview our autumn collection before it opens to the public.」",
+    "passageZh": "會員週五可提前一小時入店預覽秋季系列，買外套送圍巾，請攜帶會員卡。"
+  },
+  {
+    "id": "p7_117",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Warranty Notice: This appliance is covered for parts and labor for two years from the purchase date. Damage caused by misuse or unauthorized repairs is not covered. Customers must keep the original receipt to request service under the warranty.",
+    "question": "What should customers do now to request warranty service later?",
+    "answer": "Keep the original receipt",
+    "distractors": [
+      "Repair the appliance themselves",
+      "Return the appliance box",
+      "Buy an extended warranty"
+    ],
+    "note": "保留原始收據，日後才能申請保固服務。證據句：「Customers must keep the original receipt to request service under the warranty.」",
+    "passageZh": "家電自購買日起零件與人工保固兩年，誤用或未授權維修不在保固內，申請須附原始收據。"
+  },
+  {
+    "id": "p7_118",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "主旨",
+    "passage": "Travel Guide Excerpt: Visitors to the coastal town often rent bicycles near the station and follow the flat path along the bay. The route passes fishing boats, small cafes, and a lighthouse, and takes about ninety minutes at an easy pace. Helmets are included in the rental price.",
+    "question": "What does this travel guide excerpt mainly address?",
+    "answer": "A bicycle route along the bay",
+    "distractors": [
+      "How to repair fishing boats",
+      "The history of a lighthouse",
+      "Cafes near the station"
+    ],
+    "note": "主旨是沿海灣的自行車路線。證據句：「Visitors to the coastal town often rent bicycles near the station and follow the flat path along the bay.」",
+    "passageZh": "遊客常在車站附近租車沿海灣平坦小徑騎行，途經漁船咖啡館燈塔，約九十分鐘，租金含安全帽。",
+    "groupId": "p7_118",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_919",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "question": "How long does the bicycle route take at an easy pace?",
+    "answer": "About ninety minutes",
+    "distractors": [
+      "About an hour",
+      "Half a day",
+      "Ninety minutes by car"
+    ],
+    "note": "證據是 takes about ninety minutes at an easy pace，輕鬆騎行約九十分鐘；文中未給一小時或半天說法，路線主體也是自行車而非開車，故排除。",
+    "groupId": "p7_118",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_124",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Rail Notice: Weekend engineering work will close the line between Central Station and Airport Junction on October 12 and 13. Replacement buses will depart every twenty minutes from the station forecourt, but journey times may increase by up to forty minutes. Monthly passes will be accepted on the buses.",
+    "question": "How often will replacement buses depart?",
+    "answer": "Every twenty minutes",
+    "distractors": [
+      "Every forty minutes",
+      "Twice each weekend",
+      "Only when trains are full"
+    ],
+    "note": "接駁巴士每二十分鐘一班。證據句：「Replacement buses will depart every twenty minutes from the station forecourt, but journey times may increase by up to forty minutes.」",
+    "passageZh": "十月十二至十三日中央站至機場段施工封閉，接駁巴士每二十分鐘一班，月票通用。"
+  },
+  {
+    "id": "p7_126",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "passage": "Facilities Email: The air-conditioning system serving the west wing will be shut down on Saturday while filters are replaced. Employees who plan to work that day should use desks in the east wing, where cooling will operate normally. Please move laptops and personal items on Friday evening so that cleaning crews can access the west wing.",
+    "question": "What should west-wing employees do on Friday evening?",
+    "answer": "Move their laptops and personal items",
+    "distractors": [
+      "Replace the air-conditioning filters",
+      "Turn off cooling throughout the building",
+      "Book desks for the following month"
+    ],
+    "note": "週五晚先移走筆電與私人物品。證據句：「Please move laptops and personal items on Friday evening so that cleaning crews can access the west wing.」",
+    "passageZh": "西翼空調週六換濾網停機，週六上班者改用東翼，週五晚請移走物品以便清潔。",
+    "groupId": "p7_126",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_927",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "question": "Where should employees work on Saturday?",
+    "answer": "At desks in the east wing",
+    "distractors": [
+      "At desks in the west wing",
+      "From home on Saturday",
+      "In the cafeteria"
+    ],
+    "note": "西翼空調週六停機，通知請週六上班者改用東翼座位，那裡冷氣正常運作。",
+    "groupId": "p7_126",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_127",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "主旨",
+    "passage": "Recruitment Update: Applications for the regional manager role closed with 214 candidates, far more than expected. Human resources will conduct brief phone screenings this week, and hiring managers will interview a shortlist of eight next week. The company still expects the successful candidate to start in early September.",
+    "question": "What is this update mainly about?",
+    "answer": "Progress in hiring a regional manager",
+    "distractors": [
+      "The duties of a regional manager",
+      "A delay in the September start date",
+      "Training for human resources interviewers"
+    ],
+    "note": "主旨是區域經理招聘進度。證據句：「Applications for the regional manager role closed with 214 candidates, far more than expected.」",
+    "passageZh": "區域經理職缺收到214份申請，人資本週電話初篩，下週面試八人，預計九月初到職。"
+  },
+  {
+    "id": "p7_131",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "主旨",
+    "passage": "Hotel Announcement: To reduce water use, the hotel will replace towels only when guests leave them on the bathroom floor. Towels hung on the rack will be considered still in use. Guests who prefer fresh towels daily may request them at reception at no charge.",
+    "question": "What is the main point of this announcement?",
+    "answer": "How guests indicate whether towels need replacing",
+    "distractors": [
+      "Why the hotel charges for towels",
+      "When the bathrooms will be renovated",
+      "How to book a room with a larger bathroom and balcony"
+    ],
+    "note": "主旨是說明毛巾更換的示意方式：放地板才換、掛架上視為續用。證據句：「To reduce water use, the hotel will replace towels only when guests leave them on the bathroom floor.」",
+    "passageZh": "為節水，毛巾放浴室地板才更換，掛架上視為續用，每日換新可向櫃檯免費索取。"
+  },
+  {
+    "id": "p7_132",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通",
+    "skill": "下一步",
+    "passage": "Text Message: Hi, Priya. The book club has moved our meeting to Ana's apartment because the cafe closes early this Thursday. Could you bring the discussion questions you prepared and a small snack, and arrive by 6:45 so we can start on time? Ana will provide tea.",
+    "question": "What is Priya asked to bring?",
+    "answer": "Discussion questions and a small snack",
+    "distractors": [
+      "Tea for the whole group",
+      "A book for Ana's apartment",
+      "Chairs from the cafe"
+    ],
+    "note": "Priya須帶討論問題與小點心。證據句：「Could you bring the discussion questions you prepared and a small snack, and arrive by 6:45 so we can start on time?」",
+    "passageZh": "讀書會改在Ana家聚會，請Priya帶準備好的討論問題與小點心，6:45抵達。"
+  },
+  {
+    "id": "p7_143",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "passage": "Press Release: Northwind Coffee will open its first drive-through location beside the highway interchange in September. The site will employ twenty-five people and offer mobile ordering for commuters. The company says the format is a response to customers who requested faster service on weekday mornings.",
+    "question": "What is this press release mainly announcing?",
+    "answer": "A drive-through coffee location",
+    "distractors": [
+      "Mobile ordering at drive-through locations",
+      "A request from commuters for jobs",
+      "Faster service at existing cafes"
+    ],
+    "note": "主旨是宣布首家得來速門市開幕。證據句：「Northwind Coffee will open its first drive-through location beside the highway interchange in September.」",
+    "passageZh": "Northwind Coffee九月在交流道旁開首家得來速，僱用二十五人並提供行動點餐。"
+  },
+  {
+    "id": "p7_145",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Airline Email: Dear passenger, Because your connecting flight was canceled, we have rebooked you on a later departure arriving at 11:20 p.m. If this arrival is too late, you may choose a full refund or a flight the following morning through the link below. Hotel vouchers are available at the service desk for passengers who wait overnight.",
+    "question": "What options does the passenger have besides the later flight?",
+    "answer": "A refund or a morning flight",
+    "distractors": [
+      "A full refund at the service desk",
+      "The canceled connecting flight",
+      "A morning refund through the link"
+    ],
+    "note": "乘客可選全額退款或隔日早班機。證據句：「If this arrival is too late, you may choose a full refund or a flight the following morning through the link below.」",
+    "passageZh": "轉機取消已改訂晚班抵達11:20，乘客也可選全額退款或隔日早班，過夜者可領飯店券。",
+    "groupId": "p7_145",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_926",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "question": "When is the rebooked flight scheduled to arrive?",
+    "answer": "At 11:20 in the evening",
+    "distractors": [
+      "The following morning",
+      "At the original arrival time",
+      "Before the desk closes at midnight"
+    ],
+    "note": "證據是 rebooked you on a later departure arriving at 11:20 p.m.，改訂航班晚間抵達；隔日早班與飯店券是替代選項，並非此航班時間，故排除。",
+    "groupId": "p7_145",
+    "questionIndex": 2,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_146",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Clinic Notice: Flu vaccinations will be offered without appointments on weekday afternoons throughout October. Patients should bring their insurance cards, and children under twelve must be accompanied by a parent or guardian. The clinic will close early on October 31 for staff training.",
+    "question": "When can patients get flu shots without an appointment?",
+    "answer": "On weekday afternoons in October",
+    "distractors": [
+      "On October 31",
+      "On mornings in October before noon",
+      "After staff training ends"
+    ],
+    "note": "十月平日下午免預約接種流感疫苗。證據句：「Flu vaccinations will be offered without appointments on weekday afternoons throughout October.」",
+    "passageZh": "診所十月平日下午免預約提供流感疫苗，請帶保險卡，十二歲以下須家長陪同。"
+  },
+  {
+    "id": "p7_148",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "目的",
+    "passage": "Email: Dear hiring managers, To ensure consistent interviews, please use the updated question guide for all candidates applying for customer-facing roles. The guide replaces questions about personal background with scenario-based questions about service situations. Human resources will collect feedback after the first month of use.",
+    "question": "Why was the question guide updated?",
+    "answer": "To make interviews more consistent and job-related",
+    "distractors": [
+      "To shorten job-related interviews to ten minutes",
+      "To collect candidates' personal backgrounds",
+      "To replace hiring managers with human resources"
+    ],
+    "note": "目的是使面試一致且與職務情境相關。證據句：「To ensure consistent interviews, please use the updated question guide for all candidates applying for customer-facing roles.」",
+    "passageZh": "請主管對客服職缺使用更新問題指南，以情境題取代個人背景問題，人資一個月後收集回饋。",
+    "groupId": "p7_148",
+    "questionIndex": 1,
+    "questionCount": 2
+  },
+  {
+    "id": "p7_929",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "question": "What will human resources do after the guide's first month of use?",
+    "answer": "Collect feedback on it",
+    "distractors": [
+      "Replace the scenario questions",
+      "Interview the candidates who used the guide",
+      "Publish the guide in advance"
+    ],
+    "note": "證據是 Human resources will collect feedback after the first month of use，一個月後收集回饋；情境題是新指南內容，文中未說人資親自面試或公開指南，故排除。",
+    "groupId": "p7_148",
+    "questionIndex": 2,
+    "questionCount": 2
+  }
+]

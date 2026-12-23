@@ -38,11 +38,11 @@ export function StarButton({ marked, onClick }: { marked: boolean; onClick: () =
   );
 }
 
-export function AccentPicker({ accent, onAccent, seed }: { accent: Accent; onAccent: (value: Accent) => void; seed: string }) {
+export function AccentPicker({ accent, onAccent, seed, disabled = false }: { accent: Accent; onAccent: (value: Accent) => void; seed: string; disabled?: boolean }) {
   const resolved = resolveAccent(accent, seed);
   return <span className="accent-picker">
     <span aria-hidden="true">{resolved}<span className="accent-name">{ACCENT_LABEL[resolved]}</span><ChevronDown size={12} /></span>
-    <select aria-label={`播放口音，目前為 ${ACCENT_LABEL[resolved]}`} value={accent} onChange={(event) => onAccent(event.target.value as Accent)}>
+    <select aria-label={`播放口音，目前為 ${ACCENT_LABEL[resolved]}`} value={accent} disabled={disabled} onChange={(event) => onAccent(event.target.value as Accent)}>
       {ACCENTS.map((value) => <option key={value} value={value}>{value === "AUTO" ? ACCENT_LABEL[value] : `${value} ${ACCENT_LABEL[value]}`}</option>)}
     </select>
   </span>;
@@ -51,11 +51,17 @@ export function AccentPicker({ accent, onAccent, seed }: { accent: Accent; onAcc
 export function AudioControls({ text, accent, onAccent, chinese = false, simple = false }: {
   text: string; accent: Accent; onAccent?: (value: Accent) => void; chinese?: boolean; simple?: boolean;
 }) {
-  const [error, setError] = useState(false);
+  // Keyed by what was actually played: this control stays mounted while
+  // its text changes (flashcard flip term -> example, vault detail), and
+  // an unkeyed error flag -- or a late failure callback for the previous
+  // text -- showed 目前無法播放發音 against audio that never failed.
+  const [errorFor, setErrorFor] = useState("");
+  const playKey = `${chinese ? "zh" : accent}:${text}`;
+  const error = errorFor === playKey;
   const available = speechAvailable();
   function play(slow: boolean) {
-    setError(false);
-    speak(text, accent, slow, chinese, () => setError(true));
+    setErrorFor("");
+    speak(text, accent, slow, chinese, () => setErrorFor(playKey));
   }
   return (
     <div className="audio-group" aria-label="發音控制">

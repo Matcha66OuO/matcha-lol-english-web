@@ -1,35 +1,142 @@
-import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, PARAPHRASE_ITEMS, PART2_ITEMS, WORDS, matchesTopic } from "../data/wordBank";
+import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, matchesTopic } from "../data/wordBank";
 import { vocabChoices } from "../data/vocabChoices";
 import type { Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
 import { newActivity } from "./activity";
+import { COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
   mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配",
-  part2: "聽力 Part 2", paraphrase: "同義替換", revenge: "錯題復仇",
+  part2: "聽力 Part 2", part34: "情境聽力 Part 3/4", reading7: "短文閱讀 Part 7", paraphrase: "同義替換", wordSkill: "單字文法專練", revenge: "錯題復仇",
 };
-const PLACEMENT_MODES = ["enZh", "grammar", "zhEn", "cloze", "grammar"] as const;
-export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2"] as const;
-const MIXED_MODES = ["enZh", "grammar", "zhEn", "cloze", "paraphrase"] as const;
+export const PLACEMENT_MODES = ["enZh", "wordSkill", "zhEn", "grammar", "cloze"] as const;
+export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2", "part34", "reading7", "wordSkill"] as const;
+export const MIXED_MODES = ["enZh", "grammar", "zhEn", "wordSkill", "cloze", "part34", "reading7", "paraphrase"] as const;
+// 990 mock blueprint: one fixed slot per match position, so every 7-question
+// mock contains Part 2 and Part 3/4 listening, Part 7 reading, grammar
+// (Part 5 + Part 6 cloze), vocabulary and a word-skill drill. The slot is
+// derived from what this match has already answered, never from mixedIndex,
+// so the starting point of the general mixed rotation cannot produce a
+// listening-free mock. General (non-mock) mixed keeps using MIXED_MODES.
+export const MOCK_BLUEPRINT = ["part2", "grammar", "enZh", "part34", "reading7", "wordSkill", "cloze"] as const;
+
+export function mockBlueprintMode(progress: Progress): QuestionMode {
+  const answered = new Set(progress.matchRun.answers.map((answer) =>
+    // Either vocabulary direction satisfies the vocabulary slot.
+    answer.mode === "zhEn" ? "enZh" : answer.mode));
+  // Earliest unfilled slot first: a fresh match walks the blueprint in order,
+  // and switching the mock on mid-match fills the missing sections (listening
+  // and reading first) with whatever slots remain instead of repeating a
+  // section the match already covered.
+  return MOCK_BLUEPRINT.find((mode) => !answered.has(mode))
+    ?? MOCK_BLUEPRINT[Math.min(progress.matchRun.answers.length, MATCH_LENGTH - 1)];
+}
 export const DEFAULT_QUEUE: Queue = { difficulty: "auto", mode: "mixed", topic: "all" };
 export const PLACEMENT_LENGTH = 10;
-export const MATCH_LENGTH = 10;
-export const MATCH_WIN_THRESHOLD = 7;
+export const MATCH_LENGTH = 7;
+export function matchLength(p: Progress) {
+  return p.matchRun.length ?? MATCH_LENGTH;
+}
+
+// A passage set's verdict stays hidden from the moment a non-final
+// question is answered until the final companion is answered -- including
+// while the companion itself is being answered. Masking only the Q1
+// feedback screen leaked the result through the duel score, LP and streak
+// as soon as the player pressed "next" into Q2. The predecessor check via
+// `recent` distinguishes a companion served as part of its set from a
+// cold Q2 mistake drilled on its own in revenge, whose Q1 verdict was
+// already revealed when the set originally finished.
+export function setVerdictPending(progress: Progress): boolean {
+  const round = progress.round;
+  const item = round ? ITEM_BY_ID.get(round.question.id) : undefined;
+  const passage = item?.passage;
+  if (!round || !passage || (passage.questionCount ?? 1) <= 1) return false;
+  const index = passage.questionIndex ?? 1;
+  if (round.feedback) return index < (passage.questionCount ?? 1);
+  if (index <= 1) return false;
+  // The match record is the primary evidence the predecessor was just
+  // answered in this match; `recent` covers a companion carried over a
+  // match boundary. Either one alone can be missing in an imported or
+  // legacy save, and relying on `recent` only unmasked the score/LP/
+  // streak while the companion was still being answered.
+  const predecessorId = progress.matchRun.answers.at(-1)?.id ?? progress.recent[1];
+  const predecessor = predecessorId ? ITEM_BY_ID.get(predecessorId) : undefined;
+  const recentPredecessor = progress.recent[1] ? ITEM_BY_ID.get(progress.recent[1]) : undefined;
+  return !!passage.groupId && [predecessor, recentPredecessor].some((entry) =>
+    entry?.passage?.groupId === passage.groupId
+    && (entry?.passage?.questionIndex ?? 1) === index - 1);
+}
 export const MAX_RESPONSE_MS = 60_000;
 
-// Ratings subdivide each rank band so the placement probe can move within a tier.
+// Ratings subdivide each rank band so the placement probe can move within
+// a tier. The position inside the band comes from content difficulty
+// (text length, option similarity, category/skill/trap complexity), ranked
+// as a percentile among same-tier items -- never from an ID hash, which
+// scattered identical-difficulty items across the whole band at random.
 const TIER_RATINGS: Record<Tier, [min: number, max: number]> = {
   1: [450, 870], 2: [940, 1170], 3: [1210, 1460], 4: [1500, 1960],
   5: [2020, 2430], 6: [2490, 2780],
 };
-const itemRatings = new Map(Array.from(ITEM_BY_ID.values(), (item) => {
-  let hash = 0;
-  for (const char of item.id) hash = (Math.imul(37, hash) + char.codePointAt(0)!) >>> 0;
-  let [min, max] = TIER_RATINGS[item.tier];
-  if (item.tier === 3 && item.cefr === "B1") max = 1320;
-  if (item.tier === 3 && item.cefr === "B2") min = 1330;
-  return [item.id, Math.round(min + ((hash % 101) / 100) * (max - min))];
-}));
+function contentDifficulty(item: StudyItem) {
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+  const similarity = (answer: string, options: readonly string[]) => {
+    const answerWords = new Set(answer.toLowerCase().match(/[a-z]+/g) ?? []);
+    return Math.max(0, ...options.map((option) => {
+      const optionWords = new Set(option.toLowerCase().match(/[a-z]+/g) ?? []);
+      const shared = [...answerWords].filter((word) => optionWords.has(word)).length;
+      return shared / Math.max(1, new Set([...answerWords, ...optionWords]).size);
+    }));
+  };
+  if (item.passage) {
+    const skillWeight = { "推論": 18, "下一步": 12, "目的": 8, "主旨": 6, "細節": 0 }[item.passage.skill] ?? 6;
+    return words(item.passage.passage ?? "") * 1.6 + words(item.passage.question) * 2
+      + similarity(item.passage.answer, item.passage.distractors) * 45 + skillWeight
+      + ((item.passage.questionIndex ?? 1) - 1) * 6;
+  }
+  if (item.part2) {
+    const trapWeight = { "間接回答": 22, "否定問句": 16, "附加問句": 14, "提議與請求": 10, "疑問詞陷阱": 10, "同音／近音干擾": 8, "重複用字干擾": 8, "陳述句回應": 6 }[item.part2.trap] ?? 8;
+    return words(item.part2.question) * 3 + words(item.part2.answer) * 2
+      + similarity(item.part2.answer, item.part2.distractors) * 40 + trapWeight;
+  }
+  const exercise = item.grammar ?? item.paraphrase ?? item.wordSkill;
+  if (exercise) {
+    const categoryWeight = item.grammar
+      ? { "假設與倒裝": 20, "分詞構句": 16, "關係子句": 14, "Part 6 句子插入": 14, "動名詞不定詞": 10, "商務搭配與易混字": 10, "連接詞介系詞": 8, "時態語態": 8 }[item.zh] ?? 5
+      : item.wordSkill ? 8 : 6;
+    return words(exercise.prompt) * 1.4 + exercise.answer.length * 0.7
+      + similarity(exercise.answer, exercise.distractors) * 45 + categoryWeight
+      + (item.part === 6 ? 14 : 0);
+  }
+  // Vocabulary: longer/phrasal headwords with more senses are harder to
+  // pin to one meaning; specialised topics add a little.
+  return item.term.replace(/\s/g, "").length * 2.2 + words(item.term) * 9
+    + (item.zh.match(/、/g)?.length ?? 0) * 7
+    + (item.topic === "財務金融" || item.topic === "商務合約" ? 6 : 0);
+}
+const itemRatings = (() => {
+  const ratings = new Map<string, number>();
+  const groups = new Map<string, StudyItem[]>();
+  for (const item of ITEM_BY_ID.values()) {
+    // Tier 3 is the B1/B2 bridge: B1 items occupy its lower half and B2
+    // items its upper half, so the probe crosses the CEFR boundary in
+    // content order instead of interleaving the two populations.
+    const key = item.tier === 3 ? `3:${item.cefr}` : `${item.tier}`;
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  for (const [key, group] of groups) {
+    const tier = Number(key[0]) as Tier;
+    let [min, max] = TIER_RATINGS[tier];
+    if (key === "3:B1") max = 1320;
+    if (key === "3:B2") min = 1330;
+    const ranked = [...group].sort((a, b) =>
+      contentDifficulty(a) - contentDifficulty(b) || a.term.localeCompare(b.term));
+    ranked.forEach((item, index) => {
+      const percentile = ranked.length < 2 ? 0.5 : index / (ranked.length - 1);
+      ratings.set(item.id, Math.round(min + percentile * (max - min)));
+    });
+  }
+  return ratings;
+})();
 
 export function itemMmr(item: StudyItem) {
   return itemRatings.get(item.id)!;
@@ -50,8 +157,10 @@ function shuffled<T>(items: readonly T[]) {
 }
 
 export function questionPrompt(item: StudyItem, mode: QuestionMode) {
+  if (mode === "part34" || mode === "reading7") return item.passage?.question ?? "";
   if (mode === "part2") return item.part2?.question ?? "";
   if (mode === "paraphrase") return item.paraphrase?.prompt ?? "";
+  if (mode === "wordSkill") return item.wordSkill?.prompt ?? "";
   if ((mode === "grammar" || mode === "cloze") && item.part) return item.grammar!.prompt;
   if (mode === "grammar") return item.grammar?.prompt ?? "";
   if (mode === "cloze") return item.clozeEn ?? "";
@@ -59,7 +168,10 @@ export function questionPrompt(item: StudyItem, mode: QuestionMode) {
 }
 
 export function fixedQuestionChoices(item: StudyItem, mode: QuestionMode) {
-  if (mode === "part2" || mode === "paraphrase") {
+  if (mode === "part34" || mode === "reading7") {
+    return item.passage ? [item.passage.answer, ...item.passage.distractors] : [];
+  }
+  if (mode === "part2" || mode === "paraphrase" || mode === "wordSkill") {
     const exercise = item[mode];
     return exercise ? [exercise.answer, ...exercise.distractors] : [];
   }
@@ -81,7 +193,7 @@ export function makeQuestion(item: StudyItem, mode: QuestionMode): Challenge {
 }
 
 function isSentence(mode: QuestionMode) {
-  return mode === "grammar" || mode === "cloze";
+  return mode === "grammar" || mode === "cloze" || mode === "wordSkill";
 }
 
 function preferredPart(mode: QuestionMode) {
@@ -101,55 +213,768 @@ function nearest(items: StudyItem[], distance: (item: StudyItem) => number) {
   return best;
 }
 
-function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: number, recent: string[]) {
-  if (!pool.length) return null;
+// Keep adaptive play inside a real level window: widen only when a filtered
+// bank is too small, so a streak cannot throw the player several tiers away.
+export function levelWindow<T extends StudyItem>(pool: T[], targetMmr: number) {
+  for (const width of [260, 380, 520]) {
+    const inside = pool.filter((item) => Math.abs(itemMmr(item) - targetMmr) <= width);
+    if (inside.length >= 8) return inside;
+  }
+  return pool;
+}
+
+export function weaknessLabels(item: StudyItem) {
+  const labels = [`主題：${item.topic}`];
+  if (item.part) labels.push(`文法：${item.zh}`, `題型：Part ${item.part}・${item.zh}`);
+  // Part 6 is a reading-cohesion skill, not just its grammar category:
+  // without a Part-6-wide label, weakness drills for e.g. 連接詞介系詞
+  // filled up with Part 5 items and never trained context reading.
+  if (item.part === 6) labels.push("題型：Part 6 情境填空");
+  if (item.wordSkill) labels.push(`題型：${item.wordSkill.skill}`);
+  if (item.passage) labels.push(`題型：${item.passage.kind === "listening" ? "Part 3/4 聽力" : "Part 7 閱讀"}・${item.passage.skill}`);
+  if (item.part2) labels.push(`題型：Part 2・${item.part2.trap}`);
+  if (item.paraphrase) labels.push("題型：同義替換");
+  if (!item.part && !item.wordSkill && !item.passage && !item.part2 && !item.paraphrase) labels.push("題型：單字");
+  return labels;
+}
+
+export function weaknessDiagnosis(progress: Progress) {
+  const groups = new Map<string, Counts & { mistakes: number; score: number; confidence: "低" | "中" | "高"; recentErrors: number; recentTotal: number; distinct: number }>();
+  for (const [id, stats] of Object.entries(progress.items)) {
+    const item = ITEM_BY_ID.get(id);
+    if (!item || !stats.total) continue;
+    for (const label of weaknessLabels(item)) {
+      const group = groups.get(label) ?? { wins: 0, total: 0, mistakes: 0, score: 0, confidence: "低" as const, recentErrors: 0, recentTotal: 0, distinct: 0 };
+      group.wins += stats.wins; group.total += stats.total; group.distinct += 1;
+      group.mistakes += id in progress.mistakes ? 1 : 0;
+      groups.set(label, group);
+    }
+  }
+  // Recent form matters: a category mastered months ago but missed twice
+  // this week should resurface, while old errors alone should fade.
+  for (const match of progress.history) {
+    const item = ITEM_BY_ID.get(match.id);
+    if (!item) continue;
+    for (const label of weaknessLabels(item)) {
+      const group = groups.get(label);
+      if (!group) continue;
+      group.recentTotal += 1;
+      if (!match.correct) group.recentErrors += 1;
+    }
+  }
+  for (const [label, group] of groups) {
+    const errors = group.total - group.wins;
+    // Bayesian smoothing stops a 0/2 start from outranking a proven weakness.
+    // The prior fades as evidence grows, and current mistakes keep a category
+    // active until the learner demonstrates the correction twice.
+    const smoothedErrorRate = (errors + 2) / (group.total + 6);
+    // Every item carries a topic label plus a specific type/grammar label,
+    // so raw scores let a broad topic outrank the actionable weakness and
+    // revenge drills drift across unrelated question types. Discount the
+    // topic, boost named grammar points, keep the rest as-is.
+    const specificity = label.startsWith("主題：") ? 0.55 : label.startsWith("文法：") || label.startsWith("題型：Part 6") ? 1.15 : 1;
+    // Recent bonus is net of recent correct answers in the same label:
+    // counting errors alone kept the full bonus after the learner had
+    // already answered the category correctly several times, so an
+    // improving weakness never lost weight until the errors aged out of
+    // the 30-answer history window.
+    const recentExcess = Math.min(3, Math.max(0, group.recentErrors - (group.recentTotal - group.recentErrors)));
+    // Immediate down-weighting: cumulative item stats decay only through
+    // their denominator, so a category with many old errors kept pulling
+    // drills long after the learner started answering it correctly (the
+    // recentExcess bonus above merely stopped growing). Once the recent
+    // window holds enough attempts in this label, scale the whole score
+    // by how the recent error rate compares with the lifetime rate: a
+    // clean recent run cuts the weight at once, a still-failing one keeps
+    // it (recentExcess already adds the resurfacing bonus), and a label
+    // not practised recently keeps its old weight untouched.
+    const recentRate = (group.recentErrors + 0.5) / (group.recentTotal + 1);
+    const recentFactor = group.recentTotal >= 4
+      ? Math.min(1, Math.max(0.2, recentRate / Math.max(smoothedErrorRate, 0.1))) : 1;
+    group.score = (smoothedErrorRate * Math.log2(group.distinct + 1) + Math.min(group.mistakes, 3) * 0.15 + recentExcess * 0.12) * specificity * recentFactor;
+    group.confidence = group.distinct >= 12 ? "高" : group.distinct >= 6 ? "中" : "低";
+  }
+  const entries = [...groups.entries()];
+  const part6Specific = entries.filter(([label]) => label.startsWith("題型：Part 6・"));
+  return entries
+    .filter(([label, counts]) => {
+      // "題型：Part 6 情境填空" is the union of the per-category Part 6
+      // labels; showing both (plus 文法：<cat>) filled the top-5 with the
+      // same errors three times. Keep the broad row only when no specific
+      // Part 6 row qualifies on its own, so a diffuse Part 6 weakness
+      // still surfaces.
+      if (label === "題型：Part 6 情境填空" && part6Specific.some(([, c]) => c.total - c.wins >= 2)) return false;
+      // 文法：Part 6 句子插入 and 題型：Part 6・Part 6 句子插入 are the
+      // exact same items; the type label drills Part 6 only, which is the
+      // actionable one.
+      if (label === "文法：Part 6 句子插入") return false;
+      // Hierarchical dedup: 題型：Part 5/6・<cat> are subsets of 文法：<cat>
+      // (Part 5 + Part 6). Showing both filled the top-5 with the same
+      // errors twice. Keep a specific row when that part drives the
+      // weakness (its error rate is at least the combined rate);
+      // otherwise keep the combined grammar row, whose drill already
+      // bonuses Part 6 items. (Part 5 was missing here, so a Part 5
+      // weakness still occupied two of the five rows.)
+      if (label.startsWith("文法：")) {
+        for (const part of [5, 6]) {
+          const specific = groups.get(`題型：Part ${part}・${label.slice(3)}`);
+          if (specific && specific.total - specific.wins >= 2 &&
+              (specific.total - specific.wins) / Math.max(1, specific.total) >=
+              (counts.total - counts.wins) / Math.max(1, counts.total)) return false;
+        }
+      }
+      for (const part of [5, 6]) {
+        const prefix = `題型：Part ${part}・`;
+        if (label.startsWith(prefix)) {
+          const combined = groups.get(`文法：${label.slice(prefix.length)}`);
+          if (combined && counts.total - counts.wins >= 2 &&
+              (counts.total - counts.wins) / Math.max(1, counts.total) <
+              (combined.total - combined.wins) / Math.max(1, combined.total)) return false;
+        }
+      }
+      return true;
+    })
+    .map(([label, counts]) => ({ label, counts }))
+    // The log-evidence term lets a 98/100 category keep a passing score
+    // forever; a weakness also needs a smoothed error rate that is still
+    // worth drilling, so mastered categories drop off (and stop pulling
+    // revenge drills) once accuracy recovers.
+    .filter(({ counts }) => counts.total - counts.wins >= 2 && counts.score > 0.18 &&
+      (counts.total - counts.wins + 2) / (counts.total + 6) >= 0.1)
+    .sort((a, b) => b.counts.score - a.counts.score);
+}
+
+function weaknessScores(progress: Progress) {
+  return new Map(weaknessDiagnosis(progress).map(({ label, counts }) => [label, counts.score]));
+}
+function weaknessWeight(scores: Map<string, number>, item: StudyItem) {
+  // Max, not sum: topic + specific labels double-counted one weakness and
+  // could pull a question ~150 MMR away from the player's level.
+  return Math.min(90, Math.max(0, ...weaknessLabels(item).map((label) => (scores.get(label) ?? 0) * 65)));
+}
+
+// The same headword lives in several banks under different IDs (vocab,
+// grammar, paraphrase, word-skill): excluding only the exact ID let a
+// just-revealed term reappear at once in another mode and test memory of
+// the feedback. Passage sets leak the same way across their questions:
+// after a companion's transcript reveal, its Q1 must not be redrawn cold
+// while the set is still in `recent`. Generic grammar terms (function
+// words, the sentence-insertion label) carry no such leak and stay exempt.
+//
+// Confusable pairs leak one step further: the feedback for one half
+// explicitly teaches the other half ("ensure 接事情；assure 接人"), so
+// serving assure in any bank while ensure is still in the exclusion
+// window tests memory of that note, not knowledge. Every draw path below
+// therefore blocks three things for recently seen items: the exact term,
+// the same headword under a phrase term or inflected answer ("averse to"
+// / "inferred" still reveal averse / infer), and every confusable mate of
+// those headwords. Passage and Part 2 items carry no headword here, so
+// passage companion continuation is never mate-blocked.
+const GENERIC_TERMS = new Set(["sentence insertion", "which", "are", "is", "has", "have", "was", "were", "been", "being"]);
+function lexicalKey(item: StudyItem): string | null {
+  if (item.passage || item.part2) return null;
+  const term = item.term.trim().toLowerCase();
+  return term.length >= 3 && !GENERIC_TERMS.has(term) ? term : null;
+}
+
+// Function words are never confusable mates, however similar they look
+// (than/then, whose/whom): pairing them would block ordinary grammar
+// drills for no leak. The length floor in singleWord does most of this;
+// the set covers the longer function words.
+const FUNCTION_WORDS = new Set([...GENERIC_TERMS,
+  "than", "then", "when", "what", "whose", "whom", "where", "which", "while",
+  "there", "their", "these", "those", "would", "could", "should", "although",
+  "because", "despite", "unless", "whether", "however", "therefore"]);
+function singleWord(text: string | undefined): string | null {
+  const word = text?.trim().toLowerCase() ?? "";
+  return /^[a-z]+$/.test(word) && word.length >= 4 && !FUNCTION_WORDS.has(word) ? word : null;
+}
+// Plausible base forms of an inflected headword, most specific first.
+// Only used to match against known headwords / confusable groups, so an
+// over-generated variant (assess -> asses) is harmless: it matches
+// nothing unless a group actually contains that spelling.
+function stemVariants(word: string): string[] {
+  const variants = [word];
+  const add = (variant: string) => { if (variant.length >= 3 && !variants.includes(variant)) variants.push(variant); };
+  if (word.endsWith("ies")) add(`${word.slice(0, -3)}y`);
+  for (const suffix of ["ing", "ed", "es", "s"]) {
+    if (!word.endsWith(suffix) || word.length - suffix.length < 3) continue;
+    const base = word.slice(0, -suffix.length);
+    add(base); add(`${base}e`);
+    if (base.length >= 2 && base.at(-1) === base.at(-2)) { add(base.slice(0, -1)); add(`${base.slice(0, -1)}e`); }
+  }
+  return variants;
+}
+function exerciseOf(item: StudyItem) {
+  return item.grammar ?? item.wordSkill ?? item.paraphrase;
+}
+// The headwords a question actually tests/reveals: a single-word term,
+// plus a single-word exercise answer. The answer matters when the term is
+// a phrase ("averse to" -> averse, "outside counsel" -> counsel) and for
+// synonym drills, whose answer is the word the feedback teaches.
+function rawHeads(item: StudyItem): string[] {
+  if (item.passage || item.part2) return [];
+  const heads = [singleWord(item.term), singleWord(exerciseOf(item)?.answer)]
+    .filter((word): word is string => !!word);
+  return [...new Set(heads)];
+}
+const headCache = new Map<string, readonly string[]>();
+function lexicalHeads(item: StudyItem): readonly string[] {
+  let heads = headCache.get(item.id);
+  if (!heads) {
+    heads = [...new Set(rawHeads(item).flatMap(stemVariants))]
+      .filter((word) => word.length >= 4 && !FUNCTION_WORDS.has(word));
+    headCache.set(item.id, heads);
+  }
+  return heads;
+}
+const BANK_HEADS = new Set([...ITEM_BY_ID.values()].flatMap(rawHeads));
+const TERM_HEADS = new Set([...ITEM_BY_ID.values()]
+  .map((item) => (item.passage || item.part2 ? null : singleWord(item.term)))
+  .filter((word): word is string => !!word));
+// One canonical spelling per confusable endpoint: the base form the bank
+// tests as a term (alluded -> allude, inferred -> infer; inflected
+// answers are themselves bank heads, so term heads win over the word as
+// written), otherwise any bank-tested form, otherwise the word as
+// written (complementary / censor are taught in notes before any bank
+// item tests them; recording the pair now means a future item for that
+// half is blocked from day one).
+function canonicalHead(word: string): string {
+  const variants = stemVariants(word);
+  return variants.find((variant) => TERM_HEADS.has(variant))
+    ?? variants.find((variant) => BANK_HEADS.has(variant)) ?? word;
+}
+
+// Curated confusable groups: the classic TOEIC pairs, including ones
+// dynamic detection below cannot see (imply/infer and collaborate/
+// corroborate are not orthographically close; considerate/considerable
+// notes never name each other; waive/wave falls under the length floor).
+// Groups whose mate has no bank item yet are harmless until one is added.
+const CURATED_CONFUSABLE_GROUPS: readonly (readonly string[])[] = [
+  ["ensure", "assure", "insure"],
+  ["complement", "compliment", "complementary", "complimentary"],
+  ["stationery", "stationary"], ["personal", "personnel"],
+  ["adopt", "adapt", "adept"], ["principal", "principle"],
+  ["economical", "economic"], ["comprehensive", "comprehensible"],
+  ["discrete", "discreet"], ["elicit", "illicit"], ["imply", "infer"],
+  ["averse", "adverse"], ["historic", "historical"], ["censure", "censor"],
+  ["counsel", "council", "consul"], ["affect", "effect"], ["advice", "advise"],
+  ["considerate", "considerable"], ["continuous", "continual"],
+  ["device", "devise"], ["appraise", "apprise"], ["imminent", "eminent"],
+  ["exceed", "excess", "access"], ["further", "farther"],
+  ["process", "proceed", "precede"],
+  ["respective", "respectful", "respectable", "respectively", "respectfully"],
+  ["collaborate", "corroborate"], ["extend", "expand", "expend"],
+  ["receipt", "recipe"], ["judicious", "judicial"], ["literal", "literary"],
+  ["precedence", "precedent"], ["prospective", "perspective"], ["waive", "wave"],
+  ["accept", "except"], ["cite", "site"], ["excerpt", "expect"],
+  ["explicit", "implicit"], ["formally", "formerly"], ["intensive", "intense"],
+  ["moral", "morale"], ["raise", "rise"], ["rational", "rationale"],
+  ["review", "revise"], ["sensible", "sensitive"], ["statue", "statute"],
+  ["casual", "causal"], ["decent", "descent"], ["definite", "definitive"],
+  ["dual", "duel"], ["eligible", "illegible"], ["human", "humane"],
+  ["idle", "idol"], ["liable", "libel"], ["official", "officious"],
+  ["prescribe", "proscribe"], ["route", "root"], ["sometime", "sometimes"],
+  ["thorough", "through"], ["lose", "loose"], ["altitude", "attitude"],
+  ["conscience", "conscious"], ["dairy", "diary"], ["envelop", "envelope"],
+  ["especially", "specially"], ["hard", "hardly"], ["latter", "later"],
+  ["weather", "whether"],
+  // Taught as contrasts in word-skill notes today, with only one half
+  // tested as a headword so far; listed so the mate's base spelling is
+  // recorded even where the note/distractor uses an inflected form.
+  ["allude", "elude"], ["flout", "flaunt"], ["comply", "compile"],
+  ["incur", "occur", "recur", "concur"], ["offset", "onset", "outset"],
+  ["confirm", "confine", "conform"], ["perpetuate", "perpetrate"],
+  ["complacent", "compliant"], ["incredulous", "incredible", "credulous"],
+  ["regrettable", "regretful"], ["credible", "credulous"],
+  ["overlook", "oversee", "oversight"], ["withdraw", "withhold"],
+];
+
+function editDistance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + Number(a[i - 1] !== b[j - 1]));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+function commonPrefix(a: string, b: string): number {
+  let length = 0;
+  while (length < Math.min(a.length, b.length) && a[length] === b[length]) length += 1;
+  return length;
+}
+// Orthographic closeness alone is not enough evidence (make/take,
+// baggage/luggage): dynamic pairs additionally require the feedback note
+// to name the mate, which is exactly the text that would leak it. The
+// length floor keeps short generic words out entirely.
+function confusableSpelling(a: string, b: string): boolean {
+  return a !== b && a.length >= 5 && b.length >= 5
+    && !FUNCTION_WORDS.has(a) && !FUNCTION_WORDS.has(b)
+    && (editDistance(a, b) <= 2 || commonPrefix(a, b) >= 4);
+}
+
+// Adjacency, not connected components: a curated group blocks as a
+// clique (every half teaches the others), but a dynamically detected
+// pair blocks only its two endpoints. Transitive closure over dynamic
+// edges chained comply-compile and complement-complete into one
+// nine-word block where answering comply also barred compliment, which
+// its feedback never taught.
+const matesByHead = new Map<string, Set<string>>();
+function linkConfusable(a: string, b: string) {
+  if (a === b) return;
+  for (const [word, mate] of [[a, b], [b, a]] as const) {
+    const mates = matesByHead.get(word) ?? new Set<string>();
+    mates.add(mate);
+    matesByHead.set(word, mates);
+  }
+}
+for (const group of CURATED_CONFUSABLE_GROUPS) {
+  for (const a of group) for (const b of group) linkConfusable(a, b);
+}
+// Dynamic detection from the bank itself, so a newly added confusable
+// drill is covered without editing the curated list:
+// - Grammar "商務搭配與易混字" and word-skill items: a distractor the
+//   note explicitly contrasts with the answer, spelled like a headword.
+//   (Other grammar categories are excluded: their notes contrast word
+//   forms and function words, which would flood the map with family
+//   pairs like correctly/correct. Word-skill confusable drills are
+//   spread across skills, so no skill filter there.)
+// - Paraphrase and archived-legacy items: the note/tip names a similar
+//   bank headword. A shared prefix is required here so a synonym the
+//   note teaches (baggage/luggage) is not mistaken for a spelling pair,
+//   and inflections of the headword itself never pair with it.
+for (const item of ITEM_BY_ID.values()) {
+  const exercise = exerciseOf(item);
+  const heads = [...new Set(rawHeads(item).map(canonicalHead))];
+  if (!heads.length) continue;
+  if (exercise && (item.wordSkill || (item.grammar && item.zh === "商務搭配與易混字"))) {
+    const note = exercise.note.toLowerCase();
+    for (const distractor of exercise.distractors) {
+      const word = singleWord(distractor);
+      if (!word) continue;
+      // The note must name the distractor (in any inflected form): that
+      // sentence is the leak. A merely listed option the feedback never
+      // explains (personal/personable) does not block its mate.
+      const named = stemVariants(word).some((variant) => new RegExp(`\\b${variant}\\b`).test(note));
+      if (!named) continue;
+      const mate = canonicalHead(word);
+      for (const head of heads) if (confusableSpelling(head, mate)) linkConfusable(head, mate);
+    }
+  } else if (item.paraphrase || item.archived) {
+    const note = (item.paraphrase?.note ?? item.tip ?? "").toLowerCase();
+    for (const word of new Set(note.match(/[a-z]+/g) ?? [])) {
+      if (!BANK_HEADS.has(word)) continue;
+      for (const head of heads) {
+        if (stemVariants(head).includes(word) || stemVariants(word).includes(head)) continue;
+        if (confusableSpelling(head, word) && commonPrefix(head, word) >= 2) linkConfusable(head, word);
+      }
+    }
+  }
+}
+// Exported for audit/tests: every pair the draw paths enforce, as
+// sorted [a, b] with a < b. Enforcement is per pair (adjacency above),
+// so this list -- not any grouping of it -- is the exact contract.
+export const CONFUSABLE_PAIRS: readonly (readonly [string, string])[] =
+  [...matesByHead.entries()]
+    .flatMap(([word, mates]) => [...mates]
+      .filter((mate) => word < mate)
+      .map((mate) => [word, mate] as const))
+    .sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+
+type SeenKeys = { terms: Set<string>; heads: Set<string>; mates: Set<string>; groups: Set<string> };
+function seenKeys(ids: readonly string[]): SeenKeys {
+  const seen: SeenKeys = { terms: new Set(), heads: new Set(), mates: new Set(), groups: new Set() };
+  for (const id of ids) {
+    const item = ITEM_BY_ID.get(id);
+    if (!item) continue;
+    const term = lexicalKey(item);
+    if (term) seen.terms.add(term);
+    for (const head of lexicalHeads(item)) {
+      seen.heads.add(head);
+      for (const mate of matesByHead.get(head) ?? []) seen.mates.add(mate);
+    }
+    if (item.passage?.groupId) seen.groups.add(item.passage.groupId);
+  }
+  return seen;
+}
+// A candidate is leaked by seen items when it repeats a seen term, tests
+// a seen headword in any bank/form, or tests a confusable mate of one.
+function blockedBySeen(item: StudyItem, seen: SeenKeys): boolean {
+  const term = lexicalKey(item);
+  if (term && seen.terms.has(term)) return true;
+  return lexicalHeads(item).some((head) => seen.heads.has(head) || seen.mates.has(head));
+}
+function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: number, recent: string[], progress?: Progress, levelCap = false, hard: readonly string[] = recent.slice(0, 1)) {
+  // Hard level cap for auto difficulty outside the blueprint: levelWindow
+  // falls back to the full pool when a niche filter has <8 items within
+  // 520 MMR, and nearest+weakness then served a question several tiers
+  // away instead of reporting the niche pool exhausted at this level.
+  // (Blueprint slots are exempt: tier-6 depth is the point of the mock,
+  // whatever the player's MMR. An explicitly chosen tier is exempt too,
+  // via levelCap only being set for auto difficulty.)
+  const capped = levelCap ? pool.filter((item) => Math.abs(itemMmr(item) - mmr) <= 520) : pool;
+  if (!capped.length) return null;
   const seen = new Set(recent);
-  const fresh = pool.filter((item) => !seen.has(item.id));
-  const others = fresh.length ? fresh : pool.filter((item) => item.id !== recent[0]);
+  const seenAll = seenKeys(recent);
+  const groupSeen = (item: StudyItem) => !!item.passage?.groupId && seenAll.groups.has(item.passage.groupId);
+  // Fresh tier: nothing in the exclusion window may leak the draw -- no
+  // repeated ID, passage set-mate, term, headword, or confusable mate of
+  // any recently seen item.
+  const fresh = capped.filter((item) => !seen.has(item.id) && !groupSeen(item)
+    && !blockedBySeen(item, seenAll));
+  // Niche-pool exhaustion may repeat an older recent item, but never the
+  // just-revealed / on-screen questions (`hard`: previous draw, current
+  // round, last match answer), their headword in another bank, their
+  // confusable mate, or a set-mate of anything still in `recent`. If the
+  // pool holds only those, the draw reports no question (null) instead
+  // of serving the leaked mate.
+  const hardSeen = seenKeys(hard);
+  const others = fresh.length ? fresh : capped.filter((item) => item.id !== recent[0]
+    && !hard.includes(item.id) && !groupSeen(item) && !blockedBySeen(item, hardSeen));
+  if (!others.length) return null;
   const part = preferredPart(mode);
-  return nearest(others.length ? others : pool, (item) =>
-    (queue.difficulty === "auto" ? Math.abs(itemMmr(item) - mmr) : 0) + (part && item.part !== part ? 190 : 0),
+  const scores = progress ? weaknessScores(progress) : new Map<string, number>();
+  return nearest(others, (item) =>
+    (queue.difficulty === "auto" ? Math.abs(itemMmr(item) - mmr) : 0) + (part && item.part !== part ? 190 : 0)
+      - (progress ? weaknessWeight(scores, item) : 0),
   ) ?? null;
 }
 
 export function rankedQuestion(progress: Progress, queue: Queue, previous = progress.recent): Challenge | null {
   const { difficulty, mode, topic, grammarCat, revengeIds } = queue;
+  // Passage sets: the companion question follows immediately in every
+  // queue (locked passage, mixed rotation, revenge), instead of
+  // scattering companions across unrelated matches where Q1's revealed
+  // transcript/summary would leak Q2. The 990 blueprint keeps its fixed
+  // composition and instead draws only singleton passage sets (below),
+  // so its reveal can never contaminate a later companion. A companion
+  // already answered in this match is never repeated.
+  // Blueprint composition and mock timing must agree: keying composition
+  // off the live toggle while timing/scoring key off the match snapshot
+  // (duelMockMode) produced tier 5-6 blueprint questions under relaxed
+  // timing with transcript peeking when mockValid was false (imported or
+  // legacy saves, filters changed around the toggle).
+  const blueprintActive = duelMockMode(progress) && mode === "mixed";
+  // A multi-question set may only start if the whole set fits in the
+  // slots left in this match. Starting one on the last question stranded
+  // the companion into the next match after the summary had already
+  // revealed Q1's verdict, score and explanation.
+  const setFits = (item: StudyItem) => !item.passage
+    || (item.passage.questionIndex ?? 1) > 1
+    || progress.matchRun.answers.length + (item.passage.questionCount ?? 1) <= matchLength(progress);
+  {
+    // Continuation runs even under the blueprint: blueprint draws are
+    // singleton-only, but a legacy/imported mockValid match can already
+    // hold an answered multi-question Q1, and skipping its companion for
+    // the next blueprint slot unmasked the score/LP/streak and disclosed
+    // the deferred verdict before Q2 was ever answered. scoreRanked
+    // withholds the mock label from such a match instead (below).
+    // `recent` can be truncated or stale in an imported/legacy save; the
+    // round on screen and the match record are stronger evidence of which
+    // set question was just answered (or is still being answered).
+    const roundItem = progress.round ? ITEM_BY_ID.get(progress.round.question.id) : undefined;
+    const lastAnsweredItem = progress.matchRun.answers.at(-1)
+      ? ITEM_BY_ID.get(progress.matchRun.answers.at(-1)!.id) : undefined;
+    const previousItem = roundItem?.passage
+        && (!!progress.round?.feedback || (roundItem.passage.questionIndex ?? 1) > 1)
+      ? roundItem
+      : (previous[0] ? ITEM_BY_ID.get(previous[0]) : undefined) ?? lastAnsweredItem;
+    const groupId = previousItem?.passage?.groupId;
+    const answered = new Set(progress.matchRun.answers.map((answer) => answer.id));
+    // A fresh-match jump clears matchRun.answers but keeps the round, so
+    // the feedback flag is the surviving evidence Q1 was already answered
+    // (an unanswered Q1 redrawn by a filter change has no feedback and
+    // must not force its companion).
+    const previousAnswered = !!previousItem && (answered.has(previousItem.id)
+      || (progress.round?.question.id === previousItem.id && !!progress.round.feedback));
+    if (groupId && (previousItem.passage!.questionIndex ?? 1) < (previousItem.passage!.questionCount ?? 1)
+        && previousAnswered) {
+      const bank = previousItem.passage!.kind === "listening" ? LISTENING34_ITEMS : READING7_ITEMS;
+      const companion = bank.find((item) => item.passage?.groupId === groupId
+        && item.passage.questionIndex === (previousItem.passage!.questionIndex ?? 1) + 1
+        && !answered.has(item.id));
+      if (companion) return makeQuestion(companion, previousItem.passage!.kind === "listening" ? "part34" : "reading7");
+    }
+    // Changing filters while the companion itself is still unanswered
+    // must re-serve that companion, not abandon the set: drawing an
+    // unrelated question unmasked the score/LP/streak and disclosed the
+    // deferred Q1 verdict before Q2 was ever answered.
+    const predecessors = [previous[1] ? ITEM_BY_ID.get(previous[1]) : undefined, lastAnsweredItem];
+    if (groupId && (previousItem.passage!.questionIndex ?? 1) > 1 && !answered.has(previousItem.id)
+        && predecessors.some((predecessor) => predecessor?.passage?.groupId === groupId
+          && (predecessor.passage.questionIndex ?? 1) === (previousItem.passage!.questionIndex ?? 1) - 1)) {
+      return makeQuestion(previousItem, previousItem.passage!.kind === "listening" ? "part34" : "reading7");
+    }
+  }
+
+  // Exclusion window for every draw below (revenge, blueprint, mixed,
+  // single-mode): `recent` plus this match's answers and the round on
+  // screen. `recent` alone can be truncated or stale in an imported /
+  // legacy save, and a mate of an answer from earlier in this match (or
+  // of the unanswered round a filter change is redrawing) would leak
+  // exactly like a mate of a recent item. `hardIds` are the questions
+  // whose feedback was just shown or is on screen now: pool-exhaustion
+  // fallbacks may relax the wider window, never these.
+  const roundId = progress.round?.question.id;
+  const lastAnswerId = progress.matchRun.answers.at(-1)?.id;
+  const exclusionIds = [...new Set([...previous,
+    ...progress.matchRun.answers.map((answer) => answer.id).reverse(),
+    ...(roundId ? [roundId] : [])])];
+  const hardIds = [...new Set([previous[0], roundId, lastAnswerId]
+    .filter((id): id is string => !!id))];
+
   if (mode === "revenge") {
     const recent = new Set(previous);
-    const eligible = (revengeIds ?? Object.keys(progress.mistakes)).filter((id) => Object.hasOwn(progress.mistakes, id))
-      .map((id) => ITEM_BY_ID.get(id)!)
+    const mistakeItems = (revengeIds ?? Object.keys(progress.mistakes)).filter((id) => Object.hasOwn(progress.mistakes, id))
+      .map((id) => ITEM_BY_ID.get(id)!).filter(Boolean);
+    // Historical weakness can outlive the mistake notebook: once every
+    // current mistake is cleared, the profile still offers weakness drills,
+    // so fall back to the diagnosed labels instead of an empty queue.
+    const diagnosed = queue.weaknessLabel
+      ? [queue.weaknessLabel]
+      : mistakeItems.length
+        ? [...new Set(mistakeItems.flatMap(weaknessLabels))]
+        : weaknessDiagnosis(progress).slice(0, 3).map(({ label }) => label);
+    // Similar-question revenge should train the failed skill, not merely
+    // the same broad topic; topic-only matching stays as the fallback when
+    // a mistake carries no specific label.
+    const specific = diagnosed.filter((label) => !label.startsWith("主題："));
+    const weakLabels = new Set(specific.length ? specific : diagnosed);
+    // Similar drills come from the live bank only: scanning ITEM_BY_ID
+    // resurrects archived legacy items for players who never owned them.
+    // The mistake items themselves may be archived and stay drillable.
+    const part6Drill = queue.weaknessLabel === "題型：Part 6 情境填空" || queue.weaknessLabel?.startsWith("題型：Part 6・");
+    // A targeted weakness drill stays on that label: unrelated notebook
+    // mistakes wait for the general revenge queue.
+    const targetedMistakes = queue.weaknessLabel
+      ? mistakeItems.filter((item) => weaknessLabels(item).includes(queue.weaknessLabel!))
+      : mistakeItems;
+    const answeredThisMatch = new Set(progress.matchRun.answers.map((answer) => answer.id));
+    // Set order inside revenge: serving a companion mistake cold before
+    // its earlier set-mate (also a targeted mistake) exposes that
+    // mate's answer through the companion's stem/options/feedback note,
+    // then asks the mate later in the same match. The earlier mate goes
+    // first and the companion follows through the continuation above.
+    const orderedMistakes = targetedMistakes.filter((item) => {
+      if (!item.passage || (item.passage.questionIndex ?? 1) <= 1) return true;
+      return !targetedMistakes.some((mate) => mate.passage?.groupId === item.passage!.groupId
+        && (mate.passage?.questionIndex ?? 1) < (item.passage!.questionIndex ?? 1)
+        && !answeredThisMatch.has(mate.id));
+    });
+    const targetedGroups = new Set(targetedMistakes
+      .map((item) => item.passage?.groupId).filter(Boolean));
+    const recentSeen = seenKeys(exclusionIds);
+    const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !(item.id in progress.mistakes)
+      // Similar drills must not re-serve what was just seen (same ID, same
+      // headword in another bank, its confusable mate, or a set-mate whose
+      // reveal leaked it): the 85-point recent penalty was outweighed by
+      // the weakness bonus, so a drill could open with the question
+      // answered a minute ago -- or with the mate its feedback just
+      // taught. Actual targeted mistakes keep their exemption below,
+      // except the just-revealed questions.
+      && !recent.has(item.id)
+      && !blockedBySeen(item, recentSeen)
+      && !(item.passage?.groupId && recentSeen.groups.has(item.passage.groupId))
+      // A companion question must never enter cold through similar-drill
+      // revenge: its set text/explanation may already have been revealed
+      // after Q1, turning it into a memory test. Actual Q2 mistakes stay
+      // drillable through targetedMistakes above. The set-mate of a
+      // targeted mistake is likewise excluded from similar drills: after
+      // a cold companion's feedback note, re-asking its Q1 as a "similar"
+      // question tests the note, not comprehension.
+      && (!item.passage || ((item.passage.questionIndex ?? 1) === 1
+        && !targetedGroups.has(item.passage.groupId)))
+      && setFits(item)
+      && (!part6Drill || item.part === 6)
+      && weaknessLabels(item).some((label) => weakLabels.has(label)));
+    const filteredSimilar = similar
       .filter((item) => (difficulty === "auto" || item.tier === difficulty) && matchesTopic(item, topic));
+    // Similar drills stay inside the player's level window, but the
+    // actual mistake items are always eligible: level-windowing them out
+    // meant a low-MMR player who missed one hard item could play a full
+    // revenge match without ever seeing the question they came to fix.
+    // The window is a hard cap for similar drills, not a preference:
+    // levelWindow's full-pool fallback let the weakness/Part 6 bonuses
+    // pull a same-label question several tiers away into a niche drill.
+    // A drill with no same-level similar question serves its targeted
+    // mistakes only (or reports no question) instead of jumping tiers.
+    const windowedSimilar = difficulty === "auto"
+      ? levelWindow(filteredSimilar, progress.mmr)
+        // 380 MMR is roughly one rank band; the old 520 cap let a
+        // "same-level" weakness drill land more than a full tier away.
+        .filter((item) => Math.abs(itemMmr(item) - progress.mmr) <= 380)
+      : filteredSimilar;
+    const pool = (difficulty === "auto"
+      ? [...orderedMistakes, ...windowedSimilar]
+      : [...orderedMistakes.filter((item) => item.tier === difficulty && matchesTopic(item, topic)), ...filteredSimilar])
+      .filter(setFits);
+    // One serving per question per match: the recent penalty alone let
+    // the mistake bonus re-serve a just-answered item back-to-back,
+    // which tests memory of the feedback just shown. A tiny drill whose
+    // pool is exhausted reports no question (the empty panel offers the
+    // mixed queue) instead of repeating an item answered minutes ago in
+    // this same match.
+    // Never re-ask a question whose feedback was just shown, its headword
+    // in another bank, or its confusable mate: a one-mistake revenge
+    // replay opened with that exact item and tested memory of the
+    // reveal, and clearing the notebook then took no retention at all.
+    // The mate block spans the whole exclusion window, not only the
+    // previous question -- ensure answered three questions ago still
+    // leaks assure now -- so a two-mistake ensure/assure drill serves
+    // one half, then reports no question until the window clears,
+    // rather than handing over the other half. A set-mate of a recent
+    // question is likewise already leaked.
+    // One exemption: a targeted mistake that is itself in the window
+    // from an earlier match may repeat (the 85-point penalty below still
+    // applies); it is blocked only by what *other* seen items reveal,
+    // never by its own headword. The just-revealed questions get no
+    // exemption.
+    const exclusionSet = new Set(exclusionIds);
+    const eligible = pool.filter((item) => {
+      if (answeredThisMatch.has(item.id) || hardIds.includes(item.id)) return false;
+      if (item.passage?.groupId && recentSeen.groups.has(item.passage.groupId)) return false;
+      const seen = exclusionSet.has(item.id)
+        ? seenKeys(exclusionIds.filter((id) => id !== item.id)) : recentSeen;
+      return !blockedBySeen(item, seen);
+    });
+    const scores = weaknessScores(progress);
+    const grammarWeakness = queue.weaknessLabel?.startsWith("文法：")
+      ? queue.weaknessLabel.slice(3) : null;
+    const part6Answered = grammarWeakness ? progress.matchRun.answers.filter((answer) => {
+      const answered = ITEM_BY_ID.get(answer.id);
+      return answered?.part === 6 && answered.zh === grammarWeakness;
+    }).length : 0;
     const item = nearest(eligible, (entry) =>
-      (entry.id === previous[0] ? 200 : recent.has(entry.id) ? 85 : 0) + progress.mistakes[entry.id] * 40);
+      (recent.has(entry.id) ? 85 : 0)
+      // Similar drills are hard-capped to the level window above; keep an
+      // MMR term in the ranking so the weakness bonus still prefers the
+      // closest level inside that window. Similar drills use
+      // the full coefficient: at 0.35 the weakness (<=90) and Part 6 (95)
+      // bonuses were worth ~260 MMR of level distance, so a same-label
+      // question several tiers away could beat a same-level one. Actual
+      // mistake items use 0.35 capped at 160: uncapped, a tier-6 mistake
+      // missed by a low-MMR player in a 990 mock (distance ~2000) priced
+      // at ~700-260 and never surfaced in its own revenge match.
+      + (difficulty === "auto" ? entry.id in progress.mistakes
+        ? Math.min(160, Math.abs(itemMmr(entry) - progress.mmr) * 0.35)
+        : Math.abs(itemMmr(entry) - progress.mmr) : 0)
+      + (entry.id in progress.mistakes ? progress.mistakes[entry.id] * 40 - 260 : 0)
+      // A grammar-point weakness aggregates Part 5 + Part 6, but the Part 5
+      // pool is far larger, so nearest-level picking starved the Part 6
+      // context-reading half of the drill. A modest Part 6 bonus keeps
+      // both halves in rotation without leaving the level window.
+      + (grammarWeakness && entry.part === 6 && entry.zh === grammarWeakness
+        ? part6Answered === 0 ? -95 : part6Answered === 1 ? -45 : 0 : 0)
+      - weaknessWeight(scores, entry));
     if (!item) return null;
-    const modes: readonly QuestionMode[] = item.part2 ? ["part2"] : item.paraphrase ? ["paraphrase"]
+    const modes: readonly QuestionMode[] = item.passage ? [item.passage.kind === "listening" ? "part34" : "reading7"]
+      : item.part2 ? ["part2"] : item.paraphrase ? ["paraphrase"] : item.wordSkill ? ["wordSkill"]
       : item.part ? [item.part === 6 ? "cloze" : "grammar"]
       : item.archived ? QUESTION_MODES.filter((value) => !!questionPrompt(item, value))
         : ["enZh", "zhEn"];
-    return makeQuestion(item, modes[Math.floor(Math.random() * modes.length)]);
+    // A vocabulary mistake is directional: missing zhEn (production) and
+    // then being retested enZh (recognition) -- chosen at random here --
+    // let the easier direction clear the notebook without ever
+    // demonstrating the failed one. Retest the direction most recently
+    // missed (history keeps the last 30 answers; aged-out misses fall
+    // back to the random pick). itemAfterAnswer applies the same rule
+    // to clearing, so a lucky opposite-direction answer elsewhere does
+    // not count toward the two-correct exit either.
+    const missedMode = progress.history.find((entry) =>
+      entry.id === item.id && !entry.correct && (entry.mode === "enZh" || entry.mode === "zhEn"))?.mode;
+    const mode = missedMode && modes.includes(missedMode)
+      ? missedMode : modes[Math.floor(Math.random() * modes.length)];
+    return makeQuestion(item, mode);
   }
 
-  const firstMode = mode === "mixed" ? MIXED_MODES[progress.mixedIndex] : mode;
-  const modes = mode === "mixed" ? [firstMode, isSentence(firstMode) ? "enZh" : "grammar"] as const : [firstMode];
-  const boost = progress.streak >= 3 ? 250 + Math.min(progress.streak - 3, 3) * 90 : 0;
-  const mmr = clamp(Math.max(550, progress.mmr) + boost + progress.momentum * 85, MMR_MIN, MMR_MAX);
-  for (const candidateMode of modes) {
-    const bank = candidateMode === "part2" ? PART2_ITEMS : candidateMode === "paraphrase" ? PARAPHRASE_ITEMS
-      : isSentence(candidateMode) ? GRAMMAR_ITEMS : WORDS;
-    const pool = bank.filter((item) =>
-      (difficulty === "auto" || item.tier === difficulty) && matchesTopic(item, topic) &&
-      (mode !== "grammar" || !grammarCat || grammarCat === "all" || item.zh === grammarCat),
-    );
-    const item = chooseRanked(pool, candidateMode, queue, mmr, previous);
-    if (item) return makeQuestion(item, candidateMode);
+  const blueprint = blueprintActive ? mockBlueprintMode(progress) : null;
+  const firstMode = blueprint ?? (mode === "mixed" ? MIXED_MODES[progress.mixedIndex] : mode);
+  // A blueprint slot has no cross-section fallback: swapping in another mode
+  // when its pool is filtered empty would break the fixed composition.
+  const modes = blueprint ? [blueprint] as const
+    : mode === "mixed" ? [firstMode, isSentence(firstMode) ? "enZh" : "grammar"] as const : [firstMode];
+  const boost = progress.streak >= 3 ? 70 + Math.min(progress.streak - 3, 3) * 25 : 0;
+  const mmr = clamp(Math.max(550, progress.mmr) + boost + progress.momentum * 45, MMR_MIN, MMR_MAX);
+  // The mock forces auto difficulty / all topics when switched on, but the
+  // filters can still be changed afterwards. For a blueprint slot, relax
+  // topic, then difficulty, before giving up, so the section is guaranteed
+  // as long as its bank is non-empty.
+  const attempts: Queue[] = blueprint
+    ? [queue, { ...queue, topic: "all" }, { ...queue, topic: "all", difficulty: "auto" }]
+    : [queue];
+  for (const attempt of attempts) {
+    for (const candidateMode of modes) {
+      const bank = candidateMode === "part34" ? LISTENING34_ITEMS : candidateMode === "reading7" ? READING7_ITEMS
+        : candidateMode === "part2" ? PART2_ITEMS : candidateMode === "paraphrase" ? PARAPHRASE_ITEMS : candidateMode === "wordSkill" ? WORD_SKILL_ITEMS
+        : isSentence(candidateMode) ? GRAMMAR_ITEMS : WORDS;
+      const answeredThisMatch = new Set(progress.matchRun.answers.map((answer) => answer.id));
+      const pool = bank.filter((item) =>
+        // One serving per question per match in every queue, not only
+        // revenge: a niche filter (tier + topic + grammar point) has a
+        // pool smaller than a match, and the recent penalty alone let
+        // chooseRanked re-serve an item answered earlier in this match.
+        !answeredThisMatch.has(item.id) &&
+        // Passage sets start at question 1; companions enter only through
+        // the continuation above, never as a cold first question.
+        (!item.passage || (item.passage.questionIndex ?? 1) === 1) &&
+        setFits(item) &&
+        // Blueprint slots cannot serve the companion next without breaking
+        // the fixed composition, so they draw singleton sets only; a
+        // multi-question Q1 there would either leak Q2 or defer its
+        // explanation forever.
+        (!blueprint || !item.passage || (item.passage.questionCount ?? 1) === 1) &&
+        // A 990 mock must actually draw 990-depth items (tier 6, the
+        // 950-990 training band), whatever the player's MMR. Tier 5 is
+        // the 860-945 band: drawing it for a low-MMR player and then
+        // reporting "close to the 990 target" overstated the result.
+        (!blueprint || item.tier === 6) &&
+        (attempt.difficulty === "auto" || item.tier === attempt.difficulty) && matchesTopic(item, attempt.topic) &&
+        // Blueprint slots are Part 5 grammar and Part 6 cloze specifically:
+        // the soft part penalty in chooseRanked let a same-level Part 6
+        // item fill the grammar slot (and vice versa), so a "990 mock"
+        // could contain no Part 5 or no Part 6 at all.
+        (!blueprint || candidateMode !== "grammar" || item.part === 5) &&
+        (!blueprint || candidateMode !== "cloze" || item.part === 6) &&
+        ((mode !== "grammar" && mode !== "cloze") || !grammarCat || grammarCat === "all" || item.zh === grammarCat),
+      );
+      const item = chooseRanked(blueprint ? pool : attempt.difficulty === "auto" ? levelWindow(pool, mmr) : pool, candidateMode, attempt, mmr, exclusionIds, blueprint ? undefined : progress, !blueprint && attempt.difficulty === "auto", hardIds);
+      // In-code blueprint guard, independent of the pool filters above:
+      // a blueprint slot must never return a below-tier, multi-question
+      // or wrong-part item even if a future pool change lets one through.
+      // Weakness weighting is already disabled for blueprint slots by
+      // passing no progress to chooseRanked.
+      if (item && blueprint && (item.tier !== 6
+        || (item.passage && (item.passage.questionCount ?? 1) > 1)
+        || (candidateMode === "grammar" && item.part !== 5)
+        || (candidateMode === "cloze" && item.part !== 6))) continue;
+      if (item) return makeQuestion(item, candidateMode);
+    }
   }
   return null;
 }
 
 export function enqueue(progress: Progress, queue = progress.queue): Progress {
+  if (!progress.matchRun.answers.length) {
+    progress = { ...progress, matchRun: { ...progress.matchRun, length: progress.mockMode ? 7 : progress.duelLength ?? 7 } };
+  }
   const question = rankedQuestion(progress, queue);
+  // Lock the duel opponent when a fresh match is queued; a locked opponent
+  // from an in-progress match (including one restored from a save) is kept.
+  const matchRun = progress.matchRun.answers.length === 0
+    ? { ...progress.matchRun, mock: undefined,
+        // A 990 mock is only valid when the whole match runs the blueprint
+        // from question one; enabling it mid-match must not relabel earlier
+        // untimed low-tier answers as a mock result.
+        mockValid: !!progress.mockMode && queue.mode === "mixed" && queue.difficulty === "auto" && queue.topic === "all",
+        nonce: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`,
+        opponentId: opponentFor({ ...progress, matchRun: { ...progress.matchRun, opponentId: undefined } }).id }
+    : progress.matchRun.opponentId ? progress.matchRun
+    : { ...progress.matchRun, opponentId: opponentFor(progress).id };
   return {
-    ...progress, queue,
+    ...progress, queue, matchRun,
     round: question ? { question, feedback: null, startedAt: null, timedFrom: null } : null,
     recent: question ? [question.id, ...progress.recent.filter((id) => id !== question.id)].slice(0, 12) : progress.recent,
   };
@@ -177,25 +1002,111 @@ function estimateAbility(answers: PlacementAnswer[]) {
   return best;
 }
 
-function placementQuestion(probe: number, answers: PlacementAnswer[]): Challenge {
+// Placement must not re-ask what ranked just showed (including the
+// unanswered round on screen, whose answer placement feedback would
+// hand over before the player returns to it), and vice versa below.
+function placementExclusions(progress?: Progress): string[] {
+  if (!progress) return [];
+  // History joins recent/round/match: an imported save can carry a
+  // truncated `recent` while its last 30 answers (with feedback already
+  // seen) still sit in history, and a probe redrawn from there measures
+  // memory of the reveal, not ability. Order matters only at the head:
+  // the round on screen, the latest draw and the last match answer come
+  // first, because placementQuestion's pool-exhaustion fallback treats
+  // the first entries as just-revealed and never relaxes their mates.
+  const hardFirst = [progress.round?.question.id, progress.recent[0],
+    progress.matchRun.answers.at(-1)?.id];
+  return [...new Set([...hardFirst,
+    ...progress.recent,
+    ...progress.matchRun.answers.map((answer) => answer.id).reverse(),
+    ...progress.history.map((answer) => answer.id)]
+    .filter((id): id is string => !!id))];
+}
+
+function placementQuestion(probe: number, answers: PlacementAnswer[], exclude: readonly string[] = []): Challenge {
   const mode = PLACEMENT_MODES[answers.length % PLACEMENT_MODES.length];
-  const seen = new Set(answers.map(({ id }) => id));
+  const seenIds = [...answers.map(({ id }) => id), ...exclude];
+  const seen = new Set(seenIds);
+  // Same headword or confusable mate, different bank/ID: a vocab probe's
+  // feedback reveals the meaning (and, for a confusable, teaches its
+  // mate), so a later word-skill/grammar probe on that term or mate (or
+  // on the ranked question just seen, via `exclude`) would measure
+  // memory of the reveal, not ability.
+  const seenAll = seenKeys(seenIds);
   const categoryCounts = new Map<string, number>();
   for (const { id } of answers) {
     const item = ITEM_BY_ID.get(id)!;
     if (item.part) categoryCounts.set(item.zh, (categoryCounts.get(item.zh) ?? 0) + 1);
   }
   const part = preferredPart(mode);
-  const available = (part ? GRAMMAR_ITEMS : WORDS).filter((item) => !seen.has(item.id));
-  const item = nearest(available, (entry) =>
+  const bank = mode === "wordSkill" ? WORD_SKILL_ITEMS : part ? GRAMMAR_ITEMS : WORDS;
+  const distance = (entry: StudyItem) =>
     Math.abs(itemMmr(entry) - probe) + (part && entry.part !== part ? 90 : 0)
-      + (entry.part ? (categoryCounts.get(entry.zh) ?? 0) * 85 : 0),
-  )!;
+      + (entry.part ? (categoryCounts.get(entry.zh) ?? 0) * 85 : 0);
+  // Tiered fallback, mirroring chooseRanked: first block mates of the
+  // whole exclusion window; if that ever emptied the bank, relax to the
+  // just-revealed questions only (last probe answer + the hard head of
+  // `exclude`), then to repeating an older seen item. The just-revealed
+  // mate is never served. Placement has no empty state to return, and
+  // with real banks (hundreds of items vs a handful of mates) the first
+  // tier always has candidates; the final nearest() is unreachable
+  // unless a bank shrinks to a single confusable group.
+  const hardIds = [answers.at(-1)?.id, ...exclude.slice(0, 3)]
+    .filter((id): id is string => !!id);
+  const hardSeen = seenKeys(hardIds);
+  const pick = (blocked: SeenKeys, excludeSeen: boolean) => nearest(
+    levelWindow(bank.filter((item) => !hardIds.includes(item.id)
+      && (!excludeSeen || !seen.has(item.id)) && !blockedBySeen(item, blocked)), probe),
+    distance);
+  const item = pick(seenAll, true) ?? pick(hardSeen, true) ?? pick(hardSeen, false)
+    ?? nearest(bank, distance)!;
   return makeQuestion(item, mode);
 }
 
-export function startPlacement(): PlacementRun {
-  return { probe: START_PROBE, answers: [], question: placementQuestion(START_PROBE, []), picked: null };
+export function startPlacement(progress?: Progress): PlacementRun {
+  return { probe: START_PROBE, answers: [], question: placementQuestion(START_PROBE, [], placementExclusions(progress)), picked: null };
+}
+
+// A save can hold a placement run and a ranked round at once (import,
+// cross-tab sync, legacy state) even though the UI never starts one
+// during the other. Either side can then contaminate the other: the
+// probe may be the ranked question on screen (or one just answered,
+// whose feedback already revealed it), and the ranked question may be
+// an item placement already answered. Repair by redrawing only the
+// contaminated, still-unanswered side; answered feedback is never
+// redrawn. Called on parse (load/sync/import) and on every App commit,
+// so contamination created while a formal match finishes ahead of a
+// waiting placement run is repaired before placement is reachable.
+export function repairPlacementOverlap(progress: Progress): Progress {
+  const active = progress.active;
+  if (!active) return progress;
+  let next = progress;
+  const roundItem = next.round && !next.round.feedback
+    ? ITEM_BY_ID.get(next.round.question.id) : undefined;
+  if (roundItem && next.matchRun.answers.length < matchLength(next) && active.answers.length) {
+    const answeredIds = active.answers.map((answer) => answer.id);
+    // Contamination includes the confusable mate: a placement probe on
+    // ensure whose feedback taught assure must not leave an assure round
+    // waiting to be answered (and vice versa below).
+    if (answeredIds.includes(roundItem.id) || blockedBySeen(roundItem, seenKeys(answeredIds))) {
+      // Placement answers join `recent` (as they do when placement
+      // completes) so the redraw -- and later draws -- cannot serve
+      // another just-revealed probe item either.
+      next = enqueue({ ...next,
+        recent: [...answeredIds].reverse().concat(next.recent)
+          .filter((id, index, all) => all.indexOf(id) === index).slice(0, 12) });
+    }
+  }
+  if (next.active && next.active.picked === null && next.active.answers.length < PLACEMENT_LENGTH) {
+    const probeItem = ITEM_BY_ID.get(next.active.question.id);
+    const seenIds = placementExclusions(next);
+    if (probeItem && (seenIds.includes(probeItem.id)
+        || blockedBySeen(probeItem, seenKeys(seenIds)))) {
+      next = { ...next, active: { ...next.active,
+        question: placementQuestion(next.active.probe, next.active.answers, seenIds) } };
+    }
+  }
+  return next;
 }
 
 export const SKILL_LABELS: Record<Skill, string> = {
@@ -212,10 +1123,10 @@ export function emptySkills(): Skills {
 function countSkill(skills: Skills, answer: PlacementAnswer): Skills {
   const item = ITEM_BY_ID.get(answer.id);
   const keys: Skill[] = [];
-  if (answer.mode === "enZh" || answer.mode === "zhEn" || answer.mode === "paraphrase") keys.push("vocabulary");
-  if (answer.mode === "grammar" || answer.mode === "cloze") keys.push("grammar");
+  if (answer.mode === "enZh" || answer.mode === "zhEn" || answer.mode === "paraphrase" || (answer.mode === "wordSkill" && item?.wordSkill?.skill !== "文法弱點")) keys.push("vocabulary");
+  if (answer.mode === "grammar" || answer.mode === "cloze" || (answer.mode === "wordSkill" && ["詞形變化", "文法弱點"].includes(item?.wordSkill?.skill ?? ""))) keys.push("grammar");
   if (item && item.topic !== "日常溝通" && item.topic !== "文法搭配") keys.push("workplace");
-  if (answer.mode === "cloze" || (answer.mode === "grammar" && item?.topic === "文法搭配")) keys.push("context");
+  if (answer.mode === "cloze" || answer.mode === "part34" || answer.mode === "reading7" || answer.mode === "wordSkill" || (answer.mode === "grammar" && item?.topic === "文法搭配")) keys.push("context");
   const next = { ...skills };
   for (const skill of keys) {
     next[skill] = { total: skills[skill].total + 1, wins: skills[skill].wins + Number(answer.correct) };
@@ -236,8 +1147,20 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
     mistakes[id] = 0;
     if (item.srs) item.srs = { ...item.srs, due: at };
   } else if (id in mistakes) {
-    if (mistakes[id] >= 1) delete mistakes[id];
-    else mistakes[id] += 1;
+    // Vocabulary direction matters (see the revenge draw): recognising
+    // enZh does not demonstrate the zhEn production that was missed, so
+    // an opposite-direction correct answer neither advances nor resets
+    // the two-correct exit. Only the enZh/zhEn pair is directional --
+    // grammar/cloze serve the same exercise either way. History is the
+    // pre-answer record here; a miss aged out of it clears normally.
+    const missedMode = question.mode === "enZh" || question.mode === "zhEn"
+      ? progress.history.find((entry) => entry.id === id && !entry.correct
+          && (entry.mode === "enZh" || entry.mode === "zhEn"))?.mode
+      : undefined;
+    if (!missedMode || missedMode === question.mode) {
+      if (mistakes[id] >= 1) delete mistakes[id];
+      else mistakes[id] += 1;
+    }
   }
   const skills = countSkill(progress.skills, { id, mode: question.mode, correct });
   const source = ITEM_BY_ID.get(id)!;
@@ -249,73 +1172,269 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
   return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats };
 }
 
-export function rankTimeLimit(question: Challenge) {
-  return question.mode === "part2" || ITEM_BY_ID.get(question.id)?.part === 6 ? 25_000 : 20_000;
+// Listening limits must fit the advertised two-play budget at real TTS
+// speed for the item actually drawn, not only the median item: the
+// longest tier-6 Part 3/4 text (~71 words) needs ~57s for two plays at
+// ~2.5 words/sec (rate 0.96), and the longest Part 2 (~54 spoken words
+// with the masked options) ~43s, so fixed 60s/35s limits timed the
+// player out during the second play the chip promised, with no
+// answering time. Scale from the spoken word count above the floor;
+// pace verdicts use the same limit as denominator, so a longer item
+// getting more time does not inflate the pace reading. duel.ts mirrors
+// this formula for AI timing/scoring -- keep the two in sync.
+function listeningLimit(question: Challenge, floor: number) {
+  const item = ITEM_BY_ID.get(question.id);
+  const spoken = question.mode === "part34"
+    ? `${item?.passage?.passage ?? ""} ${item?.passage?.question ?? ""}`
+    : `${item?.part2?.question ?? ""} ${item?.part2?.answer ?? ""} ${item?.part2?.distractors.join(" ") ?? ""} Option A Option B Option C`;
+  const words = spoken.split(/\s+/).filter(Boolean).length;
+  const allowance = question.mode === "part34" ? 8_000 : 6_000;
+  return Math.max(floor, Math.ceil((words * 2 / 2.5 * 1000 + allowance) / 1000) * 1000);
 }
 
-export function rankedDeadline(round: RankedRound | null) {
-  return round?.timedFrom != null && !round.feedback ? round.timedFrom + rankTimeLimit(round.question) : null;
+export function rankTimeLimit(question: Challenge, mockMode = false) {
+  // 990 pace: short Part 5/vocab items must be decided quickly, while
+  // listening keeps time for TTS playback and reading keeps scanning time.
+  if (mockMode) {
+    if (question.mode === "part34") return listeningLimit(question, 60_000);
+    if (question.mode === "reading7") return 40_000;
+    if (question.mode === "part2") return listeningLimit(question, 35_000);
+    const item = ITEM_BY_ID.get(question.id);
+    // Sentence insertion requires reading the whole context and four full
+    // sentences; the 25s word-cloze pace would measure skimming, not cohesion.
+    if (item?.zh === "Part 6 句子插入") return 35_000;
+    return item?.part === 6 ? 25_000 : 15_000;
+  }
+  // Timed (non-mock) listening runs the same two-play, no-transcript
+  // exam rules as the mock, so both listening modes need room for two
+  // full TTS plays plus answering time, at the relaxed non-mock pace.
+  if (question.mode === "part34") return listeningLimit(question, 65_000);
+  if (question.mode === "reading7") return 45_000;
+  const item = ITEM_BY_ID.get(question.id);
+  if (item?.zh === "Part 6 句子插入") return 45_000;
+  return question.mode === "part2" ? listeningLimit(question, 35_000) : item?.part === 6 ? 25_000 : 20_000;
+}
+// The 990 summary label is earned by the answers actually played, not by
+// the mockValid/mock snapshot alone: an imported or legacy snapshot can
+// sit on seven off-blueprint or below-tier answers, and labelling that
+// match a 990 mock (with a 990 pace verdict) misstates what was trained.
+// Composition is a multiset (slot order may differ when a legacy set
+// filled a slot early); either vocabulary direction fills the vocab slot.
+export function isMockBlueprintMatch(answers: MatchAnswer[]) {
+  if (answers.length !== MATCH_LENGTH) return false;
+  const modes = answers.map((answer) => answer.mode === "zhEn" ? "enZh" : answer.mode).sort();
+  const blueprint = [...MOCK_BLUEPRINT].sort();
+  if (modes.some((mode, index) => mode !== blueprint[index])) return false;
+  return answers.every((answer) => {
+    const item = ITEM_BY_ID.get(answer.id);
+    if (!item) return false;
+    // Mode and item must agree, not only the mode multiset: an imported
+    // snapshot could label tier-6 vocabulary items as part34/reading7
+    // answers and earn the 990 label without any listening or reading.
+    const modeMatches = answer.mode === "part2" ? !!item.part2
+      : answer.mode === "part34" ? item.passage?.kind === "listening"
+      : answer.mode === "reading7" ? item.passage?.kind === "reading"
+      : answer.mode === "wordSkill" ? !!item.wordSkill
+      : answer.mode === "grammar" ? item.part === 5
+      : answer.mode === "cloze" ? item.part === 6
+      : !item.part && !item.passage && !item.part2 && !item.paraphrase && !item.wordSkill;
+    return modeMatches && item.tier === 6
+      && (!item.passage || (item.passage.questionCount ?? 1) === 1);
+  });
+}
+export function mockReport(answers: MatchAnswer[]) {
+  if (!answers.length) return null;
+  const groups = [
+    { label: "聽力", modes: ["part2", "part34"] },
+    { label: "閱讀", modes: ["reading7", "paraphrase"] },
+    { label: "文法", modes: ["grammar", "cloze", "wordSkill"] },
+    { label: "字彙", modes: ["enZh", "zhEn"] },
+  ] as const;
+  const sections = groups.map(({ label, modes }) => {
+    const rows = answers.filter((answer) => (modes as readonly string[]).includes(answer.mode));
+    return {
+      label, total: rows.length, wins: rows.filter((answer) => answer.correct).length,
+      pace: rows.length ? rows.reduce((sum, answer) => sum + answer.responseMs / rankTimeLimit({ id: answer.id, mode: answer.mode, options: [], answer: "" }, true), 0) / rows.length : 0,
+    };
+  }).filter((section) => section.total > 0);
+  const accuracy = answers.filter((answer) => answer.correct).length / answers.length;
+  const pace = sections.reduce((sum, section) => sum + section.pace * section.total, 0) / answers.length;
+  const weakest = [...sections].sort((a, b) => a.wins / a.total - b.wins / b.total || b.pace - a.pace)[0];
+  const weakestAccuracy = weakest.wins / weakest.total;
+  // Seven questions cannot certify a 990 pace: one miss in a two-question
+  // section is noise, so the top verdict also needs every section clean
+  // and the label below calls the result a rough estimate.
+  const verdict = accuracy === 1 && pace <= 0.65 ? "本場全對且節奏接近 990 訓練目標"
+    : accuracy >= 6 / 7 && pace <= 0.65 && weakestAccuracy >= 0.5 ? "準度與節奏接近 990 訓練目標"
+    : accuracy >= 0.8 && pace <= 0.85 ? "接近高分節奏，先補最弱分項"
+    : accuracy >= 0.65 ? "先提高準度，再壓縮作答時間" : "先回到同程度弱點專練";
+  return { accuracy, pace, sections, weakest, verdict };
+}
+export function mockPaceLabel(answers: MatchAnswer[]) {
+  const report = mockReport(answers);
+  if (!report) return "";
+  const detail = report.sections.map((section) =>
+    `${section.label} ${section.wins}/${section.total}（節奏 ${Math.round(section.pace * 100)}%）`).join("・");
+  // A perfect mock has no weakest section to drill; naming the slowest
+  // clean section as a weakness teaches the wrong next step.
+  const next = report.accuracy === 1
+    ? "下一步維持限時節奏並輪換弱點專練"
+    : `下一步專練${report.weakest.label}`;
+  // Composition from the answers actually played, not the blueprint
+  // constant: an imported/legacy mock snapshot can hold other modes, and
+  // the fixed "聽力 2・閱讀 1・文法 3・字彙 1" then misstates the match.
+  const composition = ["聽力", "閱讀", "文法", "字彙"].map((label) =>
+    `${label} ${report.sections.find((section) => section.label === label)?.total ?? 0}`).join("・");
+  return `990 模擬（${answers.length} 題粗估，組成：${composition}，非正式考試比例）：正確率 ${Math.round(report.accuracy * 100)}%・節奏 ${Math.round(report.pace * 100)}% 限時・${detail}。${report.verdict}；${next}（不保證滿分）`;
+}
+
+export function rankedDeadline(round: RankedRound | null, mockMode = false) {
+  // A paused (backgrounded) round has no live deadline: background time must
+  // never time the player out.
+  return round?.timedFrom != null && !round.feedback && round.pausedAt == null
+    ? round.timedFrom + rankTimeLimit(round.question, mockMode) : null;
+}
+
+// Freeze the round clock when the page is hidden. pausedAt is persisted with
+// the round, so even if the OS kills the PWA while backgrounded, the next
+// launch resumes with the same remaining time instead of an expired deadline.
+export function pauseRankedClock(progress: Progress, at: number): Progress {
+  const round = progress.round;
+  if (!round || round.feedback || round.pausedAt != null) return progress;
+  return { ...progress, round: { ...round, pausedAt: at } };
+}
+
+// Shift both clock anchors forward by the hidden span: the countdown keeps
+// its remaining time and responseMs excludes background time entirely.
+export function resumeRankedClock(progress: Progress, at: number): Progress {
+  const round = progress.round;
+  // Only the ranked tab runs the duel clock: resuming on foreground while
+  // the player is reading their profile would restart the countdown (and
+  // the response-time meter) behind another screen.
+  if (!round || round.pausedAt == null || progress.tab !== "ranked") return progress;
+  const shift = Math.max(0, at - round.pausedAt);
+  return {
+    ...progress,
+    round: {
+      ...round, pausedAt: null,
+      startedAt: round.startedAt == null ? null : round.startedAt + shift,
+      timedFrom: round.timedFrom == null ? null : round.timedFrom + shift,
+    },
+  };
 }
 
 export function startRankedClock(progress: Progress, at: number): Progress {
   const round = progress.round;
-  if (!round || round.feedback || progress.tab !== "ranked") return progress;
-  const startedAt = round.startedAt ?? at;
-  const timedFrom = progress.timedMode ? round.timedFrom ?? Math.max(at, startedAt) : null;
+  if (!round || round.feedback || round.pausedAt != null || progress.tab !== "ranked") return progress;
+  // Future anchors (device clock moved backwards, cross-device save)
+  // would hold the countdown at full and push the deadline out by the
+  // skew; clamp them to now so the limit is the limit.
+  const startedAt = Math.min(round.startedAt ?? at, at);
+  // Key the deadline off the match's mock snapshot, not the live toggle:
+  // an imported/legacy mock (mockValid true, toggle off) otherwise got a
+  // startedAt with no timedFrom, so the countdown never ran and the
+  // "990 mock" question could be answered untimed.
+  const rawTimedFrom = progress.timedMode || duelMockMode(progress) ? round.timedFrom ?? Math.max(at, startedAt) : null;
+  const timedFrom = rawTimedFrom === null ? null : Math.min(rawTimedFrom, at);
   if (round.startedAt === startedAt && round.timedFrom === timedFrom) return progress;
   return { ...progress, round: { ...round, startedAt, timedFrom } };
 }
 
 export function scoreRanked(progress: Progress, option: number, at: number): Progress {
   const round = progress.round;
-  if (!round || round.feedback || progress.matchRun.answers.length >= MATCH_LENGTH) return progress;
+  // Never score while paused: a countdown tick racing the visibility change
+  // must not turn background time into a timeout.
+  if (!round || round.feedback || round.pausedAt != null || progress.matchRun.answers.length >= matchLength(progress)) return progress;
   const { question } = round;
-  const deadline = progress.timedMode ? rankedDeadline(round) : null;
+  const deadline = progress.timedMode || duelMockMode(progress) ? rankedDeadline(round, duelMockMode(progress)) : null;
   const timedOut = deadline !== null && at >= deadline;
   if (!timedOut && (!Number.isInteger(option) || option < 0 || option >= question.options.length)) return progress;
   const picked = timedOut ? -1 : option;
   const answeredAt = timedOut ? deadline : at;
-  const responseMs = clamp(answeredAt - (round.startedAt ?? answeredAt), 0, MAX_RESPONSE_MS);
+  // A round scored before its clock ever started (click racing the start
+  // effect, restored save) has no measurable response time: credit the
+  // full time limit instead of 0ms, which handed out max speed points and
+  // the 2-second fast-answer achievement for free.
+  // A future startedAt (device clock moved backwards, cross-device save
+  // scored before startRankedClock's clamp effect ran) is the same
+  // unmeasurable case: clamping the negative span to 0 credited max
+  // speed points and the fast-answer achievement for free.
+  const responseMs = round.startedAt == null || round.startedAt > answeredAt
+    ? rankTimeLimit(question, duelMockMode(progress))
+    : clamp(answeredAt - round.startedAt, 0, MAX_RESPONSE_MS);
   const item = ITEM_BY_ID.get(question.id)!;
   const correct = question.options[picked] === question.answer;
   const streak = correct ? progress.streak + 1 : 0;
   const bonus = streak >= 3 ? Math.min(streak, 8) : 0;
-  const offset = (itemMmr(item) - progress.mmr) / 360;
-  const delta = correct ? Math.round(clamp(18 + offset, 13, 25)) + bonus : -Math.round(clamp(10 - offset, 5, 16));
-  const playingPromo = !!progress.rank.promo?.active;
-  const changed = playingPromo
-    ? { ...playPromotion(progress.rank, correct), protected: false, shieldUsed: false }
-    : changeLp(progress.rank, delta, progress.demotionShield);
-  const answer: MatchAnswer = { id: item.id, mode: question.mode, correct, delta: changed.applied, responseMs, cat: item.part ? item.zh : undefined };
+  const answer: MatchAnswer = { id: item.id, mode: question.mode, correct, delta: 0, responseMs, cat: item.part ? item.zh : undefined };
   const answers = [...progress.matchRun.answers, answer];
   const activity = newActivity(progress, at);
-  const firstWin = answers.length === MATCH_LENGTH && activity.day !== progress.firstWinDay &&
-    answers.filter((entry) => entry.correct).length >= MATCH_WIN_THRESHOLD;
-  const firstWinBonus = firstWin ? 15 : 0;
-  const reward = progress.pendingDailyLp + firstWinBonus;
-  // Keep a series at 100 LP while it is underway and preserve its fixed exit LP.
-  const rewarded = playingPromo ? { rank: changed.rank, applied: 0 } : changeLp(changed.rank, reward);
-  const pendingDailyLp = playingPromo || rewarded.rank.promo?.active ? reward - rewarded.applied : 0;
-  const promotion = rewarded.rank.step > progress.rank.step ? rankName(rankView(rewarded.rank)) : "";
-  const credited = rewarded.rank.step === MAX_RANK_STEP && rewarded.rank.lp === 100
-    ? clamp(rewarded.applied - progress.pendingDailyLp, 0, firstWinBonus) : firstWinBonus;
-  const net = changed.applied + credited;
-  answer.delta = net;
+  const completedDuel = answers.length === matchLength(progress);
+  const duelProgress = { ...progress, matchRun: { ...progress.matchRun, answers, firstWinBonus: 0, pendingLp: completedDuel,
+    mock: completedDuel ? !!progress.matchRun.mockValid : progress.matchRun.mock } };
+  const duel = completedDuel ? duelScores(duelProgress) : null;
+  const duelKey = completedDuel ? progress.matchRun.nonce ?? answers.map((entry) => entry.id).join("|") : "";
+  // No lastMatchKey dedupe: scoreRanked already refuses to score a
+  // completed match, so the only matches it ever blocked were legitimate
+  // later matches that happened to draw the same seven ids in the same
+  // order (revenge replays do exactly this) — those silently earned no
+  // stats, coins or achievements. lastMatchKey is still recorded.
+  const awardDuel = !!duel;
+  const duelWin = !!duel && duel.player > duel.ai;
+  const duelDraw = !!duel && duel.player === duel.ai;
+  const beforeFinal = completedDuel ? duelScores({ ...progress, matchRun: { ...progress.matchRun, answers: answers.slice(0, -1), firstWinBonus: 0 } }) : null;
+  const achievements = { ...(progress.achievements ?? {}) };
+  const unlock = (id: string, condition: boolean) => { if (condition && !achievements[id]) achievements[id] = at; };
+  unlock("fast-answer", correct && responseMs <= 2000);
+  unlock("correct-100", progress.wins + Number(correct) >= 100);
+  unlock("correct-500", progress.wins + Number(correct) >= 500);
+  unlock("correct-1000", progress.wins + Number(correct) >= 1000);
+  unlock("streak-10", Math.max(progress.best, streak) >= 10);
+  unlock("daily-7", activity.dailyStreak >= 7);
+  // Five in a row is earned the moment it happens, not only if the player
+  // also finishes the match; abandoning after five must not void it.
+  unlock("five-streak", answers.slice(-5).length === 5 && answers.slice(-5).every((entry) => entry.correct));
+  if (awardDuel && duel) {
+    unlock("first-duel-win", duelWin);
+    unlock("final-comeback", duelWin && !!beforeFinal && beforeFinal.player < beforeFinal.ai && correct);
+    unlock("perfect-duel", duelWin && answers.every((entry) => entry.correct));
+    unlock("close-win", duelWin && duel.player - duel.ai <= 10);
+    unlock("night-duel", new Date(at).getHours() < 3);
+    unlock("boss-win", duelWin && !!duel.opponent.boss);
+    unlock("matches-10", (progress.duelStats?.matches ?? 0) + 1 >= 10);
+    unlock("matches-50", (progress.duelStats?.matches ?? 0) + 1 >= 50);
+    unlock("wins-10", (progress.duelStats?.wins ?? 0) + Number(duelWin) >= 10);
+    unlock("wins-25", (progress.duelStats?.wins ?? 0) + Number(duelWin) >= 25);
+  }
+  const duelStats = awardDuel && duel ? {
+    matches: (progress.duelStats?.matches ?? 0) + 1,
+    wins: (progress.duelStats?.wins ?? 0) + Number(duelWin),
+    losses: (progress.duelStats?.losses ?? 0) + Number(!duelWin && !duelDraw),
+    draws: (progress.duelStats?.draws ?? 0) + Number(duelDraw),
+    bestScore: Math.max(progress.duelStats?.bestScore ?? 0, duel.player),
+    bossWins: duelWin && duel.opponent.boss && !progress.duelStats?.bossWins.includes(duel.opponent.id)
+      ? [...(progress.duelStats?.bossWins ?? []), duel.opponent.id] : progress.duelStats?.bossWins ?? [],
+    lastMatchKey: duelKey,
+  } : progress.duelStats;
+  const withDuel = { ...duelProgress, duelStats, achievements };
+  const inventory = [...new Set([...(progress.inventory ?? []),
+    ...COLLECTIBLES.filter((item) => item.test(withDuel)).map((item) => item.id)])];
+  const coins = (progress.coins ?? 0) + (awardDuel && duel ? duelReward(duel.player, duel.ai) : 0);
 
   return {
     ...progress, ...activity, ...itemAfterAnswer(progress, question, correct, at),
-    mixedIndex: progress.queue.mode === "mixed" ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
-    rank: rewarded.rank, mmr: elo(progress.mmr, item, correct, 70),
+    duelStats, achievements, inventory, coins,
+    // Blueprint slots do not consume the general mixed rotation, so leaving
+    // the mock resumes mixed exactly where it left off.
+    mixedIndex: progress.queue.mode === "mixed" && !duelMockMode(progress) ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
+    mmr: elo(progress.mmr, item, correct, 45),
     streak, best: Math.max(progress.best, streak), momentum: correct ? 0 : Math.max(-4, progress.momentum - 1),
     wins: progress.wins + Number(correct), played: progress.played + 1,
-    firstWinDay: firstWin ? activity.day : progress.firstWinDay, pendingDailyLp,
-    demotionShield: firstWin ? Math.max(1, progress.demotionShield - Number(changed.shieldUsed))
-      : progress.demotionShield - Number(changed.shieldUsed),
     timedCount: progress.timedCount + 1, totalResponseMs: progress.totalResponseMs + responseMs,
-    matchRun: { answers, firstWinBonus },
-    history: [{ id: item.id, mode: question.mode, revenge: progress.queue.mode === "revenge", correct, delta: net, at }, ...progress.history].slice(0, 30),
-    round: { ...round, feedback: { picked, delta: net, bonusStreak: bonus ? streak : 0,
-      protected: changed.protected, shieldUsed: changed.shieldUsed, promotion, timedOut, responseMs } },
+    matchRun: duelProgress.matchRun,
+    history: [{ id: item.id, mode: question.mode, revenge: progress.queue.mode === "revenge", correct, delta: 0, at }, ...progress.history].slice(0, 30),
+    round: { ...round, feedback: { picked, delta: 0, bonusStreak: bonus ? streak : 0,
+      protected: false, shieldUsed: false, promotion: "", timedOut, responseMs } },
   };
 }
 
@@ -335,10 +1454,17 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
 export function advancePlacement(progress: Progress, at: number): Progress {
   if (!progress.active || progress.active.picked === null) return progress;
   const { probe, answers } = progress.active;
-  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { probe, answers, picked: null, question: placementQuestion(probe, answers) } };
+  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { probe, answers, picked: null, question: placementQuestion(probe, answers, placementExclusions(progress)) } };
   const rank = rankFromMmr(probe);
   return enqueue({
     ...progress, mmr: probe, rank, momentum: 0, streak: 0, active: null,
+    // Placement answers join `recent` so the first ranked draw after
+    // placement cannot immediately re-ask a probe whose feedback was
+    // just shown. Placement items are never passage sets, so this
+    // cannot disturb setVerdictPending's predecessor check (placement
+    // also cannot start while a set verdict is deferred).
+    recent: [...answers.map((answer) => answer.id).reverse(), ...progress.recent]
+      .filter((id, index, all) => all.indexOf(id) === index).slice(0, 12),
     placements: [{ date: at, mmr: probe, rank, answers }, ...progress.placements].slice(0, 20),
   });
 }
@@ -348,9 +1474,23 @@ export function percentage(counts: Counts) {
 }
 
 export function grammarDiagnosis(progress: Progress) {
+  // Evidence-weighted smoothed error rate, matching weaknessDiagnosis:
+  // the smoothed rate alone still let one miss in one attempt (3/7)
+  // outrank a proven weakness (2 errors in 20, 4/26) for the one-tap
+  // drill, sending the player to drill a category on a single sample.
+  // The log-evidence term lets proven errors win while a category that
+  // keeps failing still rises as its attempts accumulate.
+  // A category with no errors scores zero, not the smoothing prior: the
+  // phantom prior let a 1/1 all-correct category outrank a real error
+  // buried in a large sample.
+  const score = (counts: Counts) => counts.total - counts.wins === 0 ? 0
+    : (counts.total - counts.wins + 2) / (counts.total + 6) * Math.log2(counts.total + 1);
   return GRAMMAR_CATEGORIES.map((cat) => ({ cat, counts: progress.grammarCats[cat] }))
-    .sort((a, b) => Number(!a.counts.total) - Number(!b.counts.total) ||
-      a.counts.wins / (a.counts.total || 1) - b.counts.wins / (b.counts.total || 1));
+    .sort((a, b) => Number(!a.counts.total) - Number(!b.counts.total)
+      || score(b.counts) - score(a.counts)
+      // Equal scores: the category with more proven errors is the safer
+      // one-tap drill than a 1/2 sample.
+      || (b.counts.total - b.counts.wins) - (a.counts.total - a.counts.wins));
 }
 
 export function aggregate(progress: Progress, include: (item: StudyItem) => boolean): Counts {
@@ -359,4 +1499,61 @@ export function aggregate(progress: Progress, include: (item: StudyItem) => bool
     if (!item || !include(item)) return result;
     return { total: result.total + stats.total, wins: result.wins + stats.wins };
   }, { wins: 0, total: 0 });
+}
+
+// Only a newly completed run carries pendingLp. Consuming it and updating
+// rank in one save also makes repeated reveal callbacks harmless.
+export function settleDuel(p: Progress): Progress {
+  const run = p.matchRun;
+  if (!run.pendingLp || run.answers.length !== matchLength(p)) return p;
+  const { player, ai, opponent } = duelScores(p);
+  const win = player > ai;
+  const margin = Math.min(5, Math.floor(Math.abs(player - ai) / 150));
+  const base = win ? 14 + opponent.tier + (opponent.boss ? 3 : 0) + margin
+    : player === ai ? 0 : -12 - margin;
+  // In-flight saves from the per-answer engine already banked these LP.
+  const banked = run.answers.reduce((sum, a) => sum + a.delta, 0);
+  const points = Math.max(0, p.rank.step * 100 + p.rank.lp - banked);
+  const rank = banked ? { step: Math.min(MAX_RANK_STEP, Math.floor(points / 100)),
+    lp: points >= (MAX_RANK_STEP + 1) * 100 ? 100 : points % 100, zeroLosses: 0, promo: null } : p.rank;
+  const promo = rank.promo;
+  const first = win && p.firstWinDay !== p.day;
+  const reward = win ? Math.min(50, p.pendingDailyLp + (first ? 15 : 0)) : 0;
+  const changed = promo && player !== ai
+    ? { ...playPromotion(rank, win), protected: false, shieldUsed: false }
+    : changeLp(rank, base + reward, p.demotionShield);
+  const used = !win || promo ? 0 : Math.max(0, changed.applied - base);
+  const achievements = { ...p.achievements };
+  if (promo?.lostFirst && win && changed.rank.step > rank.step)
+    achievements["promo-comeback"] ??= p.history[0]?.at ?? Date.now();
+  const promotion = changed.rank.step > rank.step ? rankName(rankView(changed.rank)) : "";
+  const delta = changed.applied;
+  return { ...p, achievements, rank: changed.rank,
+    pendingDailyLp: changed.rank.step === MAX_RANK_STEP && changed.rank.lp === 100 ? 0
+      : p.pendingDailyLp + (first ? 15 : 0) - used,
+    firstWinDay: first ? p.day : p.firstWinDay,
+    demotionShield: first ? Math.max(1, p.demotionShield) : p.demotionShield - Number(changed.shieldUsed),
+    matchRun: { ...run, pendingLp: false, firstWinBonus: first ? 15 : 0,
+      answers: run.answers.map((a, i) => ({ ...a, delta: i === run.answers.length - 1 ? delta : 0 })) },
+    history: p.history.map((h, i) => i === 0 ? { ...h, delta } : h),
+    round: p.round?.feedback ? { ...p.round, feedback: { ...p.round.feedback, delta, promotion,
+      protected: changed.protected, shieldUsed: changed.shieldUsed } } : p.round,
+  };
+}
+
+export function milestones(before: Progress, next: Progress, at: number): Progress {
+  const achievements = { ...next.achievements };
+  if (Object.keys(before.mistakes).length && !Object.keys(next.mistakes).length)
+    achievements["clear-book"] ??= at;
+  if (GRAMMAR_CATEGORIES.every(cat => {
+    const { total, wins } = next.grammarCats[cat];
+    return total >= 5 && wins * 5 >= total * 4;
+  })) achievements["grammar-80"] ??= at;
+  if (next.rank.step >= 12) achievements.gold ??= at;
+  if (next.rank.step >= 16) achievements.platinum ??= at;
+  if (next.rank.step >= 24) achievements.diamond ??= at;
+  for (const id of ["gatekeeper", "final-990"])
+    if (next.duelStats?.bossWins.includes(id)) achievements[id] ??= at;
+  return Object.keys(achievements).length === Object.keys(next.achievements ?? {}).length
+    ? next : { ...next, achievements };
 }

@@ -9,13 +9,13 @@ export const RANKS: RankDefinition[] = [
   { id: "emerald", zh: "翡翠", en: "Emerald", mmr: 1760, tier: 4, cefr: "B2+", toeic: "800–855", light: "#d3ffbe", mid: "#54c99a", deep: "#22625c", cut: "M50 9 67 23 73 38 62 54 50 65 38 54 27 38 33 23Z", wings: "M42 42 27 21 7 12 14 34 26 44 11 43 18 56 38 66 50 79 62 66 82 56 89 43 74 44 86 34 93 12 73 21 58 42Z" },
   { id: "diamond", zh: "鑽石", en: "Diamond", mmr: 2000, tier: 5, cefr: "C1", toeic: "860–905", light: "#eff5ff", mid: "#8caaf7", deep: "#413b91", cut: "M50 7 68 23 74 38 65 53 50 67 35 53 26 38 32 23Z", wings: "M42 43 26 19 7 8 12 31 26 43 9 42 18 57 31 62 27 70 42 71 50 80 58 71 73 70 69 62 82 57 91 42 74 43 88 31 93 8 74 19 58 43Z" },
   { id: "master", zh: "大師", en: "Master", mmr: 2240, tier: 5, cefr: "C1+", toeic: "910–945", light: "#fce9ff", mid: "#ce8ce8", deep: "#663b82", cut: "M50 6 60 17 68 19 75 37 65 54 50 68 35 54 25 37 32 19 40 17Z", wings: "M43 43 28 19 9 7 11 29 23 40 6 39 14 55 28 60 22 69 39 70 50 81 61 70 78 69 72 60 86 55 94 39 77 40 89 29 91 7 72 19 57 43Z" },
-  { id: "grandmaster", zh: "宗師", en: "Grandmaster", mmr: 2460, tier: 6, cefr: "C2", toeic: "950–975", light: "#ffe0c5", mid: "#ed776c", deep: "#892f4b", cut: "M50 4 63 16 71 17 77 35 67 50 50 69 33 50 23 35 29 17 37 16Z", wings: "M44 43 29 18 8 5 10 27 23 39 4 35 12 53 26 60 18 69 36 71 50 82 64 71 82 69 74 60 88 53 96 35 77 39 90 27 92 5 71 18 56 43Z" },
-  { id: "challenger", zh: "王者", en: "Challenger", mmr: 2670, tier: 6, cefr: "C2+", toeic: "980–990", light: "#fff5be", mid: "#efc06d", deep: "#674996", cut: "M50 3 58 13 69 12 77 31 69 49 50 70 31 49 23 31 31 12 42 13Z", wings: "M43 40 29 16 9 3 12 22 21 34 3 29 9 47 22 55 12 61 30 69 25 75 41 76 50 83 59 76 75 75 70 69 88 61 78 55 91 47 97 29 79 34 88 22 91 3 71 16 57 40Z" },
+  { id: "grandmaster", zh: "宗師", en: "Grandmaster", mmr: 2460, tier: 6, cefr: "C1", toeic: "950–975", light: "#ffe0c5", mid: "#ed776c", deep: "#892f4b", cut: "M50 4 63 16 71 17 77 35 67 50 50 69 33 50 23 35 29 17 37 16Z", wings: "M44 43 29 18 8 5 10 27 23 39 4 35 12 53 26 60 18 69 36 71 50 82 64 71 82 69 74 60 88 53 96 35 77 39 90 27 92 5 71 18 56 43Z" },
+  { id: "challenger", zh: "王者", en: "Challenger", mmr: 2670, tier: 6, cefr: "C1", toeic: "980–990", light: "#fff5be", mid: "#efc06d", deep: "#674996", cut: "M50 3 58 13 69 12 77 31 69 49 50 70 31 49 23 31 31 12 42 13Z", wings: "M43 40 29 16 9 3 12 22 21 34 3 29 9 47 22 55 12 61 30 69 25 75 41 76 50 83 59 76 75 75 70 69 88 61 78 55 91 47 97 29 79 34 88 22 91 3 71 16 57 40Z" },
 ];
 
 const DIVISIONS = ["IV", "III", "II", "I"] as const;
 export const TIER_LABEL: Record<Tier, string> = {
-  1: "鐵銅 A2", 2: "銀牌 B1", 3: "金牌 B1+", 4: "白金翡翠 B2", 5: "鑽石大師 C1", 6: "宗師王者 C2",
+  1: "鐵銅 A2", 2: "銀牌 B1", 3: "金牌 B1+", 4: "白金翡翠 B2", 5: "鑽石大師 C1", 6: "宗師王者 C1・990 訓練",
 };
 
 export const TIER_TOEIC: Record<Tier, string> = {
@@ -68,7 +68,7 @@ export function playPromotion(rank: Rank, correct: boolean) {
   const losses = promo.losses + Number(!correct);
   if (wins === 2) return { rank: { step: promo.targetStep, lp: 15, zeroLosses: 0, promo: null }, applied: 15 };
   if (losses === 2) return { rank: { ...rank, lp: 75, promo: null }, applied: -25 };
-  return { rank: { ...rank, promo: { ...promo, wins, losses } }, applied: 0 };
+  return { rank: { ...rank, promo: { ...promo, wins, losses, lostFirst: promo.lostFirst ?? (promo.wins === 0 && losses === 1) } }, applied: 0 };
 }
 
 export function changeLp(rank: Rank, delta: number, shield = 0): {

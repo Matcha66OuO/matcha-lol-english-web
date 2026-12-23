@@ -1,27 +1,28 @@
-import type { Cefr, GrammarItem, ParaphraseItem, Part2Item, Progress, StudyItem, Tier, Topic, VocabRow } from "../types";
+import type { GrammarItem, ParaphraseItem, Part2Item, PassageItem, Progress, WordSkillItem, StudyItem, Topic, VocabRow } from "../types";
 import { LEGACY_ITEMS } from "./legacyWordBank";
 import grammarData from "./toeicGrammar.json";
 import vocabData from "./toeicVocab.json";
 import part2Data from "./toeicPart2.json";
 import paraphraseData from "./toeicParaphrase.json";
+import listeningFoundationData from "./toeicListeningFoundation.json";
+import listeningAdvancedData from "./toeicListeningAdvanced.json";
+import readingFoundationData from "./toeicReadingFoundation.json";
+import readingAdvancedData from "./toeicReadingAdvanced.json";
+import wordSkillData from "./toeicWordSkills.json";
 
 export const TIERS = [1, 2, 3, 4, 5, 6] as const;
 export const CEFR_LEVELS = ["A2", "B1", "B2", "C1", "C2"] as const;
 export const TOPICS = ["職場辦公", "商務合約", "財務金融", "行銷營運", "人資管理", "旅遊交通", "日常溝通", "文法搭配"] as const;
 export const GRAMMAR_CATEGORIES = [
   "詞性變化", "時態語態", "主詞動詞一致", "關係子句", "分詞構句",
-  "動名詞不定詞", "連接詞介系詞", "假設與倒裝", "比較與數量", "商務搭配與易混字",
+  "動名詞不定詞", "連接詞介系詞", "假設與倒裝", "比較與數量", "商務搭配與易混字", "Part 6 句子插入",
 ] as const;
 
-function itemTier(cefr: Cefr, id: string): Tier {
-  // Keep the bridge assignment stable across dataset reordering and added rows.
-  let hash = 0;
-  for (const char of id) hash = (Math.imul(31, hash) + char.codePointAt(0)!) >>> 0;
-  if (cefr === "B1") return hash % 4 === 0 ? 3 : 2;
-  if (cefr === "B2") return hash % 5 === 0 ? 3 : 4;
-  return cefr === "A2" ? 1 : cefr === "C1" ? 5 : 6;
-}
-
+// Difficulty tier is explicit data, allocated by content features
+// (prompt/passage length, category/trap complexity, distractor similarity,
+// term length and sense count) and frozen into each bank row. It must
+// never be re-derived from an ID hash: a hash bridge promoted arbitrary
+// B1/B2 items across the tier boundary regardless of what they ask.
 const exampleByTerm = new Map<string, string>();
 for (const { term, cat, answer, prompt } of grammarData) {
   if (cat === "商務搭配與易混字" && term === answer && /^[a-z]+$/.test(term) && !exampleByTerm.has(term)) {
@@ -29,35 +30,64 @@ for (const { term, cat, answer, prompt } of grammarData) {
   }
 }
 
-export const WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, zh, cefr, topic]) => {
+export const WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, zh, cefr, topic, , tier]) => {
   const id = `v:${term}`;
-  return { id, term, ipa, pos, zh, cefr, topic, tier: itemTier(cefr, id), exampleEn: exampleByTerm.get(term) };
+  return { id, term, ipa, pos, zh, cefr, topic, tier, exampleEn: exampleByTerm.get(term) };
 });
 
 export const GRAMMAR_ITEMS: StudyItem[] = (grammarData as GrammarItem[]).map((grammar) => ({
   id: grammar.id, term: grammar.term, zh: grammar.cat, cefr: grammar.cefr, topic: grammar.topic,
-  tier: itemTier(grammar.cefr, grammar.id), grammar, part: grammar.part,
+  tier: grammar.tier, grammar, part: grammar.part,
   exampleEn: grammar.prompt.replace("_____", () => grammar.answer), tip: grammar.note,
 }));
 
 export const PART2_ITEMS: StudyItem[] = (part2Data as Part2Item[]).map((part2) => ({
   id: part2.id, term: part2.question, zh: part2.questionZh, cefr: part2.cefr, topic: part2.topic,
-  tier: itemTier(part2.cefr, part2.id), part2, exampleEn: part2.question,
+  tier: part2.tier, part2, exampleEn: part2.question,
   exampleZh: part2.questionZh, tip: part2.note,
 }));
 
 export const PARAPHRASE_ITEMS: StudyItem[] = (paraphraseData as ParaphraseItem[]).map((paraphrase) => ({
   id: paraphrase.id, term: paraphrase.term, zh: paraphrase.answer, cefr: paraphrase.cefr, topic: paraphrase.topic,
-  tier: itemTier(paraphrase.cefr, paraphrase.id), paraphrase, exampleEn: paraphrase.prompt, tip: paraphrase.note,
+  tier: paraphrase.tier, paraphrase, exampleEn: paraphrase.prompt, tip: paraphrase.note,
 }));
+
+// Passage bank ships as four chunks (listening/reading x foundation/
+// advanced) so a phone update re-downloads only the band that changed
+// instead of one ~500 kB monolith; IDs and save data are unaffected.
+const passageData = [
+  ...listeningFoundationData, ...listeningAdvancedData,
+  ...readingFoundationData, ...readingAdvancedData,
+] as PassageItem[];
+const passageBaseByGroup = new Map(passageData
+  .filter((row) => (row.questionIndex ?? 1) === 1)
+  .map((row) => [row.groupId ?? row.id, row]));
+export const PASSAGE_ITEMS: StudyItem[] = passageData.map((row) => {
+  const base = passageBaseByGroup.get(row.groupId ?? row.id);
+  const passage: PassageItem = {
+    ...row,
+    passage: row.passage ?? base?.passage ?? "",
+    passageZh: row.passageZh ?? base?.passageZh ?? "",
+  };
+  return {
+    id: passage.id, term: passage.question, zh: passage.skill, cefr: passage.cefr, topic: passage.topic,
+    tier: passage.tier, passage, exampleEn: passage.passage, exampleZh: passage.passageZh, tip: passage.note,
+  };
+});
+export const WORD_SKILL_ITEMS: StudyItem[] = (wordSkillData as WordSkillItem[]).map((wordSkill) => ({
+  id: wordSkill.id, term: wordSkill.term, zh: wordSkill.skill, cefr: wordSkill.cefr, topic: wordSkill.topic,
+  tier: wordSkill.tier, wordSkill, exampleEn: wordSkill.prompt.replace("_____", () => wordSkill.answer), tip: wordSkill.note,
+}));
+export const LISTENING34_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "listening");
+export const READING7_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "reading");
 
 const wordsPerGrammar = Math.ceil(WORDS.length / GRAMMAR_ITEMS.length);
 export const ITEMS = GRAMMAR_ITEMS.flatMap((grammar, index) => [
   ...WORDS.slice(index * wordsPerGrammar, (index + 1) * wordsPerGrammar), grammar,
 ]);
-export const ITEM_BY_ID = new Map([...ITEMS, ...LEGACY_ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS].map((item) => [item.id, item]));
+export const ITEM_BY_ID = new Map([...ITEMS, ...LEGACY_ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS, ...PASSAGE_ITEMS, ...WORD_SKILL_ITEMS].map((item) => [item.id, item]));
 const numberFormat = new Intl.NumberFormat("zh-TW");
-export const BANK_LABEL = `${numberFormat.format(WORDS.length)} 字庫・${numberFormat.format(GRAMMAR_ITEMS.length)} 多益文法`;
+export const BANK_LABEL = `${numberFormat.format(WORDS.length)} 字庫・${numberFormat.format(GRAMMAR_ITEMS.length)} 文法・${LISTENING34_ITEMS.length} 情境聽力・${READING7_ITEMS.length} 短文閱讀・${WORD_SKILL_ITEMS.length} 單字文法專練`;
 
 export function matchesTopic(item: StudyItem, topic: Topic | "all") {
   return topic === "all" || item.topic === topic || (topic === "文法搭配" && item.part !== undefined);
