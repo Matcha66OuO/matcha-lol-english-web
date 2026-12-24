@@ -5,9 +5,9 @@ import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Action, AudioControls, SelectField, StarButton } from "../components/ui";
 import { spring } from "../components/presentation";
 import { WordExample } from "../components/QuestionCard";
-import { BANK_LABEL, CEFR_LEVELS, ITEMS, ITEM_BY_ID, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, TIERS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
+import { BANK_LABEL, CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, TIERS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
 import { TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
-import { getDeck, masteryOf, reviewSchedule } from "../engine/srsEngine";
+import { deckOverview, type DeckCard, masteryOf, reviewSchedule } from "../engine/srsEngine";
 import { stopSpeech } from "../engine/speech";
 import type { Accent, Cefr, Difficulty, Progress, Rating, StudyItem, Topic } from "../types";
 
@@ -18,10 +18,9 @@ const ratings: { value: Rating; label: string; tone: string }[] = [
 const masteryOptions = ["未學", "學習中", "易錯", "已精通", "已收藏"];
 type CardProps = { onCards: (cards: Progress["customCards"]) => void; progress: Progress; at: number; onAccent: (accent: Accent) => void; onStar: (id: string) => void; onReview: (id: string, rating: Rating) => void };
 
-function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps & { item: StudyItem }) {
+function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps & { item: DeckCard }) {
   const [flipped, setFlipped] = useState(false);
-  const prompt = item.part ? item.grammar!.prompt : item.term;
-  const answer = item.part ? item.grammar!.answer : item.zh;
+  const { term: prompt, zh: answer } = item;
   function grade(rating: Rating) {
     stopSpeech();
     setFlipped(false);
@@ -35,14 +34,14 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
           <motion.div className="card-rotator" initial={false} animate={{ rotateY: flipped ? 180 : 0 }} transition={spring}>
             <div className="card-face card-front framed" aria-hidden={flipped}>
               <div className="flashcard-grid" aria-hidden="true" />
-              <span className="mode-tag"><span className="tag-diamond" />{item.cefr} · {item.topic}</span>
-              <div className={item.part ? "flashcard-sentence" : "flashcard-term"} lang="en">{prompt}</div>
+              <span className="mode-tag"><span className="tag-diamond" />{item.custom ? "自訂單字卡" : `${item.cefr} · ${item.topic}`}</span>
+              <div className="flashcard-term" lang="en">{prompt}</div>
               {item.pos && <div className="prompt-ipa">{item.ipa} <span>{item.pos}</span></div>}
               <span className="flip-hint"><ArrowLeftRight size={15} />點一下翻面</span>
             </div>
             <div className="card-face card-back framed" aria-hidden={!flipped}>
-              <span className="mode-tag"><span className="tag-diamond" />{item.part ? item.zh : item.pos}</span>
-              <div className="flashcard-term" lang={item.part ? "en" : "zh-Hant"}>{answer}</div>
+              <span className="mode-tag"><span className="tag-diamond" />{item.custom ? "自訂單字卡" : item.pos}</span>
+              <div className="flashcard-term" lang="zh-Hant">{answer}</div>
               {item.exampleEn && <p lang="en">{item.exampleEn}</p>}
               {(item.exampleZh || item.tip) && <p>{item.exampleZh || item.tip}</p>}
               <span className="flip-hint"><ArrowLeftRight size={15} />翻回正面</span>
@@ -51,13 +50,13 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
         </button>
       </div>
       <div className="flashcard-controls">
-        <AudioControls text={flipped ? item.exampleEn ?? item.term : prompt.replace("_____", " … ")} accent={progress.accent} onAccent={onAccent} />
-        <StarButton marked={progress.bookmarks.includes(item.id)} onClick={() => onStar(item.id)} />
+        <AudioControls text={flipped ? item.exampleEn ?? item.term : prompt} accent={progress.accent} onAccent={onAccent} />
+        {!item.custom && <StarButton marked={progress.bookmarks.includes(item.id)} onClick={() => onStar(item.id)} />}
       </div>
       <div className="grading-heading"><strong>記憶評分</strong><span>{flipped ? "選擇下次複習時間" : "翻面後即可評分"}</span></div>
       <div className="rating-grid">
         {ratings.map(({ value, label, tone }) => {
-          const { interval } = reviewSchedule(progress.items[item.id]?.srs, value, at);
+          const { interval } = reviewSchedule(item.srs, value, at);
           return (
             <motion.button type="button" key={value} className={`rating-button ${tone}`} disabled={!flipped}
               whileTap={flipped ? { scale: .94 } : undefined} transition={spring} onClick={() => grade(value)}>
@@ -74,11 +73,8 @@ function Deck(props: CardProps) {
   const { progress, at, onReview } = props;
   const [difficulty, setDifficulty] = useState<Difficulty>("auto");
   const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
-  const deck = useMemo(() => getDeck(progress, difficulty, at), [progress, difficulty, at]);
+  const { deck, scheduled } = useMemo(() => deckOverview(progress, difficulty, at), [progress, difficulty, at]);
   const item = deck.find((entry) => !reviewed.has(entry.id)) ?? deck[0];
-  const scheduled = Object.entries(progress.items).filter(([id, { srs }]) =>
-    srs && srs.due > at && (difficulty === "auto" || ITEM_BY_ID.get(id)?.tier === difficulty),
-  ).length;
   return (
     <section className="panel deck-panel">
       <div className="deck-toolbar">

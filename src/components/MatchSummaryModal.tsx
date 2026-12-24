@@ -1,3 +1,4 @@
+import { OpponentAvatar } from "./OpponentAvatar";
 import { ArrowRight, Coins, Crosshair, Flame, Shield, Swords, Trophy, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
@@ -82,7 +83,7 @@ export function MatchSummaryModal({ match, rank, progress, duelMasked = false, o
         <div className="match-stats">
           <div><span>答題正確率</span><strong>{Math.round(wins / match.answers.length * 100)}%</strong><small>{wins} / {match.answers.length} 題</small></div>
           <div><span>本場淨積分</span><strong>{signedLp(delta)}</strong></div>
-          <div><span>1v1 比分</span><strong>{duel.player} : {duel.ai}</strong><small>對手 {duel.opponent.name}</small></div>
+          <div><span>1v1 比分</span><strong>{duel.player} : {duel.ai}</strong><small className="summary-rival"><OpponentAvatar opponent={duel.opponent} size={32} />{duel.opponent.name}</small></div>
         </div>
         <p className="match-average">{averageResponseLabel(responseMs, match.answers.length)}</p>
         {/* The mock label comes from the match snapshot (duelMockMode),

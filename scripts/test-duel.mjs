@@ -46,6 +46,36 @@ try {
   const bank = await server.ssrLoadModule("/src/data/wordBank.ts");
   const samples = [bank.WORDS, bank.GRAMMAR_ITEMS, bank.WORD_SKILL_ITEMS, bank.PART2_ITEMS,
     bank.LISTENING34_ITEMS, bank.READING7_ITEMS, bank.PARAPHRASE_ITEMS].map(pool=>pool[0]);
+  {
+    const { getDeck, deckOverview, reviewCard } = await server.ssrLoadModule("/src/engine/srsEngine.ts");
+    const { LEGACY_ITEMS } = await server.ssrLoadModule("/src/data/legacyWordBank.ts");
+    const legacy = LEGACY_ITEMS[0];
+    const allowed = new Set([...bank.WORDS, legacy].map(item => item.id));
+    const now = Date.now();
+    let state = { ...practice, bookmarks: [legacy.id], customCards: [...practice.customCards,
+      { word: "skip", meaning: "略過", example: "I ____." }] };
+    for (const item of samples.slice(1)) state = reviewCard(state, item.id, 1, now);
+    state = reload(state);
+    for (const filter of ["auto", ...bank.TIERS]) {
+      const deck = getDeck(state, filter, now);
+      assert.ok(deck.length);
+      for (const card of deck) {
+        assert.ok(allowed.has(card.id) || (card.custom && practice.customCards.some(c => c.word === card.term)));
+        assert.doesNotMatch([card.term, card.zh, card.exampleEn, card.exampleZh, card.tip].join(" "), /____/);
+      }
+    }
+    const deck = getDeck(state, "auto", now);
+    assert.ok(deck.some(item => item.id === legacy.id));
+    const tea = deck.find(item => item.custom && item.term === "tea");
+    assert.deepEqual([tea.zh, tea.exampleEn], ["茶", "Tea, please."]);
+    state = reload(reviewCard(reviewCard(state, samples[1].id, 4, now), tea.id, 4, now));
+    assert.ok(state.items[samples[1].id].srs.due > now);
+    const overview = deckOverview(state, "auto", now);
+    assert.equal(overview.scheduled, 1);
+    assert.equal(overview.deck.length, deck.length - 1);
+    assert.equal(getDeck(state, "auto", now + 86400000).find(c => c.id === tea.id).srs.reviews, 1);
+    console.log("Vocabulary deck, legacy bookmarks and custom SRS round trip passed.");
+  }
   const report = initialProgress();
   assert.ok(radarStats(report).every(a=>a.total===0));
   samples.forEach(({id},i)=>{report.items[id]={total:1,wins:Number(i!==1 && i!==6),run:0};});

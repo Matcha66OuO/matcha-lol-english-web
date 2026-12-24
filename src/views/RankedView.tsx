@@ -1,3 +1,4 @@
+import { OpponentAvatar } from "../components/OpponentAvatar";
 import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal, Swords, Timer, X, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -222,7 +223,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
             <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>{progress.playerName}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b></div>
             <div className="duel-center"><Swords size={18} /><span>第 {Math.min(MATCH_LENGTH, progress.matchRun.answers.length + Number(!round?.feedback))} / {MATCH_LENGTH} 題{index === MATCH_LENGTH - 1 ? "・決勝加倍 ×2" : ""}</span>
               <small>{!companionPending && round?.feedback && ai && aiAnswered ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
-            <div><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : displayAi}</b></div>
+            <div className="duel-player duel-rival"><OpponentAvatar opponent={duel.opponent} /><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : displayAi}</b></div>
           </section>
           {companionPending
             ? <div className="training-badges" aria-label="每日訓練狀態">
@@ -250,6 +251,13 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
                       <option value="">依牌位自動配對</option>
                       {OPPONENTS.map(o => <option key={o.id} value={o.id}>{o.name}・{o.title}</option>)}
                     </SelectField>
+                    <div className="opponent-roster" role="group" aria-label="指定對手頭像">
+                      {OPPONENTS.map(o => <button key={o.id} type="button" title={o.name} aria-label={o.name}
+                        aria-pressed={progress.preferredOpponent === o.id}
+                        onClick={() => onDuelSettings(progress.duelLength ?? 7, o.id)}>
+                        <OpponentAvatar opponent={o} size={38} />
+                      </button>)}
+                    </div>
                     <small>{progress.matchRun.answers.length || (effectiveTimed && round) ? "本場已鎖定，變更將於下一場生效" : "最後一題得分加倍"}</small>
                   </div>
                   <SelectField label="難度" disabled={summaryGatePending} value={queue.difficulty} onChange={(event) => onQueue({ ...queue, difficulty: event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty })}>

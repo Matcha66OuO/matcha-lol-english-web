@@ -107,7 +107,7 @@ export type Equipped = { title: string; frame: string; badges: string[];
 export type AchievementState = Record<string, number>;
 export type Skill = "vocabulary" | "grammar" | "workplace" | "context";
 export type Skills = Record<Skill, Counts>;
-export type CustomCard = { word: string; meaning: string; example: string };
+export type CustomCard = { word: string; meaning: string; example: string; srs?: Srs };
 export type Progress = {
   playerName: string;
   customCards: CustomCard[];

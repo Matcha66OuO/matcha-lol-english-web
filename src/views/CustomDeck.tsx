@@ -54,7 +54,7 @@ export function CustomDeck({ progress, save }: { progress: Progress; save: (card
       e.preventDefault();
       if (duplicate || !draft.word.trim() || !draft.meaning.trim()) return;
       const next = cards.slice();
-      next[editing < 0 ? cards.length : editing] = { word: draft.word.trim(), meaning: draft.meaning.trim(), example: draft.example.trim() };
+      next[editing < 0 ? cards.length : editing] = { ...cards[editing], word: draft.word.trim(), meaning: draft.meaning.trim(), example: draft.example.trim() };
       change(next);
     }}>
       <h2>{editing < 0 ? "新增單字卡" : "編輯單字卡"}</h2>

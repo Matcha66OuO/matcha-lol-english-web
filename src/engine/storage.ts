@@ -6,7 +6,7 @@
 // fresh profile during lazy load. Keep it that way: never import this
 // module (or wordBank) from the entry shell. Audit guards the boundary.
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
-import type { Challenge, Difficulty, Progress, Topic } from "../types";
+import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { localDay } from "./activity";
 import { DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, PLACEMENT_LENGTH, PLACEMENT_MODES, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
@@ -80,8 +80,11 @@ function counts(value: unknown): value is Record<string, unknown> & { wins: numb
 
 function itemProgress(value: unknown) {
   if (!counts(value) || !integer(value.run, 0, value.wins)) return false;
-  const srs = value.srs;
-  return srs === undefined || (record(srs) && integer(srs.due, 0, MAX_TIMESTAMP) && typeof srs.ease === "number" &&
+  return value.srs === undefined || validSchedule(value.srs);
+}
+
+function validSchedule(srs: unknown): srs is Srs {
+  return (record(srs) && integer(srs.due, 0, MAX_TIMESTAMP) && typeof srs.ease === "number" &&
     srs.ease >= 1.3 && srs.ease <= 4 && integer(srs.interval, 0, 3650) && integer(srs.reviews) && integer(srs.reps, 0, srs.reviews));
 }
 
@@ -471,7 +474,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     muted: value.muted === true,
     customCards: Array.isArray(value.customCards) ? value.customCards.flatMap(card =>
       record(card) && typeof card.word === "string" && card.word.trim() && typeof card.meaning === "string" && card.meaning.trim()
-        ? [{ word: card.word.trim(), meaning: card.meaning.trim(), example: typeof card.example === "string" ? card.example : "" }] : []) : [],
+        ? [{ word: card.word.trim(), meaning: card.meaning.trim(), example: typeof card.example === "string" ? card.example : "",
+            ...(validSchedule(card.srs) ? { srs: card.srs } : {}) }] : []) : [],
     accent: member(ACCENTS, value.accent) ? value.accent : "US",
     sound: typeof value.sound === "boolean" ? value.sound : true,
     timedMode: typeof value.timedMode === "boolean" ? value.timedMode : false,

@@ -1,5 +1,5 @@
-import { ITEMS, savedLegacyItems } from "../data/wordBank";
-import type { Difficulty, Progress, Rating, Srs } from "../types";
+import { WORDS, savedLegacyItems } from "../data/wordBank";
+import type { Difficulty, Progress, Rating, Srs, StudyItem } from "../types";
 import { newActivity } from "./activity";
 import { rankView } from "./rankSystem";
 
@@ -20,6 +20,13 @@ export function reviewSchedule(old: Srs | undefined, quality: Rating, now: numbe
 }
 
 export function reviewCard(progress: Progress, id: string, quality: Rating, now: number): Progress {
+  if (id.startsWith("custom:")) {
+    return {
+      ...progress, ...newActivity(progress, now),
+      customCards: progress.customCards.map(card => customId(card.word) === id
+        ? { ...card, srs: reviewSchedule(card.srs, quality, now) } : card),
+    };
+  }
   const item = progress.items[id] ?? { wins: 0, total: 0, run: 0 };
   return {
     ...progress, ...newActivity(progress, now),
@@ -34,13 +41,41 @@ export function masteryOf(progress: Progress, id: string) {
   return item.run >= 3 || (item.srs?.reps ?? 0) >= 3 ? "已精通" : "學習中";
 }
 
-export function getDeck(progress: Progress, filter: Difficulty, now: number) {
+const customId = (word: string) => `custom:${word}`;
+export type DeckCard = Pick<StudyItem, "id" | "term" | "zh"> & Partial<Pick<StudyItem, "exampleEn" | "exampleZh" | "tip" | "ipa" | "pos" | "cefr" | "topic">> & {
+  custom?: boolean;
+  srs?: Srs;
+};
+
+export function deckOverview(progress: Progress, filter: Difficulty, now: number) {
   const group = rankView(progress.rank).group;
-  const eligible = [...ITEMS, ...savedLegacyItems(progress)].filter((item) => filter === "auto" || item.tier === filter);
-  const due = eligible.filter((item) => (progress.items[item.id]?.srs?.due ?? Infinity) <= now)
-    .sort((a, b) => (progress.items[a.id]?.srs?.due ?? 0) - (progress.items[b.id]?.srs?.due ?? 0));
-  const fresh = eligible.filter((item) => !progress.items[item.id]?.srs);
-  const mistakes = fresh.filter((item) => item.id in progress.mistakes);
-  const newCards = fresh.filter((item) => !item.archived && !(item.id in progress.mistakes) && (filter !== "auto" || item.tier === group));
-  return [...due, ...mistakes, ...newCards];
+  const due: DeckCard[] = [], mistakes: DeckCard[] = [], fresh: DeckCard[] = [];
+  let scheduled = 0;
+  function add(card: DeckCard, isNew: boolean) {
+    if ([card.term, card.zh, card.exampleEn, card.exampleZh, card.tip].some(text => text?.includes("____"))) return;
+    if (card.srs) {
+      if (card.srs.due <= now) due.push(card);
+      else scheduled++;
+    } else if (card.id in progress.mistakes) mistakes.push(card);
+    else if (isNew) fresh.push(card);
+  }
+  // Personal cards have no bank tier. Include them in automatic review.
+  if (filter === "auto") {
+    for (const { word, meaning, example, srs } of progress.customCards) {
+      add({ custom: true, id: customId(word), term: word, zh: meaning, exampleEn: example || undefined, srs }, true);
+    }
+  }
+  for (const item of [...savedLegacyItems(progress), ...WORDS]) {
+    if (item.part || (filter !== "auto" && item.tier !== filter)) continue;
+    const srs = progress.items[item.id]?.srs;
+    const isNew = item.archived ? progress.bookmarks.includes(item.id) : filter !== "auto" || item.tier === group;
+    if (!srs && !isNew && !(item.id in progress.mistakes)) continue;
+    add(srs ? { ...item, srs } : item, isNew);
+  }
+  due.sort((a, b) => a.srs!.due - b.srs!.due);
+  return { deck: [...due, ...mistakes, ...fresh], scheduled };
+}
+
+export function getDeck(progress: Progress, filter: Difficulty, now: number) {
+  return deckOverview(progress, filter, now).deck;
 }
