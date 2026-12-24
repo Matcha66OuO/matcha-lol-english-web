@@ -1698,14 +1698,20 @@
     "skill": "下一步",
     "passage": "Cruise Notice: Passengers joining the ship in Lisbon must complete online check-in at least seventy-two hours before sailing and present the same passport used during booking. Those arriving after the check-in desk closes at 3 p.m. may be denied boarding, even if the ship has not yet departed.",
     "question": "What must passengers do at least seventy-two hours before sailing?",
-    "answer": "Check in online at least three days ahead",
+    "answer": "Complete online check-in",
     "distractors": [
-      "Present the same passport at the Lisbon check-in desk",
-      "Collect a new passport at the Lisbon check-in desk",
-      "Pay the boarding fee at the desk"
+      "Show a passport at the pier",
+      "Confirm a cabin assignment",
+      "Pay a boarding fee"
     ],
-    "note": "乘客須至少提前七十二小時完成線上報到；護照是抵達時出示，不是提前三天要辦的事項。",
-    "passageZh": "里斯本登船乘客須提前七十二小時線上報到並出示訂票護照，三點櫃檯關閉後可能拒載。"
+    "note": "最晚須在啟航前三天辦完線上報到。出示護照是現場手續，沒有提前三天的要求。公告未要求旅客確認艙房。文中只提報到期限，未要求繳費。",
+    "passageZh": "里斯本登船乘客須提前七十二小時線上報到並出示訂票護照，三點櫃檯關閉後可能拒載。",
+    "optionNotes": {
+      "Complete online check-in": "最晚須在啟航前三天辦完線上報到。",
+      "Show a passport at the pier": "出示護照是現場手續，沒有提前三天的要求。",
+      "Confirm a cabin assignment": "公告未要求旅客確認艙房。",
+      "Pay a boarding fee": "文中只提報到期限，未要求繳費。"
+    }
   },
   {
     "id": "p7_172",
@@ -3524,14 +3530,20 @@
     "question": "When is a refund available?",
     "answer": "When no alternative leaves within three hours",
     "distractors": [
-      "Whenever a connecting train is canceled for any reason",
-      "When passengers hide the original ticket",
-      "When the next service requires a fare difference payment"
+      "Whenever a connection is canceled",
+      "When the next departure costs more",
+      "When an online booking cannot be reassigned automatically"
     ],
-    "note": "退款只限三小時內無替代班次；取消本身或票價差都不自動構成退款。證據句：「A refund, by contrast, is available only where no alternative service departs within three hours of the canceled connection.」",
+    "note": "三小時內沒有替代班次才可退費。取消只是前提，還要看替代班次。改搭時免補差額，票價較高不構成退費理由。無法自動改訂時要出示原票，不能直接退費。",
     "groupId": "p7_985",
     "questionIndex": 2,
-    "questionCount": 2
+    "questionCount": 2,
+    "optionNotes": {
+      "When no alternative leaves within three hours": "三小時內沒有替代班次才可退費。",
+      "Whenever a connection is canceled": "取消只是前提，還要看替代班次。",
+      "When the next departure costs more": "改搭時免補差額，票價較高不構成退費理由。",
+      "When an online booking cannot be reassigned automatically": "無法自動改訂時要出示原票，不能直接退費。"
+    }
   },
   {
     "id": "p7_987",
@@ -3584,15 +3596,21 @@
     "question": "How much notice is required to renew?",
     "answer": "At least six months before expiry",
     "distractors": [
-      "Four months before the annual rent adjustment date",
-      "Three years before consumer prices are published",
-      "Six weeks after the landlord markets the premises"
+      "At least four months before expiry",
+      "At least three months before expiry",
+      "At least six weeks before expiry"
     ],
-    "note": "續租通知須在到期前至少六個月提出；三年是續租期、百分之四是租金上限。證據句：「The tenant may renew for three years by giving notice at least six months before expiry.」",
+    "note": "行使續約權要在到期前至少六個月通知。四是年度漲幅上限的百分比。三年是續約長度，不能當成三個月通知期。六週短於規定的六個月。",
     "passageZh": "租約摘要：租戶可在到期前至少六個月通知，以續租三年。續租期租金隨消費者物價上升，但每年上限為百分之四。若通知遲延，房東可向他人招租，不過租戶仍可協商新租約。",
     "groupId": "p7_989",
     "questionIndex": 1,
-    "questionCount": 2
+    "questionCount": 2,
+    "optionNotes": {
+      "At least six months before expiry": "行使續約權要在到期前至少六個月通知。",
+      "At least four months before expiry": "四是年度漲幅上限的百分比。",
+      "At least three months before expiry": "三年是續約長度，不能當成三個月通知期。",
+      "At least six weeks before expiry": "六週短於規定的六個月。"
+    }
   },
   {
     "id": "p7_990",

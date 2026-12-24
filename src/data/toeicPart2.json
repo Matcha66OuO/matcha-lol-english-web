@@ -828,16 +828,21 @@
   "id": "p2_056",
   "question": "Have you read the revised memo?",
   "questionZh": "你看過修訂版的備忘錄了嗎？",
-  "answer": "Jane sent it while I was out, so I will read it now.",
+  "answer": "Not yet. I'll read it now.",
   "distractors": [
-   "Oh, Jane keeps the red folder on the top shelf.",
-   "Jane will keep the folder on the top shelf."
+   "The red folder is on my desk.",
+   "I met the new editor yesterday."
   ],
-  "note": "完成式的 read 與 red 同音。",
+  "note": "還沒讀並表示馬上看，直接回應進度。red 與過去分詞 read 同音，資料夾顏色無關。",
   "cefr": "B2",
   "tier": 4,
   "trap": "同音／近音干擾",
-  "topic": "職場辦公"
+  "topic": "職場辦公",
+  "optionNotes": {
+   "Not yet. I'll read it now.": "還沒讀並表示馬上看，直接回應進度。",
+   "The red folder is on my desk.": "red 與過去分詞 read 同音，資料夾顏色無關。",
+   "I met the new editor yesterday.": "見過編輯不代表讀過修訂備忘錄。"
+  }
  },
  {
   "id": "p2_057",
@@ -1805,14 +1810,19 @@
   "questionZh": "三樓的印表機沒碳粉了。",
   "answer": "I'll bring up a new cartridge.",
   "distractors": [
-   "I'll ride the elevator to the third floor.",
-   "Yes, the elevator stops on the third floor."
+   "The third floor has two elevators.",
+   "I printed the invitations yesterday."
   ],
-  "note": "對缺耗材的陳述，補貨是合適的回應。",
+  "note": "碳粉用完，換新碳粉匣就能處理。電梯數量無法解決耗材短缺。",
   "cefr": "B1",
   "tier": 2,
   "trap": "陳述句回應",
-  "topic": "職場辦公"
+  "topic": "職場辦公",
+  "optionNotes": {
+   "I'll bring up a new cartridge.": "碳粉用完，換新碳粉匣就能處理。",
+   "The third floor has two elevators.": "電梯數量無法解決耗材短缺。",
+   "I printed the invitations yesterday.": "先前的列印時間與補充碳粉無關。"
+  }
  },
  {
   "id": "p2_122",
@@ -1833,16 +1843,21 @@
   "id": "p2_123",
   "question": "The last flight to Manila has been canceled.",
   "questionZh": "今天最後一班飛馬尼拉的班機取消了。",
-  "answer": "Can you put me on the first flight tomorrow?",
+  "answer": "Can you book me on tomorrow's first flight?",
   "distractors": [
-   "Did the morning departure leave from this gate?",
-   "The morning departure will leave from this gate."
+   "My flight from Manila landed early.",
+   "The gate numbers are printed in bold."
   ],
-  "note": "班機取消後，詢問能否改搭下一班符合情境。",
+  "note": "末班機取消，改訂隔天早班機合理。談從馬尼拉出發的班機，方向相反。",
   "cefr": "B2",
   "tier": 4,
   "trap": "陳述句回應",
-  "topic": "旅遊交通"
+  "topic": "旅遊交通",
+  "optionNotes": {
+   "Can you book me on tomorrow's first flight?": "末班機取消，改訂隔天早班機合理。",
+   "My flight from Manila landed early.": "談從馬尼拉出發的班機，方向相反。",
+   "The gate numbers are printed in bold.": "登機門字體與航班取消無關。"
+  }
  },
  {
   "id": "p2_124",
@@ -1923,16 +1938,21 @@
   "id": "p2_129",
   "question": "My room key doesn't work.",
   "questionZh": "我的房卡不能用。",
-  "answer": "I'll issue a replacement at the front desk.",
+  "answer": "I'll get you a new key.",
   "distractors": [
-   "I'll arrive at work at eight.",
-   "Yes, I arrive at work at eight."
+   "I usually start work at eight.",
+   "The meeting room seats twelve."
   ],
-  "note": "回應房卡故障，補發是合適的處理方式。",
+  "note": "房卡失效，提供新卡能解決問題。把無法使用的 work 聽成上班。",
   "cefr": "B1",
   "tier": 2,
   "trap": "陳述句回應",
-  "topic": "旅遊交通"
+  "topic": "旅遊交通",
+  "optionNotes": {
+   "I'll get you a new key.": "房卡失效，提供新卡能解決問題。",
+   "I usually start work at eight.": "把無法使用的 work 聽成上班。",
+   "The meeting room seats twelve.": "說明會議室容量，未處理門鎖。"
+  }
  },
  {
   "id": "p2_130",
@@ -3573,16 +3593,21 @@
   "id": "p2_239",
   "question": "It's cold today, isn't it?",
   "questionZh": "今天很冷，對吧？",
-  "answer": "A coat would be a good idea today.",
+  "answer": "I'll need my winter coat.",
   "distractors": [
-   "My coat will be hanging by the door over there.",
-   "My coat is hanging by the door over there."
+   "My cold cleared up last week.",
+   "The cold drinks are by the register."
   ],
-  "note": "建議穿外套，呼應天氣寒冷的判斷。",
+  "note": "提到要穿冬衣，間接認同天冷。把低溫誤聽成感冒。",
   "cefr": "A2",
   "tier": 1,
   "trap": "附加問句",
-  "topic": "日常溝通"
+  "topic": "日常溝通",
+  "optionNotes": {
+   "I'll need my winter coat.": "提到要穿冬衣，間接認同天冷。",
+   "My cold cleared up last week.": "把低溫誤聽成感冒。",
+   "The cold drinks are by the register.": "答的是冷飲位置，對方在聊天氣。"
+  }
  },
  {
   "id": "p2_240",
@@ -4295,14 +4320,19 @@
   "questionZh": "你可以幫我拿這個包包嗎？",
   "answer": "I will carry it for you.",
   "distractors": [
-   "Help desks will close at six in the evening.",
-   "Nearby help desks close at six in the evening."
+   "I packed mine last night.",
+   "The bags are on sale."
   ],
-  "note": "請求協助時，答應幫忙搬運符合情境。",
+  "note": "對方請人幫忙拿包，回答願意代拿。談自己何時打包，沒有回應請求。",
   "cefr": "A2",
   "tier": 1,
   "trap": "提議與請求",
-  "topic": "旅遊交通"
+  "topic": "旅遊交通",
+  "optionNotes": {
+   "I will carry it for you.": "對方請人幫忙拿包，回答願意代拿。",
+   "I packed mine last night.": "談自己何時打包，沒有回應請求。",
+   "The bags are on sale.": "提到包包特價，誤把搬運當購物。"
+  }
  },
  {
   "id": "p2_288",
@@ -4323,16 +4353,21 @@
   "id": "p2_289",
   "question": "How about offering free delivery?",
   "questionZh": "提供免運費怎麼樣？",
-  "answer": "That may attract more online orders.",
+  "answer": "That could boost online sales.",
   "distractors": [
-   "The delivery truck is outside.",
-   "The delivery truck will be outside."
+   "The delivery van is parked outside.",
+   "I have a free hour after lunch."
   ],
-  "note": "How about 是提議，回答評估其效果。",
+  "note": "預測免運能帶動銷量，是在評估提議。貨車停放位置與運費政策無關。",
   "cefr": "B1",
   "tier": 2,
   "trap": "提議與請求",
-  "topic": "行銷營運"
+  "topic": "行銷營運",
+  "optionNotes": {
+   "That could boost online sales.": "預測免運能帶動銷量，是在評估提議。",
+   "The delivery van is parked outside.": "貨車停放位置與運費政策無關。",
+   "I have a free hour after lunch.": "free 在此指免費，並非有空。"
+  }
  },
  {
   "id": "p2_290",
@@ -4743,16 +4778,21 @@
   "id": "p2_317",
   "question": "Legal says the non-compete clause is unenforceable as drafted.",
   "questionZh": "法務說競業條款照目前寫法無法執行。",
-  "answer": "Then we will need to redraft it before Friday.",
+  "answer": "Then let's revise the wording.",
   "distractors": [
-   "Our competitors will sign their contracts on Friday afternoon.",
-   "Competitors signed their contracts on Friday afternoon."
+   "Our competitors signed on Friday.",
+   "The first draft was printed upstairs."
   ],
-  "note": "陳述句回應須承接後果：條款不可執行，所以簽約前要重寫；干擾項只給位置資訊。",
+  "note": "現有條文無法執行，應修改措辭。競爭對手簽約的日期與競業禁止條款無關。",
   "cefr": "C1",
   "tier": 6,
   "trap": "陳述句回應",
-  "topic": "商務合約"
+  "topic": "商務合約",
+  "optionNotes": {
+   "Then let's revise the wording.": "現有條文無法執行，應修改措辭。",
+   "Our competitors signed on Friday.": "競爭對手簽約的日期與競業禁止條款無關。",
+   "The first draft was printed upstairs.": "初稿列印地點無法解決法律效力問題。"
+  }
  },
  {
   "id": "p2_318",
@@ -4833,16 +4873,21 @@
   "id": "p2_323",
   "question": "The auditors qualified their opinion because the inventory records were incomplete.",
   "questionZh": "稽核人員因存貨紀錄不完整而出具保留意見。",
-  "answer": "Then we need to disclose that limitation to our lenders.",
+  "answer": "We should tell our lenders about that limitation.",
   "distractors": [
-   "Then badges are required for everyone entering the warehouse.",
-   "Badges are required for everyone entering the warehouse."
+   "The auditors qualified as accountants last year.",
+   "The warehouse has a new badge reader."
   ],
-  "note": "qualified opinion 是保留意見而非「合格」；正解承接後續揭露義務，干擾項重複 inventory／auditors 字面。",
+  "note": "查核範圍受限導致保留意見，應告知貸款方。誤把出具保留意見聽成取得資格。",
   "cefr": "C1",
   "tier": 6,
   "trap": "陳述句回應",
-  "topic": "財務金融"
+  "topic": "財務金融",
+  "optionNotes": {
+   "We should tell our lenders about that limitation.": "查核範圍受限導致保留意見，應告知貸款方。",
+   "The auditors qualified as accountants last year.": "誤把出具保留意見聽成取得資格。",
+   "The warehouse has a new badge reader.": "倉庫門禁設備無法解釋存貨紀錄缺漏。"
+  }
  },
  {
   "id": "p2_324",
@@ -5308,5 +5353,545 @@
   "tier": 5,
   "trap": "提議與請求",
   "topic": "職場辦公"
+ },
+ {
+  "id": "p2_355",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "商務合約",
+  "answer": "Only for shipments by sea.",
+  "distractors": [
+   "The estimate arrived by courier.",
+   "The freight elevator is out of service."
+  ],
+  "optionNotes": {
+   "Only for shipments by sea.": "補充承諾只適用海運，回應費用分擔範圍。",
+   "The estimate arrived by courier.": "談估價單怎麼送來，沒說誰付超額運費。",
+   "The freight elevator is out of service.": "freight elevator 是貨梯，與運費無關。"
+  },
+  "note": "補充承諾只適用海運，回應費用分擔範圍。談估價單怎麼送來，沒說誰付超額運費。",
+  "question": "Didn't the supplier agree to absorb any freight charges above the original estimate?",
+  "questionZh": "供應商不是同意負擔超出原估價的運費嗎？",
+  "trap": "否定問句"
+ },
+ {
+  "id": "p2_356",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "財務金融",
+  "answer": "Neither delegated that authority.",
+  "distractors": [
+   "Both flights leave from the same terminal.",
+   "We wrote to both directors last month."
+  ],
+  "optionNotes": {
+   "Neither delegated that authority.": "兩人都沒授權，說明無人能代批。",
+   "Both flights leave from the same terminal.": "搭機地點無法回答代理權問題。",
+   "We wrote to both directors last month.": "寫信與帳務上的沖銷意思不同。"
+  },
+  "note": "兩人都沒授權，說明無人能代批。搭機地點無法回答代理權問題。",
+  "question": "Who can authorize a write-off while both of our regional directors are overseas?",
+  "questionZh": "兩位區域主管都在國外，誰能核准沖銷？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_357",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "職場辦公",
+  "answer": "Once Jo verifies the figures.",
+  "distractors": [
+   "The discussion lasted about forty minutes.",
+   "I'll circulate a seating chart instead."
+  ],
+  "optionNotes": {
+   "Once Jo verifies the figures.": "核對數字後再發，可降低更正風險。",
+   "The discussion lasted about forty minutes.": "把會議紀錄誤聽成會議時長。",
+   "I'll circulate a seating chart instead.": "換發座位表沒有回答紀錄何時能發。"
+  },
+  "note": "核對數字後再發，可降低更正風險。把會議紀錄誤聽成會議時長。",
+  "question": "How soon can we circulate the minutes without risking another round of corrections?",
+  "questionZh": "最快何時能發送會議紀錄，又不必冒著再次更正的風險？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_358",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "人資管理",
+  "answer": "Two background checks are still pending.",
+  "distractors": [
+   "The recruitment fair was held downtown.",
+   "The desks were cleared on Monday."
+  ],
+  "optionNotes": {
+   "Two background checks are still pending.": "兩份背景調查未完成，表示進度有變數。",
+   "The recruitment fair was held downtown.": "招募活動地點與上工許可無關。",
+   "The desks were cleared on Monday.": "清空桌面與獲准工作是不同的意思。"
+  },
+  "note": "兩份背景調查未完成，表示進度有變數。招募活動地點與上工許可無關。",
+  "question": "We were counting on the new recruits being cleared to work by Monday.",
+  "questionZh": "我們原本指望新人週一前能獲准上工。",
+  "trap": "陳述句回應"
+ },
+ {
+  "id": "p2_359",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "行銷營運",
+  "answer": "I'd hold off until we have clearance.",
+  "distractors": [
+   "The inspector signed in at reception.",
+   "The opening remarks lasted ten minutes."
+  ],
+  "optionNotes": {
+   "I'd hold off until we have clearance.": "建議等核准再說，表示現在宣布太早。",
+   "The inspector signed in at reception.": "訪客報到不等於檢查通過。",
+   "The opening remarks lasted ten minutes.": "開場致詞長度與開幕公告時機無關。"
+  },
+  "note": "建議等核准再說，表示現在宣布太早。訪客報到不等於檢查通過。",
+  "question": "Would it be premature to announce the opening before the fire inspection is signed off?",
+  "questionZh": "消防檢查還沒簽核就宣布開幕，會不會太早？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_360",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "旅遊交通",
+  "answer": "Our group rate there has expired.",
+  "distractors": [
+   "The conference room seats eighty delegates.",
+   "I checked out just before noon yesterday."
+  ],
+  "optionNotes": {
+   "Our group rate there has expired.": "會議飯店的團體優惠已到期，解釋改訂原因。",
+   "The conference room seats eighty delegates.": "會議室座位數無法說明住宿選擇。",
+   "I checked out just before noon yesterday.": "個人退房時間與團體訂房原因無關。"
+  },
+  "note": "會議飯店的團體優惠已到期，解釋改訂原因。會議室座位數無法說明住宿選擇。",
+  "question": "Why are we booking rooms across town when the conference hotel still has vacancies?",
+  "questionZh": "會議飯店還有空房，為什麼要訂城另一頭的房間？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_361",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "商務合約",
+  "answer": "It covers every sales channel.",
+  "distractors": [
+   "We extended the deadline by a week.",
+   "Orders are processed in the order received."
+  ],
+  "optionNotes": {
+   "It covers every sales channel.": "所有通路都涵蓋，糾正網購除外的假設。",
+   "We extended the deadline by a week.": "延長期限與條款適用範圍不同。",
+   "Orders are processed in the order received.": "處理順序無法說明獨家權範圍。"
+  },
+  "note": "所有通路都涵蓋，糾正網購除外的假設。延長期限與條款適用範圍不同。",
+  "question": "The exclusivity clause doesn't extend to online orders, does it?",
+  "questionZh": "獨家條款不涵蓋網路訂單，對吧？",
+  "trap": "附加問句"
+ },
+ {
+  "id": "p2_362",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "財務金融",
+  "answer": "Use the conference cost center.",
+  "distractors": [
+   "She charges by the half day.",
+   "The session was interpreted into Korean."
+  ],
+  "optionNotes": {
+   "Use the conference cost center.": "指定會議成本中心，回答費用歸屬。",
+   "She charges by the half day.": "說明計價方式，沒有指出入帳科目。",
+   "The session was interpreted into Korean.": "口譯語言與費用歸屬無關。"
+  },
+  "note": "指定會議成本中心，回答費用歸屬。說明計價方式，沒有指出入帳科目。",
+  "question": "Where should I charge the interpreter's fee now that the training budget is frozen?",
+  "questionZh": "培訓預算凍結了，口譯費現在該列在哪裡？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_363",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "職場辦公",
+  "answer": "Can it wait until I'm back online?",
+  "distractors": [
+   "It's a short walk from the station.",
+   "The auditors came through the side entrance."
+  ],
+  "optionNotes": {
+   "Can it wait until I'm back online?": "詢問能否等恢復連線再說明，回應請求。",
+   "It's a short walk from the station.": "把逐步解說誤解成走路。",
+   "The auditors came through the side entrance.": "進門路線與系統修改無關。"
+  },
+  "note": "詢問能否等恢復連線再說明，回應請求。把逐步解說誤解成走路。",
+  "question": "Could you walk the auditors through the changes you made to the inventory system?",
+  "questionZh": "能請你逐步向稽核人員說明庫存系統的修改嗎？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_364",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "行銷營運",
+  "answer": "A fault surfaced in routine testing.",
+  "distractors": [
+   "Sales figures come out every Thursday.",
+   "We withdrew cash at the airport."
+  ],
+  "optionNotes": {
+   "A fault surfaced in routine testing.": "例行檢測發現瑕疵，足以解釋下架。",
+   "Sales figures come out every Thursday.": "銷售數據公布日並非下架原因。",
+   "We withdrew cash at the airport.": "從帳戶提款與商品下架不同。"
+  },
+  "note": "例行檢測發現瑕疵，足以解釋下架。銷售數據公布日並非下架原因。",
+  "question": "What prompted the distributor to withdraw a product that was still selling so well?",
+  "questionZh": "什麼原因讓經銷商下架仍然暢銷的商品？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_365",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "人資管理",
+  "answer": "There's a cap of ten nights.",
+  "distractors": [
+   "The movers arrived ten minutes early.",
+   "The temporary position has been filled."
+  ],
+  "optionNotes": {
+   "There's a cap of ten nights.": "住宿最多補助十晚，間接確認有涵蓋。",
+   "The movers arrived ten minutes early.": "搬家人員到達時間與補助天數無關。",
+   "The temporary position has been filled.": "臨時職缺不是臨時住宿。"
+  },
+  "note": "住宿最多補助十晚，間接確認有涵蓋。搬家人員到達時間與補助天數無關。",
+  "question": "Isn't the relocation allowance supposed to cover temporary lodging as well as moving expenses?",
+  "questionZh": "搬遷津貼不是也應該涵蓋臨時住宿費嗎？",
+  "trap": "否定問句"
+ },
+ {
+  "id": "p2_366",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "商務合約",
+  "answer": "Better than I'd anticipated.",
+  "distractors": [
+   "I sent the news by registered mail.",
+   "The rate is reviewed every other year."
+  ],
+  "optionNotes": {
+   "Better than I'd anticipated.": "反應比預期好，回答接受程度。",
+   "I sent the news by registered mail.": "說明通知方式，並非客戶反應。",
+   "The rate is reviewed every other year.": "費率檢討週期與這次反應無關。"
+  },
+  "note": "反應比預期好，回答接受程度。說明通知方式，並非客戶反應。",
+  "question": "How did the client take the news that we'd have to renegotiate the royalty rate?",
+  "questionZh": "客戶得知我們必須重談權利金費率後，反應如何？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_367",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "行銷營運",
+  "answer": "Can design meet the copy deadline?",
+  "distractors": [
+   "The article continues on the next page.",
+   "I made two copies of the price list."
+  ],
+  "optionNotes": {
+   "Can design meet the copy deadline?": "先確認能否及時交稿，再決定是否接受。",
+   "The article continues on the next page.": "文章接續頁碼與廣告邀約無關。",
+   "I made two copies of the price list.": "價目表影本與廣告刊登條件不同。"
+  },
+  "note": "先確認能否及時交稿，再決定是否接受。文章接續頁碼與廣告邀約無關。",
+  "question": "We've been offered a full-page ad at half price if we commit by noon.",
+  "questionZh": "對方說中午前敲定，整版廣告就算半價。",
+  "trap": "陳述句回應"
+ },
+ {
+  "id": "p2_368",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "旅遊交通",
+  "answer": "We're flying all the way now.",
+  "distractors": [
+   "The vote was taken by a show of hands.",
+   "The entire trip takes about six hours."
+  ],
+  "optionNotes": {
+   "We're flying all the way now.": "已改成全程搭機，鐵路路段不再存在。",
+   "The vote was taken by a show of hands.": "表決方式沒指出受影響的路段。",
+   "The entire trip takes about six hours.": "總時間無法辨別哪一段受影響。"
+  },
+  "note": "已改成全程搭機，鐵路路段不再存在。表決方式沒指出受影響的路段。",
+  "question": "Which leg of the journey is most likely to be affected by the proposed rail strike?",
+  "questionZh": "如果鐵路罷工成真，最可能影響哪一段行程？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_369",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "財務金融",
+  "answer": "I'd rather pay the adjusted amount.",
+  "distractors": [
+   "Their credit rating improved last quarter.",
+   "The note was written in pencil."
+  ],
+  "optionNotes": {
+   "I'd rather pay the adjusted amount.": "偏好付調整後的金額，暗示要等折讓單。",
+   "Their credit rating improved last quarter.": "信用評等與折讓單不同。",
+   "The note was written in pencil.": "手寫便條與帳務折讓文件不同。"
+  },
+  "note": "偏好付調整後的金額，暗示要等折讓單。信用評等與折讓單不同。",
+  "question": "Should we settle the invoice now or wait for the credit note they promised?",
+  "questionZh": "要現在付清發票款項，還是等對方承諾的折讓單？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_370",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "職場辦公",
+  "answer": "That was before the rent went up.",
+  "distractors": [
+   "Recordings are stored on a secure server.",
+   "The store opens at nine on weekdays."
+  ],
+  "optionNotes": {
+   "That was before the rent went up.": "租金上漲前確實排除過，暗示現在重新考慮。",
+   "Recordings are stored on a secure server.": "錄音檔存放地點與房間改建無關。",
+   "The store opens at nine on weekdays.": "商店營業時間與儲藏室不同。"
+  },
+  "note": "租金上漲前確實排除過，暗示現在重新考慮。錄音檔存放地點與房間改建無關。",
+  "question": "Haven't we already ruled out converting the storeroom into a recording booth?",
+  "questionZh": "把儲藏室改成錄音間的方案不是已經排除了嗎？",
+  "trap": "否定問句"
+ },
+ {
+  "id": "p2_371",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "人資管理",
+  "answer": "We've outsourced it for now.",
+  "distractors": [
+   "Mabel was paid on the last Friday of each month.",
+   "The vacancy was posted on our internal site."
+  ],
+  "optionNotes": {
+   "We've outsourced it for now.": "暫交外部單位辦理，回答誰負責。",
+   "Mabel was paid on the last Friday of each month.": "提到發薪日，沒有交代接手者。",
+   "The vacancy was posted on our internal site.": "刊登職缺不代表已有人代辦薪資。"
+  },
+  "note": "暫交外部單位辦理，回答誰負責。提到發薪日，沒有交代接手者。",
+  "question": "Who's taking over payroll until a permanent replacement for Mabel can be found?",
+  "questionZh": "找到正式接替梅寶的人之前，誰接手薪資作業？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_372",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "行銷營運",
+  "answer": "It won't fit on their display racks.",
+  "distractors": [
+   "The labels were translated into Spanish.",
+   "The largest branch is near the harbor."
+  ],
+  "optionNotes": {
+   "It won't fit on their display racks.": "包裝放不下展示架，能解釋銷量未增。",
+   "The labels were translated into Spanish.": "把轉化為銷量誤聽成語言翻譯。",
+   "The largest branch is near the harbor.": "旗艦店位置無法解釋小店表現。"
+  },
+  "note": "包裝放不下展示架，能解釋銷量未增。把轉化為銷量誤聽成語言翻譯。",
+  "question": "Why hasn't the new packaging translated into higher sales at our smaller stores?",
+  "questionZh": "為什麼新包裝沒讓小型門市的銷量增加？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_373",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "商務合約",
+  "answer": "That window closed yesterday.",
+  "distractors": [
+   "The deposit cleared on Tuesday morning.",
+   "The back entrance is locked at dusk."
+  ],
+  "optionNotes": {
+   "That window closed yesterday.": "期限昨天已過，否定仍可無損退出的假設。",
+   "The deposit cleared on Tuesday morning.": "入帳時間不能證明現在可以退款。",
+   "The back entrance is locked at dusk.": "後門上鎖與退出交易無關。"
+  },
+  "note": "期限昨天已過，否定仍可無損退出的假設。入帳時間不能證明現在可以退款。",
+  "question": "We can still back out without forfeiting the deposit, can't we?",
+  "questionZh": "我們現在退出還能拿回訂金，對吧？",
+  "trap": "附加問句"
+ },
+ {
+  "id": "p2_374",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "職場辦公",
+  "answer": "Traffic drops sharply after midnight.",
+  "distractors": [
+   "The maintenance crew works in pairs.",
+   "Reservations are listed by surname."
+  ],
+  "optionNotes": {
+   "Traffic drops sharply after midnight.": "午夜後使用量驟降，暗示適合停機。",
+   "The maintenance crew works in pairs.": "人員分組無法指出適合的時間。",
+   "Reservations are listed by surname.": "訂位排序與停機時段無關。"
+  },
+  "note": "午夜後使用量驟降，暗示適合停機。人員分組無法指出適合的時間。",
+  "question": "When would be the least disruptive time to take the reservation system offline for maintenance?",
+  "questionZh": "何時暫停訂位系統進行維護，影響最小？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_375",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "財務金融",
+  "answer": "I must have used the unadjusted totals.",
+  "distractors": [
+   "The buyer paid in three installments.",
+   "The quotation marks go outside the title."
+  ],
+  "optionNotes": {
+   "I must have used the unadjusted totals.": "可能用了未調整總額，解釋為何包含已售部門。",
+   "The buyer paid in three installments.": "買方分期付款與營收統計範圍不同。",
+   "The quotation marks go outside the title.": "誤把引用數字聽成標題引號。"
+  },
+  "note": "可能用了未調整總額，解釋為何包含已售部門。買方分期付款與營收統計範圍不同。",
+  "question": "The figures you quoted appear to include revenue from a division we sold last year.",
+  "questionZh": "你引用的數字似乎包含去年已出售部門的營收。",
+  "trap": "陳述句回應"
+ },
+ {
+  "id": "p2_376",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "旅遊交通",
+  "answer": "May I have your booking reference?",
+  "distractors": [
+   "The shuttle stops outside the arrivals hall.",
+   "Your checked bag is on carousel six."
+  ],
+  "optionNotes": {
+   "May I have your booking reference?": "索取訂位代號是查票規的第一步。",
+   "The shuttle stops outside the arrivals hall.": "接駁車停靠站與機票中途停留不同。",
+   "Your checked bag is on carousel six.": "托運行李位置與查詢票價條件無關。"
+  },
+  "note": "索取訂位代號是查票規的第一步。接駁車停靠站與機票中途停留不同。",
+  "question": "Would you mind checking whether my fare allows a stopover without a surcharge?",
+  "questionZh": "可以幫我查一下票價是否允許中途停留而不加價嗎？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_377",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "行銷營運",
+  "answer": "The buyer needs it by Friday at the latest.",
+  "distractors": [
+   "The customs duty came to nearly a thousand dollars.",
+   "The shipment weighs just under a metric ton."
+  ],
+  "optionNotes": {
+   "The buyer needs it by Friday at the latest.": "買方最晚週五要貨，指出可延後的上限。",
+   "The customs duty came to nearly a thousand dollars.": "關稅金額不能表示時間彈性。",
+   "The shipment weighs just under a metric ton.": "貨物重量無法說明交期能延多久。"
+  },
+  "note": "買方最晚週五要貨，指出可延後的上限。關稅金額不能表示時間彈性。",
+  "question": "How much leeway do we have on the delivery date if customs holds the shipment?",
+  "questionZh": "如果貨物卡在海關，交貨日有多少調整空間？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_378",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "職場辦公",
+  "answer": "The clerk wouldn't accept substitutions.",
+  "distractors": [
+   "The drawing class meets twice a week.",
+   "My parking permit expires at the end of May."
+  ],
+  "optionNotes": {
+   "The clerk wouldn't accept substitutions.": "承辦人拒絕抽換，解釋為何未照原計畫辦理。",
+   "The drawing class meets twice a week.": "繪畫課與申請圖面無關。",
+   "My parking permit expires at the end of May.": "個人停車證效期無法回答圖面是否換過。"
+  },
+  "note": "承辦人拒絕抽換，解釋為何未照原計畫辦理。繪畫課與申請圖面無關。",
+  "question": "Weren't the revised drawings meant to replace the ones attached to the permit application?",
+  "questionZh": "修改後的圖面不是要取代許可申請書所附的舊圖嗎？",
+  "trap": "否定問句"
+ },
+ {
+  "id": "p2_379",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "人資管理",
+  "answer": "It never got past the finance committee.",
+  "distractors": [
+   "Overtime is calculated in half-hour units.",
+   "The exchange office closes before lunch."
+  ],
+  "optionNotes": {
+   "It never got past the finance committee.": "提案未通過財務委員會，交代後續結果。",
+   "Overtime is calculated in half-hour units.": "計算加班的單位並非提案結果。",
+   "The exchange office closes before lunch.": "外幣兌換處與加班換補休無關。"
+  },
+  "note": "提案未通過財務委員會，交代後續結果。計算加班的單位並非提案結果。",
+  "question": "What became of the proposal to let employees exchange overtime pay for additional leave?",
+  "questionZh": "讓員工以加班費換補休的提案後來怎麼了？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_380",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "商務合約",
+  "answer": "One will suffice in that case.",
+  "distractors": [
+   "Both signers have offices on the same floor.",
+   "The purchase was delivered in two cartons."
+  ],
+  "optionNotes": {
+   "One will suffice in that case.": "這種情況一人簽名即可，直接回應門檻例外。",
+   "Both signers have offices on the same floor.": "辦公室位置與簽核人數不同。",
+   "The purchase was delivered in two cartons.": "兩箱是貨物件數，並非簽核人數。"
+  },
+  "note": "這種情況一人簽名即可，直接回應門檻例外。辦公室位置與簽核人數不同。",
+  "question": "Do we need both signatures if the purchase falls just under the approval threshold?",
+  "questionZh": "採購金額略低於核准門檻，還需要兩人簽名嗎？",
+  "trap": "間接回答"
+ },
+ {
+  "id": "p2_381",
+  "tier": 5,
+  "cefr": "C1",
+  "topic": "行銷營運",
+  "answer": "Let's price that separately before we decide.",
+  "distractors": [
+   "Our machines are numbered in order of installation.",
+   "The annual dinner invitations have gone out."
+  ],
+  "optionNotes": {
+   "Let's price that separately before we decide.": "先另估校正費，才能公平比較總價。",
+   "Our machines are numbered in order of installation.": "機器編號規則與漏估費用無關。",
+   "The annual dinner invitations have gone out.": "年度晚宴與年度校正毫無關係。"
+  },
+  "note": "先另估校正費，才能公平比較總價。機器編號規則與漏估費用無關。",
+  "question": "The cheaper bid leaves out the annual calibration our machines require.",
+  "questionZh": "較便宜的報價漏掉了機器每年必要的校正。",
+  "trap": "陳述句回應"
  }
 ]

@@ -623,14 +623,20 @@
     "answer": "Every twenty minutes",
     "distractors": [
       "Every forty minutes",
-      "Twice a day",
-      "Only in the morning"
+      "Every half hour",
+      "Once an hour"
     ],
-    "note": "廣播說機場巴士每二十分鐘一班。證據句：「The airport bus leaves from outside Terminal B every twenty minutes.」",
+    "note": "機場巴士每二十分鐘發車。四十分鐘是到市中心的車程。半小時比實際班距多十分鐘。一小時內應有三班車。",
     "passageZh": "機場巴士從 第二航廈外每二十分鐘發車，前往市中心約需四十分鐘。",
     "groupId": "p34_062",
     "questionIndex": 1,
-    "questionCount": 2
+    "questionCount": 2,
+    "optionNotes": {
+      "Every twenty minutes": "機場巴士每二十分鐘發車。",
+      "Every forty minutes": "四十分鐘是到市中心的車程。",
+      "Every half hour": "半小時比實際班距多十分鐘。",
+      "Once an hour": "一小時內應有三班車。"
+    }
   },
   {
     "id": "p34_901",
@@ -720,15 +726,21 @@
     "question": "When is the electricity bill due?",
     "answer": "On May twelfth",
     "distractors": [
-      "On the twelfth of April",
-      "In April for eighty-six dollars",
-      "Eighty-six days after May"
+      "On April twelfth",
+      "On May twentieth",
+      "On April thirtieth"
     ],
-    "note": "四月電費八十六美元，繳費期限是五月十二日。證據句：「Payment is due on May twelfth.」",
+    "note": "繳費期限明確說是五月十二日。四月是用電月份，並非到期月份。twelfth 是十二日，別聽成二十日。四月底是帳單月份結束，並非繳款期限。",
     "passageZh": "四月電費為八十六美元，須於五月十二日前繳納，可線上、超商或自動扣款支付。",
     "groupId": "p34_065",
     "questionIndex": 1,
-    "questionCount": 2
+    "questionCount": 2,
+    "optionNotes": {
+      "On May twelfth": "繳費期限明確說是五月十二日。",
+      "On April twelfth": "四月是用電月份，並非到期月份。",
+      "On May twentieth": "twelfth 是十二日，別聽成二十日。",
+      "On April thirtieth": "四月底是帳單月份結束，並非繳款期限。"
+    }
   },
   {
     "id": "p34_906",
@@ -1197,13 +1209,19 @@
     "answer": "On Saturday morning",
     "distractors": [
       "On Saturday evening",
-      "To check the kitchen floor on Saturday",
-      "When water leaks from the machine"
+      "On Friday afternoon",
+      "On Sunday morning"
     ],
-    "note": "維修人員說技師週六上午可以來檢查水管；週六晚上、檢查廚房地板與漏水當下都不是約定的到訪時間。",
+    "note": "技師能在週六上午到府檢查。日期正確，但時段應為上午。週五比約定日期早一天。上午正確，星期日則晚了一天。",
     "groupId": "p34_083",
     "questionIndex": 2,
-    "questionCount": 2
+    "questionCount": 2,
+    "optionNotes": {
+      "On Saturday morning": "技師能在週六上午到府檢查。",
+      "On Saturday evening": "日期正確，但時段應為上午。",
+      "On Friday afternoon": "週五比約定日期早一天。",
+      "On Sunday morning": "上午正確，星期日則晚了一天。"
+    }
   },
   {
     "id": "p34_084",
@@ -2070,12 +2088,18 @@
     "question": "When will the repair company come?",
     "answer": "At three this afternoon",
     "distractors": [
-      "At three this morning",
-      "This afternoon at the repair company",
-      "When the copy machine makes a noise"
+      "At two this afternoon",
+      "At three tomorrow afternoon",
+      "At nine tomorrow morning"
     ],
-    "note": "維修公司下午三點會來。證據句：「They will come at three this afternoon.」",
-    "passageZh": "影印機發出怪聲，男士已貼上告示並請維修公司下午三點來。"
+    "note": "維修人員會在今天下午三點抵達。下午時段正確，時間早了一小時。三點沒錯，但說的是今天。並未安排隔天上午到場。",
+    "passageZh": "影印機發出怪聲，男士已貼上告示並請維修公司下午三點來。",
+    "optionNotes": {
+      "At three this afternoon": "維修人員會在今天下午三點抵達。",
+      "At two this afternoon": "下午時段正確，時間早了一小時。",
+      "At three tomorrow afternoon": "三點沒錯，但說的是今天。",
+      "At nine tomorrow morning": "並未安排隔天上午到場。"
+    }
   },
   {
     "id": "p34_182",
@@ -2806,12 +2830,18 @@
     "question": "How often will ferries run today?",
     "answer": "Every two hours",
     "distractors": [
-      "Every thirty minutes",
       "Every hour",
-      "Only in the morning"
+      "Every thirty minutes",
+      "Every three hours"
     ],
-    "note": "今天渡輪每兩小時一班。證據句：「Due to strong winds, ferry services to Harbor Island will run every two hours instead of every hour today.」",
-    "passageZh": "因強風，往港灣島渡輪今天改為每兩小時一班，末班仍是晚上九點半，已購票仍有效。"
+    "note": "強風使今天的班距改為兩小時。每小時一班是平常的班距。九點半是末班時間，並非半小時一班。公告沒有把班距延長到三小時。",
+    "passageZh": "因強風，往港灣島渡輪今天改為每兩小時一班，末班仍是晚上九點半，已購票仍有效。",
+    "optionNotes": {
+      "Every two hours": "強風使今天的班距改為兩小時。",
+      "Every hour": "每小時一班是平常的班距。",
+      "Every thirty minutes": "九點半是末班時間，並非半小時一班。",
+      "Every three hours": "公告沒有把班距延長到三小時。"
+    }
   },
   {
     "id": "p34_218",
@@ -3099,11 +3129,17 @@
     "answer": "On weekday mornings",
     "distractors": [
       "On weekday evenings",
-      "Evening phone checks",
-      "Evening advertisements"
+      "On weekend mornings",
+      "On weekend evenings"
     ],
-    "note": "活動在平日早上成效最佳。證據句：「The campaign performed best on weekday mornings, when commuters checked their phones.」",
-    "passageZh": "廣告在通勤族看手機的平日早上成效最好，晚上較便宜但完成訂單較少，女士建議預算移往早上。"
+    "note": "通勤族早上查看手機，平日上午成效最佳。晚間廣告雖便宜，完成訂單較少。早上沒錯，但原文明說是平日。週末晚間沒有被列為成效最佳時段。",
+    "passageZh": "廣告在通勤族看手機的平日早上成效最好，晚上較便宜但完成訂單較少，女士建議預算移往早上。",
+    "optionNotes": {
+      "On weekday mornings": "通勤族早上查看手機，平日上午成效最佳。",
+      "On weekday evenings": "晚間廣告雖便宜，完成訂單較少。",
+      "On weekend mornings": "早上沒錯，但原文明說是平日。",
+      "On weekend evenings": "週末晚間沒有被列為成效最佳時段。"
+    }
   },
   {
     "id": "p34_243",
