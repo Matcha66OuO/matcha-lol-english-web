@@ -84,8 +84,8 @@ export function WordExample({ item, accent, text = item.exampleEn }: { item: Stu
   );
 }
 
-export function QuestionCard({ question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", nextDisabled = false, timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
-  question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
+export function QuestionCard({ onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", nextDisabled = false, timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
+  onMute?: () => void; question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
   onAccent: (accent: Accent) => void; onStar: () => void; onPick: (option: number) => void;
   onNext: () => void; nextLabel?: string; nextDisabled?: boolean; timedFrom?: number | null; mockMode?: boolean;
   // Timed play is a formal condition (tabs lock, filters lock), so its
@@ -115,9 +115,7 @@ export function QuestionCard({ question, picked, feedback, lpPending, accent, ma
   const prompt = questionPrompt(item, mode);
   const example = isSentence && prompt.includes("_____")
     ? prompt.replace("_____", () => question.answer) : mode === "paraphrase" || passage ? undefined : item.exampleEn;
-  const note = ((mode === "grammar" || (mode === "cloze" && item.part)) ? item.grammar?.note : item.tip)
-    ?? (item.pos ? `${item.term}（${item.pos}）在「${item.topic}」情境表示「${item.zh}」；先記搭配情境，再記中文。`
-      : `正解「${question.answer}」符合本題情境與句意；把其他選項逐一代回原句，排除意思或詞性不合的。`);
+  const note = (mode === "grammar" || (mode === "cloze" && item.part)) ? item.grammar?.note ?? item.tip : item.tip;
   const correct = picked !== null && question.options[picked] === question.answer;
   const companionPending = !!passage && (passage.questionIndex ?? 1) < (passage.questionCount ?? 1);
   // The whole set, not only the non-final feedback screen: until the
@@ -134,17 +132,6 @@ export function QuestionCard({ question, picked, feedback, lpPending, accent, ma
   const companionBase = passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
     ? ITEM_BY_ID.get(passage.groupId ?? "") : undefined;
   const companionBaseNote = companionBase?.tip;
-  const nextCheck = listening ? `下次先聽疑問詞與時態，再排除只重複關鍵字的選項（本題陷阱：${listening.trap}）。`
-    : passage ? (passage.skill === "主旨" ? "下次先看首尾句抓主旨，細節選項再對也只是局部正確。"
-      : passage.skill === "目的" ? "下次先問這篇是寫給誰、要對方做什麼，目的通常藏在開頭與結尾的請求句。"
-      : passage.skill === "下一步" ? "下次找結尾的請求、期限與承諾，下一步多半是其中一方的後續動作。"
-      : passage.skill === "推論" ? "下次把兩個證據句連起來推論，不要選原文沒支持的延伸。"
-      : "下次先圈題幹關鍵字，回到短文找同義改寫，不要只挑出現過的字。")
-    : item.part === 6 ? `下次先讀空格前後兩句找時間、指涉與邏輯關係，再判斷${item.zh}，不要只看空格所在句。`
-    : item.part ? `下次先看空格前後詞性與主詞，再判斷${item.zh}，最後才看中文意思。`
-    : item.wordSkill ? `下次先辨認${item.wordSkill.skill}的固定搭配與詞形，再代入整句讀一次。`
-    : mode === "paraphrase" ? "下次把標示詞放回原句，用上下文意思判斷，不要只背第一個中文義。"
-    : "下次把單字放回職場情境與常見搭配一起記，不要只背中文對照。";
   const feedbackRef = useRef<HTMLDivElement>(null);
   const scrollFeedback = useRef(false);
   const [prefix, suffix] = prompt.split("_____");
@@ -464,6 +451,7 @@ export function QuestionCard({ question, picked, feedback, lpPending, accent, ma
             <AudioLines size={25} />{replayLocked ? "題組完成後可重播" : pendingPlay ? "準備播放中…" : playingPlay ? "播放中…" : formalListening && picked === null && plays >= 2 ? "播放次數已用完" : mockPart2Text && picked === null ? "播放考題與選項" : "播放考題"}
           </Action>
           <div className="listening-tools">
+            {picked === null && onMute && <button className="quiet-pill" onClick={onMute}>🔇 現在不方便聽</button>}
             {/* Disabled during a counted formal play: an accidental tap
                 opened the native picker over the screen while the
                 passage (and countdown) kept running behind it, burning
@@ -581,7 +569,7 @@ export function QuestionCard({ question, picked, feedback, lpPending, accent, ma
                   ? `詞性或句型不合空格（本題考「${item.zh}」），代回原句讀一次就會卡住。`
                   : "意思接近但不符合本題情境與搭配，代回原句排除。"}
               </span>}
-              <span className="usage-note">{nextCheck}</span>
+
               <span className="weakness-tags">{weaknessLabels(item).map((label) => {
                 const diagnosed = diagnosedWeaknesses.includes(label);
                 return <span key={label} className={`topic-tag${diagnosed ? " weakness-diagnosed" : ""}`}>

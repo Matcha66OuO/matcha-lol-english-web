@@ -314,6 +314,18 @@ export default function App() {
   });
   const MATCH_LENGTH = matchLength(progress);
   const current = useRef(progress);
+  const [casual, setCasual] = useState(false);
+  const practicing = useRef(false);
+  function switchBattle(practice: boolean) {
+    stopSpeech();
+    practicing.current = practice;
+    setCasual(practice);
+    commit(old => practice ? pauseRankedClock(old, Date.now()) : resumeRankedClock(old, Date.now()));
+  }
+  function toggleListening() {
+    stopSpeech();
+    commit(old => ({ ...old, muted: !old.muted }));
+  }
   const [at, setAt] = useState(Date.now);
   const [saved, setSaved] = useState(true);
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -510,12 +522,16 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (practicing.current) {
+      commit(old => pauseRankedClock(old, Date.now()));
+      return;
+    }
     const next = startRankedClock(current.current, Date.now());
     if (next === current.current) return;
     current.current = next;
     setProgress(next);
     setSaved(saveProgress(next));
-  }, [progress.round, progress.tab, progress.timedMode, progress.mockMode]);
+  }, [progress.round, progress.tab, progress.timedMode, progress.mockMode, casual]);
 
   function commit(update: Progress | ((old: Progress) => Progress), quietAchievements = false) {
     const before = current.current;
@@ -695,7 +711,7 @@ export default function App() {
         pauseSpeech();
         commit((old) => pauseRankedClock(old, Date.now()));
       } else {
-        commit((old) => resumeRankedClock(old, Date.now()));
+        commit((old) => practicing.current ? old : resumeRankedClock(old, Date.now()));
         resumeSpeech();
         setAt(Date.now());
       }
@@ -714,7 +730,7 @@ export default function App() {
     // pageshow is harmless.
     function onPageShow() {
       if (document.hidden) return;
-      commit((old) => resumeRankedClock(old, Date.now()));
+      commit((old) => practicing.current ? old : resumeRankedClock(old, Date.now()));
       resumeSpeech();
       setAt(Date.now());
     }
@@ -729,7 +745,7 @@ export default function App() {
   // this page is visible.
   const pausedAt = progress.round?.pausedAt ?? null;
   useEffect(() => {
-    if (pausedAt != null && !document.hidden) commit((old) => resumeRankedClock(old, Date.now()));
+    if (pausedAt != null && !document.hidden) commit((old) => practicing.current ? old : resumeRankedClock(old, Date.now()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pausedAt]);
 
@@ -763,7 +779,11 @@ export default function App() {
     stopSpeech();
     // Leaving ranked closes any open summary for good: returning used
     // to re-pop it (and replay its sound on remount) unasked.
-    if (tab !== "ranked") setSummaryDismissed(true);
+    if (tab !== "ranked") {
+      practicing.current = false;
+      setCasual(false);
+      setSummaryDismissed(true);
+    }
     // Leaving the ranked tab freezes the duel clock exactly like
     // backgrounding does; otherwise the countdown kept running behind
     // the profile/cards screens and timed the player out on return,
@@ -1179,7 +1199,7 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {progress.tab === "ranked" && <RankedView progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
+            {progress.tab === "ranked" && <RankedView casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
                 const updated = { ...old, duelLength, preferredOpponent };
                 if (!old.matchRun.answers.length && !formalMatchActive(old))
@@ -1208,9 +1228,9 @@ export default function App() {
                 commit((old) => ({ ...old, active: startPlacement(old) }));
                 scrollPageToTop();
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
-              {progress.tab === "cards" && <CardsView progress={progress} at={at} onAccent={setAccent} onStar={star}
+              {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
                 onReview={(id, rating) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now())); }} />}
-              {progress.tab === "profile" && <ProfileView progress={progress} at={at} saved={saved} duelReveal={duelReveal}
+              {progress.tab === "profile" && <ProfileView onName={playerName => commit(old => ({ ...old, playerName }))} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
                 onRevenge={(label) => jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: label })}
                 onGrammar={(cat) => cat === "Part 6 句子插入"

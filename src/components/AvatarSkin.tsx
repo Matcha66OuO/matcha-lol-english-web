@@ -45,12 +45,30 @@ const EARED_KINDS = new Set(["cat", "fox", "mooncat", "bat", "dragon", "tiger"])
 // at once, and a unique radial gradient + drop-shadow per avatar made
 // phone scrolling repaint every mascot. A flat disc + accent halo keeps
 // the same silhouette at a fraction of the paint cost.
+// Self-contained SVG paint survives serialization for the PNG share card.
+const rims: Record<string, [string,string,number,string]> = {
+  "frame-blackgold": ["#d5a344","#fff0ae",4,"M40 6 50 1 60 6 50 12Z"],
+  "frame-silver": ["#9caecb","#ffffff",2,"M27 10 47 3 50 8 53 3 73 10 54 9 50 14 46 9Z"],
+  "frame-cyan": ["#00cec8","#acffff",6,"M39 7 45 2H55L61 7 55 10H45Z"],
+  "frame-violet": ["#9962ff","#f6dcff",8,"M44 8 50 0 56 8 50 15Z"],
+  "frame-amber": ["#ff8a18","#ffed86",10,"M43 8 46 3H54L57 8 50 12Z"],
+  "frame-emerald": ["#13c38d","#aaffce",4,"M37 8 46 2H54L63 8 54 11 50 16 46 11Z"],
+  "frame-crimson": ["#f33a59","#ffcebd",3,"M33 12 41 1 47 8 50 0 53 8 59 1 67 12 50 14Z"],
+  "frame-pearl": ["#eeacd6","#fffafa",12,"M45 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0"],
+  "frame-star": ["#808aff","#ffe594",5,"M50 0 53 5 60 6 55 10 56 16 50 12 44 16 45 10 40 6 47 5Z"],
+};
+
 export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline }: { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string }) {
   const skin = SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
   const ears = EARED_KINDS.has(skin.kind);
+  const [tone, light, count, gem] = rims[frame ?? ""] ?? rims["frame-blackgold"];
   const art = (
     <svg className="avatar-skin" data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" role="img"
       aria-label={label ?? "玩家頭像造型"}>
+      <circle cx="50" cy="50" r="45" fill="#080f1e" stroke={tone} strokeWidth="9" opacity=".38"/>
+      <circle cx="50" cy="50" r="44" fill="#080f1e" stroke={tone} strokeWidth="5"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke={light} strokeWidth="1.7" strokeDasharray="24 5"/>
+      <g transform="translate(10 10) scale(.8)">
       <circle cx="50" cy="50" r="48" fill={skin.bg} stroke={skin.accent} strokeWidth="3" />
       <ellipse cx="50" cy="34" rx="34" ry="24" fill={skin.accent} opacity=".28" />
       {ears && <><path d="M24 34 L30 12 L44 26 Z" fill={skin.accent} /><path d="M76 34 L70 12 L56 26 Z" fill={skin.accent} /></>}
@@ -90,6 +108,11 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
       {skin.kind === "squirrel" && <path d="M78 82 q18-24 2-48 q16 8 10 28 q-4 16-12 20Z" fill={skin.accent} opacity=".85" />}
       {skin.kind === "eagle" && <path d="M50 60 L62 70 L50 82 L38 70Z" fill="#f59e0b" />}
       {skin.kind === "comet" && <><path d="M76 16 L58 34 M84 26 L64 38 M68 10 L54 28" stroke={skin.accent} strokeWidth="4" strokeLinecap="round" /><circle cx="82" cy="18" r="6" fill={skin.accent} /></>}
+      </g>
+      {Array.from({length:count}, (_,i) => <g key={i} transform={`rotate(${i*360/count} 50 50)`}>
+        <path d={gem} fill={tone} stroke="#111628" strokeWidth="1.3"/>
+        <path d="M46 7 50 3 54 7 50 10Z" fill={light}/>
+      </g>)}
     </svg>
   );
   return inline ? art : <span className="avatar-frame" data-frame={frame ?? "frame-blackgold"} style={{ width: size, height: size }}>{art}</span>;

@@ -1,3 +1,4 @@
+import { CustomDeck } from "./CustomDeck";
 import { ArrowLeftRight, BookOpen, Check, ChevronDown, Layers, Search, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
@@ -15,7 +16,7 @@ const ratings: { value: Rating; label: string; tone: string }[] = [
   { value: 4, label: "認識", tone: "cyan" }, { value: 5, label: "秒答", tone: "green" },
 ];
 const masteryOptions = ["未學", "學習中", "易錯", "已精通", "已收藏"];
-type CardProps = { progress: Progress; at: number; onAccent: (accent: Accent) => void; onStar: (id: string) => void; onReview: (id: string, rating: Rating) => void };
+type CardProps = { onCards: (cards: Progress["customCards"]) => void; progress: Progress; at: number; onAccent: (accent: Accent) => void; onStar: (id: string) => void; onReview: (id: string, rating: Rating) => void };
 
 function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps & { item: StudyItem }) {
   const [flipped, setFlipped] = useState(false);
@@ -207,7 +208,7 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
 }
 
 export function CardsView(props: CardProps) {
-  const [view, setView] = useState<"deck" | "vault">("deck");
+  const [view, setView] = useState<"deck" | "vault" | "custom">("deck");
   return (
     <>
       <div className="view-intro">
@@ -216,11 +217,12 @@ export function CardsView(props: CardProps) {
         <p>{BANK_LABEL}</p>
       </div>
       <div className="focused-layout">
-        <div className="segmented panel" aria-label="單字卡功能">
+        <div className="segmented panel triple" aria-label="單字卡功能">
           <button type="button" aria-pressed={view === "deck"} onClick={() => { stopSpeech(); setView("deck"); }}><Layers size={17} />SRS 單字卡</button>
           <button type="button" aria-pressed={view === "vault"} onClick={() => { stopSpeech(); setView("vault"); }}><Star size={17} />題庫總覽</button>
+          <button aria-pressed={view === "custom"} onClick={() => { stopSpeech(); setView("custom"); }}>我的自訂牌組</button>
         </div>
-        {view === "deck" ? <Deck {...props} /> : <Vault {...props} />}
+        {view === "custom" ? <CustomDeck progress={props.progress} save={props.onCards} /> : view === "deck" ? <Deck {...props} /> : <Vault {...props} />}
       </div>
     </>
   );

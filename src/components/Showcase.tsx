@@ -5,21 +5,15 @@ import { rankName } from "../engine/rankSystem";
 import { AvatarSkin } from "./AvatarSkin";
 import { RankCrest } from "./RankCrest";
 
-const frames: Record<string, string> = {
-  silver: "#cbd5e1", cyan: "#0ac8b9", violet: "#a78bfa", amber: "#f59e0b",
-  emerald: "#34d399", crimson: "#fb7185", pearl: "#fbcfe8", star: "#818cf8",
-};
-
-export function Showcase({ rank, avatar, frame, title, badges, wins, matches, average, completion }: {
-  rank: RankView; avatar?: string; frame?: string; title: string; badges: string;
+export function Showcase({ playerName, rank, avatar, frame, title, badges, wins, matches, average, completion }: {
+  playerName: string; rank: RankView; avatar?: string; frame?: string; title: string; badges: string;
   wins: number; matches: number; average: string; completion: number;
 }) {
   const svg = useRef<SVGSVGElement>(null);
-  const key = JSON.stringify([rank.info.id, rank.division, rank.lp, avatar, frame, title, badges, wins, matches, average, completion]);
+  const key = JSON.stringify([playerName, rank.info.id, rank.division, rank.lp, avatar, frame, title, badges, wins, matches, average, completion]);
   const [preview, setPreview] = useState<{ key: string; file?: File }>();
   const file = preview?.key === key ? preview.file : undefined;
   const error = preview?.key === key && !file;
-  const accent = frames[frame?.slice(6) ?? ""] ?? "#d9a747";
   // Prepare the PNG before the tap so Safari retains user activation for share().
   useEffect(() => {
     let active = true;
@@ -62,7 +56,7 @@ export function Showcase({ rank, avatar, frame, title, badges, wins, matches, av
 
   return <>
     <svg className="player-card" ref={svg} width="1440" height="840" viewBox="0 0 720 420"
-      role="img" aria-label={`${rankName(rank)}・${title}・1v1 ${wins} 勝，共 ${matches} 場，平均 ${average} 秒，圖鑑 ${completion}%`}
+      role="img" aria-label={`${playerName}・${rankName(rank)}・${title}・1v1 ${wins} 勝，共 ${matches} 場，平均 ${average} 秒，圖鑑 ${completion}%`}
       fontFamily="system-ui,sans-serif" fill="#fff1d0">
       <defs>
         <linearGradient id="foil"><stop stopColor="#916428"/><stop offset=".45" stopColor="#ffe6a2"/><stop offset="1" stopColor="#a57931"/></linearGradient>
@@ -71,11 +65,9 @@ export function Showcase({ rank, avatar, frame, title, badges, wins, matches, av
       <rect width="720" height="420" fill="url(#arena)"/>
       <path d="M20 4H716V400L700 416H4V20Z M6 62H714 M6 290H714" fill="none" stroke="url(#foil)" strokeWidth="2"/>
       <path d="M352 289 560 62H694L490 289Z M516 289 715 70V129L567 289Z" fill="#dbb458" opacity=".06"/>
-      <text x="32" y="43" fontSize="25" letterSpacing="5" fontWeight="800">MATCHA</text>
+      <text x="32" y="43" fontSize={Math.min(26, 328 / [...playerName].length)} letterSpacing="1" fontWeight="800">{playerName}</text>
       <text x="684" y="42" textAnchor="end" fontSize="22" fill="#e8c77b">1v1　{wins} 勝 ／ {matches} 場</text>
-      <circle cx="107" cy="157" r="71" stroke={accent} strokeWidth="8" fill="#080e18"/>
-      <circle cx="107" cy="157" r="78" stroke="url(#foil)" strokeWidth="3" strokeDasharray="55 6" fill="none"/>
-      <svg x="41" y="91" width="132" height="132"><AvatarSkin inline size={132} id={avatar}/></svg>
+      <svg x="20" y="70" width="174" height="174"><AvatarSkin inline size={174} id={avatar} frame={frame}/></svg>
       <text x="211" y="135" fontSize="29" fill="#e8c77b">{title}</text>
       <text x="209" y="195" fontSize="43" fontWeight="800">{rankName(rank)}</text>
       <svg x="482" y="72" width="198" height="158"><RankCrest tier={rank.info.id}/></svg>

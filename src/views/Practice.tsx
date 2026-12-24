@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { AvatarSkin } from "../components/AvatarSkin";
+import { QuestionCard } from "../components/QuestionCard";
+import { draw, type Exercise } from "../engine/practice";
+import { requiresListening } from "../engine/adaptiveEngine";
+import { stopSpeech } from "../engine/speech";
+import type { Accent, Progress } from "../types";
+
+const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡"];
+export function Practice({ casual, progress: p, onMute, onStar, onAccent }: {
+  casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
+}) {
+  const [source, select] = useState(0);
+  const [q, setQuestion] = useState<Exercise|null>(null);
+  const [picked, pick] = useState<number|null>(null);
+  const [score, update] = useState({ right:0, wrong:0, streak:0 });
+  function next(type: number) {
+    select(type);
+    pick(null);
+    setQuestion(draw(type,p.customCards,p.muted,q?.card?.word));
+  }
+  const [lastMuted, setLastMuted] = useState(p.muted);
+  if (!casual) return null;
+  if (lastMuted !== p.muted) {
+    setLastMuted(p.muted);
+    if (source === 4 && picked === null) next(source);
+  }
+  if ((!q && source !== 5) || (q && p.muted && requiresListening(q))) {
+    next(source);
+    return null;
+  }
+  function answer(i: number) {
+    if (!q || picked !== null) return;
+    pick(i);
+    const ok = q.options[i] === q.answer;
+    update({right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
+  }
+  return <div className="focused-layout practice">
+    <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={48}/>
+      <strong>{p.playerName}</strong><span>答對 {score.right}　答錯 {score.wrong}　連對 {score.streak}</span></section>
+    <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i); }}>{label}</button>)}</div>
+    {source===4 && p.muted && <button className="quiet-pill" onClick={() => { onMute(); pick(null); }}>靜音中，暫用單字題 · 開啟聽力</button>}
+    {!q ? <section className="panel empty-panel">還沒有單字卡，請到「單字卡 → 我的自訂牌組」匯入。</section>
+      : q.card ? <section className="question-card panel framed">
+        <div className="question-head"><span className="mode-tag">自訂單字卡</span><h2 className="question-prompt">{q.card.word}</h2></div>
+        <div className="question-options"><div className="answer-list">{q.options.map((option,i) =>
+          <button key={option} className={"answer-option "+(picked===null ? "" : option===q.answer ? "right" : picked===i ? "wrong" : "dimmed")} disabled={picked!==null} onClick={() => answer(i)}>
+            <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>
+          {picked!==null && <div className="deck-tools"><b>{q.options[picked]===q.answer ? "答對了" : "正解 · "+q.answer}</b>{q.card.example}<button className="export-card" onClick={() => next(source)}>下一題</button></div>}
+        </div></section>
+      : <QuestionCard key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
+        accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
+    <small>自由練習 · 不計入段位、積分與勝負紀錄</small>
+  </div>;
+}

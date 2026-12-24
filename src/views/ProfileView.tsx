@@ -283,12 +283,16 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, onRevenge, onGrammar, onImport, onReset, onEquip, onOpenChest }: {
-  progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
+let profilePage = 0;
+
+export function ProfileView({ onName, progress, at, saved, duelReveal = null, onGoal, onRevenge, onGrammar, onImport, onReset, onEquip, onOpenChest }: {
+  onName: (name:string) => void; progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void; onRevenge: (label?: string) => void;
   onGrammar: (cat: string) => void; onEquip: (id: string, kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack") => void; onOpenChest: () => { id: string; kind: "avatar" | "cardSkin" | "theme" | "victory" | "soundPack" | "title" | "badge" | "frame" } | null;
   onImport: (progress: Progress) => void; onReset: () => void;
 }) {
+  const [page, setPage] = useState(profilePage);
+  const [draft, rename] = useState<string|null>(null);
   const [backup, setBackup] = useState<BackupMode | null>(null);
   const [notice, setNotice] = useState("");
   // An unrevealed settlement landing (sync/import) while the export
@@ -340,7 +344,6 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
   const [lastPrizeId, setLastPrizeId] = useState("");
   // Mounting every collectible (80 cards, dozens of avatar SVGs) at once
   // is the heaviest phone paint in the app; reveal in pages instead.
-  const [collectionLimit, setCollectionLimit] = useState(16);
   const rank = rankView(progress.rank);
   const mmrRank = rankView(rankFromMmr(progress.mmr));
   const count = dailyCount(progress, at);
@@ -414,6 +417,7 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
     return tenths.map((value) => (value / 10).toFixed(1).replace(/\.0$/, ""));
   }, [odds]);
   const freshPrizeId = unlockedIds.has(lastPrizeId) ? lastPrizeId : "";
+  const [collectionLimit, setCollectionLimit] = useState(16);
   const visibleCollectibles = useMemo(() => {
     const equippedIds = new Set([displayEquipped?.title, displayEquipped?.frame, displayEquipped?.avatar,
       displayEquipped?.cardSkin, displayEquipped?.theme, displayEquipped?.victory,
@@ -438,7 +442,6 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
         || a.index - b.index)
       .map(({ item }) => item);
   }, [collectionKind, ownedOnly, unlockedIds, displayEquipped, freshPrizeId]);
-  const shownCollectibles = visibleCollectibles.slice(0, collectionLimit);
   const collectibleName = useMemo(() => new Map(COLLECTIBLES.map((item) => [item.id, item.name])), []);
   const equippedTitle = collectibleName.get(displayEquipped?.title ?? "") ?? "初出茅廬";
 
@@ -447,15 +450,15 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
   const tierCounts = useMemo(() => TIERS.map((tier) => aggregate(progress, (item) => item.tier === tier)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress.items]);
+  const shownCollectibles = visibleCollectibles.slice(0, collectionLimit);
   const topicCounts = useMemo(() => TOPICS.map((topic) => aggregate(progress, (item) => matchesTopic(item, topic))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress.items]);
   return (
     <>
-      <div className="view-intro">
-        <p className="overline"><TrendingUp size={15} /> 玩家檔案</p>
-        <h1>排位戰績</h1>
-        <p>追蹤你的段位、英語能力與每一場訓練。</p>
+      <div className="segmented panel triple profile-tabs">
+        {["戰績","寶箱收藏","成就"].map((label,i) => <button key={label} aria-pressed={page === i}
+          onClick={() => { profilePage = i; setPage(i); }}>{i===0 && <TrendingUp size={16}/>}{label}</button>)}
       </div>
       {duelReveal && <p className="panel-note" role="status">
         本場 1v1 結算尚未揭曉：{duelSnapshot
@@ -464,10 +467,23 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
         ，回排位等對手作答揭曉後自動更新；揭曉前不能開寶箱、開始專練／定級或匯出存檔碼。
       </p>}
       <div className="profile-layout">
+        {page === 0 && <>
         <section className="panel framed showcase-card" aria-label="玩家戰績名片">
-          <SectionTitle title="玩家戰績名片" icon={<Trophy size={19} />} />
+          <SectionTitle title="玩家戰績名片" icon={<Trophy size={19} />}>
+            <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>
+          </SectionTitle>
+          {draft !== null && <form className="deck-actions" onSubmit={e => {
+            e.preventDefault();
+            if (!draft.trim() || [...draft.trim()].length > 16) return;
+            onName(draft.trim()); rename(null);
+          }}>
+            <input autoFocus aria-label="玩家名稱" value={draft} onChange={e => rename(e.target.value)}/>
+            <button disabled={!draft.trim() || [...draft.trim()].length > 16}>儲存</button>
+            <button type="button" onClick={() => rename(null)}>取消</button>
+            <small>{[...draft.trim()].length}/16</small>
+          </form>}
           {duelNeutralMask ? <p>對戰結算揭曉後顯示名片</p> :
-            <Showcase rank={rank} avatar={displayEquipped?.avatar} frame={displayEquipped?.frame}
+            <Showcase playerName={progress.playerName} rank={rank} avatar={displayEquipped?.avatar} frame={displayEquipped?.frame}
               title={equippedTitle} badges={(displayEquipped?.badges ?? []).map(id => collectibleName.get(id)).filter(Boolean).join("|")}
               wins={duelView.duelStats?.wins ?? 0} matches={duelView.duelStats?.matches ?? 0}
               average={progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"}
@@ -571,6 +587,8 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
           })}</ul> : <p className="panel-note">完成第一題排位練習後，對局紀錄會顯示在這裡。</p>}
         </section>
 
+        </>}
+        {page === 1 && (
         <section className="panel profile-section">
           <SectionTitle title="收集圖鑑" icon={<Trophy size={18} />}>{!duelNeutralMask &&
             <span className="small-count">{Math.round(unlocked.length / COLLECTIBLES.length * 100)}%</span>}</SectionTitle>
@@ -630,16 +648,20 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
           {!visibleCollectibles.length && <p className="panel-note">這個分類還沒有已擁有的收藏。</p>}
           </>}
         </section>
+        )}
+        {page === 2 && (
         <section className="panel profile-section">
           <SectionTitle title="成就牆" icon={<Flame size={18} />} />
           {duelNeutralMask
             ? <p className="panel-note" role="status">1v1 結算揭曉中，成就會在揭曉後公布。</p>
             : Object.entries(ACHIEVEMENT_GROUPS).map(([group, entries]) => <div key={group}>
-            <h3 className="achievement-group">{group}</h3>
+            <h3 className="achievement-group">{group} · {entries.filter(([id]) => duelView.achievements?.[id]).length} / {entries.length}</h3>
             <div className="collection-grid">{entries.map(([id, name]) => <article key={id} className={`collectible ${duelView.achievements?.[id] ? "" : "locked"}`}>
             <strong>{name}</strong><small>{duelView.achievements?.[id] ? new Date(duelView.achievements[id]).toLocaleDateString("zh-TW") : "尚未解鎖"}</small>
           {id === "grammar-80" && <small>各考點至少作答 5 題</small>}</article>)}</div></div>)}
         </section>
+        )}
+        {page === 0 && (
         <section className="panel profile-section backup-panel">
           <SectionTitle title="進度與備份" icon={<Save size={18} />} />
           <p className={`save-state ${saved ? "" : "save-failed"}`}>{saved ? <ShieldCheck size={17} /> : <CloudOff size={17} />}{saved ? "已自動儲存至此裝置" : "無法寫入本機儲存，請匯出存檔碼"}</p>
@@ -690,6 +712,7 @@ export function ProfileView({ progress, at, saved, duelReveal = null, onGoal, on
             });
           }}>下載離線包（省流量模式也適用）</Action>
         </section>
+        )}
       </div>
 
       {/* Render guard, not only the choose-time check above: a sync

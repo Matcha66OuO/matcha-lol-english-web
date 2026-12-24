@@ -17,11 +17,17 @@ import { ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./due
 
 export const STORAGE_KEY = "matcha_lol_english_web_v1";
 const MAX_DATA_SIZE = 2_000_000;
+
+// Backups also enforce the limit on decoded UTF-8 bytes, including Chinese text.
+export function fitsBackup(progress: Progress) {
+  return new TextEncoder().encode(JSON.stringify(progress)).length <= MAX_DATA_SIZE;
+}
 const MAX_TIMESTAMP = 8_640_000_000_000_000;
 const DAY_FORMAT = /^\d{4}-\d{1,2}-\d{1,2}$/;
 
 function upgradedFields() {
   return {
+    playerName: "Matcha", customCards: [], muted: false,
     grammarCats: Object.fromEntries(GRAMMAR_CATEGORIES.map((cat) => [cat, { wins: 0, total: 0 }])),
     timedMode: false, mockMode: false, totalResponseMs: 0, timedCount: 0,
     duelLength: 7 as const, preferredOpponent: "",
@@ -458,6 +464,11 @@ function sanitizeOptional(value: Record<string, unknown>) {
     matchRun: record(matchRun) ? matchRun : { answers: [], firstWinBonus: 0 },
     tab: member(["ranked", "placement", "cards", "profile"], value.tab) ? value.tab : "ranked",
     goal: member([10, 15, 20, 30], value.goal) ? value.goal : 15,
+    playerName: typeof value.playerName === "string" && [...value.playerName.trim()].length <= 16 && value.playerName.trim() || "Matcha",
+    muted: value.muted === true,
+    customCards: Array.isArray(value.customCards) ? value.customCards.flatMap(card =>
+      record(card) && typeof card.word === "string" && card.word.trim() && typeof card.meaning === "string" && card.meaning.trim()
+        ? [{ word: card.word.trim(), meaning: card.meaning.trim(), example: typeof card.example === "string" ? card.example : "" }] : []) : [],
     accent: member(ACCENTS, value.accent) ? value.accent : "US",
     sound: typeof value.sound === "boolean" ? value.sound : true,
     timedMode: typeof value.timedMode === "boolean" ? value.timedMode : false,
@@ -596,6 +607,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
+  "playerName", "muted", "customCards",
   "version", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
   "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",

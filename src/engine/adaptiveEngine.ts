@@ -28,6 +28,11 @@ export function mockBlueprintMode(progress: Progress): QuestionMode {
   // and switching the mock on mid-match fills the missing sections (listening
   // and reading first) with whatever slots remain instead of repeating a
   // section the match already covered.
+  if (progress.muted) {
+    const silentModes = MOCK_BLUEPRINT.filter(mode => mode !== "part2" && mode !== "part34");
+    return silentModes.find(mode => !answered.has(mode))
+      ?? silentModes[progress.matchRun.answers.length % silentModes.length];
+  }
   return MOCK_BLUEPRINT.find((mode) => !answered.has(mode))
     ?? MOCK_BLUEPRINT[Math.min(progress.matchRun.answers.length, MATCH_LENGTH - 1)];
 }
@@ -644,6 +649,27 @@ function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: 
 }
 
 export function rankedQuestion(progress: Progress, queue: Queue, previous = progress.recent): Challenge | null {
+  const candidate = drawRanked(progress, queue, previous);
+  if (!progress.muted) return candidate;
+  if (candidate ? !requiresListening(candidate) : queue.mode !== "part2" && queue.mode !== "part34") return candidate;
+  return silentQuestion(progress, previous);
+}
+
+export function requiresListening(question: Challenge) {
+  return question.mode === "part2" || question.mode === "part34";
+}
+
+function silentQuestion(progress: Progress, previous: string[]) {
+  const tier = duelMockMode(progress) ? 6 : progress.queue.difficulty;
+  const words = tier === "auto" ? WORDS : WORDS.filter(item => item.tier === tier);
+  const excluded = [...previous, ...(progress.active?.answers.map(a => a.id) ?? [])];
+  if (progress.active) excluded.push(progress.active.question.id);
+  const word = chooseRanked(words, "enZh", progress.queue, progress.mmr, excluded, progress)
+    ?? chooseRanked(WORDS, "enZh", DEFAULT_QUEUE, progress.mmr, excluded)!;
+  return makeQuestion(word, "enZh");
+}
+
+function drawRanked(progress: Progress, queue: Queue, previous: string[]): Challenge | null {
   const { difficulty, mode, topic, grammarCat, revengeIds } = queue;
   // Passage sets: the companion question follows immediately in every
   // queue (locked passage, mixed rotation, revenge), instead of
@@ -1078,6 +1104,13 @@ export function startPlacement(progress?: Progress): PlacementRun {
 // so contamination created while a formal match finishes ahead of a
 // waiting placement run is repaired before placement is reachable.
 export function repairPlacementOverlap(progress: Progress): Progress {
+  // Shared by load, import, cross-tab sync and every local update. Preserve
+  // the opponent, match nonce and all previously scored answers.
+  if (progress.muted && progress.round && !progress.round.feedback && requiresListening(progress.round.question)) {
+    const question = silentQuestion(progress, progress.recent);
+    progress = { ...progress, recent: [question.id, ...progress.recent.slice(1)],
+      round: { question, feedback: null, startedAt: null, timedFrom: null } };
+  }
   const active = progress.active;
   if (!active) return progress;
   let next = progress;

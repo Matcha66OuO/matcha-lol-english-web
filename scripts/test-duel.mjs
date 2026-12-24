@@ -15,7 +15,39 @@ try {
     assert.ok(parsed);
     return parsed;
   };
+  const { previewCards } = await server.ssrLoadModule("/src/engine/customCards.ts");
+  const { draw } = await server.ssrLoadModule("/src/engine/practice.ts");
+  const { requiresListening, repairPlacementOverlap, startPlacement } = await server.ssrLoadModule("/src/engine/adaptiveEngine.ts");
+  const preview = previewCards('#separator:tab\nhello\t你好\tHi!\nHello，您好\n"tea","茶","Tea, please."\nword，單字\nbroken', []);
+  assert.deepEqual([preview.added.length, preview.duplicates, preview.errors], [3,1,1]);
+  assert.equal(preview.added[1].example, "Tea, please.");
+  const practice = reload({ ...initialProgress(), playerName: "茶茶", customCards: preview.added });
+  assert.deepEqual(practice.customCards, preview.added);
+  assert.equal(practice.playerName, "茶茶");
+  for (let source = 0; source <= 5; source++) {
+    const question = draw(source, practice.customCards, true);
+    assert.equal(requiresListening(question), false);
+    assert.equal(new Set(question.options).size, 4);
+    assert.ok(question.options.includes(question.answer));
+  }
+  assert.equal(draw(5, [], true), null);
+  for (const mode of ["part2","part34"]) {
+    const listening = enqueue(practice, { ...practice.queue, mode, difficulty: 4 });
+    assert.equal(listening.round.question.mode, mode);
+    const muted = repairPlacementOverlap({ ...listening, muted: true });
+    for (const key of ["rank","mmr","streak","played","duelStats","matchRun","achievements"])
+      assert.deepEqual(muted[key], listening[key]);
+    assert.equal(requiresListening(muted.round.question), false);
+    assert.equal(requiresListening(reload({ ...listening, muted: true }).round.question), false);
+    assert.equal(requiresListening(enqueue(muted).round.question), false);
+    assert.equal(requiresListening(startPlacement(muted).question), false);
+  }
   const old = initialProgress();
+  delete old.playerName;
+  delete old.customCards;
+  delete old.muted;
+  assert.equal(reload(old).playerName, "Matcha");
+  assert.deepEqual(reload(old).customCards, []);
   delete old.duelLength;
   delete old.preferredOpponent;
   delete old.matchRun.length;

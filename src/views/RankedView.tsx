@@ -1,7 +1,8 @@
 import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal, Swords, Timer, X, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BANK_LABEL, GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
+import { Practice } from "./Practice";
+import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import { DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
 import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
 import { aiTurn, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores } from "../engine/duel";
@@ -19,6 +20,7 @@ import { playSound } from "../engine/sound";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
+  casual: boolean; onMode: (practice: boolean) => void; onMute: () => void;
   onDuelSettings: (length: 5 | 7, opponent: string) => void;
   progress: Progress; at: number; onQueue: (queue: Queue) => void;
   onAccent: (accent: Accent) => void; onStar: (id: string) => void;
@@ -30,7 +32,22 @@ type RankedProps = {
   onDuelReveal: (matchKey: string) => void;
 };
 
-export function RankedView({ onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onDuelReveal }: RankedProps) {
+export function RankedView(props: RankedProps) {
+  const { casual, progress, onMode, onMute } = props;
+  return <>
+    <div className="battle-switch">
+      <div className="segmented panel">
+        {["排位模式", "一般對戰"].map((label, i) =>
+          <button key={label} aria-pressed={casual === !!i} onClick={() => onMode(!!i)}>{label}</button>)}
+      </div>
+      <button className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 外出靜音" : "🔊 含聽力"}</button>
+    </div>
+    <Practice {...props} />
+    {!casual && <Duel {...props} />}
+  </>;
+}
+
+function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onDuelReveal }: RankedProps) {
   const [expanded, setExpanded] = useState(false);
   const { round, queue } = progress;
   const MATCH_LENGTH = matchLength(progress);
@@ -189,11 +206,6 @@ export function RankedView({ onDuelSettings, progress, at, onQueue, onAccent, on
 
   return (
     <>
-      <div className="view-intro">
-        <p className="overline"><Swords size={15} /> 英語競技模式</p>
-        <h1>知識王 1v1 AI 對決</h1>
-        <p>{BANK_LABEL}</p>
-      </div>
       <div className="ranked-layout">
         <div className="training-column">
           {/* Neutral placeholders, not blurred values: the masked strip
@@ -206,7 +218,7 @@ export function RankedView({ onDuelSettings, progress, at, onQueue, onAccent, on
               </section>
             : <RankStrip progress={progress} />}
           <section className="panel duel-bar" aria-label="1v1 對戰比分">
-            <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>你</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b></div>
+            <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>{progress.playerName}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b></div>
             <div className="duel-center"><Swords size={18} /><span>第 {Math.min(MATCH_LENGTH, progress.matchRun.answers.length + Number(!round?.feedback))} / {MATCH_LENGTH} 題{index === MATCH_LENGTH - 1 ? "・決勝加倍 ×2" : ""}</span>
               <small>{!companionPending && round?.feedback && ai && aiAnswered ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
             <div><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : displayAi}</b></div>
@@ -272,7 +284,7 @@ export function RankedView({ onDuelSettings, progress, at, onQueue, onAccent, on
             </div>
           </section>
           {round ? (
-            <QuestionCard key={`${round.question.id}-${round.question.mode}-${progress.played - Number(!!round.feedback)}`}
+            <QuestionCard onMute={onMute} key={`${round.question.id}-${round.question.mode}-${progress.played - Number(!!round.feedback)}`}
               question={round.question} picked={round.feedback?.picked ?? null} feedback={round.feedback} lpPending={!completed || progress.matchRun.pendingLp}
               accent={progress.accent} marked={progress.bookmarks.includes(round.question.id)}
               timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
