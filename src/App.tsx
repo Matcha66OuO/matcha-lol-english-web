@@ -1223,7 +1223,7 @@ export default function App() {
             <ErrorBoundary key={`${progress.tab}:${chunkGeneration}`} label="這個分頁載入失敗"
               onRetry={() => setChunkGeneration((generation) => generation + 1)}>
             <Suspense fallback={<p className="loading-view" role="status">讀取中…</p>}>
-              {progress.tab === "placement" && <PlacementView progress={progress} onRanked={() => navigate("ranked")} onStart={() => {
+              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => navigate("ranked")} onStart={() => {
                 if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
                   showToast("正式場次進行中，先完成這場再定級");
                   return;

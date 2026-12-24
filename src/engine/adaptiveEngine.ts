@@ -9,7 +9,7 @@ export const MODE_LABEL: Record<Mode, string> = {
   mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配",
   part2: "聽力 Part 2", part34: "情境聽力 Part 3/4", reading7: "短文閱讀 Part 7", paraphrase: "同義替換", wordSkill: "單字文法專練", revenge: "錯題復仇",
 };
-export const PLACEMENT_MODES = ["enZh", "wordSkill", "zhEn", "grammar", "cloze"] as const;
+export const PLACEMENT_MODES = ["enZh", "grammar", "part2", "wordSkill", "reading7", "paraphrase", "zhEn", "part34", "cloze", "reading7"] as const;
 export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2", "part34", "reading7", "wordSkill"] as const;
 export const MIXED_MODES = ["enZh", "grammar", "zhEn", "wordSkill", "cloze", "part34", "reading7", "paraphrase"] as const;
 // 990 mock blueprint: one fixed slot per match position, so every 7-question
@@ -37,7 +37,7 @@ export function mockBlueprintMode(progress: Progress): QuestionMode {
     ?? MOCK_BLUEPRINT[Math.min(progress.matchRun.answers.length, MATCH_LENGTH - 1)];
 }
 export const DEFAULT_QUEUE: Queue = { difficulty: "auto", mode: "mixed", topic: "all" };
-export const PLACEMENT_LENGTH = 10;
+export const PLACEMENT_LENGTH = PLACEMENT_MODES.length;
 export const MATCH_LENGTH = 7;
 export function matchLength(p: Progress) {
   return p.matchRun.length ?? MATCH_LENGTH;
@@ -1006,7 +1006,7 @@ export function enqueue(progress: Progress, queue = progress.queue): Progress {
   };
 }
 
-const START_PROBE = 1480;
+const START_PROBE = 1000;
 
 function estimateAbility(answers: PlacementAnswer[]) {
   // Regularized likelihood on the MMR scale, with a 25% baseline for guessing.
@@ -1015,7 +1015,7 @@ function estimateAbility(answers: PlacementAnswer[]) {
   let best = START_PROBE;
   let bestScore = -Infinity;
   for (let rating = MMR_MIN; rating <= MMR_MAX; rating += 10) {
-    let score = -0.5 * ((rating - START_PROBE) / 800) ** 2;
+    let score = -0.5 * ((rating - START_PROBE) / 650) ** 2;
     for (const outcome of outcomes) {
       const probability = 0.25 + 0.73 / (1 + Math.exp((outcome.rating - rating) / 185));
       score += Math.log(outcome.correct ? probability : 1 - probability);
@@ -1025,6 +1025,8 @@ function estimateAbility(answers: PlacementAnswer[]) {
       bestScore = score;
     }
   }
+  // Reserve the last two probes for the hardest material on a perfect run.
+  if (answers.length >= 8 && answers.every(a => a.correct)) return TIER_RATINGS[6][0];
   return best;
 }
 
@@ -1049,8 +1051,21 @@ function placementExclusions(progress?: Progress): string[] {
     .filter((id): id is string => !!id))];
 }
 
-function placementQuestion(probe: number, answers: PlacementAnswer[], exclude: readonly string[] = []): Challenge {
-  const mode = PLACEMENT_MODES[answers.length % PLACEMENT_MODES.length];
+const placementBanks = {
+  enZh: WORDS, zhEn: WORDS, grammar: GRAMMAR_ITEMS, cloze: GRAMMAR_ITEMS,
+  wordSkill: WORD_SKILL_ITEMS, reading7: READING7_ITEMS, paraphrase: PARAPHRASE_ITEMS,
+  part2: PART2_ITEMS, part34: LISTENING34_ITEMS,
+};
+
+function advancedProbe(item: StudyItem) {
+  return item.tier >= 3 && (item.cefr === "B2" || item.cefr === "C1");
+}
+
+function placementQuestion(probe: number, answers: PlacementAnswer[], progress?: Progress): Challenge {
+  const exclude = placementExclusions(progress);
+  const slot = PLACEMENT_MODES[answers.length];
+  const mode = progress?.muted && slot === "part2" ? "grammar"
+    : progress?.muted && slot === "part34" ? "paraphrase" : slot;
   const seenIds = [...answers.map(({ id }) => id), ...exclude];
   const seen = new Set(seenIds);
   // Same headword or confusable mate, different bank/ID: a vocab probe's
@@ -1065,7 +1080,16 @@ function placementQuestion(probe: number, answers: PlacementAnswer[], exclude: r
     if (item.part) categoryCounts.set(item.zh, (categoryCounts.get(item.zh) ?? 0) + 1);
   }
   const part = preferredPart(mode);
-  const bank = mode === "wordSkill" ? WORD_SKILL_ITEMS : part ? GRAMMAR_ITEMS : WORDS;
+  // Filter before nearest-neighbour fallback so relaxing recency never
+  // admits a passage fragment or a B1 question at an advanced probe.
+  const bank = placementBanks[mode].filter(item => {
+    if (item.passage?.groupId || (item.passage?.questionCount ?? 1) > 1) return false;
+    if (probe >= TIER_RATINGS[6][0] && item.tier !== 6) return false;
+    if (item.tier < 3) return probe < TIER_RATINGS[3][0];
+    if (!advancedProbe(item)) return false;
+    return (mode !== "enZh" && mode !== "zhEn") ||
+      ["商務合約", "財務金融", "人資管理", "行銷營運", "職場辦公"].includes(item.topic);
+  });
   const distance = (entry: StudyItem) =>
     Math.abs(itemMmr(entry) - probe) + (part && entry.part !== part ? 90 : 0)
       + (entry.part ? (categoryCounts.get(entry.zh) ?? 0) * 85 : 0);
@@ -1090,7 +1114,7 @@ function placementQuestion(probe: number, answers: PlacementAnswer[], exclude: r
 }
 
 export function startPlacement(progress?: Progress): PlacementRun {
-  return { probe: START_PROBE, answers: [], question: placementQuestion(START_PROBE, [], placementExclusions(progress)), picked: null };
+  return { probe: START_PROBE, answers: [], question: placementQuestion(START_PROBE, [], progress), picked: null };
 }
 
 // A save can hold a placement run and a ranked round at once (import,
@@ -1133,10 +1157,10 @@ export function repairPlacementOverlap(progress: Progress): Progress {
   if (next.active && next.active.picked === null && next.active.answers.length < PLACEMENT_LENGTH) {
     const probeItem = ITEM_BY_ID.get(next.active.question.id);
     const seenIds = placementExclusions(next);
-    if (probeItem && (seenIds.includes(probeItem.id)
+    if (probeItem && ((next.muted && requiresListening(next.active.question)) || seenIds.includes(probeItem.id)
         || blockedBySeen(probeItem, seenKeys(seenIds)))) {
       next = { ...next, active: { ...next.active,
-        question: placementQuestion(next.active.probe, next.active.answers, seenIds) } };
+        question: placementQuestion(next.active.probe, next.active.answers, next) } };
     }
   }
   return next;
@@ -1488,10 +1512,20 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
 export function advancePlacement(progress: Progress, at: number): Progress {
   if (!progress.active || progress.active.picked === null) return progress;
   const { probe, answers } = progress.active;
-  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { probe, answers, picked: null, question: placementQuestion(probe, answers, placementExclusions(progress)) } };
-  const rank = rankFromMmr(probe);
+  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { probe, answers, picked: null, question: placementQuestion(probe, answers, progress) } };
+  // The adaptive probe can climb to C1. Award a starting rank only
+  // for demonstrated accuracy, including enough advanced evidence.
+  const wins = answers.filter(a => a.correct).length;
+  const hard = answers.filter(a => advancedProbe(ITEM_BY_ID.get(a.id)!));
+  const hardWins = hard.filter(a => a.correct).length;
+  const platinum = wins >= 9 && hardWins >= 6 && hardWins >= .85 * hard.length;
+  const gold = wins >= 8 && hardWins >= 4 && hardWins >= .75 * hard.length;
+  const ceiling = platinum ? 1480 : gold ? 1200 + (wins - 8) * 120
+    : Math.min(1170, 400 + wins * 110);
+  const mmr = Math.min(probe, ceiling);
+  const rank = rankFromMmr(mmr);
   return enqueue({
-    ...progress, mmr: probe, rank, momentum: 0, streak: 0, active: null,
+    ...progress, mmr, rank, momentum: 0, streak: 0, active: null,
     // Placement answers join `recent` so the first ranked draw after
     // placement cannot immediately re-ask a probe whose feedback was
     // just shown. Placement items are never passage sets, so this
@@ -1499,7 +1533,7 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     // also cannot start while a set verdict is deferred).
     recent: [...answers.map((answer) => answer.id).reverse(), ...progress.recent]
       .filter((id, index, all) => all.indexOf(id) === index).slice(0, 12),
-    placements: [{ date: at, mmr: probe, rank, answers }, ...progress.placements].slice(0, 20),
+    placements: [{ date: at, mmr, rank, answers }, ...progress.placements].slice(0, 20),
   });
 }
 

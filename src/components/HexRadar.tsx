@@ -13,7 +13,7 @@ export function HexRadar({axes}:{axes:ReturnType<typeof radarStats>}) {
       const [tx,ty]=point(i,i%3 ? 143 : 113);
       return <g key={a.label}><line className="radar-axis" x1="170" y1="141" x2={x} y2={y}/>
         <text x={tx} y={ty-6} textAnchor="middle" className="radar-label">{a.label}
-          <tspan x={tx} dy="17">{a.total ? a.score+(i===5?" 分":"%"):"尚無資料"}</tspan>
+          <tspan x={tx} dy="17">{a.total ? a.score+(a.label==="答題速度"?" 分":"%"):"尚無資料"}</tspan>
           {!!a.total && <tspan x={tx} dy="14">{a.total} 題</tspan>}
         </text></g>;
     })}
