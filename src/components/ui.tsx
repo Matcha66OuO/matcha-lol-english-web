@@ -38,11 +38,11 @@ export function StarButton({ marked, onClick }: { marked: boolean; onClick: () =
   );
 }
 
-export function AccentPicker({ accent, onAccent, seed, disabled = false }: { accent: Accent; onAccent: (value: Accent) => void; seed: string; disabled?: boolean }) {
-  const resolved = resolveAccent(accent, seed);
+export function AccentPicker({ accent, recordedAccent, onAccent, seed, disabled = false }: { accent: Accent; onAccent: (value: Accent) => void; seed: string; recordedAccent?: Accent; disabled?: boolean }) {
+  const resolved = recordedAccent ?? resolveAccent(accent, seed);
   return <span className="accent-picker">
     <span aria-hidden="true">{resolved}<span className="accent-name">{ACCENT_LABEL[resolved]}</span><ChevronDown size={12} /></span>
-    <select aria-label={`播放口音，目前為 ${ACCENT_LABEL[resolved]}`} value={accent} disabled={disabled} onChange={(event) => onAccent(event.target.value as Accent)}>
+    <select aria-label={recordedAccent ? `本題錄音為${ACCENT_LABEL[resolved]}，設定語音合成偏好` : `播放口音，目前為 ${ACCENT_LABEL[resolved]}`} value={accent} disabled={disabled} onChange={(event) => onAccent(event.target.value as Accent)}>
       {ACCENTS.map((value) => <option key={value} value={value}>{value === "AUTO" ? ACCENT_LABEL[value] : `${value} ${ACCENT_LABEL[value]}`}</option>)}
     </select>
   </span>;

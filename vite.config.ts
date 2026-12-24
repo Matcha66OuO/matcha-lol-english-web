@@ -27,6 +27,7 @@ export default defineConfig({
             { name: 'toeic-vocab', test: /\/toeicVocab\.json$/ },
             { name: 'saved-legacy-items', test: /\/legacyWordBank\.ts$/ },
             { name: 'toeic-grammar', test: /\/toeicGrammar\.json$/ },
+            { name: 'listening-manifest', test: /\/listeningAudioManifest\.json$/ },
             { name: 'toeic-part2', test: /\/toeicPart2\.json$/ },
             { name: 'toeic-paraphrase', test: /\/toeicParaphrase\.json$/ },
             { name: 'toeic-listening-foundation', test: /\/toeicListeningFoundation\.json$/ },
@@ -79,7 +80,8 @@ export default defineConfig({
               if (name.startsWith('.')) continue
               const rel = dir ? `${dir}/${name}` : name
               if (statSync(publicUrl(rel)).isDirectory()) walkPublic(rel)
-              else publicAssets.push(rel)
+              // Keep the listening library on demand, outside automatic offline downloads.
+              else if (!rel.startsWith('audio/listening/') || !rel.endsWith('.mp3')) publicAssets.push(rel)
             }
           }
           walkPublic('')

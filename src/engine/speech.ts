@@ -229,8 +229,95 @@ export type SpeechCallbacks = {
   onFailed?: (partial: boolean) => void;
   onEnded?: () => void;
 };
+let recording: { stop(): void; pause(): void; resume(): void } | undefined;
+
+export function speakListening(url: string | undefined, text: string, accent: Accent, slow: boolean,
+  options: string | null, hooks: SpeechCallbacks) {
+  const fallback = () => speak(text, accent, slow, false, hooks);
+  if (!url || typeof Audio === "undefined") return fallback();
+  stopSpeech();
+  const mine = generation;
+  let audio: HTMLAudioElement;
+  try {
+    audio = new Audio(url);
+    audio.playbackRate = slow ? 0.72 : 1;
+    audio.preservesPitch = true;
+    if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+  } catch { return fallback(); }
+
+  speechActive = true;
+  let started = false;
+  let paused = false;
+  let attempt = 0;
+  let timer: number | undefined;
+  const stop = () => {
+    attempt++;
+    window.clearTimeout(timer);
+    audio.onplaying = audio.onended = audio.onerror = audio.onwaiting = null;
+    recording = undefined;
+    speechActive = false;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+  };
+  const settle = (success: boolean) => {
+    if (mine !== generation || !speechActive) return;
+    stop();
+    if (!started) return fallback();
+    if (!success) return hooks.onFailed?.(true);
+    if (!options) return hooks.onEnded?.();
+    // The prompt already charged this play. Even an unstarted option
+    // failure is partial, and option starts must never charge again.
+    speak(options, accent, slow, false, {
+      onEnded: hooks.onEnded,
+      onFailed: () => hooks.onFailed?.(true),
+    });
+  };
+  const watch = () => {
+    window.clearTimeout(timer);
+    if (!paused) timer = window.setTimeout(() => settle(false), 10000);
+  };
+  const play = () => {
+    const current = ++attempt;
+    watch();
+    try {
+      void audio.play()?.catch(() => {
+        // Pausing during loading rejects the old play promise.
+        if (current === attempt) settle(false);
+      });
+    } catch { settle(false); }
+  };
+  audio.onplaying = () => {
+    if (paused || mine !== generation) return;
+    window.clearTimeout(timer);
+    if (started) return;
+    started = true;
+    hooks.onStarted?.();
+  };
+  audio.onwaiting = watch;
+  audio.onerror = () => settle(false);
+  audio.onended = () => settle(true);
+  recording = {
+    stop,
+    pause() {
+      paused = true;
+      attempt++;
+      window.clearTimeout(timer);
+      audio.pause();
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      play();
+    },
+  };
+  if (typeof document !== "undefined" && document.hidden) recording.pause();
+  else play();
+}
+
 export function speak(text: string, accent: Accent, slow: boolean, chinese = false,
   callbacks?: SpeechCallbacks | ((partial: boolean) => void)) {
+  recording?.stop();
   // Plain-function form kept for uncounted pronunciation buttons, which
   // only need the failure signal.
   const hooks: SpeechCallbacks = typeof callbacks === "function" ? { onFailed: callbacks } : callbacks ?? {};
@@ -662,6 +749,7 @@ export function speak(text: string, accent: Accent, slow: boolean, chinese = fal
 }
 
 export function stopSpeech() {
+  recording?.stop();
   generation++;
   speechActive = false;
   pausedByVisibility = false;
@@ -683,6 +771,7 @@ export function speechBusy() {
 // utterance. Only pause an actively speaking engine: pausing an idle one
 // leaves some browsers stuck paused for the next utterance.
 export function pauseSpeech() {
+  if (recording) return recording.pause();
   if (!speechAvailable()) return;
   const synthesis = window.speechSynthesis;
   const engineBusy = synthesis.speaking || synthesis.pending;
@@ -706,6 +795,7 @@ export function pauseSpeech() {
 }
 
 export function resumeSpeech() {
+  if (recording) return recording.resume();
   if (!pausedByVisibility) return;
   if (pausedAt) pausedAccumMs += Date.now() - pausedAt;
   pausedByVisibility = false;

@@ -5,7 +5,8 @@ import { ITEM_BY_ID } from "../data/wordBank";
 import { MODE_LABEL, questionPrompt, rankTimeLimit, weaknessLabels } from "../engine/adaptiveEngine";
 import { signedLp, TIER_TOEIC } from "../engine/rankSystem";
 import type { Accent, Challenge, RankedFeedback, StudyItem } from "../types";
-import { resolveAccent, speak, speechAvailable, speechBusy, stopSpeech } from "../engine/speech";
+import { listeningClip } from "../engine/listeningClip";
+import { resolveAccent, speakListening, speechAvailable, speechBusy, stopSpeech } from "../engine/speech";
 import { AccentPicker, Action, AudioControls, StarButton } from "./ui";
 import { spring } from "./presentation";
 
@@ -165,8 +166,8 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
   // other formal play on an accidental double-tap.
   const [playingKey, setPlayingKey] = useState("");
   const playingPlay = playingKey === playKey && picked === null;
-  const available = speechAvailable();
-  const resolved = resolveAccent(accent, question.id);
+  const clip = listening || mode === "part34" ? listeningClip(question.id) : null;
+  const resolved = clip?.accent ?? resolveAccent(accent, question.id);
   const termStart = mode === "paraphrase" ? prompt.indexOf(item.term) : -1;
 
   // In a formal match the Part 2 options are masked, so one counted play must
@@ -182,10 +183,12 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
   // load-bearing: companionPending is also true while Q1 is still
   // unanswered, and locking then disabled its first (counted) play.
   const replayLocked = companionPending && picked !== null;
-  const mockPart2Text = listening && formalListening
-    ? `${prompt} ${question.options.map((option, index) =>
-        `Option ${String.fromCharCode(65 + index)}. ${/[.!?]$/.test(option) ? option : `${option}.`}`).join(" ")}`
+  const optionText = listening && formalListening
+    ? question.options.map((option, index) =>
+        `Option ${String.fromCharCode(65 + index)}. ${/[.!?]$/.test(option) ? option : `${option}.`}`).join(" ")
     : null;
+  const mockPart2Text = optionText ? `${prompt} ${optionText}` : null;
+  const available = speechAvailable() || (!!clip && !optionText && typeof Audio !== "undefined");
 
   const lastCountedPlayAt = useRef(0);
   const lastCountedKey = useRef("");
@@ -237,7 +240,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
     onPick(option);
   }, [onPick]);
   const timeout = () => pick(-1);
-  function playListening(text: string) {
+  function playListening(text: string, main = false) {
     if (replayLocked) return;
     // A formal (990 mock / timed) question measures listening, not
     // transcript reading: two plays, no slow speed, no peeking
@@ -338,7 +341,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
       if (onListeningPlay) onListeningPlay();
       else setPlayState((state) => ({ key: playKey, count: (state.key === playKey ? state.count : 0) + 1 }));
     };
-    speak(text, resolved, formalListening ? false : slow, false, {
+    speakListening(main ? clip?.url : undefined, text, resolved, !formalListening && slow, main ? optionText : null, {
       onStarted: () => {
         if (token !== playToken.current) return;
         clearPending();
@@ -447,7 +450,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
               the state. */}
           <Action className="action-primary listening-play" disabled={!available || replayLocked || (formalListening && picked === null && plays >= 2 && !pendingPlay && !playingPlay)}
             aria-busy={pendingPlay || playingPlay} aria-disabled={pendingPlay || playingPlay || undefined}
-            onClick={() => playListening(mockPart2Text ?? (passage ? `${passage.passage} ${passage.question}` : prompt))}>
+            onClick={() => playListening(mockPart2Text ?? (passage ? `${passage.passage} ${passage.question}` : prompt), true)}>
             <AudioLines size={25} />{replayLocked ? "題組完成後可重播" : pendingPlay ? "準備播放中…" : playingPlay ? "播放中…" : formalListening && picked === null && plays >= 2 ? "播放次數已用完" : mockPart2Text && picked === null ? "播放考題與選項" : "播放考題"}
           </Action>
           <div className="listening-tools">
@@ -459,7 +462,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
                 second play can use another accent. pending/playing are
                 only set for guarded formal plays, so training audio
                 keeps the picker live. */}
-            <AccentPicker accent={accent} onAccent={onAccent} seed={question.id} disabled={pendingPlay || playingPlay} />
+            <AccentPicker accent={accent} recordedAccent={clip?.accent} onAccent={onAccent} seed={question.id} disabled={pendingPlay || playingPlay} />
             {formalListening && (picked === null || companionPending)
               ? <span className="training-chip" aria-label={mockMode ? "990 模擬聽力規則" : "考場限時聽力規則"}>{mockMode ? "990 模擬" : "考場限時"}：可播 2 次{listening ? "（含選項）" : ""}・已播 {plays} 次・無逐字稿{replayLocked ? "・題組完成後可重播" : ""}</span>
               : <>
@@ -520,7 +523,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
                     {outcome === "right" ? <Check size={17} aria-label="正解" /> : outcome === "wrong" ? <X size={17} aria-label="選錯" /> : <i />}
                   </span>
                 </motion.button>
-                {listening && !(formalListening && picked === null) && <button type="button" className="icon-button option-audio" disabled={!available}
+                {listening && !(formalListening && picked === null) && <button type="button" className="icon-button option-audio" disabled={!speechAvailable()}
                   aria-label={`播放選項 ${String.fromCharCode(65 + index)}`} onClick={() => playListening(option)}><Volume2 size={16} /></button>}
               </div>
             );
