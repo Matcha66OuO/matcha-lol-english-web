@@ -1,0 +1,141 @@
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, Radar, ShieldCheck, Swords, X } from "lucide-react";
+import type { Challenge, DailyGoal, Progress } from "../types";
+import { bonus, dailyQuests, exportReports, issues, scores } from "../engine/daily";
+import { Action, Meter, SelectField } from "./ui";
+import "./journey.css";
+import { openModal } from "./modal";
+import { JourneyActions } from "./journeyActions";
+
+function Sheet({ title, close, children, guide = false }: {
+  title: string; close: () => void; children: ReactNode; guide?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => openModal(ref.current), []);
+  return <dialog className="backup-dialog panel journey" ref={ref} aria-label={title}
+    onCancel={event => { event.preventDefault(); close(); }}>
+    <header><h2>{title}</h2>
+      <button className={guide ? "quiet-pill" : "icon-button"} aria-label={guide ? "略過引導" : "關閉"} onClick={close}>
+        {guide ? "略過" : <X size={18}/>}
+      </button>
+    </header>
+    {children}
+  </dialog>;
+}
+
+const lessons = [
+  [Radar, "五科自適應引擎", "依各科實力調整題目難度。"],
+  [Layers, "弱點複習（SRS）", "分次複習錯題，加深記憶。"],
+  [Gem, "排位寶箱循環", "打排位賺金幣，開箱收藏頭像。"],
+] as const;
+
+export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal: DailyGoal, route?: "placement" | "practice") => void }) {
+  const [step, move] = useState(0);
+  const [score, target] = useState(p.targetScore);
+  const [goal, setGoal] = useState(p.goal);
+  const goals: DailyGoal[] = p.goal === 15 ? [10,15,20,30] : [10,20,30];
+  return <Sheet guide title="新手引導" close={() => finish(score, goal)}>
+    <div className="journey-dots" aria-label={`第 ${step+1} 步，共 3 步`}>{[0,1,2].map(i =>
+      <i key={i} data-current={step === i}/>)}</div>
+    <motion.div key={step} className="journey-stack" initial={{opacity:0,y:7}} animate={{opacity:1,y:0}}>
+      <div className="journey-crest">{step === 0 ? <Crosshair/> : step === 1 ? <Radar/> : <Swords/>}</div>
+      <h3>{["歡迎加入抹茶戰隊","每一戰，都有收穫","選擇你的第一戰"][step]}</h3>
+      {step === 0 && <>
+        <strong>多益目標分數</strong>
+        <div className="journey-options">{scores.map(n => <button key={n} aria-pressed={score === n} onClick={() => target(n)}>{n}{n===990 && <small> 滿分</small>}</button>)}</div>
+        <strong>每日訓練目標</strong>
+        <div className="journey-options">{goals.map(n => <button key={n} aria-pressed={goal === n} onClick={() => setGoal(n)}>{n} 題</button>)}</div>
+      </>}
+      {step === 1 && lessons.map(([Icon,title,body],i) => <article className="journey-tile" key={title}>
+        <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>10 分鐘 → 1 天 → 3 天 → 7 天</b>}</div>
+      </article>)}
+      {step < 2 ? <Action className="action-primary" onClick={() => move(step+1)}>下一步 <ArrowRight size={17}/></Action> : <>
+        <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>一般對戰可自由練習，段位不變。</small></div></article>
+        <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>3 分鐘精準定級戰 <ArrowRight size={17}/></Action>
+        <Action onClick={() => finish(score,goal,"practice")}>直接開始一般對戰</Action>
+      </>}
+      {step > 0 && <button onClick={() => move(step-1)}>上一步</button>}
+    </motion.div>
+  </Sheet>;
+}
+
+export function DailyEntry({p,at}: {p: Progress; at:number}) {
+  const [open, toggle] = useState(false);
+  const actions = useContext(JourneyActions)!;
+  const [reward, setReward] = useState(0);
+  useEffect(() => {
+    if (!reward) return;
+    const timer = window.setTimeout(() => setReward(0), 4000);
+    return () => window.clearTimeout(timer);
+  }, [reward]);
+  const tasks = dailyQuests(p,at);
+  const ready = tasks.some(t => t.ready);
+  const day = (p.currentStreak-1)%7+1;
+  return <>
+    <button className="journey-entry panel" onClick={() => toggle(true)}>
+      <Flame size={17}/>連續登入 {p.currentStreak} 天
+      <span/>每日任務 {tasks.filter(t => t.ready || t.claimed).length}/3
+      {ready && <i aria-label="有獎勵可領取"/>}<ChevronRight size={16}/>
+    </button>
+    {open && <Sheet title="每日任務" close={() => { toggle(false); setReward(0); }}>
+      <div className="journey-stack">
+        <article className="journey-tile"><Flame/><div><strong>連續登入 {p.currentStreak} 天 · 最長 {p.longestStreak} 天</strong>
+          <small><ShieldCheck size={15}/> 護盾 {Number(p.streakShield)}/1 · 漏登一天自動抵銷</small></div></article>
+        <div className="journey-week">{Array.from({length:7},(_,i) => <div key={i} aria-current={day===i+1 ? "date" : undefined} data-done={i<day}>
+          {i<day ? <Check/> : i===6 ? <Gift/> : <Gem/>}{day===i+1 ? "今天" : `第${i+1}天`}</div>)}</div>
+        <b>每逢第 7 天自動獲得 {bonus} 金幣，補滿護盾</b>
+        {tasks.map(t => <article className="journey-task" data-claimed={t.claimed} key={t.id}>
+          <strong>{t.title} · {Math.min(t.goal,t.value)}/{t.goal}</strong>
+          <b>{t.claimed ? "已領取" : `＋${t.gold} 金幣`}</b>
+          <Meter label={t.title} value={100*t.value/t.goal}/>
+        </article>)}
+        <Action disabled={!ready} className={ready ? "action-primary journey-ready" : ""} onClick={() => setReward(actions.claim(p.quests.date))}>
+          <Gift size={18}/>{ready ? "一鍵領取" : tasks.every(t=>t.claimed) ? "今日獎勵已領完" : "完成任務後領取"}
+        </Action>
+        <small role="status" className={reward ? "journey-reward" : undefined}>{reward ? `任務完成 · 獲得 ${reward} 金幣` : "任務於本機時間午夜重置"}</small>
+      </div>
+    </Sheet>}
+  </>;
+}
+
+export function ReportButton({question}: {question: Challenge}) {
+  const actions = useContext(JourneyActions)!;
+  const [open, toggle] = useState(false);
+  const [issue, select] = useState("");
+  const [note, edit] = useState("");
+  return <>
+    <button className="icon-button" aria-label="回報題目" title="回報題目" onClick={() => toggle(true)}><Flag size={16}/></button>
+    {open && <Sheet title="回報題目" close={() => toggle(false)}>
+      <div className="journey-stack">
+        <strong>選擇一項問題</strong>
+        <div className="journey-options issue-list">{issues.map(type =>
+          <button key={type} aria-pressed={issue === type} onClick={() => select(type)}>{type}</button>)}</div>
+        <textarea aria-label="補充說明（選填）" maxLength={500} placeholder="補充說明（選填）" value={note} onChange={e => edit(e.target.value)}/>
+        <small>回報會儲存在本機，可從戰績匯出。</small>
+        <Action disabled={!issue} className="action-primary report-submit" onClick={() => {
+          actions.report({id:question.id,mode:question.mode,issue,note:note.trim(),timestamp:Date.now()});
+          toggle(false); select(""); edit("");
+        }}>送出回報</Action>
+      </div>
+    </Sheet>}
+  </>;
+}
+
+export function JourneySettings({p}: {p: Progress}) {
+  const actions = useContext(JourneyActions)!;
+  function download() {
+    const url = URL.createObjectURL(new Blob([exportReports(p)],{type:"application/json"}));
+    const a = document.createElement("a");
+    a.href = url; a.download = "題目回報.json";
+    document.body.append(a); a.click(); a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  return <section className="panel profile-section journey-stack">
+    <SelectField label="多益目標分數" value={p.targetScore} onChange={e=>actions.target(Number(e.target.value))}>
+      {scores.map(n=><option key={n} value={n}>{n} 分</option>)}
+    </SelectField>
+    <Action onClick={actions.replay}><Radar size={17}/>重看新手引導</Action>
+    <Action disabled={!p.reports.length} onClick={download}><Flag size={16}/>匯出回報紀錄（{p.reports.length} 筆）</Action>
+  </section>;
+}

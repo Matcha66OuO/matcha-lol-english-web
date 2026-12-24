@@ -1,3 +1,4 @@
+import { JourneySettings } from "../components/Journey";
 import { fitWords } from "../components/fitWords";
 import { ChestCeremony } from "../components/ChestCeremony";
 import { Showcase } from "../components/Showcase";
@@ -577,6 +578,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
           <TrainingBadges progress={progress} at={at} />
         </section>
 
+        <JourneySettings p={progress}/>
         <div className="profile-stats">
           <article className="panel stat-card"><Target size={18} /><span>排位正確率</span><strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong><small>答對 {progress.wins} / {progress.played} 題</small></article>
           <article className="panel stat-card"><Flame size={18} /><span>目前連對</span><strong>{progress.streak}</strong><small>最高 {progress.best} 連對</small></article>

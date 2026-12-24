@@ -1,3 +1,4 @@
+import { ReportButton } from "../components/Journey";
 import { fitWords } from "./fitWords";
 import { useBattleFit } from "./useBattleFit";
 import { ArrowRight, AudioLines, BookOpen, Check, CircleHelp, Gauge, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
@@ -449,7 +450,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
             {passage && (passage.questionCount ?? 1) > 1 && <span className="topic-tag">題組 {passage.questionIndex ?? 1}/{passage.questionCount}</span>}
             {item.wordSkill && !(formalListening && picked === null) && <span className="topic-tag">{item.wordSkill.skill}</span>}
           </div>
-          <StarButton marked={marked} onClick={onStar} />
+          <div className="journey-tools"><StarButton marked={marked} onClick={onStar} /><ReportButton question={question}/></div>
         </div>
         <p className="question-instructions">{instructions[mode]}</p>
         {listening || mode === "part34" ? <div className="listening-player">

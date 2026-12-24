@@ -7,7 +7,8 @@
 // module (or wordBank) from the entry shell. Audit guards the boundary.
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
-import { localDay } from "./activity";
+import { issues, scores } from "./daily";
+import { emptyQuests, localDay } from "./activity";
 import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, PLACEMENT_LENGTH, PLACEMENT_MODES, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
@@ -41,11 +42,13 @@ function upgradedFields() {
 export function initialProgress(at = Date.now()): Progress {
   return enqueue({
     ...upgradedFields(), claimed: [],
+    onboarded: false, targetScore: 700, reports: [], quests: emptyQuests(localDay(at)),
+    currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0,
     abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
-    day: localDay(at), daily: 0, goal: 15, accent: "US", sound: true, tab: "ranked",
+    day: localDay(at), daily: 0, goal: 10, accent: "US", sound: true, tab: "ranked",
     queue: { ...DEFAULT_QUEUE }, round: null, recent: [], mixedIndex: 0,
     history: [], placements: [], active: null,
   });
@@ -450,8 +453,25 @@ function sanitizeOptional(value: Record<string, unknown>) {
     ? Math.min(MMR_MAX, Math.max(MMR_MIN, Math.floor(value.mmr))) : MMR_MIN;
   const momentum = typeof value.momentum === "number" && Number.isFinite(value.momentum)
     ? Math.min(0, Math.max(-4, Math.floor(value.momentum))) : 0;
+  const dateKey = (key: unknown) => {
+    if (typeof key !== "string" || !DAY_FORMAT.test(key)) return "";
+    const [y,m,d] = key.split("-").map(Number);
+    return localDay(new Date(y,m-1,d).getTime()) === key ? key : "";
+  };
+  const lastActiveDate = dateKey(value.lastActiveDate);
+  const currentStreak = lastActiveDate ? clampCount(value.currentStreak, 3650000) : 0;
+  const q = record(value.quests) ? value.quests : {};
   const repaired: Record<string, unknown> = {
     ...value,
+    onboarded: value.onboarded === true, targetScore: member(scores, value.targetScore) ? value.targetScore : 700,
+    currentStreak, longestStreak: Math.max(currentStreak, clampCount(value.longestStreak, 3650000)),
+    lastActiveDate, streakShield: value.streakShield === true,
+    quests: { date: dateKey(q.date), reviews: count(q.reviews), bestCombo: count(q.bestCombo),
+      claimed: [0,1,2].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
+    reports: Array.isArray(value.reports) ? value.reports.flatMap(r =>
+      record(r) && typeof r.id === "string" && r.id.length <= 400 && member(QUESTION_MODES, r.mode)
+      && member(issues, r.issue) && typeof r.note === "string" && integer(r.timestamp, 0, MAX_TIMESTAMP)
+        ? [{ id: r.id, mode: r.mode, issue: r.issue, note: r.note.slice(0,500), timestamp: r.timestamp }] : []) : [],
     abilities: seedAbilities(mmr, record(value.abilities) ? value.abilities : {}),
     masteredWeakPoints: count(value.masteredWeakPoints),
     weakPoints: record(value.weakPoints)
@@ -623,6 +643,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
+  "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "playerName", "muted", "customCards",
   "version", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
   "abilities", "weakPoints", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
@@ -801,6 +822,11 @@ export function parseProgress(raw: string | null, markSeen = true): Progress | n
       active: merged.active !== null && !placementRun(merged.active) ? null : merged.active,
     } : merged;
     if (!validProgress(value)) return null;
+    value.onboarded ||= Boolean(value.played || value.daily || value.dailyStreak || value.lastPlayedDay || value.history.length ||
+      value.placements.length || value.active || value.duelStats?.matches || value.matchRun.answers.length ||
+      value.round?.feedback || Object.keys(value.items).length || Object.keys(value.weakPoints).length ||
+      Object.keys(value.mistakes).length || value.masteredWeakPoints || value.best || value.firstWinDay ||
+      Object.values(value.grammarCats).some(cat => cat.total) || Object.values(value.skills).some(skill => skill.total) || value.customCards.some(card => card.srs?.reviews));
     if (isStoredRaw) lastSeenRaw = raw;
     // Freeze the duel opponent at load for saves written before opponent
     // locking: otherwise duelScores derives it from live rank/MMR and the

@@ -110,6 +110,10 @@ export type Skills = Record<Skill, Counts>;
 export type CustomCard = { word: string; meaning: string; example: string; srs?: Srs };
 export type Ability = "vocab" | "grammar" | "reading" | "listening" | "paraphrase";
 export type Progress = {
+  onboarded: boolean; targetScore: number;
+  currentStreak: number; longestStreak: number; lastActiveDate: string; streakShield: boolean;
+  quests: { date: string; bestCombo: number; reviews: number; claimed: number[] };
+  reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
   weakPoints: Record<string, { due: number; box: number }>;
   masteredWeakPoints: number;
@@ -161,3 +165,4 @@ export type Progress = {
   claimed?: string[];
   chestPity?: number;
 };
+export type IssueReport = { id: string; mode: QuestionMode; issue: string; note: string; timestamp: number };

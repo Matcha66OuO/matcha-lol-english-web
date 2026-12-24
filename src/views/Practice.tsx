@@ -1,3 +1,4 @@
+import { ReportButton } from "../components/Journey";
 import { fitWords } from "../components/fitWords";
 import { Combo, CombatFlash } from "../components/Combo";
 import { answerSound } from "../engine/sfx";
@@ -11,7 +12,7 @@ import type { Accent, Progress } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
 export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute, onStar, onAccent }: {
-  onPracticeAnswer: (q: Exercise, correct: boolean) => void;
+  onPracticeAnswer: (q: Exercise, correct: boolean, combo: number) => void;
   drill?: import("../engine/profile").Drill; casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
 }) {
   const [source, select] = useState(drill?.source ?? 0);
@@ -39,7 +40,7 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
     if (!q || picked !== null) return;
     pick(i);
     const ok = q.options[i] === q.answer;
-    onPracticeAnswer(q, ok);
+    onPracticeAnswer(q, ok, ok ? score.streak + 1 : 0);
     answerSound(ok ? score.streak + 1 : 0);
     update({misses:ok ? 0 : score.misses+1, right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
   }
@@ -52,7 +53,7 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
     {source===4 && p.muted && <button className="quiet-pill" onClick={() => { onMute(); pick(null); }}>靜音中，暫用單字題 · 開啟聽力</button>}
     {!q ? <section className="panel empty-panel">還沒有單字卡，請到「單字卡 → 我的自訂牌組」匯入。</section>
       : q.card ? <section className="question-card panel framed">
-        <div className="question-head"><span className="mode-tag">自訂單字卡{q.tag && " · 🔁 弱點複習"}</span><h2 ref={fitWords} lang="en" className="question-prompt">{q.card.word}</h2></div>
+        <div className="question-head"><div className="question-meta"><span className="mode-tag">自訂單字卡{q.tag && " · 🔁 弱點複習"}</span><ReportButton key={q.id} question={q}/></div><h2 ref={fitWords} lang="en" className="question-prompt">{q.card.word}</h2></div>
         <div className="question-options"><div className="answer-list">{q.options.map((option,i) =>
           <button key={option} className={"answer-option "+(picked===null ? "" : option===q.answer ? "right" : picked===i ? "wrong" : "dimmed")} disabled={picked!==null} onClick={() => answer(i)}>
             <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>

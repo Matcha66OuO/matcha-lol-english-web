@@ -19,6 +19,9 @@ export function RankStrip({ progress, masked = false }: { progress: Progress; ma
   const rank = rankView(progress.rank);
   const estimate = rankView(rankFromMmr(progress.mmr));
   const promo = progress.rank.promo;
+  const target = progress.targetScore === 860
+    ? (estimate.group >= 5 ? "達金色目標" : "金色目標 860+")
+    : progress.targetScore === 990 ? "滿分目標 990" : `目標 ${progress.targetScore}+`;
   return (
     <section className={`rank-strip panel framed${masked ? " companion-masked" : ""}`} aria-label="目前排位">
       <div className="strip-crest"><RankStage rank={rank} /></div>
@@ -35,7 +38,7 @@ export function RankStrip({ progress, masked = false }: { progress: Progress; ma
             return <span key={index} aria-hidden="true" data-outcome={mark}>{mark}</span>;
           })}
         </div>}
-        <div className="strip-toeic">TOEIC 預估 {estimate.info.toeic} · {estimate.group >= 5 ? "達金色目標" : "金色目標 860+"}</div>
+        <div className="strip-toeic"><span>TOEIC 預估 {estimate.info.toeic}</span><span>{target}</span></div>
       </div>
       <div className={`streak-stat ${progress.streak >= 3 ? "on-fire" : ""}`}>
         <div><Flame size={18} /><strong>{progress.streak}</strong></div>

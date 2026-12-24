@@ -1,3 +1,7 @@
+import { JourneyActions } from "./components/journeyActions";
+import { Guide } from "./components/Journey";
+import { addReport, bonus, checkIn, claimDaily } from "./engine/daily";
+import { localDay } from "./engine/activity";
 import { claimReward, type Drill } from "./engine/profile";
 import { ChartNoAxesCombined, Crosshair, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
@@ -315,6 +319,7 @@ export default function App() {
   });
   const MATCH_LENGTH = matchLength(progress);
   const current = useRef(progress);
+  const [replay, setReplay] = useState(false);
   const [page, setPage] = useState(0);
   const [drill, setDrill] = useState<Drill>();
   const [casual, setCasual] = useState(false);
@@ -527,6 +532,7 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (!progress.onboarded) return;
     if (practicing.current) {
       commit(old => pauseRankedClock(old, Date.now()));
       return;
@@ -536,7 +542,7 @@ export default function App() {
     current.current = next;
     setProgress(next);
     setSaved(saveProgress(next));
-  }, [progress.round, progress.tab, progress.timedMode, progress.mockMode, casual]);
+  }, [progress.onboarded, progress.round, progress.tab, progress.timedMode, progress.mockMode, casual]);
 
   function commit(update: Progress | ((old: Progress) => Progress), quietAchievements = false) {
     const before = current.current;
@@ -756,6 +762,28 @@ export default function App() {
     if (pausedAt != null && !document.hidden) commit((old) => practicing.current ? old : resumeRankedClock(old, Date.now()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pausedAt]);
+
+  const calendarDay = localDay(at);
+  useEffect(() => {
+    function refreshDay() {
+      if (document.hidden) return;
+      const before = current.current;
+      const next = commit(old => checkIn(old));
+      if (next !== before && next.currentStreak % 7 === 0) {
+        showToast(`連續登入獎勵 · ${bonus} 金幣與護盾`);
+        void playSound("achievement");
+      }
+    }
+    refreshDay();
+    const midnight = new Date();
+    midnight.setHours(24,0,0,0);
+    const timer = window.setTimeout(refreshDay, Math.max(1, midnight.getTime() - Date.now()));
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, [calendarDay, progress.lastActiveDate]);
 
   function navigate(tab: Tab) {
     if (current.current.tab === tab) {
@@ -1176,11 +1204,58 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
+      <JourneyActions value={{
+        replay: () => setReplay(true),
+        target: targetScore => commit(old => ({ ...old, targetScore })),
+        report: report => {
+          commit(old => addReport(old, report));
+          showToast("已加入題目回報紀錄");
+          void playSound("spark");
+        },
+        claim: date => {
+          const before = current.current;
+          const next = commit(old => claimDaily(old, date));
+          const amount = (next.coins ?? 0) - (before.coins ?? 0);
+          if (amount > 0) void playSound("achievement");
+          return amount;
+        },
+      }}>
       <div className="app-shell min-h-[100dvh] pb-28" data-theme={displayEquipped?.theme ?? "theme-obsidian"}
         data-card-skin={displayEquipped?.cardSkin ?? "card-classic"}
         onClickCapture={event => controlSound(event.nativeEvent)}
         onClick={event => finishControlSound(event.nativeEvent)}
         onChangeCapture={event => { if (event.target instanceof HTMLSelectElement) void playSound("toggle"); }}>
+        {(!progress.onboarded || replay) && <Guide p={progress} finish={(targetScore, goal, route) => {
+          setReplay(false);
+          commit(old => ({ ...old, goal, targetScore, onboarded: true }));
+          if (!route) return;
+          if (duelRevealBlocked() || formalMatchActive(current.current) || setVerdictPending(current.current)) {
+            navigate("ranked");
+            showToast("請先完成目前的對戰與結算");
+            return;
+          }
+          if (route === "practice") {
+            navigate("ranked");
+            switchBattle(true);
+          } else {
+            navigate("placement");
+            if (current.current.tab !== "placement") {
+              navigate("ranked");
+              return;
+            }
+            if (current.current.active) return;
+            let active;
+            try {
+              active = startPlacement(current.current);
+            } catch {
+              // Keep the placement lobby available for a retry.
+              showToast("暫時無法開始定級戰，請稍後再試");
+              return;
+            }
+            commit(old => ({ ...old, active }));
+            void playSound("battle");
+          }
+        }}/>}
         <header className="top-bar">
           <div className="top-inner">
             <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到排位" onClick={() => navigate("ranked")}>
@@ -1227,7 +1302,7 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {progress.tab === "ranked" && <RankedView onPracticeAnswer={(q, ok) => commit(old => scorePractice(old, q, ok, Date.now()))} drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
+            {progress.tab === "ranked" && <RankedView onPracticeAnswer={(q, ok, combo) => commit(old => scorePractice(old, q, ok, Date.now(), combo))} drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
                 const updated = { ...old, duelLength, preferredOpponent };
                 if (!old.matchRun.answers.length && !formalMatchActive(old))
@@ -1417,6 +1492,7 @@ export default function App() {
             });
           }} onReward={page => { navigate("profile"); setPage(page); }} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
       </div>
+      </JourneyActions>
     </MotionConfig>
   );
 }

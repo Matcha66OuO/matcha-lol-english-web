@@ -2,7 +2,7 @@ import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAP
 import { vocabChoices } from "../data/vocabChoices";
 import { reviewWeakPoint } from "./srsEngine";
 import type { Ability, Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
-import { newActivity } from "./activity";
+import { comboCount, newActivity } from "./activity";
 import { COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
 
@@ -1291,11 +1291,12 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
     abilities: { ...progress.abilities, [key]: estimate(rating) }, ...reviewWeakPoint(progress, id, correct, at) };
 }
 
-export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number): Progress {
-  if (!q.card) return { ...p, ...itemAfterAnswer(p, q, correct, at) };
+export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number, combo = 0): Progress {
+  const activity = newActivity(p, at, q.tag === "review", combo);
+  if (!q.card) return { ...p, ...activity, ...itemAfterAnswer(p, q, correct, at) };
   // Personal cards have no calibrated difficulty. Assume an even match.
   const vocab = estimate(clamp(p.abilities.vocab.rating + (correct ? SKILL_K : -SKILL_K) / 2, MMR_MIN, MMR_MAX));
-  return { ...p, abilities: { ...p.abilities, vocab }, ...reviewWeakPoint(p, "custom:" + q.id, correct, at) };
+  return { ...p, ...activity, abilities: { ...p.abilities, vocab }, ...reviewWeakPoint(p, "custom:" + q.id, correct, at) };
 }
 
 // Listening limits must fit the advertised two-play budget at real TTS
@@ -1494,7 +1495,7 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   const bonus = streak >= 3 ? Math.min(streak, 8) : 0;
   const answer: MatchAnswer = { id: item.id, mode: question.mode, correct, delta: 0, responseMs, cat: item.part ? item.zh : undefined };
   const answers = [...progress.matchRun.answers, answer];
-  const activity = newActivity(progress, at);
+  const activity = newActivity(progress, at, question.tag === "review", comboCount(answers));
   const completedDuel = answers.length === matchLength(progress);
   const duelProgress = { ...progress, matchRun: { ...progress.matchRun, answers, firstWinBonus: 0, pendingLp: completedDuel,
     mock: completedDuel ? !!progress.matchRun.mockValid : progress.matchRun.mock } };

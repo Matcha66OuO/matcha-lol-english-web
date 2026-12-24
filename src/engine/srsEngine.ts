@@ -22,14 +22,14 @@ export function reviewSchedule(old: Srs | undefined, quality: Rating, now: numbe
 export function reviewCard(progress: Progress, id: string, quality: Rating, now: number): Progress {
   if (id.startsWith("custom:")) {
     return {
-      ...progress, ...newActivity(progress, now),
+      ...progress, ...newActivity(progress, now, true),
       customCards: progress.customCards.map(card => customId(card.word) === id
         ? { ...card, srs: reviewSchedule(card.srs, quality, now) } : card),
     };
   }
   const item = progress.items[id] ?? { wins: 0, total: 0, run: 0 };
   return {
-    ...progress, ...newActivity(progress, now),
+    ...progress, ...newActivity(progress, now, true),
     items: { ...progress.items, [id]: { ...item, srs: reviewSchedule(item.srs, quality, now) } },
   };
 }

@@ -1,3 +1,4 @@
+import { DailyEntry } from "../components/Journey";
 import { Combo, CombatFlash, DuelHud } from "../components/Combo";
 import { OpponentAvatar } from "../components/OpponentAvatar";
 import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal, Swords, Timer, X, Zap } from "lucide-react";
@@ -22,7 +23,7 @@ import { playSound, comboCount } from "../engine/sfx";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
-  onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean) => void;
+  onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => void;
   drill?: import("../engine/profile").Drill;
   casual: boolean; onMode: (practice: boolean) => void; onMute: () => void;
   onDuelSettings: (length: 5 | 7, opponent: string) => void;
@@ -46,6 +47,7 @@ export function RankedView(props: RankedProps) {
       </div>
       <button className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 外出靜音" : "🔊 含聽力"}</button>
     </div>
+    {!setVerdictPending(progress) && <DailyEntry p={progress} at={props.at}/>}
     <Practice {...props} />
     {!casual && <Duel {...props} />}
   </>;

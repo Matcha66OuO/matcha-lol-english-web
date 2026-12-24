@@ -1319,3 +1319,5 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
   .prismatic { animation:prism-shift 9s linear infinite }
 }
 .collection-grid .avatar-frame { max-width:100%; aspect-ratio:1; height:auto!important }
+.strip-toeic {display:flex;flex-wrap:wrap;column-gap:8px}
+.strip-toeic span {white-space:nowrap}

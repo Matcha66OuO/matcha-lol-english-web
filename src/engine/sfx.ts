@@ -109,9 +109,7 @@ export function answerSound(streak: number) {
   void playSound(streak ? "correct" : "wrong", streak);
 }
 
-export function comboCount(answers: readonly { correct: boolean }[]) {
-  return answers.reduce((count, answer) => answer.correct ? count + 1 : 0, 0);
-}
+export { comboCount } from "./activity";
 
 // Installed by the entry module, outside React's StrictMode mount cycle.
 export function installSoundUnlock() {
