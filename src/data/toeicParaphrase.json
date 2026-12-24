@@ -5380,8 +5380,8 @@
       "announced in printed documents"
     ],
     "note": "material change 是足以影響決策的重大變更，不是物質的；須通知投資人顯示其重要性。",
-    "cefr": "C1",
-    "tier": 6,
+    "cefr": "B2",
+    "tier": 4,
     "topic": "商務合約"
   },
   {
@@ -6883,5 +6883,1655 @@
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
+  },
+  {
+    "id": "pp_460",
+    "term": "drop off",
+    "prompt": "Please drop off the rental car at the garage on Pine Street.",
+    "answer": "leave",
+    "distractors": [
+      "pick up",
+      "drive past",
+      "inspect"
+    ],
+    "note": "租車要在指定車庫交還，這裡指把車留在那裡。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_461",
+    "term": "hand out",
+    "prompt": "Could you hand out the name tags as people enter the hall?",
+    "answer": "distribute",
+    "distractors": [
+      "collect",
+      "print out",
+      "sort by color"
+    ],
+    "note": "來賓入場時要把名牌逐一發給他們。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_462",
+    "term": "call back",
+    "prompt": "I'll call back when I have your order number in front of me.",
+    "answer": "phone again",
+    "distractors": [
+      "stay on the line",
+      "cancel the order",
+      "send a reminder"
+    ],
+    "note": "等找到訂單編號後，說話者會再打一次電話。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_463",
+    "term": "next door to",
+    "prompt": "The hotel is next door to a bakery that opens at six.",
+    "answer": "right beside",
+    "distractors": [
+      "one block from",
+      "just inside",
+      "opposite"
+    ],
+    "note": "飯店和麵包店緊鄰，兩者就在隔壁。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_464",
+    "term": "spare key",
+    "prompt": "Please leave the spare key with the evening receptionist.",
+    "answer": "extra key",
+    "distractors": [
+      "main entrance pass",
+      "locker code",
+      "original key"
+    ],
+    "note": "交給晚班櫃檯人員的是備用鑰匙。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_465",
+    "term": "close early",
+    "prompt": "The store will close early on Friday for inventory.",
+    "answer": "stop business before the usual time",
+    "distractors": [
+      "open later than usual",
+      "stay closed all day",
+      "stop accepting online orders"
+    ],
+    "note": "週五為了盤點，門市會提早打烊。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_466",
+    "term": "get on",
+    "prompt": "Employees can get on the shuttle outside the west lobby.",
+    "answer": "board",
+    "distractors": [
+      "wait for",
+      "step off",
+      "walk past"
+    ],
+    "note": "西側大廳外是員工搭上接駁車的地點。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_467",
+    "term": "speak up",
+    "prompt": "Please speak up so the callers can hear you over the fan.",
+    "answer": "talk louder",
+    "distractors": [
+      "give your opinion",
+      "slow down",
+      "repeat the question"
+    ],
+    "note": "風扇聲影響通話，對方希望你提高音量。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_468",
+    "term": "move",
+    "prompt": "We need to move the copier away from the emergency exit.",
+    "answer": "relocate",
+    "distractors": [
+      "repair",
+      "disconnect",
+      "start using"
+    ],
+    "note": "影印機擋到逃生出口附近的空間，要移到別處。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_469",
+    "term": "change",
+    "prompt": "The cashier counted out my change after I paid for a $12 notebook with a $20 bill.",
+    "answer": "money owed back to me",
+    "distractors": [
+      "total cost of the notebook",
+      "cash I handed over",
+      "sales tax on the purchase"
+    ],
+    "note": "付了二十美元買十二美元的筆記本，店員要找回八美元。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_470",
+    "term": "part time",
+    "prompt": "Maya works part time at the front desk while attending college.",
+    "answer": "fewer hours than a full schedule",
+    "distractors": [
+      "only during school breaks",
+      "on a permanent basis",
+      "without a fixed workplace"
+    ],
+    "note": "瑪雅一邊讀大學一邊兼職，工時比全職短。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_471",
+    "term": "free sample",
+    "prompt": "Each laptop comes with a free sample of our screen cleaner.",
+    "answer": "trial product at no charge",
+    "distractors": [
+      "coupon for a future purchase",
+      "full bottle at half price",
+      "cleaning guide"
+    ],
+    "note": "隨筆電附贈的是免付費的清潔劑試用品。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_472",
+    "term": "on time",
+    "prompt": "The train was on time despite heavy snow in the mountains.",
+    "answer": "on schedule",
+    "distractors": [
+      "ahead of schedule",
+      "nearly an hour late",
+      "running nonstop"
+    ],
+    "note": "山區雖然下大雪，火車仍準點行駛。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_473",
+    "term": "put away",
+    "prompt": "Please put away the tools before the next class starts.",
+    "answer": "store",
+    "distractors": [
+      "clean off",
+      "count",
+      "hand over"
+    ],
+    "note": "下一堂課開始前要把工具收好。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_474",
+    "term": "pick up",
+    "prompt": "I can pick up your package from the mailroom after lunch.",
+    "answer": "collect",
+    "distractors": [
+      "wrap",
+      "send out",
+      "keep track of"
+    ],
+    "note": "午餐後可以到收發室幫對方領包裹。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_475",
+    "term": "all day",
+    "prompt": "The café serves soup all day during the winter.",
+    "answer": "throughout business hours",
+    "distractors": [
+      "at lunchtime only",
+      "every other day",
+      "until the morning rush ends"
+    ],
+    "note": "咖啡店冬季在整段營業時間內都供應湯品。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_476",
+    "term": "join",
+    "prompt": "New employees can join the dental plan in July.",
+    "answer": "enroll in",
+    "distractors": [
+      "pay for",
+      "learn about",
+      "make changes to"
+    ],
+    "note": "新進員工七月可以加入牙科保險方案。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_477",
+    "term": "wait in line",
+    "prompt": "We had to wait in line for a taxi at the airport.",
+    "answer": "line up",
+    "distractors": [
+      "book ahead",
+      "stand near the curb",
+      "share a ride"
+    ],
+    "note": "機場搭計程車需要依序排隊等候。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_478",
+    "term": "in cash",
+    "prompt": "Can I pay in cash at the ticket counter?",
+    "answer": "with bills or coins",
+    "distractors": [
+      "by personal check",
+      "with a prepaid card",
+      "in two payments"
+    ],
+    "note": "詢問售票櫃檯能否收紙鈔或硬幣。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_479",
+    "term": "top floor",
+    "prompt": "The top floor of our office building has a rooftop garden entrance.",
+    "answer": "highest level",
+    "distractors": [
+      "main lobby",
+      "busiest floor",
+      "first level above the garage"
+    ],
+    "note": "通往屋頂花園的入口位於辦公大樓最高層。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_480",
+    "term": "write down",
+    "prompt": "Please write down the tracking number before you close the page.",
+    "answer": "record",
+    "distractors": [
+      "read aloud",
+      "look up",
+      "check again"
+    ],
+    "note": "關閉網頁前要先記下貨件追蹤號碼。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_481",
+    "term": "take a break",
+    "prompt": "The driver will take a break at the next rest area.",
+    "answer": "rest briefly",
+    "distractors": [
+      "end the trip",
+      "change routes",
+      "switch to another bus"
+    ],
+    "note": "司機會在下一個休息站稍作休息。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_482",
+    "term": "best seller",
+    "prompt": "Our best seller this month is a folding desk.",
+    "answer": "most popular item by sales",
+    "distractors": [
+      "product with the highest price",
+      "top sales employee",
+      "most profitable design"
+    ],
+    "note": "這裡依銷量排名，本月賣得最好的是摺疊桌。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_483",
+    "term": "turn on",
+    "prompt": "Please turn on the projector before the guests arrive.",
+    "answer": "switch on",
+    "distractors": [
+      "bring in",
+      "adjust the height of",
+      "connect a laptop to"
+    ],
+    "note": "來賓抵達前要先開啟投影機的電源。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_484",
+    "term": "day off",
+    "prompt": "Ms. Lee has the day off tomorrow, so I'll cover the desk.",
+    "answer": "day free from work",
+    "distractors": [
+      "morning shift",
+      "chance to work remotely",
+      "afternoon meeting"
+    ],
+    "note": "明天李小姐整天休假，因此由同事代班。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_485",
+    "term": "slow down",
+    "prompt": "Could you slow down while you read out the street address?",
+    "answer": "speak more slowly",
+    "distractors": [
+      "lower your voice",
+      "spell each word",
+      "start from the beginning"
+    ],
+    "note": "念地址時對方希望你放慢說話速度。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_486",
+    "term": "round trip",
+    "prompt": "A round trip between the two offices takes an hour by car.",
+    "answer": "drive there and back",
+    "distractors": [
+      "drive in one direction",
+      "ride around the city",
+      "trip with several stops"
+    ],
+    "note": "開車從一間辦公室到另一間再回來共需一小時。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_487",
+    "term": "out of sight",
+    "prompt": "We keep the printer paper out of sight in a closed cabinet.",
+    "answer": "hidden from view",
+    "distractors": [
+      "beyond anyone's reach",
+      "near the entrance",
+      "in a locked room"
+    ],
+    "note": "紙張放在關上的櫃子裡，從外面看不到。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_488",
+    "term": "absorb",
+    "prompt": "The manufacturer agreed to absorb the extra shipping costs without raising prices.",
+    "answer": "pay for",
+    "distractors": [
+      "pass along",
+      "estimate",
+      "break down"
+    ],
+    "note": "廠商不漲價，表示額外運費由廠商自行負擔。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_489",
+    "term": "wrap up",
+    "prompt": "Let's wrap up the discussion before the next group needs the room.",
+    "answer": "finish",
+    "distractors": [
+      "record",
+      "open up",
+      "take a break from"
+    ],
+    "note": "下一組要用會議室了，主持人想結束討論。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_490",
+    "term": "freeze",
+    "prompt": "The bank will freeze the account until the owner confirms the transfer.",
+    "answer": "block transactions on",
+    "distractors": [
+      "close permanently",
+      "check the balance of",
+      "stop paying interest on"
+    ],
+    "note": "銀行暫時限制帳戶交易，等戶主確認轉帳。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_491",
+    "term": "screen",
+    "prompt": "The director asked HR to screen applicants before arranging interviews.",
+    "answer": "evaluate initially",
+    "distractors": [
+      "interview in depth",
+      "contact individually",
+      "hide from view"
+    ],
+    "note": "安排面試前，人資要先初步篩選應徵者。",
+    "cefr": "B1",
+    "tier": 3,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_492",
+    "term": "bump up",
+    "prompt": "The airline will bump up the baggage allowance from 40 to 50 pounds.",
+    "answer": "increase",
+    "distractors": [
+      "calculate",
+      "announce",
+      "strictly enforce"
+    ],
+    "note": "行李限額從四十磅提高到五十磅。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_493",
+    "term": "sign off on",
+    "prompt": "We need both partners to sign off on the final design before production begins.",
+    "answer": "approve",
+    "distractors": [
+      "withdraw from",
+      "make a copy of",
+      "explain in detail"
+    ],
+    "note": "開始生產前，兩位合夥人都必須核准定稿。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_494",
+    "term": "branch out into",
+    "prompt": "The bakery plans to branch out into frozen meals next year.",
+    "answer": "expand into",
+    "distractors": [
+      "cut back on",
+      "specialize exclusively in",
+      "stop selling"
+    ],
+    "note": "麵包店打算拓展業務，跨足冷凍餐點市場。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_495",
+    "term": "walk me through",
+    "prompt": "Could you walk me through the steps for submitting a travel claim?",
+    "answer": "guide me through",
+    "distractors": [
+      "take over for me on",
+      "send me a link to",
+      "test me on"
+    ],
+    "note": "說話者希望對方逐步說明差旅費申報流程。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_496",
+    "term": "share",
+    "prompt": "The two departments will share a single meeting room during construction.",
+    "answer": "use jointly",
+    "distractors": [
+      "divide into sections",
+      "rent out",
+      "take turns cleaning"
+    ],
+    "note": "施工期間兩個部門會共用同一間會議室。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_497",
+    "term": "break even",
+    "prompt": "We expect to break even once we sell 800 tickets.",
+    "answer": "cover costs exactly",
+    "distractors": [
+      "double our earnings",
+      "repay all our loans",
+      "reach maximum capacity"
+    ],
+    "note": "售出八百張票時，預計收入剛好抵銷成本。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_498",
+    "term": "take on",
+    "prompt": "The company will take on six technicians to staff its new laboratory.",
+    "answer": "employ",
+    "distractors": [
+      "train remotely",
+      "transfer out",
+      "interview"
+    ],
+    "note": "新實驗室需要人手，公司將聘用六名技術員。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_499",
+    "term": "block off",
+    "prompt": "Road crews will block off the eastbound lanes during the parade.",
+    "answer": "close",
+    "distractors": [
+      "repaint",
+      "direct traffic into",
+      "put signs along"
+    ],
+    "note": "遊行期間東向車道會封閉，車輛無法通行。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_500",
+    "term": "narrow down",
+    "prompt": "The survey helped us narrow down the list of possible product names to three.",
+    "answer": "shorten",
+    "distractors": [
+      "rank",
+      "publish",
+      "add details to"
+    ],
+    "note": "調查讓團隊把候選品名縮減到三個。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_501",
+    "term": "back out of",
+    "prompt": "Either side may back out of the deal before the deposit is paid.",
+    "answer": "withdraw from",
+    "distractors": [
+      "change the terms of",
+      "delay payment on",
+      "give support to"
+    ],
+    "note": "支付訂金前，雙方都有權退出這筆交易。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_502",
+    "term": "cut out",
+    "prompt": "The editor asked me to cut out the paragraph about last year's awards.",
+    "answer": "remove",
+    "distractors": [
+      "rewrite",
+      "add a heading to",
+      "read aloud"
+    ],
+    "note": "編輯希望我刪去介紹去年獎項的段落。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_503",
+    "term": "credit",
+    "prompt": "The store will credit the refund to your original payment card.",
+    "answer": "apply",
+    "distractors": [
+      "charge as a fee",
+      "trace",
+      "report as income"
+    ],
+    "note": "退款會退回當初付款使用的卡片帳戶。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_504",
+    "term": "catch",
+    "prompt": "I didn't catch the last digit of your extension because the line went dead.",
+    "answer": "hear",
+    "distractors": [
+      "write",
+      "dial correctly",
+      "repeat"
+    ],
+    "note": "電話突然斷線，所以沒聽到分機的最後一碼。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_505",
+    "term": "trade shifts",
+    "prompt": "Employees may trade shifts with a coworker if a supervisor agrees.",
+    "answer": "swap work hours",
+    "distractors": [
+      "work extra hours",
+      "split their duties",
+      "request unpaid leave"
+    ],
+    "note": "主管同意後，員工可以和同事互換班別。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_506",
+    "term": "picked up",
+    "prompt": "Online orders picked up after we added customer reviews to the site.",
+    "answer": "increased",
+    "distractors": [
+      "were collected",
+      "were processed faster",
+      "leveled off"
+    ],
+    "note": "網站加入顧客評價後，線上訂單量上升。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_507",
+    "term": "allow extra time",
+    "prompt": "Passengers should allow extra time for security checks during the holiday rush.",
+    "answer": "plan for a longer wait",
+    "distractors": [
+      "ask for a later flight",
+      "request faster service",
+      "arrive at the usual hour"
+    ],
+    "note": "假期人潮多，旅客應多預留一些時間安檢。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_508",
+    "term": "runs through",
+    "prompt": "The lease runs through September.",
+    "answer": "stays in effect through the end of",
+    "distractors": [
+      "is reviewed in",
+      "can first be renewed in",
+      "is canceled before"
+    ],
+    "note": "租約效期包含九月最後一天，當天仍然有效。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_509",
+    "term": "clear out",
+    "prompt": "We need to clear out the storage room before the painters arrive.",
+    "answer": "empty",
+    "distractors": [
+      "unlock",
+      "measure",
+      "check the lighting in"
+    ],
+    "note": "油漆工來之前，要先把儲藏室裡的東西搬空。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_510",
+    "term": "look for",
+    "prompt": "The finance team will look for errors in the quarterly expense report.",
+    "answer": "search for",
+    "distractors": [
+      "correct",
+      "explain",
+      "take responsibility for"
+    ],
+    "note": "財務團隊要檢查季度費用報表有沒有錯誤。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_511",
+    "term": "mark down",
+    "prompt": "The shop will mark down all winter coats by 30 percent on Monday.",
+    "answer": "reduce the price of",
+    "distractors": [
+      "record the sizes of",
+      "put aside",
+      "raise the price of"
+    ],
+    "note": "週一所有冬季大衣都會降價三成，也就是打七折。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_512",
+    "term": "flexible hours",
+    "prompt": "We offer flexible hours so parents can adjust their workday around school pickups.",
+    "answer": "adjustable work schedules",
+    "distractors": [
+      "shorter workweeks",
+      "paid time off",
+      "fixed rotating shifts"
+    ],
+    "note": "家長可以配合接孩子的時間調整上下班時段。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_513",
+    "term": "in case",
+    "prompt": "Please save a local copy in case the network fails during the demo.",
+    "answer": "to prepare for the possibility that",
+    "distractors": [
+      "only after",
+      "even though",
+      "as soon as"
+    ],
+    "note": "先存一份本機副本，是為了預防展示時網路中斷。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "文法搭配"
+  },
+  {
+    "id": "pp_514",
+    "term": "do without",
+    "prompt": "We can do without a second printer if the main one is repaired today.",
+    "answer": "manage without",
+    "distractors": [
+      "make room for",
+      "borrow",
+      "dispose of"
+    ],
+    "note": "主機今天修好，就算沒有第二台印表機也能工作。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_515",
+    "term": "put up",
+    "prompt": "The hotel will put up stranded passengers for the night.",
+    "answer": "house",
+    "distractors": [
+      "pick up",
+      "compensate",
+      "book flights for"
+    ],
+    "note": "飯店會提供住宿，讓受困旅客過夜。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_516",
+    "term": "pull",
+    "prompt": "The retailer will pull the faulty chargers from its shelves this afternoon.",
+    "answer": "remove",
+    "distractors": [
+      "collect orders for",
+      "put on display",
+      "lower the price of"
+    ],
+    "note": "充電器有瑕疵，零售商今天下午會將它們下架。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_517",
+    "term": "spells out",
+    "prompt": "The contract spells out what the supplier must do if a shipment is lost.",
+    "answer": "states clearly",
+    "distractors": [
+      "leaves undecided",
+      "briefly hints at",
+      "changes"
+    ],
+    "note": "合約明確列出貨物遺失時供應商應採取的行動。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_518",
+    "term": "pair up",
+    "prompt": "The agency will pair up new hires with experienced mentors.",
+    "answer": "match",
+    "distractors": [
+      "compare",
+      "replace",
+      "interview alongside"
+    ],
+    "note": "公司會為每位新人配對一名有經驗的導師。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_519",
+    "term": "keep track of",
+    "prompt": "Please keep track of your mileage when using a personal car for work.",
+    "answer": "log",
+    "distractors": [
+      "estimate in advance",
+      "limit",
+      "submit a claim for"
+    ],
+    "note": "開自己的車出差時，要持續記錄行駛里程。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_520",
+    "term": "go over",
+    "prompt": "The team will go over the safety checklist before starting the machine.",
+    "answer": "review",
+    "distractors": [
+      "skip",
+      "expand",
+      "send out copies of"
+    ],
+    "note": "啟動機器前，團隊要逐項檢視安全檢查表。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_521",
+    "term": "put me through to",
+    "prompt": "Could you put me through to the person who handles wholesale orders?",
+    "answer": "connect me by phone to",
+    "distractors": [
+      "give me directions to",
+      "send my order to",
+      "schedule a visit with"
+    ],
+    "note": "來電者想請對方把電話轉接給批發訂單負責人。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_522",
+    "term": "step up",
+    "prompt": "We need to step up production to meet the sudden rise in orders.",
+    "answer": "increase",
+    "distractors": [
+      "monitor",
+      "move upstairs",
+      "temporarily halt"
+    ],
+    "note": "訂單突然增加，因此需要提高產量。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_523",
+    "term": "held up",
+    "prompt": "A fallen tree held up traffic on the airport road for an hour.",
+    "answer": "delayed",
+    "distractors": [
+      "redirected",
+      "kept moving",
+      "reduced noise from"
+    ],
+    "note": "倒下的樹造成往機場方向的車流延誤一小時。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_524",
+    "term": "as long as",
+    "prompt": "You can use either entrance as long as you show your staff badge.",
+    "answer": "provided that",
+    "distractors": [
+      "even if",
+      "by the time",
+      "regardless of whether"
+    ],
+    "note": "出示員工證是可以使用任一入口的條件。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "文法搭配"
+  },
+  {
+    "id": "pp_525",
+    "term": "meet us halfway",
+    "prompt": "The supplier agreed to meet us halfway by splitting the testing fee equally.",
+    "answer": "compromise with us",
+    "distractors": [
+      "visit our office",
+      "pay the entire fee",
+      "accept our original terms"
+    ],
+    "note": "雙方各付一半檢測費，表示供應商願意折衷。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_526",
+    "term": "drop by",
+    "prompt": "A technician will drop by your desk this afternoon to test the monitor.",
+    "answer": "visit briefly",
+    "distractors": [
+      "call from the lab",
+      "leave a package at",
+      "move"
+    ],
+    "note": "技術人員下午會順道到你的座位測試螢幕。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_527",
+    "term": "spread out",
+    "prompt": "The lender will spread out the payments over three years.",
+    "answer": "distribute",
+    "distractors": [
+      "collect in advance",
+      "combine",
+      "increase the size of"
+    ],
+    "note": "貸款機構會把款項分散在三年內收取。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_528",
+    "term": "up to speed",
+    "prompt": "The new assistant is now up to speed on the merger after a briefing from the director.",
+    "answer": "fully informed",
+    "distractors": [
+      "ready to vote",
+      "working faster",
+      "directly responsible"
+    ],
+    "note": "聽完主管的簡報，新助理已掌握合併案的最新情況。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_529",
+    "term": "test the waters",
+    "prompt": "We will test the waters with a small online sale before opening a store.",
+    "answer": "check customer interest",
+    "distractors": [
+      "inspect the property",
+      "set permanent prices",
+      "build up inventory"
+    ],
+    "note": "先小規模網售，是為了試探顧客的購買意願。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_530",
+    "term": "due in",
+    "prompt": "The last train is due in at 11 p.m. on track four.",
+    "answer": "expected to arrive",
+    "distractors": [
+      "scheduled to leave",
+      "ready for boarding",
+      "open for reservations"
+    ],
+    "note": "末班車預計晚上十一點進入第四股道。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_531",
+    "term": "leave out",
+    "prompt": "Please leave out the client names when preparing the public version.",
+    "answer": "omit",
+    "distractors": [
+      "highlight",
+      "alphabetize",
+      "check the spelling of"
+    ],
+    "note": "製作公開版本時，請省略客戶姓名。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_532",
+    "term": "pass along",
+    "prompt": "I will pass along your suggestion to the menu planning team.",
+    "answer": "forward",
+    "distractors": [
+      "explain in detail",
+      "act on",
+      "ask about"
+    ],
+    "note": "說話者會把建議轉達給負責規劃菜單的團隊。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_533",
+    "term": "sit in on",
+    "prompt": "The supervisor will sit in on tomorrow's interviews as an observer.",
+    "answer": "attend",
+    "distractors": [
+      "conduct",
+      "reschedule",
+      "take notes after"
+    ],
+    "note": "主管明天會以觀察員身分列席面試。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_534",
+    "term": "came to",
+    "prompt": "Our travel expenses came to $860 for the entire week.",
+    "answer": "totaled",
+    "distractors": [
+      "exceeded",
+      "were limited to",
+      "fell by"
+    ],
+    "note": "整週的差旅費加總起來是八百六十美元。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_535",
+    "term": "scale back",
+    "prompt": "We plan to scale back weekend deliveries from six routes to four.",
+    "answer": "reduce",
+    "distractors": [
+      "combine with weekday service",
+      "start charging for",
+      "expand"
+    ],
+    "note": "週末配送路線從六條減為四條，代表規模縮小。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_536",
+    "term": "except for",
+    "prompt": "The showroom is open daily except for the first Monday of each month.",
+    "answer": "apart from",
+    "distractors": [
+      "including",
+      "starting with",
+      "up to and including"
+    ],
+    "note": "每月第一個星期一是例外，當天展示間不開放。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "文法搭配"
+  },
+  {
+    "id": "pp_537",
+    "term": "go through",
+    "prompt": "Our lawyer will go through the lease line by line before we sign.",
+    "answer": "examine",
+    "distractors": [
+      "approve",
+      "read aloud to the landlord",
+      "put into effect"
+    ],
+    "note": "簽約前律師會逐行審閱租約內容。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_538",
+    "term": "hold off on",
+    "prompt": "Please hold off on printing the menus until the chef confirms the prices.",
+    "answer": "delay",
+    "distractors": [
+      "stop permanently",
+      "speed up",
+      "take responsibility for"
+    ],
+    "note": "主廚確認價格之前，先暫緩印製菜單。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_539",
+    "term": "around the clock",
+    "prompt": "The shuttle runs around the clock between the hotel and the terminal.",
+    "answer": "day and night",
+    "distractors": [
+      "once an hour",
+      "during daylight hours",
+      "at irregular intervals"
+    ],
+    "note": "飯店與航廈間的接駁車全天二十四小時行駛。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_540",
+    "term": "draw attention to",
+    "prompt": "Our new display is designed to draw attention to locally made goods.",
+    "answer": "highlight",
+    "distractors": [
+      "provide details about",
+      "make room for",
+      "lower the cost of"
+    ],
+    "note": "新陳列方式是為了讓本地製造的商品更醒目。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_541",
+    "term": "built into",
+    "prompt": "The annual fee is built into the monthly payment shown on your statement.",
+    "answer": "included in",
+    "distractors": [
+      "billed separately from",
+      "equal to",
+      "calculated after"
+    ],
+    "note": "帳單所列的每月付款金額已含年費。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_542",
+    "term": "step down",
+    "prompt": "Two senior engineers will step down from their management roles in June.",
+    "answer": "resign",
+    "distractors": [
+      "take leave",
+      "work fewer hours",
+      "move to another office"
+    ],
+    "note": "兩位資深工程師六月將卸下管理職務。",
+    "cefr": "B2",
+    "tier": 4,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_543",
+    "term": "carve out",
+    "prompt": "The parties agreed to carve out emergency repairs from the spending cap.",
+    "answer": "exclude",
+    "distractors": [
+      "fund",
+      "assign a separate limit to",
+      "give priority to"
+    ],
+    "note": "雙方同意將緊急修繕排除在支出上限的適用範圍外。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_544",
+    "term": "overstated",
+    "prompt": "The auditor found that the company had overstated its earnings in the annual report.",
+    "answer": "exaggerated",
+    "distractors": [
+      "underestimated",
+      "failed to disclose",
+      "confirmed"
+    ],
+    "note": "公司在年報中高報盈餘，所列金額超過實際數字。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_545",
+    "term": "eat into",
+    "prompt": "The new express service may eat into sales of our standard delivery plans.",
+    "answer": "erode",
+    "distractors": [
+      "stimulate",
+      "depend entirely on",
+      "set a ceiling on"
+    ],
+    "note": "快速配送服務可能會侵蝕一般配送方案的銷售額。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_546",
+    "term": "sound out",
+    "prompt": "The board agreed to sound out employees on the proposed relocation before voting.",
+    "answer": "seek the views of",
+    "distractors": [
+      "announce a decision to",
+      "obtain binding commitments from",
+      "publicly criticize"
+    ],
+    "note": "董事會表決前想先探詢員工對搬遷案的看法。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_547",
+    "term": "make good",
+    "prompt": "The supplier must make good any damage its installers cause to the premises.",
+    "answer": "repair",
+    "distractors": [
+      "document",
+      "accept blame for",
+      "estimate the cost of"
+    ],
+    "note": "安裝人員若損壞場地，供應商有義務修復。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_548",
+    "term": "roll over",
+    "prompt": "The bank agreed to roll over the six-month loan for another term.",
+    "answer": "renew for another term",
+    "distractors": [
+      "collect in full",
+      "convert to equity",
+      "transfer to another lender"
+    ],
+    "note": "銀行同意讓這筆半年期貸款再展延一期。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_549",
+    "term": "shelve",
+    "prompt": "The committee chose to shelve the expansion plan until borrowing costs fall.",
+    "answer": "put aside",
+    "distractors": [
+      "reject permanently",
+      "circulate for comment",
+      "start work on"
+    ],
+    "note": "委員會決定暫擱擴建計畫，等借貸成本下降再議。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_550",
+    "term": "irrespective of",
+    "prompt": "The discount applies to orders of 500 units or more, irrespective of the delivery address.",
+    "answer": "regardless of",
+    "distractors": [
+      "depending on",
+      "as indicated by",
+      "with the exception of"
+    ],
+    "note": "只要訂購至少五百件就有折扣，寄送地址不影響資格。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "文法搭配"
+  },
+  {
+    "id": "pp_551",
+    "term": "snapped up",
+    "prompt": "The first shipment was snapped up by retailers within minutes of its release.",
+    "answer": "bought quickly",
+    "distractors": [
+      "returned unopened",
+      "photographed",
+      "reserved for later inspection"
+    ],
+    "note": "首批貨開賣幾分鐘就被零售商搶購一空。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_552",
+    "term": "void",
+    "prompt": "The tenant may void the lease if the landlord fails to obtain a safety certificate.",
+    "answer": "invalidate",
+    "distractors": [
+      "suspend payments under",
+      "extend",
+      "request a review of"
+    ],
+    "note": "房東若未取得安全證明，承租人可使租約失效。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_553",
+    "term": "tide us over",
+    "prompt": "The board approved a loan to tide us over until our largest client pays.",
+    "answer": "keep us afloat temporarily",
+    "distractors": [
+      "eliminate our long-term debt",
+      "finance our next expansion",
+      "protect us from exchange losses"
+    ],
+    "note": "大客戶付款前，這筆貸款可以暫時幫公司周轉。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_554",
+    "term": "budge",
+    "prompt": "The union refused to budge on its demand for double pay on holidays.",
+    "answer": "yield",
+    "distractors": [
+      "comment publicly",
+      "take a vote",
+      "provide supporting figures"
+    ],
+    "note": "工會堅持假日雙倍薪資的要求，不願讓步。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_555",
+    "term": "vying for",
+    "prompt": "The two brands are vying for exclusive rights to sell the device in Asia.",
+    "answer": "competing for",
+    "distractors": [
+      "jointly exercising",
+      "giving up",
+      "sharing the cost of"
+    ],
+    "note": "兩個品牌都想取得亞洲獨家銷售權，彼此競爭。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_556",
+    "term": "brought to light",
+    "prompt": "A closer inspection brought to light several inconsistencies in the shipping logs.",
+    "answer": "revealed",
+    "distractors": [
+      "resolved",
+      "played down",
+      "provided an excuse for"
+    ],
+    "note": "進一步檢查讓出貨紀錄中幾處不一致的地方曝光。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_557",
+    "term": "precludes",
+    "prompt": "The settlement precludes any further claims for the same loss.",
+    "answer": "rules out",
+    "distractors": [
+      "discourages",
+      "sets a deadline for",
+      "requires written notice of"
+    ],
+    "note": "和解協議排除了就同一損失再次求償的可能。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_558",
+    "term": "factor in",
+    "prompt": "We need to factor in currency risk when pricing the overseas bid.",
+    "answer": "take into account",
+    "distractors": [
+      "eliminate completely",
+      "report separately",
+      "transfer to the buyer"
+    ],
+    "note": "海外投標報價時，必須把匯率風險納入考量。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_559",
+    "term": "foot the bill",
+    "prompt": "The carrier will foot the bill for lodging if a mechanical failure forces an overnight stay.",
+    "answer": "pay",
+    "distractors": [
+      "submit a claim",
+      "negotiate a rate",
+      "collect a deposit"
+    ],
+    "note": "若機械故障導致旅客必須過夜，住宿費由航空公司支付。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_560",
+    "term": "free rein",
+    "prompt": "Local managers have free rein to design incentive programs for their teams.",
+    "answer": "full discretion",
+    "distractors": [
+      "a fixed allowance",
+      "a contractual obligation",
+      "limited permission"
+    ],
+    "note": "地方主管有充分的自主權，可自行設計獎勵方案。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_561",
+    "term": "on the understanding that",
+    "prompt": "The buyer accepted the goods on the understanding that the missing parts would follow by Friday.",
+    "answer": "on the agreed condition that",
+    "distractors": [
+      "despite having doubts that",
+      "without checking whether",
+      "before learning that"
+    ],
+    "note": "買方收貨的前提是雙方說好缺件最晚週五補送。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "文法搭配"
+  },
+  {
+    "id": "pp_562",
+    "term": "live up to",
+    "prompt": "The advertising campaign failed to live up to the expectations of our distributors.",
+    "answer": "meet the requirements of",
+    "distractors": [
+      "alter",
+      "go beyond",
+      "take account of"
+    ],
+    "note": "廣告活動的成效未達經銷商原先的期待。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_563",
+    "term": "defray",
+    "prompt": "The grant will defray part of the cost of installing solar panels.",
+    "answer": "cover",
+    "distractors": [
+      "determine",
+      "add to",
+      "postpone payment of"
+    ],
+    "note": "這筆補助金可用來支付部分太陽能板安裝費。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_564",
+    "term": "leave room for",
+    "prompt": "The revised terms leave room for further negotiations on delivery dates.",
+    "answer": "leave open the possibility of",
+    "distractors": [
+      "require",
+      "rule out",
+      "set a deadline for"
+    ],
+    "note": "leave room for 表示仍保留進一步協商的可能性。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_565",
+    "term": "flesh out",
+    "prompt": "The director asked us to flesh out the proposal with staffing estimates and a timeline.",
+    "answer": "add detail to",
+    "distractors": [
+      "summarize",
+      "replace",
+      "check the accuracy of"
+    ],
+    "note": "主管要我們補上人力估算和時程，讓提案更完整。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_566",
+    "term": "paved the way for",
+    "prompt": "The supplier's sudden exit paved the way for smaller firms to enter the market.",
+    "answer": "made it easier for",
+    "distractors": [
+      "made it mandatory for",
+      "removed the incentive for",
+      "set a timetable for"
+    ],
+    "note": "供應商突然退出，讓小型公司更容易進入市場。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_567",
+    "term": "pass over",
+    "prompt": "The panel decided to pass over the most senior applicant for promotion.",
+    "answer": "skip",
+    "distractors": [
+      "give preference to",
+      "reconsider",
+      "seek a reference for"
+    ],
+    "note": "評審小組決定這次晉升不選年資最深的申請人。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_568",
+    "term": "wipe out",
+    "prompt": "The finance director warned that a rate increase could wipe out our entire profit margin.",
+    "answer": "eliminate",
+    "distractors": [
+      "narrow slightly",
+      "lock in",
+      "cause us to overestimate"
+    ],
+    "note": "利率上升可能使原有的利潤空間完全消失。",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_569",
+    "term": "is silent on",
+    "prompt": "The purchase agreement is silent on who pays for the removal of old equipment.",
+    "answer": "does not address",
+    "distractors": [
+      "leaves no doubt about",
+      "keeps confidential",
+      "sets strict rules about"
+    ],
+    "note": "買賣契約未提及拆除舊設備的費用由誰負擔。",
+    "cefr": "C1",
+    "tier": 6,
+    "topic": "商務合約"
   }
 ]

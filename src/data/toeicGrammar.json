@@ -11218,5 +11218,3745 @@
     "cat": "商務搭配與易混字",
     "topic": "職場辦公",
     "part": 6
+  },
+  {
+    "id": "g661",
+    "term": "realistic",
+    "prompt": "The studio needs a _____ estimate of the time required to edit each interview.",
+    "answer": "realistic",
+    "distractors": [
+      "realism",
+      "realistically",
+      "reality"
+    ],
+    "note": "冠詞 a 和名詞 estimate 之間需用形容詞，表示切合實際的估計。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "詞性變化",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g662",
+    "term": "left",
+    "prompt": "The last ferry _____ the island at noon yesterday with only six passengers on board.",
+    "answer": "left",
+    "distractors": [
+      "leaves",
+      "has left",
+      "is leaving"
+    ],
+    "note": "yesterday 指明過去的時間，leave 的過去式為 left。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "時態語態",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g663",
+    "term": "keeps",
+    "prompt": "Each of our three bakeries _____ its own sourdough starter.",
+    "answer": "keeps",
+    "distractors": [
+      "keep",
+      "keeping",
+      "have kept"
+    ],
+    "note": "主詞是單數的 Each，三家麵包店各自保有老麵，動詞用 keeps。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "主詞動詞一致",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g664",
+    "term": "who",
+    "prompt": "The instructor _____ taught our first aid class works at a nearby hospital.",
+    "answer": "who",
+    "distractors": [
+      "whom",
+      "whose",
+      "which"
+    ],
+    "note": "先行詞是講師，空格在子句中作 taught 的主詞，故用 who。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "關係子句",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g665",
+    "term": "intended",
+    "prompt": "Please put all envelopes _____ for the night shift in the blue bin.",
+    "answer": "intended",
+    "distractors": [
+      "intending",
+      "intend",
+      "intends"
+    ],
+    "note": "信封是要交給晚班人員的，intended for 相當於 that are intended for。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "分詞構句",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g666",
+    "term": "to deliver",
+    "prompt": "The florist offered _____ the arrangements directly to the banquet hall.",
+    "answer": "to deliver",
+    "distractors": [
+      "delivering",
+      "delivered",
+      "delivery"
+    ],
+    "note": "offer 後接不定詞，表示花店主動提出要把花送到宴會廳。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "動名詞不定詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g667",
+    "term": "between",
+    "prompt": "The shuttle makes no stops _____ the airport and the ski lodge.",
+    "answer": "between",
+    "distractors": [
+      "among",
+      "throughout",
+      "along"
+    ],
+    "note": "兩個地點由 and 連接，搭配 between 表示沿途不停靠。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "連接詞介系詞",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g668",
+    "term": "check",
+    "prompt": "If the copier runs out of paper, _____ the bottom tray first.",
+    "answer": "check",
+    "distractors": [
+      "checks",
+      "checking",
+      "to check"
+    ],
+    "note": "條件子句後是給使用者的指示，祈使句用原形動詞 check。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "假設與倒裝",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g669",
+    "term": "less",
+    "prompt": "The new card reader costs _____ than the one we rented last year.",
+    "answer": "less",
+    "distractors": [
+      "least",
+      "little",
+      "fewest"
+    ],
+    "note": "than 提示要比較兩台讀卡機的費用，little 的比較級是 less。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "比較與數量",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g670",
+    "term": "borrow",
+    "prompt": "Could I _____ your headset for the video call? I'll give it right back.",
+    "answer": "borrow",
+    "distractors": [
+      "lend",
+      "return",
+      "supply"
+    ],
+    "note": "說話者要借入耳機並歸還，用 borrow。lend 表示借給別人。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "商務搭配與易混字",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g671",
+    "term": "popular",
+    "prompt": "Our outdoor tables are especially _____ with families on weekends.",
+    "answer": "popular",
+    "distractors": [
+      "popularity",
+      "popularly",
+      "popularize"
+    ],
+    "note": "be popular with 表示受到某族群喜愛，especially 修飾形容詞。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "詞性變化",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g672",
+    "term": "is counted",
+    "prompt": "The cash in the donation box _____ by two volunteers every evening.",
+    "answer": "is counted",
+    "distractors": [
+      "counts",
+      "is counting",
+      "has counted"
+    ],
+    "note": "現金由志工清點，every evening 表示例行工作，用現在簡單式被動語態。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "時態語態",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g673",
+    "term": "is",
+    "prompt": "A set of spare keys _____ in the drawer under the register.",
+    "answer": "is",
+    "distractors": [
+      "are",
+      "have been",
+      "being"
+    ],
+    "note": "主詞的核心是單數 set，不能依較靠近空格的 keys 選 are。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "主詞動詞一致",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g674",
+    "term": "where",
+    "prompt": "The map shows the pier _____ passengers can rent bicycles.",
+    "answer": "where",
+    "distractors": [
+      "which",
+      "whose",
+      "what"
+    ],
+    "note": "後方已有主詞與受詞，缺的是地點副詞，where 表示在該碼頭。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "關係子句",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g675",
+    "term": "sitting",
+    "prompt": "Guests _____ at the counter can watch the chef make noodles.",
+    "answer": "sitting",
+    "distractors": [
+      "seating",
+      "sit",
+      "are sitting"
+    ],
+    "note": "客人主動坐在吧檯旁，用 sitting 修飾 Guests，等於 who are sitting。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "分詞構句",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g676",
+    "term": "helping",
+    "prompt": "Our new cashier enjoys _____ customers choose gifts.",
+    "answer": "helping",
+    "distractors": [
+      "to help",
+      "helped",
+      "helps"
+    ],
+    "note": "enjoy 後接動名詞，helping customers choose 指協助顧客挑選。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "動名詞不定詞",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g677",
+    "term": "so that",
+    "prompt": "Please speak slowly _____ the caller can write down your extension.",
+    "answer": "so that",
+    "distractors": [
+      "even though",
+      "because of",
+      "in order to"
+    ],
+    "note": "放慢語速的目的是讓對方記下分機，so that 可接完整子句。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "連接詞介系詞",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g678",
+    "term": "most",
+    "prompt": "Of the four sizes we stock, the medium is the _____ popular.",
+    "answer": "most",
+    "distractors": [
+      "more",
+      "much",
+      "many"
+    ],
+    "note": "比較全部四種尺寸中最受歡迎的一種，用最高級 the most popular。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g679",
+    "term": "issue",
+    "prompt": "Please _____ a receipt for every cash sale, even if the customer declines a copy.",
+    "answer": "issue",
+    "distractors": [
+      "spend",
+      "charge",
+      "redeem"
+    ],
+    "note": "開立收據用 issue a receipt，redeem 通常指兌換禮券或點數。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g680",
+    "term": "were",
+    "prompt": "If I _____ you, I would ask for a signed copy of the lease.",
+    "answer": "were",
+    "distractors": [
+      "am",
+      "will be",
+      "have been"
+    ],
+    "note": "假設自己處於對方的立場來提出建議，慣用 If I were you。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g681",
+    "term": "fluency",
+    "prompt": "The position requires _____ in both English and Korean.",
+    "answer": "fluency",
+    "distractors": [
+      "fluent",
+      "fluently",
+      "more fluent"
+    ],
+    "note": "requires 後缺受詞，用名詞 fluency 表示語言流利程度。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g682",
+    "term": "was cleaning",
+    "prompt": "While I _____ the display case this morning, a hinge came loose.",
+    "answer": "was cleaning",
+    "distractors": [
+      "clean",
+      "am cleaning",
+      "will clean"
+    ],
+    "note": "鉸鏈鬆脫時清潔工作正在進行，背景動作用過去進行式。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g683",
+    "term": "specifies",
+    "prompt": "The shorter of the two job descriptions _____ how often travel is required.",
+    "answer": "specifies",
+    "distractors": [
+      "specify",
+      "specifying",
+      "have specified"
+    ],
+    "note": "The shorter 指兩份職務說明中較短的那一份，故用單數動詞 specifies。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g684",
+    "term": "whom",
+    "prompt": "The consultant to _____ we sent the draft suggested a shorter title.",
+    "answer": "whom",
+    "distractors": [
+      "who",
+      "whose",
+      "whoever"
+    ],
+    "note": "先行詞是人，關係代名詞緊接在介系詞 to 後，用受格 whom。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g685",
+    "term": "Delayed",
+    "prompt": "_____ by thick fog, the pilot requested permission to land at another airport.",
+    "answer": "Delayed",
+    "distractors": [
+      "Delaying",
+      "Delay",
+      "To delay"
+    ],
+    "note": "飛行員因濃霧而延誤，與 delay 是被動關係，用過去分詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g686",
+    "term": "to unplug",
+    "prompt": "The technician reminded us _____ the scanner before removing the glass plate.",
+    "answer": "to unplug",
+    "distractors": [
+      "unplugging",
+      "unplugged",
+      "unplug"
+    ],
+    "note": "提醒某人做某事用 remind someone to do，這裡指先拔掉電源。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g687",
+    "term": "Despite",
+    "prompt": "_____ a sharp rise in cocoa prices, the shop has kept its chocolate bars at $4 each.",
+    "answer": "Despite",
+    "distractors": [
+      "Although",
+      "Even though",
+      "Whereas"
+    ],
+    "note": "空格後是名詞片語，儘管可可漲價仍維持售價，介系詞 Despite 符合。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g688",
+    "term": "as much",
+    "prompt": "The landlord wants twice _____ rent as we currently pay for a smaller space.",
+    "answer": "as much",
+    "distractors": [
+      "as many",
+      "more than",
+      "so many"
+    ],
+    "note": "租金 rent 不可數，兩倍的租金用 twice as much rent as。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g689",
+    "term": "cover",
+    "prompt": "The policy does not _____ damage caused by improper packing.",
+    "answer": "cover",
+    "distractors": [
+      "occur",
+      "claim",
+      "subscribe to"
+    ],
+    "note": "保單承保某種損失用 cover damage，提出理賠申請的則是保戶，不能用 claim。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g690",
+    "term": "directly",
+    "prompt": "Passengers with tight connections should proceed _____ to the transfer desk.",
+    "answer": "directly",
+    "distractors": [
+      "directive",
+      "direction",
+      "directness"
+    ],
+    "note": "此處表示直接前往轉機櫃檯，用副詞 directly 修飾 proceed。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g691",
+    "term": "have completed",
+    "prompt": "Since the mentoring program began in March, twelve trainees _____ it.",
+    "answer": "have completed",
+    "distractors": [
+      "complete",
+      "will complete",
+      "are completing"
+    ],
+    "note": "Since 引出過去的起點，要統計至今已完成的人數，用現在完成式。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g692",
+    "term": "rose",
+    "prompt": "The number of stores offering curbside pickup _____ from six to ten last month.",
+    "answer": "rose",
+    "distractors": [
+      "rise",
+      "has risen",
+      "were rising"
+    ],
+    "note": "last month 指已結束的期間，主詞為單數 The number，故用 rose。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g693",
+    "term": "which",
+    "prompt": "The workshop, _____ takes place in a working kitchen, is limited to eight people.",
+    "answer": "which",
+    "distractors": [
+      "that",
+      "where",
+      "what"
+    ],
+    "note": "逗號隔開的非限定子句缺主詞，指工作坊用 which，不能用 that。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g694",
+    "term": "Deducted",
+    "prompt": "_____ from the total, the deposit leaves a balance of $360.",
+    "answer": "Deducted",
+    "distractors": [
+      "Deducting",
+      "Deduct",
+      "Having deducted"
+    ],
+    "note": "訂金是被扣除的金額，Deducted from the total 表示從總額扣除後。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g695",
+    "term": "adding",
+    "prompt": "We are considering _____ a second fitting room near the shoe department.",
+    "answer": "adding",
+    "distractors": [
+      "to add",
+      "added",
+      "add"
+    ],
+    "note": "consider 表示考慮採取某項行動時，後接動名詞 adding。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g696",
+    "term": "as long as",
+    "prompt": "The warranty remains valid _____ the seal is intact and the serial number is legible.",
+    "answer": "as long as",
+    "distractors": [
+      "in spite of",
+      "regardless of",
+      "as well as"
+    ],
+    "note": "封條完整且序號清楚是保固有效的條件，as long as 表示只要。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g697",
+    "term": "would have received",
+    "prompt": "Had we paid the invoice in May, we _____ the early payment discount.",
+    "answer": "would have received",
+    "distractors": [
+      "will have received",
+      "would have been received",
+      "had been receiving"
+    ],
+    "note": "Had we paid 等於 If we had paid，過去未實現的結果用 would have 加過去分詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g698",
+    "term": "fewer",
+    "prompt": "The express train makes three _____ stops than the local train.",
+    "answer": "fewer",
+    "distractors": [
+      "lesser",
+      "fewest",
+      "little"
+    ],
+    "note": "stops 是複數可數名詞，搭配 than 表示少停三站，用 fewer。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g699",
+    "term": "meet",
+    "prompt": "All applicants must _____ the minimum age requirement before training begins.",
+    "answer": "meet",
+    "distractors": [
+      "reach",
+      "comply",
+      "qualify for"
+    ],
+    "note": "符合年齡要求用 meet the requirement，reach 可直接接年齡。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g700",
+    "term": "accuracy",
+    "prompt": "An independent review confirmed the _____ of the figures in our tax return.",
+    "answer": "accuracy",
+    "distractors": [
+      "accurate",
+      "accurately",
+      "inaccurate"
+    ],
+    "note": "the 和 of 之間需要名詞，accuracy 指申報數字的正確性。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g701",
+    "term": "had",
+    "prompt": "When the buyer called yesterday, the auction _____ already ended.",
+    "answer": "had",
+    "distractors": [
+      "has",
+      "was",
+      "would"
+    ],
+    "note": "拍賣結束早於買方昨天來電，用 had ended 表示過去的過去。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g702",
+    "term": "requires",
+    "prompt": "The printer, along with its two paper feeders, _____ a separate power outlet.",
+    "answer": "requires",
+    "distractors": [
+      "require",
+      "requiring",
+      "have required"
+    ],
+    "note": "along with 引出附加資訊，主詞仍是單數 printer，動詞加 s。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g703",
+    "term": "whose",
+    "prompt": "The photographer _____ portfolio won the most votes will shoot our fall campaign.",
+    "answer": "whose",
+    "distractors": [
+      "whom",
+      "who",
+      "which"
+    ],
+    "note": "作品集屬於攝影師，名詞 portfolio 前用所有格 whose。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g704",
+    "term": "Hearing",
+    "prompt": "_____ the alarm, the guard immediately radioed the front desk.",
+    "answer": "Hearing",
+    "distractors": [
+      "Heard",
+      "To be heard",
+      "Having been heard"
+    ],
+    "note": "警衛主動聽到警報後立即通報，用 Hearing 帶出觸發動作。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g705",
+    "term": "to transfer",
+    "prompt": "The bank will not allow customers _____ funds from an unverified account.",
+    "answer": "to transfer",
+    "distractors": [
+      "transferring",
+      "transfer",
+      "transferred"
+    ],
+    "note": "allow 接人再接不定詞，表示允許客戶轉出款項。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g706",
+    "term": "until",
+    "prompt": "The road will remain closed _____ inspectors declare the bridge safe.",
+    "answer": "until",
+    "distractors": [
+      "during",
+      "by the time of",
+      "throughout"
+    ],
+    "note": "封路持續到檢查人員確認安全為止，until 後可接完整子句。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g707",
+    "term": "be given",
+    "prompt": "The director insisted that every candidate _____ the same amount of time for the test.",
+    "answer": "be given",
+    "distractors": [
+      "is giving",
+      "gives",
+      "has given"
+    ],
+    "note": "insist 表示要求，that 子句用原形。應試者獲得時間，用被動式 be given。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g708",
+    "term": "higher",
+    "prompt": "Sales at the kiosk were considerably _____ than we had forecast.",
+    "answer": "higher",
+    "distractors": [
+      "highly",
+      "highest",
+      "as high"
+    ],
+    "note": "considerably 可加強比較級，配合 than 用 higher，表示銷售額高出許多。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g709",
+    "term": "refer to",
+    "prompt": "Applicants should _____ the job code listed at the top of each posting when submitting a résumé.",
+    "answer": "refer to",
+    "distractors": [
+      "refer",
+      "rely",
+      "confer with"
+    ],
+    "note": "refer to 後直接接受詞，表示查看或提及某項資訊；rely 要加 on 才能接受詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g710",
+    "term": "amicably",
+    "prompt": "The parties agreed to settle the dispute _____ through mediation.",
+    "answer": "amicably",
+    "distractors": [
+      "amicable",
+      "amicability",
+      "amicableness"
+    ],
+    "note": "修飾 settle 需用副詞，amicably 表示雙方以和睦的方式解決爭議。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g711",
+    "term": "will have painted",
+    "prompt": "By this time next week, the crew _____ all six storefronts and moved on to the warehouse.",
+    "answer": "will have painted",
+    "distractors": [
+      "will be painting",
+      "has been painting",
+      "would paint"
+    ],
+    "note": "未來某時前將完成兩個動作，will have 由 painted 和 moved 共用。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g712",
+    "term": "belongs",
+    "prompt": "Only one of the charges on these statements _____ to my department.",
+    "answer": "belongs",
+    "distractors": [
+      "belong",
+      "belonging",
+      "have belonged"
+    ],
+    "note": "只有一筆費用屬於本部門，主詞核心 one 要搭配單數動詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g713",
+    "term": "which",
+    "prompt": "The fare includes a bus ride to the trailhead, from _____ the group will continue on foot.",
+    "answer": "which",
+    "distractors": [
+      "wherever",
+      "that",
+      "what"
+    ],
+    "note": "from which 指從該登山口出發，介系詞後不能用關係代名詞 that。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g714",
+    "term": "were we",
+    "prompt": "Only after restarting the router _____ able to connect to the printer.",
+    "answer": "were we",
+    "distractors": [
+      "we were",
+      "did we",
+      "we did"
+    ],
+    "note": "Only 加時間片語置於句首，主要子句要倒裝，將 were 移到 we 前。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g715",
+    "term": "may",
+    "prompt": "Under no circumstances _____ the original deed leave the vault without written authorization.",
+    "answer": "may",
+    "distractors": [
+      "it may",
+      "may it",
+      "it should"
+    ],
+    "note": "否定片語置首須倒裝，主詞 the original deed 已明列，前面只需情態助動詞。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "假設與倒裝",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g716",
+    "term": "which",
+    "prompt": "The auditor traced the discrepancy to two transfers, neither of _____ had been recorded in the ledger.",
+    "answer": "which",
+    "distractors": [
+      "them",
+      "whose",
+      "that"
+    ],
+    "note": "逗號後用 neither of which 補充說明兩筆轉帳都未入帳，them 無法連接子句。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "關係子句",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g717",
+    "term": "Having been revised",
+    "prompt": "_____ twice before it reached the board, the proposal bore little resemblance to the original draft.",
+    "answer": "Having been revised",
+    "distractors": [
+      "Having revised",
+      "Revising",
+      "To have revised"
+    ],
+    "note": "提案在送交董事會前已被修改兩次，用完成式被動分詞構句。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "分詞構句",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g718",
+    "term": "is",
+    "prompt": "What concerns the union most about the proposed changes _____ the loss of guaranteed hours.",
+    "answer": "is",
+    "distractors": [
+      "are",
+      "have been",
+      "being"
+    ],
+    "note": "整個 What 子句作主詞，所指為一項疑慮，changes 是介系詞的受詞。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "主詞動詞一致",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g719",
+    "term": "having received",
+    "prompt": "The supplier denied _____ advance notice of the defect, citing the absence of any correspondence.",
+    "answer": "having received",
+    "distractors": [
+      "to have received",
+      "to receive",
+      "have received"
+    ],
+    "note": "deny 後接動名詞，having received 強調收到通知應發生在否認之前。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "動名詞不定詞",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g720",
+    "term": "if",
+    "prompt": "The equipment may be written off this year only _____ it is placed in service by December 31.",
+    "answer": "if",
+    "distractors": [
+      "whether",
+      "except for",
+      "in the event of"
+    ],
+    "note": "only if 引出必要條件，in the event of 後不能直接接完整子句。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "連接詞介系詞",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g721",
+    "term": "the harder",
+    "prompt": "The more narrowly we define our target audience, _____ it becomes to recruit enough survey participants.",
+    "answer": "the harder",
+    "distractors": [
+      "the hardest",
+      "harder than",
+      "as hard as"
+    ],
+    "note": "兩項變化彼此連動用 the 加比較級，受眾範圍越窄，招募就越難。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g722",
+    "term": "other than",
+    "prompt": "The license grants no rights _____ those expressly listed in Appendix B.",
+    "answer": "other than",
+    "distractors": [
+      "rather than",
+      "as opposed to",
+      "in addition"
+    ],
+    "note": "no rights other than 表示除附件明列者外，不授予任何其他權利。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "商務搭配與易混字",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g723",
+    "term": "attainable",
+    "prompt": "The board questioned whether the projected savings were _____ given the cost of retraining staff.",
+    "answer": "attainable",
+    "distractors": [
+      "attainment",
+      "attainably",
+      "attaining"
+    ],
+    "note": "whether 子句在問節省目標能否達成，were 後用形容詞 attainable。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "詞性變化",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g724",
+    "term": "to have been",
+    "prompt": "The server appears _____ offline for several hours before anyone noticed the outage yesterday.",
+    "answer": "to have been",
+    "distractors": [
+      "to be going",
+      "having been",
+      "to being"
+    ],
+    "note": "停機發生在昨天有人察覺之前，用完成不定詞 to have been 表示較早的狀態。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "時態語態",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g725",
+    "term": "was",
+    "prompt": "So strong _____ demand for the limited edition that the publisher ordered a second printing within hours.",
+    "answer": "was",
+    "distractors": [
+      "it was",
+      "did",
+      "was it"
+    ],
+    "note": "So 加形容詞置首引起倒裝，主詞是 demand，前面放連綴動詞 was。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "假設與倒裝",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g726",
+    "term": "whom",
+    "prompt": "Three interpreters were shortlisted, all of _____ had previously worked at trade fairs.",
+    "answer": "whom",
+    "distractors": [
+      "them",
+      "who",
+      "whose"
+    ],
+    "note": "先行詞為三位口譯員，all of 後用受格 whom 引導補充說明。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "關係子句",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g727",
+    "term": "Left",
+    "prompt": "_____ to its own devices, the navigation system will select the shortest route even if it includes toll roads.",
+    "answer": "Left",
+    "distractors": [
+      "Leaving",
+      "Having left",
+      "To leave"
+    ],
+    "note": "be left to its own devices 指任其自行運作，省略主詞和 be 後保留 Left。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "分詞構句",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g728",
+    "term": "does",
+    "prompt": "Not until both signatures are on file _____ the provision governing automatic renewals take effect.",
+    "answer": "does",
+    "distractors": [
+      "do",
+      "have",
+      "is"
+    ],
+    "note": "Not until 置首須倒裝，主詞核心為單數 provision，搭配原形 take 用 does。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "主詞動詞一致",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g729",
+    "term": "having located",
+    "prompt": "We owe the success of the restoration largely to _____ the original blueprints before work began.",
+    "answer": "having located",
+    "distractors": [
+      "have located",
+      "locate",
+      "having been located"
+    ],
+    "note": "owe A to B 的 to 是介系詞，接動名詞。找到藍圖的是我們，用主動式。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "動名詞不定詞",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g730",
+    "term": "However",
+    "prompt": "_____ promising the initial sales figures may look, they reveal little about repeat business.",
+    "answer": "However",
+    "distractors": [
+      "Although",
+      "Despite",
+      "Whatever"
+    ],
+    "note": "However 加形容詞再接主詞與動詞，表示無論初期銷售數字看來多有希望。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "連接詞介系詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g731",
+    "term": "that",
+    "prompt": "The cost of insuring the artwork alone exceeded _____ of transporting the entire collection.",
+    "answer": "that",
+    "distractors": [
+      "those",
+      "one",
+      "these"
+    ],
+    "note": "比較保險與運輸兩項費用，that 代替單數的 the cost，避免重複。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "比較與數量",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g732",
+    "term": "discretion",
+    "prompt": "The tenant may renew the lease at its sole _____, without seeking the landlord's consent.",
+    "answer": "discretion",
+    "distractors": [
+      "discrepancy",
+      "disclosure",
+      "disposal"
+    ],
+    "note": "at its sole discretion 表示由承租方自行決定，與無須房東同意呼應。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "商務搭配與易混字",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g733",
+    "term": "available",
+    "prompt": "Welcome to Pine Bay Inn. Breakfast is _____ to all overnight guests at no extra charge. Just show your room key at the café.",
+    "answer": "available",
+    "distractors": [
+      "availability",
+      "availing",
+      "avail"
+    ],
+    "note": "早餐供所有房客享用，be available to 後接可使用服務的對象。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "詞性變化",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g734",
+    "term": "fixed",
+    "prompt": "Thank you for reporting the broken link. Our web team _____ it an hour ago. Please try opening the form again.",
+    "answer": "fixed",
+    "distractors": [
+      "fixes",
+      "has fixed",
+      "will fix"
+    ],
+    "note": "an hour ago 指一小時前完成的修復，不能搭配現在完成式。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "時態語態",
+    "topic": "日常溝通",
+    "part": 6
+  },
+  {
+    "id": "g735",
+    "term": "come",
+    "prompt": "The mailroom has moved downstairs. All incoming packages now _____ through the side entrance. Please direct couriers there.",
+    "answer": "come",
+    "distractors": [
+      "comes",
+      "coming",
+      "has come"
+    ],
+    "note": "主詞 packages 是複數，描述目前的收件動線用原形 come。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "主詞動詞一致",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g736",
+    "term": "who",
+    "prompt": "Our store is holding a drawing on Saturday. Customers _____ spend at least $50 will receive a ticket. Keep your receipt as proof of purchase.",
+    "answer": "who",
+    "distractors": [
+      "whom",
+      "whose",
+      "which"
+    ],
+    "note": "顧客是消費的人，在關係子句中作 spend 的主詞，用 who。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "關係子句",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g737",
+    "term": "written",
+    "prompt": "We found a black backpack on bus 18. The name _____ on the tag is Alex Wu. Please contact the depot to claim it.",
+    "answer": "written",
+    "distractors": [
+      "writing",
+      "wrote",
+      "writes"
+    ],
+    "note": "名字是被寫在標籤上的，過去分詞 written 修飾 name。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "分詞構句",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g738",
+    "term": "to bring",
+    "prompt": "Your interview is set for Monday. Please remember _____ a photo ID with you. Security will ask to see it at the gate.",
+    "answer": "to bring",
+    "distractors": [
+      "bringing",
+      "brought",
+      "bring"
+    ],
+    "note": "提醒面試者記得去做尚未做的事，用 remember to bring。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "動名詞不定詞",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g739",
+    "term": "if",
+    "prompt": "The lunchroom is closed for painting. You may eat in the courtyard _____ the weather is good. Indoor seating is also available in the lobby.",
+    "answer": "if",
+    "distractors": [
+      "despite",
+      "during",
+      "because of"
+    ],
+    "note": "天氣好是可到庭院用餐的條件，if 後接主詞和動詞。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "連接詞介系詞",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g740",
+    "term": "Both",
+    "prompt": "We have just two picnic baskets left. _____ baskets come with plates and cups. Call before noon to reserve one.",
+    "answer": "Both",
+    "distractors": [
+      "Each",
+      "Every",
+      "Either"
+    ],
+    "note": "前句提到兩個野餐籃，Both 可接複數 baskets，Each 則接單數。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g741",
+    "term": "leave",
+    "prompt": "I am away from my desk today. Please _____ a message after the tone. I will call you back tomorrow.",
+    "answer": "leave",
+    "distractors": [
+      "take",
+      "hold",
+      "keep"
+    ],
+    "note": "語音信箱請來電者留言用 leave a message，take a message 是代為記話。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "商務搭配與易混字",
+    "topic": "日常溝通",
+    "part": 6
+  },
+  {
+    "id": "g742",
+    "term": "hold",
+    "prompt": "The freezer alarm is easy to reset. If the red light flashes, _____ the green button for five seconds. The light should then go out.",
+    "answer": "hold",
+    "distractors": [
+      "holds",
+      "holding",
+      "held"
+    ],
+    "note": "條件成立時要按住按鈕，操作指示以原形動詞 hold 開頭。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "假設與倒裝",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g743",
+    "term": "easily",
+    "prompt": "Thank you for testing our ordering app. We are particularly interested in how _____ you can switch between delivery and pickup. Please try both options before completing the survey.",
+    "answer": "easily",
+    "distractors": [
+      "easy",
+      "ease",
+      "easier"
+    ],
+    "note": "how 後要修飾切換選項的動作，用副詞 easily 表示操作有多容易。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g744",
+    "term": "has been located",
+    "prompt": "We regret that your suitcase did not arrive with your flight. It _____ at our Denver facility and is now on its way to your hotel. Please keep your claim ticket handy.",
+    "answer": "has been located",
+    "distractors": [
+      "has located",
+      "is locating",
+      "will locate"
+    ],
+    "note": "行李已被找到且正在運送中，用現在完成式被動語態表達目前的結果。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g745",
+    "term": "is",
+    "prompt": "Our summer internship is open to students in any major. A letter of recommendation from one of your professors _____ required. Please upload it with your application.",
+    "answer": "is",
+    "distractors": [
+      "are",
+      "have been",
+      "being"
+    ],
+    "note": "教授雖有多位，要求繳交的是一封推薦信，故用單數 is。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g746",
+    "term": "which",
+    "prompt": "We have attached the revised rental agreement. Section 8 lists the circumstances under _____ a deposit may be withheld. Please initial that section before signing.",
+    "answer": "which",
+    "distractors": [
+      "that",
+      "what",
+      "whose"
+    ],
+    "note": "under which 相當於在這些情況下，介系詞後用 which 指代 circumstances。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g747",
+    "term": "created",
+    "prompt": "The archive is nearly full. Files _____ more than seven years ago will be moved to off-site storage. Please flag any records you still need on a daily basis.",
+    "answer": "created",
+    "distractors": [
+      "creating",
+      "create",
+      "having created"
+    ],
+    "note": "檔案是被建立的，created 在此相當於 that were created。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g748",
+    "term": "being placed",
+    "prompt": "Our pottery classes fill up quickly. To avoid _____ on a waiting list, book your seat as soon as registration opens. We cannot hold seats by phone.",
+    "answer": "being placed",
+    "distractors": [
+      "to be placed",
+      "placing",
+      "to place"
+    ],
+    "note": "avoid 後接動名詞，學員是被列入候補名單的人，故用 being placed。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g749",
+    "term": "While",
+    "prompt": "Repairs to the west elevator will begin at noon. _____ the work is in progress, guests with luggage should use the east elevator. A porter will be available there.",
+    "answer": "While",
+    "distractors": [
+      "During",
+      "Throughout",
+      "Despite"
+    ],
+    "note": "空格後有完整子句，表示施工期間用 While，During 後應接名詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g750",
+    "term": "would have been charged",
+    "prompt": "Our records show that your check arrived on March 3. If it had reached us by February 28, no late fee _____. The fee will appear on your next statement.",
+    "answer": "would have been charged",
+    "distractors": [
+      "will be charged",
+      "would have charged",
+      "had been charging"
+    ],
+    "note": "假設過去準時收到支票，費用就不會被收取，結果用完成式被動語態。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g751",
+    "term": "as much",
+    "prompt": "We have reduced the size of the weekly report. The new version uses half _____ paper as the old one. Please recycle any unused copies of the old form.",
+    "answer": "as much",
+    "distractors": [
+      "as many",
+      "the most",
+      "more of"
+    ],
+    "note": "paper 指紙張用量，屬不可數名詞，half as much paper as 表示用紙量減半。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g752",
+    "term": "apply",
+    "prompt": "Please review the attached licensing terms. They _____ to digital editions only. Print rights must be negotiated separately.",
+    "answer": "apply",
+    "distractors": [
+      "affect",
+      "concern",
+      "involve"
+    ],
+    "note": "條款適用於數位版用 apply to，affect 是及物動詞，不接 to。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g753",
+    "term": "reimbursement",
+    "prompt": "The training budget has been approved. Employees seeking _____ for course fees must submit proof of payment. Copies of credit card statements are acceptable.",
+    "answer": "reimbursement",
+    "distractors": [
+      "reimburse",
+      "reimbursable",
+      "reimbursed"
+    ],
+    "note": "seek 後需用名詞作受詞，reimbursement for course fees 指申請課程費用核銷。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g754",
+    "term": "is being installed",
+    "prompt": "The tasting room is closed today. A new ventilation system _____ as we speak. We expect to reopen tomorrow morning.",
+    "answer": "is being installed",
+    "distractors": [
+      "has been installing",
+      "will install",
+      "is installing"
+    ],
+    "note": "as we speak 表示此刻正在施工，通風系統是安裝的對象，用進行式被動語態。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g755",
+    "term": "is",
+    "prompt": "Please check your monthly account summary. Any interest earned on the two savings accounts _____ listed separately from your deposits. Contact us if you notice an error.",
+    "answer": "is",
+    "distractors": [
+      "are",
+      "have been",
+      "being"
+    ],
+    "note": "interest 在此指利息，是不可數名詞，帳戶有兩個仍用 is。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g756",
+    "term": "whose",
+    "prompt": "Thanks for sending the proofs. I have marked the pages _____ captions need to be shortened. The remaining pages are ready for printing.",
+    "answer": "whose",
+    "distractors": [
+      "which",
+      "that",
+      "whereby"
+    ],
+    "note": "要縮短的是這幾頁的圖說，whose 表示頁面與圖說之間的所屬關係。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "日常溝通",
+    "part": 6
+  },
+  {
+    "id": "g757",
+    "term": "Made",
+    "prompt": "We are introducing a gift box for our tea sampler. _____ entirely from recycled paper, the box folds flat for storage. Samples are available in the showroom.",
+    "answer": "Made",
+    "distractors": [
+      "Making",
+      "Having made",
+      "To make"
+    ],
+    "note": "紙盒由再生紙製成，分詞構句的主詞是 the box，因此用 Made。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g758",
+    "term": "to measure",
+    "prompt": "Your request for a standing desk has been approved. We have arranged for a technician _____ your workstation on Thursday. Please clear the area beforehand.",
+    "answer": "to measure",
+    "distractors": [
+      "measuring",
+      "measured",
+      "measures"
+    ],
+    "note": "安排某人做某事用 arrange for someone to do，此處指請技師丈量工作區。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g759",
+    "term": "provided that",
+    "prompt": "Our tuition program covers evening courses. You may enroll _____ you obtain your supervisor's approval first. Please attach the signed form to your request.",
+    "answer": "provided that",
+    "distractors": [
+      "in addition to",
+      "in spite of",
+      "regardless of"
+    ],
+    "note": "須先取得主管同意才可報名，provided that 引出這項先決條件。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g760",
+    "term": "Should",
+    "prompt": "Your sailing is scheduled for 8 a.m. _____ you need assistance boarding, please arrive at the terminal 45 minutes early. A crew member will meet you there.",
+    "answer": "Should",
+    "distractors": [
+      "Were",
+      "Had",
+      "Will"
+    ],
+    "note": "Should you need 是省略 if 的倒裝條件句，表示若您需要登船協助。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g761",
+    "term": "short",
+    "prompt": "We received your wire transfer this morning. The amount falls _____ of the balance due by $18. Please check whether your bank deducted a service fee.",
+    "answer": "short",
+    "distractors": [
+      "small",
+      "low",
+      "behind"
+    ],
+    "note": "fall short of 表示未達應付金額，by $18 說明差額為十八美元。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g762",
+    "term": "Were",
+    "prompt": "We have received your request to extend the option period by another month. _____ it not for the pending sale of the adjoining parcel, we would gladly grant the extension. As things stand, we must adhere to the original deadline.",
+    "answer": "Were",
+    "distractors": [
+      "Had",
+      "Should",
+      "Could"
+    ],
+    "note": "Were it not for 等於 If it were not for，表示若非目前有鄰地出售一事。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "假設與倒裝",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g763",
+    "term": "which",
+    "prompt": "Our pilot campaign generated more than 800 inquiries in a single weekend. Nearly half came from outside the region in _____ we had purchased advertising space. We are now reviewing whether to expand the campaign nationwide.",
+    "answer": "which",
+    "distractors": [
+      "where",
+      "that",
+      "what"
+    ],
+    "note": "in which 指在購買廣告版面的地區，where 本身已有地點介系詞的功能。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "關係子句",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g764",
+    "term": "adjusted",
+    "prompt": "Our preliminary figures showed a small surplus for the quarter. Once _____ to reflect the cost of replacing the damaged inventory, however, the figures showed a loss of nearly $12,000. Please use the revised figures in your presentation.",
+    "answer": "adjusted",
+    "distractors": [
+      "adjusting",
+      "having adjusted",
+      "to adjust"
+    ],
+    "note": "數字是被調整的，Once adjusted 省略了與主句相同的主詞及 were。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "分詞構句",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g765",
+    "term": "are",
+    "prompt": "The facilities team has completed its inspection of the research wing. Among the items still awaiting replacement _____ two emergency lights and a cracked window in the stairwell. Please keep that area clear until the crew returns.",
+    "answer": "are",
+    "distractors": [
+      "is",
+      "has been",
+      "remains"
+    ],
+    "note": "地點片語置首形成倒裝，真正的主詞是兩盞燈和一扇窗，動詞用複數。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "主詞動詞一致",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g766",
+    "term": "signing",
+    "prompt": "We appreciate your willingness to lead the new regional office. The relocation package includes temporary housing for up to six weeks, so you need not commit to _____ a long-term lease before you have explored the surrounding neighborhoods.",
+    "answer": "signing",
+    "distractors": [
+      "sign",
+      "have signed",
+      "be signing"
+    ],
+    "note": "commit to 表示承諾做某事，to 是介系詞，後接動名詞 signing。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "動名詞不定詞",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g767",
+    "term": "unless",
+    "prompt": "The museum has agreed to lend us the collection for the duration of the exhibition. The loan is subject to one restriction. No object may be removed from its display case _____ a museum representative is present to supervise the procedure.",
+    "answer": "unless",
+    "distractors": [
+      "lest",
+      "even as",
+      "as though"
+    ],
+    "note": "規定館方代表必須在場才能取出展品，否定句搭配 unless 表示除非。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "連接詞介系詞",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g768",
+    "term": "that",
+    "prompt": "Our two distribution centers processed roughly the same number of orders in June. The volume of returns handled by the northern center, however, was nearly three times _____ handled by the southern center. Please investigate the difference before Friday's call.",
+    "answer": "that",
+    "distractors": [
+      "those",
+      "these",
+      "which"
+    ],
+    "note": "比較的是兩地的退貨量，單數 that 代替 the volume of returns，不能依 returns 選 those。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g769",
+    "term": "accounts",
+    "prompt": "We have completed our review of the travel expenses you submitted last week. The hotel charge was entered twice, which _____ for the difference between the amount you requested and the amount we deposited. No further action is required on your part.",
+    "answer": "accounts",
+    "distractors": [
+      "attributes",
+      "results",
+      "explains"
+    ],
+    "note": "account for 表示說明差額的原因，explain 可直接接受詞，無須加 for。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "商務搭配與易混字",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g770",
+    "term": "was originally scheduled",
+    "prompt": "We have just learned that the coastal highway will remain closed through Friday. The motor coach that _____ to carry delegates along that route tomorrow will instead take the inland road. Please allow an extra hour for the trip.",
+    "answer": "was originally scheduled",
+    "distractors": [
+      "had originally scheduled",
+      "originally scheduled",
+      "was originally scheduling"
+    ],
+    "note": "巴士原先被安排明天載送代表，安排已在過去完成，故用過去式被動語態。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "時態語態",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g771",
+    "term": "wide",
+    "prompt": "The bakery offers a _____ selection of rolls at its airport kiosk.",
+    "answer": "wide",
+    "distractors": [
+      "widely",
+      "widen",
+      "width"
+    ],
+    "note": "名詞 selection 前用形容詞 wide，表示麵包種類多。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "詞性變化",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g772",
+    "term": "description",
+    "prompt": "We found a scarf on the last ferry. Please give us a brief _____ of it when you call.",
+    "answer": "description",
+    "distractors": [
+      "describe",
+      "descriptive",
+      "descriptively"
+    ],
+    "note": "brief 後需接名詞 description，請失主簡短描述圍巾的樣子。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "詞性變化",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g773",
+    "term": "automatically",
+    "prompt": "The lights in the copy room turn off _____ after ten minutes of inactivity.",
+    "answer": "automatically",
+    "distractors": [
+      "automatic",
+      "automation",
+      "automating"
+    ],
+    "note": "修飾動作 turn off 要用副詞，表示燈會自動熄滅。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "詞性變化",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g774",
+    "term": "rise",
+    "prompt": "A sharp _____ in fuel costs erased the savings from our new delivery routes.",
+    "answer": "rise",
+    "distractors": [
+      "rising",
+      "risen",
+      "rose"
+    ],
+    "note": "冠詞和形容詞後接名詞 rise，指燃料成本大幅上漲。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g775",
+    "term": "separately",
+    "prompt": "Your trial box contains six coffee blends. Please rate each one _____ so we can match your next shipment to your tastes.",
+    "answer": "separately",
+    "distractors": [
+      "separate",
+      "separation",
+      "separates"
+    ],
+    "note": "each one 指每一款咖啡，副詞 separately 表示分別評分。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g776",
+    "term": "liable",
+    "prompt": "The wording of the release leaves the photographer legally _____ for any damage to the artwork.",
+    "answer": "liable",
+    "distractors": [
+      "liability",
+      "liabilities",
+      "liable to"
+    ],
+    "note": "leave 加受詞和形容詞，liable for 表示須為損害負責。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g777",
+    "term": "desirable",
+    "prompt": "We are opening two paid positions in the costume department. Previous sewing experience is _____ but not essential.",
+    "answer": "desirable",
+    "distractors": [
+      "desirably",
+      "desire",
+      "desirability"
+    ],
+    "note": "與 essential 並列的是形容詞 desirable，表示有經驗更好。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g778",
+    "term": "relatively",
+    "prompt": "The folding partitions make it _____ easy to convert the studio into two classrooms.",
+    "answer": "relatively",
+    "distractors": [
+      "relative",
+      "relation",
+      "relativity"
+    ],
+    "note": "空格修飾形容詞 easy，副詞 relatively 表示相對容易。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g779",
+    "term": "validity",
+    "prompt": "The bank questioned the _____ of valuing the land solely on the basis of its current rental income.",
+    "answer": "validity",
+    "distractors": [
+      "valid",
+      "validate",
+      "validly"
+    ],
+    "note": "the 和 of 之間需用名詞 validity，指估價方法的合理性。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "詞性變化",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g780",
+    "term": "unacceptable",
+    "prompt": "The draft gives either party the right to terminate the license without notice. Our counsel considers that provision commercially _____ given the investment required to launch the product. Please propose a minimum notice period before we meet with the distributor.",
+    "answer": "unacceptable",
+    "distractors": [
+      "unacceptably",
+      "unacceptability",
+      "acceptance"
+    ],
+    "note": "considers 後以形容詞補充說明該條款在商業上令人無法接受。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "詞性變化",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g781",
+    "term": "indistinguishable",
+    "prompt": "The two editions are visually _____ except for a tiny printer’s mark on the back cover.",
+    "answer": "indistinguishable",
+    "distractors": [
+      "indistinguishably",
+      "distinction",
+      "distinguish"
+    ],
+    "note": "are 後用形容詞作主詞補語，指兩個版本從外觀上幾乎無法區分。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "詞性變化",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g782",
+    "term": "brought",
+    "prompt": "The flight attendant _____ my jacket back to me just before we landed yesterday.",
+    "answer": "brought",
+    "distractors": [
+      "brings",
+      "bringing",
+      "has brought"
+    ],
+    "note": "yesterday 明確指出過去時間，bring 的過去式是 brought。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "時態語態",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g783",
+    "term": "arrived",
+    "prompt": "Thanks for sending the fabric samples. They _____ at our studio yesterday afternoon.",
+    "answer": "arrived",
+    "distractors": [
+      "arrive",
+      "have arrived",
+      "were arrived"
+    ],
+    "note": "昨天下午發生的事用簡單過去式，arrive 是不及物動詞，不能用被動。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "時態語態",
+    "topic": "日常溝通",
+    "part": 6
+  },
+  {
+    "id": "g784",
+    "term": "shaped",
+    "prompt": "Each loaf is _____ by hand before it goes into the oven.",
+    "answer": "shaped",
+    "distractors": [
+      "shaping",
+      "shape",
+      "shapes"
+    ],
+    "note": "麵包是被塑形的，is 後接過去分詞 shaped。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "時態語態",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g785",
+    "term": "was trimming",
+    "prompt": "When I reached the print shop, the clerk _____ my posters, so I waited for her to finish.",
+    "answer": "was trimming",
+    "distractors": [
+      "has trimmed",
+      "had trimmed",
+      "trims"
+    ],
+    "note": "到店時店員還在裁切海報，用過去進行式交代當時的動作。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g786",
+    "term": "was issued",
+    "prompt": "Our records show a duplicate charge for parking. A credit of $18 _____ to your card last night. You should see it on your next statement.",
+    "answer": "was issued",
+    "distractors": [
+      "issued",
+      "has been issued",
+      "was issuing"
+    ],
+    "note": "退款是由業者辦理的，且時間為昨晚，故用過去式被動語態。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g787",
+    "term": "have passed",
+    "prompt": "Since the mentoring program began in May, twelve apprentices _____ the advanced welding exam.",
+    "answer": "have passed",
+    "distractors": [
+      "pass",
+      "had passed",
+      "are passed"
+    ],
+    "note": "since 引出過去的起點，用現在完成式統計至今通過考試的人數。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g788",
+    "term": "is being replaced",
+    "prompt": "The north tunnel is closed this weekend. While the track _____, trains will use the south tunnel only.",
+    "answer": "is being replaced",
+    "distractors": [
+      "is replacing",
+      "replaces",
+      "has been replacing"
+    ],
+    "note": "鐵軌是施工更換的對象，while 強調更換作業進行期間。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g789",
+    "term": "had paid",
+    "prompt": "By the time the landlord withdrew the offer last Tuesday, we _____ a deposit on another space.",
+    "answer": "had paid",
+    "distractors": [
+      "have paid",
+      "are paying",
+      "would pay"
+    ],
+    "note": "付訂金比上週二撤回提議更早，用過去完成式標示先後。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g790",
+    "term": "had been operating",
+    "prompt": "The treasurer disclosed that the fund _____ at a loss for six consecutive quarters before it finally broke even in March.",
+    "answer": "had been operating",
+    "distractors": [
+      "has been operating",
+      "is operating",
+      "will have operated"
+    ],
+    "note": "連續六季虧損一直持續到三月損益兩平之前，用過去完成進行式。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "時態語態",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g791",
+    "term": "will have been running",
+    "prompt": "We have set aside the first week of June for a final inspection of the new bottling line. By the time the inspectors arrive, the line _____ continuously for six months. Please keep the daily maintenance logs on site for their review.",
+    "answer": "will have been running",
+    "distractors": [
+      "has been running",
+      "had been running",
+      "would have run"
+    ],
+    "note": "以未來稽核人員抵達時為基準，強調屆時已連續運轉半年。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "時態語態",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g792",
+    "term": "to have been destroyed",
+    "prompt": "The original deed is believed _____ in a fire that swept through the county archives in 1928.",
+    "answer": "to have been destroyed",
+    "distractors": [
+      "to be destroying",
+      "having been destroyed",
+      "to have destroyed"
+    ],
+    "note": "火災早於現在的推斷，地契又是被燒毀的，故用完成式被動不定詞。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "時態語態",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g793",
+    "term": "is",
+    "prompt": "A tray of fresh pastries _____ included with every breakfast order.",
+    "answer": "is",
+    "distractors": [
+      "are",
+      "be",
+      "have been"
+    ],
+    "note": "主詞核心是單數 tray，後面的 pastries 不影響被動語態中 be 動詞的選擇。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "主詞動詞一致",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g794",
+    "term": "need",
+    "prompt": "The hotel pool opens at six. Guests who want a towel _____ to show their room key at the counter.",
+    "answer": "need",
+    "distractors": [
+      "needs",
+      "needing",
+      "has needed"
+    ],
+    "note": "主詞是複數 Guests，關係子句中的單數 towel 不影響動詞。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "主詞動詞一致",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g795",
+    "term": "come",
+    "prompt": "Both the soup and the salad _____ with a slice of garlic bread.",
+    "answer": "come",
+    "distractors": [
+      "comes",
+      "coming",
+      "is coming"
+    ],
+    "note": "both A and B 連接兩項餐點，主詞視為複數。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "主詞動詞一致",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g796",
+    "term": "goes",
+    "prompt": "Roughly one dollar in every ten collected at the gate _____ toward trail maintenance.",
+    "answer": "goes",
+    "distractors": [
+      "go",
+      "going",
+      "have gone"
+    ],
+    "note": "主詞是單數 one dollar，in every ten 表示比例，動詞用 goes。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g797",
+    "term": "is",
+    "prompt": "The interviews are over. Neither of the two finalists _____ available to start before July, so we need temporary help.",
+    "answer": "is",
+    "distractors": [
+      "be",
+      "being",
+      "has"
+    ],
+    "note": "neither of 表示兩人都無法到職，正式書面語用單數 is 接形容詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g798",
+    "term": "are",
+    "prompt": "The scissors kept beside the binding machine _____ too dull to cut cardboard.",
+    "answer": "are",
+    "distractors": [
+      "is",
+      "has been",
+      "being"
+    ],
+    "note": "scissors 指一把剪刀時仍是複數名詞，搭配 are。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g799",
+    "term": "exceeds",
+    "prompt": "We weighed the crates again this morning. The weight of the empty crates alone _____ the limit for the service elevator.",
+    "answer": "exceeds",
+    "distractors": [
+      "exceed",
+      "exceeding",
+      "have exceeded"
+    ],
+    "note": "超過上限的是總重量 weight，複數 crates 只用來說明物品。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g800",
+    "term": "requires",
+    "prompt": "Every amendment and every appendix _____ a separate signature page under the new rules.",
+    "answer": "requires",
+    "distractors": [
+      "require",
+      "requiring",
+      "required"
+    ],
+    "note": "兩個單數名詞各有 every 修飾，強調逐一處理，動詞用單數。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g801",
+    "term": "has",
+    "prompt": "Whether the two applicants meet the residency requirements _____ yet to be determined.",
+    "answer": "has",
+    "distractors": [
+      "have",
+      "are",
+      "having"
+    ],
+    "note": "整個 whether 子句作主詞，視為單數，has yet to be determined 表示尚待確認。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "主詞動詞一致",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g802",
+    "term": "are",
+    "prompt": "Please use the revised figures when preparing the annual report. The proceeds from last month’s charity concerts _____ still being held in escrow pending a review of the expenses claimed by the performers.",
+    "answer": "are",
+    "distractors": [
+      "is",
+      "has",
+      "have"
+    ],
+    "note": "主詞是複數名詞 proceeds，故用 are being held 表示款項仍由第三方保管。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "主詞動詞一致",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g803",
+    "term": "are",
+    "prompt": "Among the items missing from the inventory _____ a brass lamp and two framed maps of the original factory grounds.",
+    "answer": "are",
+    "distractors": [
+      "is",
+      "has been",
+      "appears"
+    ],
+    "note": "地點片語置首形成倒裝，後面的燈與兩張地圖合為複數主詞。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "主詞動詞一致",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g804",
+    "term": "who",
+    "prompt": "The chef _____ taught our first cooking class now runs a restaurant in Boston.",
+    "answer": "who",
+    "distractors": [
+      "whom",
+      "whose",
+      "which"
+    ],
+    "note": "先行詞是人，空格在子句中作 taught 的主詞，用 who。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "關係子句",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g805",
+    "term": "that",
+    "prompt": "Your bus leaves from Bay 9. Look for the sign _____ shows a blue suitcase.",
+    "answer": "that",
+    "distractors": [
+      "who",
+      "where",
+      "whose"
+    ],
+    "note": "先行詞 sign 是物，關係代名詞 that 在子句中作主詞。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "關係子句",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g806",
+    "term": "where",
+    "prompt": "The orchard _____ we grow our cider apples is open to visitors in October.",
+    "answer": "where",
+    "distractors": [
+      "which",
+      "that",
+      "whose"
+    ],
+    "note": "子句已有主詞 we 和受詞 our cider apples，用 where 指種植蘋果的地點。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "關係子句",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g807",
+    "term": "whose",
+    "prompt": "The illustrator _____ sketches appear on our gift bags will sign prints on Saturday.",
+    "answer": "whose",
+    "distractors": [
+      "whom",
+      "which",
+      "who"
+    ],
+    "note": "草圖是插畫家畫的，用所有格 whose 連接 illustrator 和 sketches。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g808",
+    "term": "whom",
+    "prompt": "We have selected a mediator. The person to _____ all further correspondence should be addressed is listed on page two.",
+    "answer": "whom",
+    "distractors": [
+      "who",
+      "whose",
+      "who’s"
+    ],
+    "note": "介系詞 to 後指人要用受格 whom，表示後續信件的收件人。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g809",
+    "term": "which",
+    "prompt": "Our lender waived the appraisal fee, _____ saved us nearly $600.",
+    "answer": "which",
+    "distractors": [
+      "that",
+      "what",
+      "whose"
+    ],
+    "note": "逗號後用 which 指前面免收估價費這整件事。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g810",
+    "term": "when",
+    "prompt": "The ferry runs only on weekends in April. May is the first month _____ you can take it on a weekday.",
+    "answer": "when",
+    "distractors": [
+      "which",
+      "what",
+      "whose"
+    ],
+    "note": "月份是時間先行詞，子句結構完整，用 when 表示在該月。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g811",
+    "term": "whichever",
+    "prompt": "Applicants may choose _____ of the two interview dates suits them better.",
+    "answer": "whichever",
+    "distractors": [
+      "whoever",
+      "whatever",
+      "whether"
+    ],
+    "note": "限定在兩個日期中任選一個，用 whichever of the two 作 suits 的主詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "關係子句",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g812",
+    "term": "which",
+    "prompt": "The original glass negatives from _____ these prints were made are stored in a climate-controlled vault.",
+    "answer": "which",
+    "distractors": [
+      "that",
+      "what",
+      "whose"
+    ],
+    "note": "照片是以玻璃底片沖印而成，from 後用 which 指先行詞 negatives。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "關係子句",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g813",
+    "term": "which",
+    "prompt": "Our trial attracted sixty grocery stores, most of _____ had never stocked a refrigerated product before. Although the sample was small, the results give us a useful indication of how much training new accounts will need before their first delivery.",
+    "answer": "which",
+    "distractors": [
+      "them",
+      "these",
+      "that"
+    ],
+    "note": "先行詞 stores 是商店，逗號後用 most of which 引導補充說明的子句。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "關係子句",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g814",
+    "term": "What",
+    "prompt": "_____ the auditors found most troubling was the absence of any record of who had authorized the transfer.",
+    "answer": "What",
+    "distractors": [
+      "That",
+      "Which",
+      "Whether"
+    ],
+    "note": "主詞子句中 found 缺受詞，What 表示稽核人員認為最令人擔憂的事。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "關係子句",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g815",
+    "term": "waiting",
+    "prompt": "Passengers _____ on the platform should stay behind the yellow line.",
+    "answer": "waiting",
+    "distractors": [
+      "waited",
+      "wait",
+      "are waiting"
+    ],
+    "note": "乘客主動等車，用 waiting 簡化 who are waiting。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "分詞構句",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g816",
+    "term": "printed",
+    "prompt": "Our gift shop now sells handmade mugs. Each mug comes in a box _____ with the artist’s name.",
+    "answer": "printed",
+    "distractors": [
+      "printing",
+      "prints",
+      "print"
+    ],
+    "note": "盒子上印有藝術家的名字，printed with 在此修飾 box。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "分詞構句",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g817",
+    "term": "bearing",
+    "prompt": "Please put all envelopes _____ a red sticker in the express mail bin.",
+    "answer": "bearing",
+    "distractors": [
+      "borne",
+      "bear",
+      "bears"
+    ],
+    "note": "信封上貼有紅色貼紙，用 bearing 加受詞修飾 envelopes。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "分詞構句",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g818",
+    "term": "Needing",
+    "prompt": "_____ a quiet place to conduct interviews, Luis reserved a booth at the library.",
+    "answer": "Needing",
+    "distractors": [
+      "Needed",
+      "Needs",
+      "To need"
+    ],
+    "note": "Luis 因需要安靜的面試場地而訂位，用主動分詞 Needing 表示原因。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g819",
+    "term": "planning",
+    "prompt": "Snow is falling heavily along the mountain route. Drivers _____ to cross the pass tonight should carry chains.",
+    "answer": "planning",
+    "distractors": [
+      "planned",
+      "plans",
+      "have planned"
+    ],
+    "note": "打算過山口的是駕駛，planning to cross 相當於 who plan to cross。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g820",
+    "term": "examined",
+    "prompt": "When _____ under ultraviolet light, the security strip on each ticket reveals a serial number.",
+    "answer": "examined",
+    "distractors": [
+      "examining",
+      "examines",
+      "has examined"
+    ],
+    "note": "票券上的防偽條是受檢的對象，When examined 省略了主詞和 is。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g821",
+    "term": "entering",
+    "prompt": "The main entrance will be locked after six. Anyone _____ the building later must use the side door.",
+    "answer": "entering",
+    "distractors": [
+      "entered",
+      "enters",
+      "is entering"
+    ],
+    "note": "主句已有 must use，空格用 entering 修飾稍晚進入大樓的人。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g822",
+    "term": "enabling",
+    "prompt": "The software flags unusually large withdrawals, _____ the bank to contact customers within minutes.",
+    "answer": "enabling",
+    "distractors": [
+      "enabled",
+      "enables",
+      "enable"
+    ],
+    "note": "逗號後的 enabling 引出結果，說明系統如何讓銀行能迅速聯絡客戶。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "分詞構句",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g823",
+    "term": "omitted",
+    "prompt": "With the exclusivity clause _____ from the final draft, the publisher was free to license the photographs abroad.",
+    "answer": "omitted",
+    "distractors": [
+      "omitting",
+      "omits",
+      "was omitted"
+    ],
+    "note": "with 加名詞和過去分詞表示附帶情況，獨家條款是被刪除的。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "分詞構句",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g824",
+    "term": "Having checked",
+    "prompt": "The first batch of jars arrived with several lids missing. _____ the contents of every carton against the packing list, we can now confirm that exactly forty lids are missing. Please send replacements with our next order.",
+    "answer": "Having checked",
+    "distractors": [
+      "Having been checked",
+      "To be checked",
+      "Have checked"
+    ],
+    "note": "核對工作已在確認數量前完成，主詞 we 主動核對，用 Having checked。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "分詞構句",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g825",
+    "term": "being",
+    "prompt": "All other factors _____ equal, a longer collection period increases the amount of cash tied up in receivables.",
+    "answer": "being",
+    "distractors": [
+      "been",
+      "are",
+      "to be"
+    ],
+    "note": "獨立分詞構句有自己的主詞 factors，being equal 表示其他條件相同。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "分詞構句",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g826",
+    "term": "eating",
+    "prompt": "My coworkers enjoy _____ lunch together on the rooftop terrace.",
+    "answer": "eating",
+    "distractors": [
+      "eat",
+      "to eat",
+      "eaten"
+    ],
+    "note": "enjoy 後接動名詞 eating，表示同事喜歡一起到頂樓露臺吃午餐。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "動名詞不定詞",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g827",
+    "term": "to bring",
+    "prompt": "Your tour includes a visit to the lighthouse. Remember _____ a flashlight with you tomorrow.",
+    "answer": "to bring",
+    "distractors": [
+      "bringing",
+      "bring",
+      "to bringing"
+    ],
+    "note": "提醒明天要做的事用 remember to bring，接動名詞則指記得做過。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "動名詞不定詞",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g828",
+    "term": "to become",
+    "prompt": "The new cashier hopes _____ the store manager one day.",
+    "answer": "to become",
+    "distractors": [
+      "becoming",
+      "become",
+      "became"
+    ],
+    "note": "hope 後接不定詞，表達日後成為店長的願望。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "動名詞不定詞",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g829",
+    "term": "keeping",
+    "prompt": "The florist suggested _____ the arrangements in a cool room overnight.",
+    "answer": "keeping",
+    "distractors": [
+      "to keep",
+      "keep",
+      "kept"
+    ],
+    "note": "suggest 後直接接動名詞，表示建議將花藝作品放在陰涼處。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g830",
+    "term": "coming",
+    "prompt": "We have switched to a shared calendar. You can now book a desk without _____ to the office first.",
+    "answer": "coming",
+    "distractors": [
+      "come",
+      "to come",
+      "came"
+    ],
+    "note": "without 是介系詞，後接動名詞 coming，表示不必先到辦公室。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g831",
+    "term": "to replace",
+    "prompt": "The settlement requires the contractor _____ the damaged tiles at its own expense.",
+    "answer": "to replace",
+    "distractors": [
+      "replacing",
+      "replace",
+      "to replacing"
+    ],
+    "note": "require 加受詞和不定詞，表示要求承包商自費更換磁磚。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g832",
+    "term": "incurring",
+    "prompt": "Your balance is now overdue. To avoid _____ a late fee, please pay the full amount by Friday.",
+    "answer": "incurring",
+    "distractors": [
+      "incur",
+      "to incur",
+      "incurs"
+    ],
+    "note": "avoid 後接動名詞，incur a late fee 指產生逾期費用。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g833",
+    "term": "repeat",
+    "prompt": "The supervisor had the trainees _____ the evacuation drill with the lights off.",
+    "answer": "repeat",
+    "distractors": [
+      "repeated",
+      "repeats",
+      "to repeat"
+    ],
+    "note": "使役動詞 had 後接人和原形動詞，表示讓受訓人員再演練一次。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "動名詞不定詞",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g834",
+    "term": "being held",
+    "prompt": "The distributor objected to _____ solely responsible for losses incurred in transit.",
+    "answer": "being held",
+    "distractors": [
+      "hold",
+      "be held",
+      "have been held"
+    ],
+    "note": "object to 的 to 是介系詞，經銷商是被追究責任的一方，故用 being held。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "動名詞不定詞",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g835",
+    "term": "to inform",
+    "prompt": "The archive will close for renovations at the end of the month. We regret _____ you that requests for original documents can no longer be accepted. Digital copies will remain available throughout the closure at no additional charge.",
+    "answer": "to inform",
+    "distractors": [
+      "informing",
+      "inform",
+      "informed"
+    ],
+    "note": "此信正在告知壞消息，用 regret to inform，接 informing 則表示後悔曾告知。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "動名詞不定詞",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g836",
+    "term": "having been given",
+    "prompt": "The broker denied _____ advance notice of the merger by anyone on the board.",
+    "answer": "having been given",
+    "distractors": [
+      "to have been given",
+      "having given",
+      "to be giving"
+    ],
+    "note": "deny 後接動名詞，經紀人否認先前曾被告知，故用完成式被動語態。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "動名詞不定詞",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g837",
+    "term": "between",
+    "prompt": "The shuttle runs every ten minutes _____ the two airport terminals.",
+    "answer": "between",
+    "distractors": [
+      "among",
+      "across",
+      "along"
+    ],
+    "note": "兩座航廈之間的往返服務用 between，後接兩個明確端點。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "連接詞介系詞",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g838",
+    "term": "from",
+    "prompt": "The painters will be here on Monday. Please move your desk away _____ the wall before you leave today.",
+    "answer": "from",
+    "distractors": [
+      "off",
+      "toward",
+      "into"
+    ],
+    "note": "away from 表示遠離，這裡是請同事把桌子移離牆面。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "連接詞介系詞",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g839",
+    "term": "because of",
+    "prompt": "We closed the outdoor café early _____ the strong winds.",
+    "answer": "because of",
+    "distractors": [
+      "because",
+      "although",
+      "even though"
+    ],
+    "note": "空格後是名詞片語 the strong winds，表示原因用 because of。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "連接詞介系詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g840",
+    "term": "as well as",
+    "prompt": "The warranty covers parts _____ labor, so you will pay nothing for either.",
+    "answer": "as well as",
+    "distractors": [
+      "instead of",
+      "but not",
+      "rather than"
+    ],
+    "note": "零件費和工資都免付，as well as 表示兩者均在保固範圍內。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g841",
+    "term": "unless",
+    "prompt": "Training is mandatory for all new hires. Please attend the morning session _____ you have been assigned to the afternoon group.",
+    "answer": "unless",
+    "distractors": [
+      "despite",
+      "whereas",
+      "therefore"
+    ],
+    "note": "分到下午組是免到上午場的例外，unless 表示除非。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g842",
+    "term": "Despite",
+    "prompt": "_____ the drop in ticket sales, revenue rose because customers bought more merchandise.",
+    "answer": "Despite",
+    "distractors": [
+      "Although",
+      "Because",
+      "However"
+    ],
+    "note": "票券銷量下滑與營收增加形成反差，名詞片語前用 Despite。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g843",
+    "term": "as soon as",
+    "prompt": "Your rail pass is valid for thirty days. The clock starts _____ you first scan the pass at a station gate.",
+    "answer": "as soon as",
+    "distractors": [
+      "as far as",
+      "in spite of",
+      "even so"
+    ],
+    "note": "首次刷票就開始計時，as soon as 引導表示時間的子句。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g844",
+    "term": "provided that",
+    "prompt": "The store will issue a refund _____ the purchase was made within the past thirty days and you have a receipt.",
+    "answer": "provided that",
+    "distractors": [
+      "even so",
+      "regardless of",
+      "in case of"
+    ],
+    "note": "退款有兩項必要條件，provided that 後可接完整子句說明條件。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "連接詞介系詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g845",
+    "term": "that",
+    "prompt": "The indemnity applies only to the extent _____ the loss was caused by the supplier’s negligence.",
+    "answer": "that",
+    "distractors": [
+      "what",
+      "as",
+      "whether"
+    ],
+    "note": "to the extent that 限定賠償範圍，只涵蓋供應商疏失造成的部分。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "連接詞介系詞",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g846",
+    "term": "Regardless of",
+    "prompt": "We have received several inquiries about the revised travel allowance. _____ whether you drive or take the train, the daily cap remains the same. Please submit an itemized record of your expenses with your request for reimbursement.",
+    "answer": "Regardless of",
+    "distractors": [
+      "Even though",
+      "Provided that",
+      "Inasmuch as"
+    ],
+    "note": "regardless of whether 表示無論何種情況，兩種交通方式的補助上限相同。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "連接詞介系詞",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g847",
+    "term": "insofar as",
+    "prompt": "The records may be removed from the vault only _____ the director has expressly authorized their removal.",
+    "answer": "insofar as",
+    "distractors": [
+      "in spite of",
+      "in the absence of",
+      "subject to"
+    ],
+    "note": "insofar as 後接子句，表示只可在主管明確授權的範圍內移出檔案。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "連接詞介系詞",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g848",
+    "term": "knew",
+    "prompt": "If I _____ your extension number, I would call you directly.",
+    "answer": "knew",
+    "distractors": [
+      "know",
+      "will know",
+      "have known"
+    ],
+    "note": "與現在事實相反的假設用過去式 knew，搭配主句 would call。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "假設與倒裝",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g849",
+    "term": "can offer",
+    "prompt": "We have a few seats left on the evening flight. If you book now, we _____ you a window seat.",
+    "answer": "can offer",
+    "distractors": [
+      "offered",
+      "had offered",
+      "offering"
+    ],
+    "note": "現在訂位仍有可能拿到靠窗座位，用 can offer 表示目前可提供。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "假設與倒裝",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g850",
+    "term": "runs",
+    "prompt": "If the copier _____ out of paper, a red light comes on.",
+    "answer": "runs",
+    "distractors": [
+      "ran",
+      "would run",
+      "running"
+    ],
+    "note": "說明機器的一般運作規則，條件子句用現在簡單式 runs。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g851",
+    "term": "would be",
+    "prompt": "If the internship were paid, more students _____ able to accept it this summer.",
+    "answer": "would be",
+    "distractors": [
+      "will be",
+      "had been",
+      "are being"
+    ],
+    "note": "were 表示與現況相反的假設，結果用 would be able to。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g852",
+    "term": "Should",
+    "prompt": "The draft is ready for review. _____ you wish to amend any clause, please mark your changes in blue.",
+    "answer": "Should",
+    "distractors": [
+      "Were",
+      "Had",
+      "Might"
+    ],
+    "note": "Should you wish 相當於 If you should wish，禮貌地提出可能情況。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g853",
+    "term": "would have stood",
+    "prompt": "Had we ordered fewer chairs, some guests _____ during yesterday’s ceremony.",
+    "answer": "would have stood",
+    "distractors": [
+      "will stand",
+      "had stood",
+      "are standing"
+    ],
+    "note": "Had we ordered 是過去反事實條件，昨天的假設結果用 would have stood。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g854",
+    "term": "could we verify",
+    "prompt": "We received a call asking us to wire funds to a new account. At no point during the call _____ the caller’s identity, so we declined the request.",
+    "answer": "could we verify",
+    "distractors": [
+      "we could verify",
+      "could verify we",
+      "we verified"
+    ],
+    "note": "At no point 是否定片語，放在句首時須將 could 移到主詞 we 前。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "財務金融",
+    "part": 6
+  },
+  {
+    "id": "g855",
+    "term": "did we realize",
+    "prompt": "Not until the lights went out _____ that the backup generator was disconnected.",
+    "answer": "did we realize",
+    "distractors": [
+      "we realized",
+      "we had realized",
+      "were we realized"
+    ],
+    "note": "Not until 置首，主要子句倒裝，用 did 加主詞和原形動詞。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "假設與倒裝",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g856",
+    "term": "Were",
+    "prompt": "_____ the supplier to invoke the force majeure clause, we would have to suspend production immediately.",
+    "answer": "Were",
+    "distractors": [
+      "Had",
+      "Should",
+      "Did"
+    ],
+    "note": "假設未來可能發生的情況，Were 加主詞和 to invoke 可取代 if 子句。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "假設與倒裝",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g857",
+    "term": "did we discover",
+    "prompt": "We initially attributed the decline in repeat orders to a change in pricing. Only after we separated online purchases from in-store sales _____ that the decline was confined to a single outlet. We will review that location’s return policy next week.",
+    "answer": "did we discover",
+    "distractors": [
+      "we discovered",
+      "had we discover",
+      "we did discover"
+    ],
+    "note": "Only after 引導的時間片語置首，主要子句須倒裝，過去式用 did we discover。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "假設與倒裝",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g858",
+    "term": "was",
+    "prompt": "So severe _____ the cash shortage that the firm had to sell its headquarters to meet payroll.",
+    "answer": "was",
+    "distractors": [
+      "were",
+      "it was",
+      "did"
+    ],
+    "note": "So 加形容詞置首引起倒裝，單數主詞 the cash shortage 前用 was。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "假設與倒裝",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g859",
+    "term": "many",
+    "prompt": "This month we sold twice as _____ umbrellas as we did last month.",
+    "answer": "many",
+    "distractors": [
+      "much",
+      "more",
+      "most"
+    ],
+    "note": "umbrellas 是可數複數，兩倍的數量用 twice as many 加名詞再接 as。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g860",
+    "term": "less",
+    "prompt": "The express train skips six stops. It takes _____ time to reach the port than the local train does.",
+    "answer": "less",
+    "distractors": [
+      "fewer",
+      "lesser",
+      "least"
+    ],
+    "note": "time 表示所需時間時不可數，且有 than，故用比較級 less。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "比較與數量",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g861",
+    "term": "widest",
+    "prompt": "Of the three desks on display, the corner model is the _____.",
+    "answer": "widest",
+    "distractors": [
+      "wider",
+      "wide",
+      "widely"
+    ],
+    "note": "比較三張桌子並挑出最寬的一張，用最高級 widest。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g862",
+    "term": "more",
+    "prompt": "The new branch attracted far _____ depositors than the bank had projected.",
+    "answer": "more",
+    "distractors": [
+      "most",
+      "much",
+      "many"
+    ],
+    "note": "than 引出比較基準，far 可修飾比較級 more 表示多出許多。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g863",
+    "term": "either",
+    "prompt": "We have two openings on the night shift. You may apply for _____ position, but please submit only one application.",
+    "answer": "either",
+    "distractors": [
+      "both",
+      "every",
+      "neither"
+    ],
+    "note": "兩個職缺任選一個用 either 加單數名詞，both 後須接複數。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g864",
+    "term": "sooner",
+    "prompt": "The sooner we receive the artwork, the _____ we can start printing the labels.",
+    "answer": "sooner",
+    "distractors": [
+      "soon",
+      "soonest",
+      "more soon"
+    ],
+    "note": "兩個比較級搭配表示愈早收到圖稿，就愈早能開始印刷。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g865",
+    "term": "few",
+    "prompt": "We are downsizing the supply closet. Please keep only a _____ of the sample binders and recycle the rest.",
+    "answer": "few",
+    "distractors": [
+      "little",
+      "much",
+      "several"
+    ],
+    "note": "a few of 可指其中幾本，several 前面不能再加 a。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g866",
+    "term": "twice",
+    "prompt": "The new coach has nearly _____ as many seats as the van it replaces.",
+    "answer": "twice",
+    "distractors": [
+      "double",
+      "two",
+      "twice more"
+    ],
+    "note": "倍數放在 as many seats as 前面，用 twice 表示座位數接近兩倍。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "比較與數量",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g867",
+    "term": "that",
+    "prompt": "The cost of insuring the paintings is considerably higher than _____ of transporting them.",
+    "answer": "that",
+    "distractors": [
+      "those",
+      "these",
+      "which"
+    ],
+    "note": "比較的是兩項費用，用單數代名詞 that 代替前面的 the cost。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "比較與數量",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g868",
+    "term": "less",
+    "prompt": "Last year we tested a smaller shipping carton at two fulfillment centers. We found that the new carton required _____ than half as much packing material as the original one. We will therefore adopt it at all remaining locations this fall.",
+    "answer": "less",
+    "distractors": [
+      "fewer",
+      "little",
+      "least"
+    ],
+    "note": "比較的是不可數的包材用量，less than half as much 表示不到原來的一半。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 6
+  },
+  {
+    "id": "g869",
+    "term": "fewer",
+    "prompt": "The revised clause gives the licensee no _____ than ninety business days to remedy a breach, even if the delay costs the publisher money.",
+    "answer": "fewer",
+    "distractors": [
+      "few",
+      "fewest",
+      "lesser"
+    ],
+    "note": "ninety business days 是可數的天數，no fewer than 強調至少有九十個工作天可補救。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "比較與數量",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g870",
+    "term": "borrow",
+    "prompt": "Could I _____ your charger for an hour while my phone is plugged in here?",
+    "answer": "borrow",
+    "distractors": [
+      "lend",
+      "rent out",
+      "return"
+    ],
+    "note": "說話者想借入充電器，用 borrow，lend 則是借給別人。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "商務搭配與易混字",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g871",
+    "term": "let",
+    "prompt": "We are holding your room until 8 p.m. Please _____ us know if you expect to arrive later.",
+    "answer": "let",
+    "distractors": [
+      "make",
+      "allow",
+      "tell"
+    ],
+    "note": "let us know 表示通知我們，allow us 後須加 to 才能接 know。",
+    "cefr": "B1",
+    "tier": 3,
+    "cat": "商務搭配與易混字",
+    "topic": "旅遊交通",
+    "part": 6
+  },
+  {
+    "id": "g872",
+    "term": "include",
+    "prompt": "The price on the shelf does not _____ sales tax, which is added at checkout.",
+    "answer": "include",
+    "distractors": [
+      "consist",
+      "account",
+      "amount"
+    ],
+    "note": "價格是否包含稅金用 include，結帳時才加稅表示標價未稅。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g873",
+    "term": "attach",
+    "prompt": "Please _____ the receipt to your expense report using the paper clip provided.",
+    "answer": "attach",
+    "distractors": [
+      "enclose",
+      "insert",
+      "submit"
+    ],
+    "note": "用迴紋針把收據別在報支單上，用 attach A to B。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g874",
+    "term": "offer",
+    "prompt": "The interview panel has selected a candidate. Please _____ her the position by phone before sending the formal letter.",
+    "answer": "offer",
+    "distractors": [
+      "propose",
+      "suggest",
+      "supply"
+    ],
+    "note": "offer 可接人和職位作雙受詞，表示向她提出聘用邀請。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "人資管理",
+    "part": 6
+  },
+  {
+    "id": "g875",
+    "term": "settle",
+    "prompt": "The court gave the neighbors thirty days to _____ the dispute out of court through mediation.",
+    "answer": "settle",
+    "distractors": [
+      "comply",
+      "agree",
+      "consent"
+    ],
+    "note": "settle a dispute 指解決爭議，out of court 表示透過庭外調解。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "商務合約",
+    "part": 5
+  },
+  {
+    "id": "g876",
+    "term": "traced",
+    "prompt": "The projector is working again. The technician _____ the fault to a loose cable behind the lectern.",
+    "answer": "traced",
+    "distractors": [
+      "detected",
+      "followed",
+      "located"
+    ],
+    "note": "trace a fault to 表示追查出故障原因，這裡是講台後方的線材鬆脫。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "職場辦公",
+    "part": 6
+  },
+  {
+    "id": "g877",
+    "term": "accommodate",
+    "prompt": "The tasting room can _____ up to forty guests at a time under the current fire code.",
+    "answer": "accommodate",
+    "distractors": [
+      "accompany",
+      "accumulate",
+      "accomplish"
+    ],
+    "note": "說明空間可容納的人數用 accommodate，accompany 是陪同。",
+    "cefr": "B2",
+    "tier": 4,
+    "cat": "商務搭配與易混字",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g878",
+    "term": "offset",
+    "prompt": "The board voted to _____ the outstanding debt against the proceeds of the asset sale.",
+    "answer": "offset",
+    "distractors": [
+      "defer",
+      "reimburse",
+      "deduct"
+    ],
+    "note": "offset A against B 指以出售資產所得抵銷債務，deduct 則搭配 from。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "商務搭配與易混字",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g879",
+    "term": "exercise",
+    "prompt": "The lease expires in September, and we intend to remain in the building for another five years. Please notify the landlord in writing that we wish to _____ our option to renew on the terms set out in the original lease.",
+    "answer": "exercise",
+    "distractors": [
+      "execute",
+      "enforce",
+      "perform"
+    ],
+    "note": "exercise an option 指行使選擇權，這裡是依原租約行使續租權。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "商務搭配與易混字",
+    "topic": "商務合約",
+    "part": 6
+  },
+  {
+    "id": "g880",
+    "term": "reimburse",
+    "prompt": "The relocation allowance is intended to _____ employees for expenses they have already paid out of pocket.",
+    "answer": "reimburse",
+    "distractors": [
+      "disburse",
+      "refund",
+      "allocate"
+    ],
+    "note": "reimburse 人 for 費用表示償還代墊款項，disburse 的受詞通常是款項。",
+    "cefr": "C1",
+    "tier": 5,
+    "cat": "商務搭配與易混字",
+    "topic": "人資管理",
+    "part": 5
   }
 ]
