@@ -172,7 +172,8 @@ try {
     assert.ok(won.achievements["five-streak"]);
     assert.ok(won.duelStats.bossWins.includes("final-990"));
     assert.equal(settleDuel(won), won);
-    assert.equal(duelPoints(true, 0, length - 1, 1, "grammar", undefined, false, length), 400);
+    assert.equal(duelPoints(true, 0, length - 1, 1, "grammar", undefined, false, length), 216);
+    assert.equal(duelPoints(true, 20000, length - 1, 1, "grammar", undefined, false, length), 200);
     const lost = settleDuel({ ...defeat, pendingDailyLp: 15 });
     assert.ok(lost.rank.lp < rank.lp);
     assert.equal(lost.pendingDailyLp, 15);

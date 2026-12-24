@@ -38,6 +38,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     "totalResponseMs",
   ] as const)
     p[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
+  p.practiceTurns = Math.max(a.practiceTurns ?? 0, b.practiceTurns ?? 0);
+  p.practicePaid = combine(a.practicePaid ?? {}, b.practicePaid ?? {}, Math.max);
   p.onboarded = a.onboarded || b.onboarded;
   if (
     dateValue(b.lastActiveDate) > dateValue(a.lastActiveDate) ||

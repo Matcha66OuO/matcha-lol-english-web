@@ -482,3 +482,27 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
   .app-shell[data-theme="theme-aurora"]::before { animation:aurora-light 7s ease-in-out infinite alternate }
   @keyframes aurora-light { from { opacity:.72 } to { opacity:1 } }
 }
+
+.score-estimate {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:4px 12px; margin:8px auto; padding:8px 12px; width:100%; max-width:740px;
+  color:#a4e6e7; border:1px solid #519b9d66; border-radius:8px;
+  background:linear-gradient(110deg,#112d3e,#0a1727); font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.score-estimate b {color:#ffe1a0;font-size:19px}
+.skill-filters,.speed-options {display:flex; flex-wrap:wrap;gap:5px;margin:6px 0}
+.speed-options button,.skill-filters button,.save-expression {
+  padding:7px 10px; border-radius:8px; background:#0d1b2b;
+  border:1px solid #476071; color:#c8dce6; min-height:36px;
+}
+.speed-options button[aria-pressed=true],.skill-filters button[aria-pressed=true],.save-expression {
+  color:#ffe1a0; border-color:#c8a05b; background:#302b21;
+}
+.save-expression:disabled {color:#86efda;border-color:#368780;background:#0c292c}
+.mistake-list {max-height:50dvh;overflow:auto;overscroll-behavior:contain}
+.practice-pay {line-height:1.6;text-align:center;color:#c5d8e6}
+.practice-pay b {color:#ffda85}
+.listening-reveal summary {cursor:pointer;color:#9fe9ec;padding:6px 0}
+.listening-reveal p[lang=en] {font-size:15px;color:#e0eaf2;line-height:1.6;margin:6px 0}
+.feedback-panel,.usage-note,.mistake-list {min-width:0;overflow-wrap:anywhere}

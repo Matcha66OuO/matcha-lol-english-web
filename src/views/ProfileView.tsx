@@ -15,7 +15,8 @@ import { Action, Meter, SectionTitle, SelectField } from "../components/ui";
 import { accuracyLabel, averageResponseLabel, dateLabel } from "../components/presentation";
 import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wordBank";
 import { dailyCount } from "../engine/activity";
-import { aggregate, matchLength, MODE_LABEL, percentage, setVerdictPending } from "../engine/adaptiveEngine";
+import { mistakeMode } from "../engine/practice";
+import { abilities, abilityLabels, abilityFor, aggregate, matchLength, MODE_LABEL, percentage, setVerdictPending } from "../engine/adaptiveEngine";
 import { GOLD_MMR, rankFromMmr, rankView, signedLp, TIER_LABEL } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
@@ -292,7 +293,7 @@ export type DuelRevealView = {
 export function ProfileView({ onName, progress, at, saved, duelReveal = null, onGoal, onRevenge, page, setPage, onDrill, onClaim, onImport, onReset, onEquip, onOpenChest }: {
   onName: (name:string) => void; progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void; onRevenge: (label?: string) => void;
-  page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string)=>void; onClaim:(id:string)=>void;
+  page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
   onImport: (progress: Progress) => void; onReset: () => void;
@@ -354,7 +355,10 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
   const rank = rankView(progress.rank);
   const mmrRank = rankView(rankFromMmr(progress.mmr));
   const count = dailyCount(progress, at);
+  const [skill, filterSkill] = useState("all");
   const mistakes = Object.keys(progress.mistakes);
+  const filtered = mistakes.filter(id => skill === "all" ||
+    abilityFor(mistakeMode(ITEM_BY_ID.get(id)!, progress)) === skill);
   // Diagnosis scans every answered item; memoise so unrelated re-renders
   // (install prompt, offline notice, the 30s clock) do not redo it while
   // the player is scrolling the collection grid.
@@ -541,13 +545,18 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
             <SectionTitle title="錯題筆記" icon={<CircleHelp size={18} />}><span className="small-count">{mistakes.length} 題</span></SectionTitle>
             {mistakes.length ? <>
               <p className="panel-note">連續答對同一題兩次，即可移出筆記。</p>
+              <div className="skill-filters">{["all", ...abilities].map(key =>
+                <button key={key} className="training-chip" aria-pressed={skill === key} onClick={() => filterSkill(key)}>
+                  {key === "all" ? "全部" : abilityLabels[key as keyof typeof abilityLabels]}</button>)}</div>
+              <Action className="action-primary" disabled={!filtered.length || !!duelReveal}
+                onClick={() => onDrill(0, undefined, filtered)}><Flame size={17}/>開始錯題特訓 · {filtered.length} 題</Action>
               <ul className="mistake-list">
-                {mistakes.slice(0, 6).map((id) => {
+                {filtered.map((id) => {
                   const item = ITEM_BY_ID.get(id)!;
-                  return <li key={id}><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.zh}</span></li>;
+                  return <li key={id}><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.zh} · {progress.mistakes[id]}/2</span></li>;
                 })}
               </ul>
-              <Action className="action-primary" onClick={() => onRevenge()}><Flame size={17} />錯題復仇<ArrowRight size={16} /></Action>
+              <Action onClick={() => onRevenge()}><Flame size={17} />錯題復仇<ArrowRight size={16} /></Action>
             </> : <p className="panel-note">目前沒有錯題。答錯的題目會自動收錄在這裡。</p>}
           </section>
         <details className="panel profile-section breakdown">

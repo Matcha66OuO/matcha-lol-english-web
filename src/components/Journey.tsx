@@ -48,11 +48,11 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         <div className="journey-options">{goals.map(n => <button key={n} aria-pressed={goal === n} onClick={() => setGoal(n)}>{n} 題</button>)}</div>
       </>}
       {step === 1 && lessons.map(([Icon,title,body],i) => <article className="journey-tile" key={title}>
-        <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>10 分鐘 → 1 天 → 3 天 → 7 天</b>}</div>
+        <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>10 分鐘後複習 → 答對攻克 → 7 天後鞏固</b>}</div>
       </article>)}
       {step < 2 ? <Action className="action-primary" onClick={() => move(step+1)}>下一步 <ArrowRight size={17}/></Action> : <>
         <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>一般對戰可自由練習，段位不變。</small></div></article>
-        <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>3 分鐘精準定級戰 <ArrowRight size={17}/></Action>
+        <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>15 題自適應定級戰 <ArrowRight size={17}/></Action>
         <Action onClick={() => finish(score,goal,"practice")}>直接開始一般對戰</Action>
       </>}
       {step > 0 && <button onClick={() => move(step-1)}>上一步</button>}

@@ -2,16 +2,17 @@ export type Tier = 1 | 2 | 3 | 4 | 5 | 6;
 export type Cefr = "A2" | "B1" | "B2" | "C1" | "C2";
 export type Topic = "職場辦公" | "商務合約" | "財務金融" | "行銷營運" | "人資管理" | "旅遊交通" | "日常溝通" | "文法搭配";
 export type Triple = [string, string, string];
-export type Grammar = { prompt: string; answer: string; distractors: Triple; note: string };
+type Explanation = { optionNotes?: Record<string, string>; completed?: string; gloss?: string };
+export type Grammar = Explanation & { prompt: string; answer: string; distractors: Triple; note: string };
 export type GrammarItem = Grammar & { id: string; term: string; cefr: Cefr; tier: Tier; cat: string; topic: Topic; part: 5 | 6 };
-export type Part2Item = {
+export type Part2Item = Explanation & {
   id: string; question: string; questionZh: string; answer: string; distractors: [string, string];
   note: string; cefr: Cefr; tier: Tier; trap: string; topic: Topic;
 };
 export type ParaphraseItem = Grammar & { id: string; term: string; cefr: Cefr; tier: Tier; topic: Topic };
 export type WordSkill = "詞彙搭配" | "詞形變化" | "同義反義" | "情境填空" | "文法弱點";
 export type WordSkillItem = Grammar & { id: string; skill: WordSkill; term: string; cefr: Cefr; tier: Tier; topic: Topic };
-export type PassageItem = {
+export type PassageItem = Explanation & {
   id: string; kind: "listening" | "reading"; cefr: Cefr; tier: Tier; topic: Topic; skill: string;
   // Companion questions (questionIndex > 1) omit the text in JSON and
   // inherit it from the set's first question during bank loading, so a
@@ -22,7 +23,7 @@ export type PassageItem = {
   groupId?: string; questionIndex?: number; questionCount?: number;
 };
 export type VocabRow = [word: string, ipa: string, pos: string, zh: string, cefr: Cefr, topic: Topic, src: string, tier: Tier];
-export type StudyItem = {
+export type StudyItem = Explanation & {
   id: string;
   term: string;
   ipa?: string;
@@ -74,7 +75,7 @@ export type DailyGoal = 10 | 15 | 20 | 30;
 export type Counts = { wins: number; total: number };
 export type Srs = { due: number; ease: number; interval: number; reps: number; reviews: number };
 export type ItemProgress = Counts & { run: number; srs?: Srs };
-export type Challenge = { tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
+export type Challenge = { practiceTurn?: number; tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
 export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
 export type PlacementRun = { startedAt?: number; probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
 export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[] };
@@ -116,6 +117,8 @@ export type Progress = {
   reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
   weakPoints: Record<string, { due: number; box: number }>;
+  practiceTurns?: number;
+  practicePaid?: Record<string, number>;
   masteredWeakPoints: number;
   playerName: string;
   customCards: CustomCard[];

@@ -19,6 +19,9 @@ try {
   const a = initialProgress(),
     b = initialProgress();
   const id = a.round.question.id;
+  const paid = mergeSaves({...a,practiceTurns:8,practicePaid:{[id]:100}}, {...b,practiceTurns:6,practicePaid:{[id]:200}});
+  assert.equal(paid.practiceTurns,8);
+  assert.equal(paid.practicePaid[id],200);
   const r = { id, mode: "enZh", issue: "答案有誤", timestamp: 1000, note: "test" };
   const item = (reviews) => ({
     wins: 2,

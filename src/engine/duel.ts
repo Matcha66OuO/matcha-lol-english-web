@@ -3,14 +3,14 @@ import { ITEM_BY_ID } from "../data/wordBank";
 
 export type Opponent = { id: string; name: string; title: string; minMs: number; maxMs: number; accuracy: number; tier: Tier; boss?: boolean };
 export const OPPONENTS: Opponent[] = [
-  { id: "lost-minion", name: "迷路小兵", title: "鐵／銅級 AI", minMs: 6000, maxMs: 12000, accuracy: .52, tier: 1 },
-  { id: "coffee", name: "咖啡還沒醒", title: "鐵／銅級 AI", minMs: 6000, maxMs: 11000, accuracy: .58, tier: 1 },
-  { id: "commuter", name: "多益通勤客", title: "銀／金級 AI", minMs: 4000, maxMs: 8000, accuracy: .68, tier: 2 },
-  { id: "grammar-patrol", name: "文法糾察隊", title: "銀／金級 AI", minMs: 4000, maxMs: 7500, accuracy: .74, tier: 3 },
-  { id: "presenter", name: "外商簡報王", title: "白金／翡翠級 AI", minMs: 3000, maxMs: 6000, accuracy: .81, tier: 4 },
-  { id: "listener", name: "聽力狙擊手", title: "白金／翡翠級 AI", minMs: 3000, maxMs: 5500, accuracy: .85, tier: 4 },
-  { id: "gatekeeper", name: "金色證書守門員", title: "鑽石 Boss", minMs: 2500, maxMs: 4500, accuracy: .90, tier: 5, boss: true },
-  { id: "final-990", name: "990 終極魔王", title: "王者 Boss", minMs: 2000, maxMs: 4000, accuracy: .94, tier: 6, boss: true },
+  { id: "lost-minion", name: "迷路小兵", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.62, tier: 1 },
+  { id: "coffee", name: "咖啡還沒醒", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.63, tier: 1 },
+  { id: "commuter", name: "多益通勤客", title: "銀／金級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.57, tier: 2 },
+  { id: "grammar-patrol", name: "文法糾察隊", title: "銀／金級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 3 },
+  { id: "presenter", name: "外商簡報王", title: "白金／翡翠級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.55, tier: 4 },
+  { id: "listener", name: "聽力狙擊手", title: "白金／翡翠級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 4 },
+  { id: "gatekeeper", name: "金色證書守門員", title: "鑽石 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 5, boss: true },
+  { id: "final-990", name: "990 終極魔王", title: "王者 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.65, tier: 6, boss: true },
 ];
 export function opponentFor(progress: Progress): Opponent {
   // Live preferences and MMR may change during a duel. The saved
@@ -69,7 +69,7 @@ export function aiTurn(opponent: Opponent, answer: Pick<MatchAnswer, "id" | "mod
   // against the same opponent in a later match, while staying reproducible
   // from the saved match. Absent nonce keeps the legacy seed exactly.
   const seed = `${nonce ? `${nonce}:` : ""}${opponent.id}:${answer.id}:${answer.mode}:${index}`;
-  const modeScale = Math.sqrt(duelTimeMs(answer.mode, answer.id, mockMode) / 20000);
+  const modeScale = duelTimeMs(answer.mode, answer.id, mockMode) / 20000;
   const responseMs = Math.round((opponent.minMs + hash(seed) * (opponent.maxMs - opponent.minMs)) * modeScale);
   // Accuracy is calibrated at the opponent's own tier. A manually locked
   // tier-6 drill should challenge a low-rank AI, and tier-1 questions should
@@ -79,13 +79,13 @@ export function aiTurn(opponent: Opponent, answer: Pick<MatchAnswer, "id" | "mod
   // at, so a matched-tier question uses the headline rate as-is. (Deriving
   // the tier from accuracy put the iron AI at tier 3.6, silently boosting
   // it to ~64% on the tier-1 questions beginners actually face.)
-  const accuracy = Math.min(0.97, Math.max(0.32, opponent.accuracy + (opponent.tier - tier) * 0.045));
+  const accuracy = Math.min(0.97, Math.max(0.32, opponent.accuracy + (opponent.tier - tier) * 0.034));
   const correct = hash(`${seed}:correct`) < accuracy;
   return { responseMs, correct, points: duelPoints(correct, responseMs, index, streak, answer.mode, answer.id, mockMode, length) };
 }
 export function duelPoints(correct: boolean, responseMs: number, index: number, streak = 0, mode: MatchAnswer["mode"] = "grammar", id?: string, mockMode = false, length = 7) {
   if (!correct) return 0;
-  const speed = Math.max(0, Math.min(100, Math.round(100 * (1 - responseMs / duelTimeMs(mode, id, mockMode)))));
+  const speed = Math.max(0, Math.min(8, Math.round(8 * (1 - responseMs / duelTimeMs(mode, id, mockMode)))));
   const base = 100 + speed + Math.min(40, Math.max(0, streak - 1) * 10);
   return index === length - 1 ? base * 2 : base;
 }

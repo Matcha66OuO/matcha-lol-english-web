@@ -7,6 +7,7 @@ import { OpponentAvatar } from "./OpponentAvatar";
 import { Coins, Crosshair, Flame, Shield, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { SaveExpression, Transcript } from "./StudyTools";
 import { fixedQuestionChoices, questionPrompt, isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
 import { playSound } from "../engine/sfx";
 import { DIAMOND_STEP, MAX_RANK_STEP, rankName, rankView, signedLp } from "../engine/rankSystem";
@@ -195,7 +196,8 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               const item = ITEM_BY_ID.get(a.id);
               const answer = item && (fixedQuestionChoices(item, a.mode)?.[0] ?? (a.mode === "enZh" ? item.zh : item.term));
               return <li key={i}>{a.correct ? "✅" : "❌"} {item ? questionPrompt(item, a.mode) : a.id}
-                <div>正解 · {answer}　{(a.responseMs / 1000).toFixed(1)} 秒</div></li>;
+                <div>正解 · {answer}　{(a.responseMs / 1000).toFixed(1)} 秒</div>
+                {item && !duelMasked && <><Transcript item={item}/><SaveExpression item={item}/></>}</li>;
             })}</ol>
           </details>
         </div>

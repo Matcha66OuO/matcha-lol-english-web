@@ -4,6 +4,7 @@ import { OpponentAvatar } from "../components/OpponentAvatar";
 import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal, Swords, Timer, X, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ScoreEstimate } from "../components/StudyTools";
 import { Practice } from "./Practice";
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import { DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
@@ -23,7 +24,7 @@ import { playSound, comboCount } from "../engine/sfx";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
-  onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => void;
+  onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => number;
   drill?: import("../engine/profile").Drill;
   casual: boolean; onMode: (practice: boolean) => void; onMute: () => void;
   onDuelSettings: (length: 5 | 7, opponent: string) => void;
@@ -48,7 +49,8 @@ export function RankedView(props: RankedProps) {
       <button className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 外出靜音" : "🔊 含聽力"}</button>
     </div>
     {!setVerdictPending(progress) && <DailyEntry p={progress} at={props.at}/>}
-    <Practice {...props} />
+    {!setVerdictPending(progress) && <ScoreEstimate p={progress}/>}
+    {casual && <Practice {...props} />}
     {!casual && <Duel {...props} />}
   </>;
 }
@@ -130,7 +132,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
         aiRemainingByKey.delete(aiKey);
         setAiAnsweredKey(aiKey);
         if (progress.sound && !round.feedback) void playSound("tick");
-      }, aiClock.current.remaining);
+      }, round.feedback ? Math.min(900, aiClock.current.remaining) : aiClock.current.remaining);
     };
     const onVisibility = () => { if (document.hidden) freeze(); else schedule(); };
     document.addEventListener("visibilitychange", onVisibility);
@@ -311,7 +313,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
             <QuestionCard onMute={onMute} key={`${round.question.id}-${round.question.mode}-${progress.played - Number(!!round.feedback)}`}
               question={round.question} picked={round.feedback?.picked ?? null} feedback={round.feedback} lpPending={!completed || progress.matchRun.pendingLp}
               accent={progress.accent} marked={progress.bookmarks.includes(round.question.id)}
-              timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
+              timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} deferStudy={!completed || !aiAnswered} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
               listeningPlays={round.listeningPlays ?? 0} onListeningPlay={onListeningPlay} onListeningPlayFailed={onListeningPlayFailed} companionCorrect={companionCorrect}
               onAccent={onAccent} onStar={() => onStar(round.question.id)} onPick={(option) => onPick(round.question, option)}
               onNext={onNext} nextDisabled={!!round.feedback && !aiAnswered}

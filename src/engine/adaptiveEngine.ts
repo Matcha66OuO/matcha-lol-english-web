@@ -10,9 +10,13 @@ export const MODE_LABEL: Record<Mode, string> = {
   mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配",
   part2: "聽力 Part 2", part34: "情境聽力 Part 3/4", reading7: "短文閱讀 Part 7", paraphrase: "同義替換", wordSkill: "單字文法專練", revenge: "錯題復仇",
 };
-export const PLACEMENT_MODES = ["enZh", "grammar", "part2", "wordSkill", "reading7", "paraphrase", "zhEn", "part34", "cloze", "reading7"] as const;
+export const PLACEMENT_MODES = [
+  "enZh", "grammar", "part2", "reading7", "paraphrase",
+  "zhEn", "wordSkill", "part34", "reading7", "paraphrase",
+  "enZh", "cloze", "part2", "reading7", "paraphrase",
+] as const;
 export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2", "part34", "reading7", "wordSkill"] as const;
-export const MIXED_MODES = ["enZh", "grammar", "zhEn", "wordSkill", "cloze", "part34", "reading7", "paraphrase", "part2"] as const;
+export const MIXED_MODES = ["enZh", "grammar", "zhEn", "wordSkill", "paraphrase", "part34", "reading7", "paraphrase", "part2", "cloze"] as const;
 // 990 mock blueprint: one fixed slot per match position, so every 7-question
 // mock contains Part 2 and Part 3/4 listening, Part 7 reading, grammar
 // (Part 5 + Part 6 cloze), vocabulary and a word-skill drill. The slot is
@@ -126,7 +130,11 @@ const itemRatings = (() => {
     // Tier 3 is the B1/B2 bridge: B1 items occupy its lower half and B2
     // items its upper half, so the probe crosses the CEFR boundary in
     // content order instead of interleaving the two populations.
-    const key = item.tier === 3 ? `3:${item.cefr}` : `${item.tier}`;
+    // Rank foundation items within each format. Passage length alone
+    // otherwise puts even the simplest listening items above A2 words.
+    const format = item.passage?.kind ?? (item.part2 ? "part2" : item.part ? "grammar"
+      : item.wordSkill ? "wordSkill" : item.paraphrase ? "paraphrase" : "word");
+    const key = item.tier === 1 ? `1:${format}` : item.tier === 3 ? `3:${item.cefr}` : `${item.tier}`;
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
   for (const [key, group] of groups) {
@@ -169,10 +177,13 @@ export function abilityFor(mode: QuestionMode): Ability {
   return isSentence(mode) ? "grammar" : "vocab";
 }
 
-const SKILL_K = 24;
+const SKILL_K = 42;
+function successProbability(theta: number, difficulty: number) {
+  return .25 + .73 / (1 + Math.exp((difficulty - theta) / 185));
+}
 
 function elo(mmr: number, item: StudyItem, correct: boolean, factor: number) {
-  const expected = 1 / (1 + Math.pow(10, (itemMmr(item) - mmr) / 460));
+  const expected = successProbability(mmr, itemMmr(item));
   return clamp(Math.round(mmr + factor * (Number(correct) - expected)), MMR_MIN, MMR_MAX);
 }
 
@@ -648,15 +659,16 @@ function reviewGroups(p: Progress, now: number) {
 }
 
 export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode, form: number, now = Date.now(), roll = Math.random()) {
-  const rating = p.abilities[abilityFor(mode)].rating;
-  const tier = rankView(rankFromMmr(rating)).group;
-  const current = clamp(tier + (form <= -2 ? -1 : form >= 3 ? 1 : 0), 1, 6);
+  const skill = p.abilities[abilityFor(mode)].rating;
+  const beginner = skill < 920;
+  const rating = Math.max(450, skill - (beginner ? 100 : 155) + (form <= -2 ? -120 : form >= 3 && !beginner ? 90 : 0));
+  const current = rankView(rankFromMmr(rating)).group;
   const groups = mode === "reading7" || mode === "part34" ? reviewGroups(p, now) : null;
   const due = (item: StudyItem) => p.weakPoints[item.id]?.due <= now
     || (item.passage?.groupId && groups?.has(item.passage.groupId));
   const available = pool.filter(item => !p.weakPoints[item.id] && !due(item));
   const review = roll < .15 ? pool.filter(due) : [];
-  const target = roll >= .15 && roll < .40 && form > -2 && form < 3 ? Math.min(6, current + 1) : current;
+  const target = roll >= .15 && roll < .25 && !beginner && form > -2 && form < 3 ? Math.min(6, current + 1) : current;
   const band = (level: number) => available.filter(item => item.tier === level);
   let candidates = review.length ? review : band(target);
   if (!candidates.length) candidates = band(current);
@@ -1065,25 +1077,20 @@ export function enqueue(progress: Progress, queue = progress.queue): Progress {
 const START_PROBE = 1000;
 
 function estimateAbility(answers: PlacementAnswer[]) {
-  // Regularized likelihood on the MMR scale, with a 25% baseline for guessing.
-  // The prior keeps an early answer from sending the probe straight to an endpoint.
-  const outcomes = answers.map(({ id, correct }) => ({ rating: itemMmr(ITEM_BY_ID.get(id)!), correct }));
-  let best = START_PROBE;
-  let bestScore = -Infinity;
-  for (let rating = MMR_MIN; rating <= MMR_MAX; rating += 10) {
-    let score = -0.5 * ((rating - START_PROBE) / 650) ** 2;
-    for (const outcome of outcomes) {
-      const probability = 0.25 + 0.73 / (1 + Math.exp((outcome.rating - rating) / 185));
-      score += Math.log(outcome.correct ? probability : 1 - probability);
+  // Posterior mean on a grid. Integrate past the playable endpoints
+  // to avoid pulling beginner and expert estimates toward the middle.
+  const outcomes = answers.map(a => ({ difficulty: itemMmr(ITEM_BY_ID.get(a.id)!), correct: a.correct }));
+  let mass = 0, moment = 0;
+  for (let theta = -200; theta <= 3300; theta += 10) {
+    let weight = Math.exp(-.5 * ((theta - 1500) / 1100) ** 2);
+    for (const { difficulty, correct } of outcomes) {
+      const probability = successProbability(theta, difficulty);
+      weight *= correct ? probability : 1 - probability;
     }
-    if (score > bestScore) {
-      best = rating;
-      bestScore = score;
-    }
+    mass += weight;
+    moment += weight * theta;
   }
-  // Reserve the last two probes for the hardest material on a perfect run.
-  if (answers.length >= 8 && answers.every(a => a.correct)) return TIER_RATINGS[6][0];
-  return best;
+  return clamp(Math.round(moment / mass), MMR_MIN, MMR_MAX);
 }
 
 // Placement must not re-ask what ranked just showed (including the
@@ -1292,6 +1299,15 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
 }
 
 export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number, combo = 0): Progress {
+  if (!q.card && q.practiceTurn !== undefined) {
+    if (q.practiceTurn !== (p.practiceTurns ?? 0)) return p;
+    const paid = Object.fromEntries(Object.entries(p.practicePaid ?? {}).filter(([, time]) => at - time < 600_000));
+    if (!Object.hasOwn(paid, q.id)) {
+      const practiceTurns = q.practiceTurn + 1;
+      const reward = (correct ? 8 + (combo >= 3 ? 2 : 0) : 0) + (practiceTurns % 7 === 0 ? 9 : 0);
+      p = { ...p, practiceTurns, practicePaid: { ...paid, [q.id]: at }, coins: (p.coins ?? 0) + reward };
+    }
+  }
   const activity = newActivity(p, at, q.tag === "review", combo);
   if (!q.card) return { ...p, ...activity, ...itemAfterAnswer(p, q, correct, at) };
   // Personal cards have no calibrated difficulty. Assume an even match.
@@ -1554,8 +1570,8 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
     duelStats, achievements, inventory, coins,
     // Blueprint slots do not consume the general mixed rotation, so leaving
     // the mock resumes mixed exactly where it left off.
-    mixedIndex: progress.queue.mode === "mixed" && !duelMockMode(progress) ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
-    mmr: elo(progress.mmr, item, correct, 45),
+    mixedIndex: progress.queue.mode === "mixed" && !duelMockMode(progress) && (item.passage?.questionIndex ?? 1) === 1 ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
+    mmr: elo(progress.mmr, item, correct, 65),
     streak, best: Math.max(progress.best, streak), momentum: correct ? 0 : Math.max(-4, progress.momentum - 1),
     wins: progress.wins + Number(correct), played: progress.played + 1,
     timedCount: progress.timedCount + 1, totalResponseMs: progress.totalResponseMs + responseMs,
@@ -1587,16 +1603,7 @@ export function advancePlacement(progress: Progress, at: number): Progress {
   if (!progress.active || progress.active.picked === null) return progress;
   const { probe, answers } = progress.active;
   if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { startedAt: at, probe, answers, picked: null, question: placementQuestion(probe, answers, progress) } };
-  // The adaptive probe can climb to C1. Award a starting rank only
-  // for demonstrated accuracy, including enough advanced evidence.
-  const wins = answers.filter(a => a.correct).length;
-  const hard = answers.filter(a => advancedProbe(ITEM_BY_ID.get(a.id)!));
-  const hardWins = hard.filter(a => a.correct).length;
-  const platinum = wins >= 9 && hardWins >= 6 && hardWins >= .85 * hard.length;
-  const gold = wins >= 8 && hardWins >= 4 && hardWins >= .75 * hard.length;
-  const ceiling = platinum ? 1480 : gold ? 1200 + (wins - 8) * 120
-    : Math.min(1170, 400 + wins * 110);
-  const mmr = Math.min(probe, ceiling);
+  const mmr = estimateAbility(answers);
   const rank = rankFromMmr(mmr);
   // The probe selects questions. Only the awarded MMR anchors skill estimates.
   const calibrated = seedAbilities(mmr);
@@ -1662,8 +1669,13 @@ export function settleDuel(p: Progress): Progress {
   const { player, ai, opponent } = duelScores(p);
   const win = player > ai;
   const margin = Math.min(5, Math.floor(Math.abs(player - ai) / 150));
-  const base = win ? 14 + opponent.tier + (opponent.boss ? 3 : 0) + margin
-    : player === ai ? 0 : -12 - margin;
+  const target = rankFromMmr(p.mmr);
+  const gap = (target.step - p.rank.step) * 100 + target.lp - p.rank.lp;
+  // Recover lagging saves gradually, retaining BO3 and daily rewards.
+  const adjustment = clamp(Math.trunc(gap / 8), -12, 50);
+  const base = win ? 14 + adjustment + opponent.tier + (opponent.boss ? 3 : 0) + margin
+    : player === ai || (p.rank.lp === 0 && target.step >= p.rank.step) ? 0
+    : Math.min(0, -12 - margin + adjustment);
   // In-flight saves from the per-answer engine already banked these LP.
   const banked = run.answers.reduce((sum, a) => sum + a.delta, 0);
   const points = Math.max(0, p.rank.step * 100 + p.rank.lp - banked);
@@ -1674,7 +1686,7 @@ export function settleDuel(p: Progress): Progress {
   const reward = win ? Math.min(50, p.pendingDailyLp + (first ? 15 : 0)) : 0;
   const changed = promo && player !== ai
     ? { ...playPromotion(rank, win), protected: false, shieldUsed: false }
-    : changeLp(rank, base + reward, p.demotionShield);
+    : changeLp(rank, Math.min(100, base + reward), p.demotionShield);
   const used = !win || promo ? 0 : Math.max(0, changed.applied - base);
   const achievements = { ...p.achievements };
   if (promo?.lostFirst && win && changed.rank.step > rank.step)

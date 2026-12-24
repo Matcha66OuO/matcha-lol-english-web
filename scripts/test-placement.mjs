@@ -53,17 +53,17 @@ try {
   for (let i = 0; i < 5; i++) {
     const before = streak.abilities.vocab.rating;
     streak = engine.scorePractice(streak, q, false, 1000 + i);
-    assert.ok(before - streak.abilities.vocab.rating <= 24);
+    assert.ok(before - streak.abilities.vocab.rating <= 42);
   }
   assert.deepEqual(state.weakPoints[id], { box: 0, due: 601000 });
   const review = (ok, at) => { state = reload({ ...state, ...reviewWeakPoint(state, id, ok, at) }); };
-  for (const [index, days] of [1, 3, 7, 7].entries()) {
+  for (const days of [7, 7, 7, 7]) {
     const before = state.weakPoints[id];
     review(true, before.due - 1);
     assert.deepEqual(state.weakPoints[id], before);
     review(true, before.due);
-    assert.deepEqual(state.weakPoints[id], { box: Math.min(index + 1, 3), due: before.due + days * 86400000 });
-    assert.equal(state.masteredWeakPoints, Number(index >= 2));
+    assert.deepEqual(state.weakPoints[id], { box: 3, due: before.due + days * 86400000 });
+    assert.equal(state.masteredWeakPoints, 1);
   }
   const resetAt = state.weakPoints[id].due - 123;
   review(false, resetAt);
@@ -76,20 +76,20 @@ try {
   const mix = [0,0,0];
   for (let i=0; i<100; i++) {
     const item = select((i+.5)/100);
-    mix[item.id === id ? 2 : item.tier - 2]++;
+    mix[item.id === id ? 2 : item.tier - 1]++;
   }
-  assert.deepEqual(mix, [60,25,15]);
-  assert.equal(select(.1, 0, sample.slice(1)).tier, 2);
+  assert.deepEqual(mix, [75,10,15]);
+  assert.equal(select(.1, 0, sample.slice(1)).tier, 1);
   assert.equal(select(.6, -2).tier, 1);
-  assert.equal(select(.6, 3).tier, 3);
+  assert.equal(select(.6, 3).tier, 2);
   assert.equal(select(.2, 0, [sample[2]]).tier, 2);
-  profile.abilities.vocab = engine.seedAbilities(2650).vocab;
+  profile.abilities.vocab = engine.seedAbilities(2700).vocab;
   assert.equal(select(.2).tier, 6);
   const ranked = engine.enqueue(profile, { ...engine.DEFAULT_QUEUE, mode: "enZh" });
   const rankedQ = ranked.round.question;
   assert.equal(ITEM_BY_ID.get(rankedQ.id).tier, 6);
   const scored = reload(engine.scoreRanked(ranked, rankedQ.options.indexOf(rankedQ.answer), Date.now()));
-  assert.ok(scored.abilities.vocab.rating > 2650);
+  assert.ok(scored.abilities.vocab.rating > 2700);
   assert.equal(scored.abilities.reading.rating, 1000);
   console.log("Migration, independent Elo, adaptive mix and due-only SRS passed.");
 
@@ -97,7 +97,7 @@ try {
     let p = { ...initialProgress(), muted };
     p.active = engine.startPlacement(p);
     const modes = [], tiers = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < engine.PLACEMENT_LENGTH; i++) {
       if (escape && engine.requiresListening(p.active.question)) {
         p = engine.repairPlacementOverlap({ ...p, muted: true });
         assert.equal(p.active.answers.length, i);
@@ -111,13 +111,15 @@ try {
       assert.ok(!item.passage?.groupId);
       if (p.active.probe >= 1210 || item.tier >= 3) assert.ok(["B2","C1"].includes(item.cefr));
       const right = q.options.indexOf(q.answer);
-      const pick = pattern ? (pattern[i] === "1" ? right : (right + 1) % q.options.length) : Math.floor(Math.random()*q.options.length);
+      const pick = pattern ? (pattern[i % pattern.length] === "1" ? right : (right + 1) % q.options.length) : Math.floor(Math.random()*q.options.length);
       p = engine.scorePlacement(p, pick, Date.now());
       p = engine.advancePlacement(p, Date.now());
     }
-    assert.deepEqual(modes, ["enZh","grammar",p.muted ? "grammar" : "part2","wordSkill","reading7",
-      "paraphrase","zhEn",p.muted ? "paraphrase" : "part34","cloze","reading7"]);
-    if (!p.muted) assert.equal(new Set(modes.map(engine.abilityFor)).size, 5);
+    assert.deepEqual(modes, engine.PLACEMENT_MODES.map(m => !p.muted ? m
+      : m === "part2" ? "grammar" : m === "part34" ? "paraphrase" : m));
+    assert.equal(engine.PLACEMENT_LENGTH, 15);
+    if (!p.muted) for (const key of engine.abilities)
+      assert.equal(modes.filter(m => engine.abilityFor(m) === key).length, 3);
     assert.ok(Object.values(p.abilities).every(skill => skill.toeic && skill.cefr && Number.isFinite(skill.rating)));
     const wins = p.placements[0].answers.filter(a => a.correct).length;
     for (const [key, skill] of Object.entries(p.abilities)) {
@@ -125,18 +127,14 @@ try {
       const correct = evidence.filter(a => a.correct).length;
       assert.ok(Math.abs(skill.rating - p.mmr) <= 100);
       if (correct * 2 === evidence.length) assert.equal(skill.rating, p.mmr);
-      else if (correct * 2 > evidence.length) assert.ok(skill.rating > p.mmr);
+      else if (correct * 2 > evidence.length) assert.ok(skill.rating > p.mmr || p.mmr === 2800);
       else if (p.mmr > 400) assert.ok(skill.rating < p.mmr);
       if (!wins) assert.equal(skill.rating, 400);
-      if (wins === 10) {
-        assert.equal(skill.cefr, "B2");
-        assert.equal(skill.toeic, "730–795");
-      }
+      if (wins === 15 && evidence.length) assert.equal(skill.rating, 2800);
     }
-    assert.ok(p.rank.step <= 16);
-    if (wins <= 7) assert.ok(p.rank.step < 12);
-    if (wins === 10) {
-      assert.equal(p.rank.step, 16);
+    assert.deepEqual(reload(p).placements, p.placements);
+    if (wins === 15) {
+      assert.equal(p.rank.step, 30);
       assert.deepEqual(tiers.slice(-2), [6,6]);
     }
     return { wins, rank: rankName(rankView(p.rank)), tiers: tiers.join(" ") };

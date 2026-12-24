@@ -8,7 +8,7 @@ function random<T>(pool: T[]) { return pool[Math.floor(Math.random()*pool.length
 export type Exercise = Challenge & { card?: CustomCard };
 export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 1000, previous?: string, weaknessLabel?:string, p?: Progress, form = 0): Exercise | null {
   function question(item: StudyItem, mode: QuestionMode) {
-    const q = makeQuestion(item, mode);
+    const q = { ...makeQuestion(item, mode), practiceTurn: p?.practiceTurns ?? 0 };
     return p ? tagged(q, p) : q;
   }
   function pick(pool: StudyItem[], mode: QuestionMode) {
@@ -24,7 +24,7 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
     const nearest = candidates.reduce((best, item) => Math.min(best, distance(item)), Infinity);
     const weights = candidates.map(item => {
       const gap = distance(item);
-      return gap > Math.max(520, nearest) ? 0 : Math.exp(-(gap - nearest) / 110);
+      return gap > Math.max(520, nearest) ? 0 : Math.exp(-(gap - nearest) / (target < 800 ? 55 : 110));
     });
     let ticket = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
     for (const [index, weight] of weights.entries()) {
@@ -58,4 +58,13 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
     return question(item, item.part === 6 ? "cloze" : "grammar");
   }
   return question(pick(WORDS, "enZh"),"enZh");
+}
+
+export function mistakeMode(item: StudyItem, p: Progress): QuestionMode {
+  if (item.passage) return item.passage.kind === "reading" ? "reading7" : "part34";
+  if (item.part2) return "part2";
+  if (item.wordSkill) return "wordSkill";
+  if (item.paraphrase) return "paraphrase";
+  if (item.part) return item.part === 6 ? "cloze" : "grammar";
+  return p.history.find(a => a.id === item.id && !a.correct)?.mode ?? "enZh";
 }

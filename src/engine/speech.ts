@@ -231,7 +231,7 @@ export type SpeechCallbacks = {
 };
 let recording: { stop(): void; pause(): void; resume(): void } | undefined;
 
-export function speakListening(url: string | undefined, text: string, accent: Accent, slow: boolean,
+export function speakListening(url: string | undefined, text: string, accent: Accent, slow: boolean | number,
   options: string | null, hooks: SpeechCallbacks) {
   const fallback = () => speak(text, accent, slow, false, hooks);
   if (!url || typeof Audio === "undefined") return fallback();
@@ -240,7 +240,7 @@ export function speakListening(url: string | undefined, text: string, accent: Ac
   let audio: HTMLAudioElement;
   try {
     audio = new Audio(url);
-    audio.playbackRate = slow ? 0.72 : 1;
+    audio.playbackRate = typeof slow === "number" ? slow : slow ? 0.72 : 1;
     audio.preservesPitch = true;
     if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
   } catch { return fallback(); }
@@ -315,7 +315,7 @@ export function speakListening(url: string | undefined, text: string, accent: Ac
   else play();
 }
 
-export function speak(text: string, accent: Accent, slow: boolean, chinese = false,
+export function speak(text: string, accent: Accent, slow: boolean | number, chinese = false,
   callbacks?: SpeechCallbacks | ((partial: boolean) => void)) {
   recording?.stop();
   // Plain-function form kept for uncounted pronunciation buttons, which
@@ -478,7 +478,7 @@ export function speak(text: string, accent: Accent, slow: boolean, chinese = fal
     const chunk = queue[index++];
     const chunkText = chunk.text;
     const u = new SpeechSynthesisUtterance(chunkText);
-    u.lang = locale; u.rate = slow ? 0.72 : 0.96; u.pitch = chunk.pitch;
+    u.lang = locale; u.rate = typeof slow === "number" ? slow : slow ? 0.72 : 0.96; u.pitch = chunk.pitch;
     // A stale/broken voice object can throw on assignment in some
     // WebViews; falling back to the engine default for u.lang beats
     // hanging the counted play inside this timer.

@@ -1,7 +1,9 @@
+import { optionMeaning } from "../engine/study";
+import { SaveExpression, Transcript } from "./StudyTools";
 import { ReportButton } from "../components/Journey";
 import { fitWords } from "./fitWords";
 import { useBattleFit } from "./useBattleFit";
-import { ArrowRight, AudioLines, BookOpen, Check, CircleHelp, Gauge, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
+import { ArrowRight, AudioLines, BookOpen, Check, CircleHelp, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ITEM_BY_ID } from "../data/wordBank";
@@ -88,8 +90,8 @@ export function WordExample({ item, accent, text = item.exampleEn }: { item: Stu
   );
 }
 
-export function QuestionCard({ onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", nextDisabled = false, timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
-  onMute?: () => void; question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
+export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", nextDisabled = false, timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
+  standalone?: boolean; deferStudy?: boolean; onMute?: () => void; question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
   onAccent: (accent: Accent) => void; onStar: () => void; onPick: (option: number) => void;
   onNext: () => void; nextLabel?: string; nextDisabled?: boolean; timedFrom?: number | null; mockMode?: boolean;
   // Timed play is a formal condition (tabs lock, filters lock), so its
@@ -118,44 +120,40 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
   const passage = mode === "part34" || mode === "reading7" ? item.passage : undefined;
   const isSentence = mode === "cloze" || mode === "grammar" || mode === "paraphrase" || mode === "wordSkill" || !!passage;
   const prompt = questionPrompt(item, mode);
-  const example = isSentence && prompt.includes("_____")
-    ? prompt.replace("_____", () => question.answer) : mode === "paraphrase" || passage ? undefined : item.exampleEn;
+  const detail = item.grammar ?? item.wordSkill ?? item.paraphrase ?? listening ?? passage ?? item;
+  const selected = picked !== null && picked >= 0 ? question.options[picked] : "";
+  const meaning = selected && optionMeaning(selected);
+  const optionNote = detail.optionNotes?.[selected];
+  const example = detail.completed ?? (isSentence && prompt.includes("_____")
+    ? prompt.replace("_____", () => question.answer) : mode === "paraphrase" || passage ? undefined : item.exampleEn);
   const note = (mode === "grammar" || (mode === "cloze" && item.part)) ? item.grammar?.note ?? item.tip : item.tip;
   const correct = picked !== null && question.options[picked] === question.answer;
-  const companionPending = !!passage && (passage.questionIndex ?? 1) < (passage.questionCount ?? 1);
-  // The whole set, not only the non-final feedback screen: until the
+  const companionPending = !standalone && !!passage && (passage.questionIndex ?? 1) < (passage.questionCount ?? 1);
+  // Until the
   // final companion is answered, the transcript / passageZh / analysis
-  // stay masked in general play exactly as in formal play. The peek
-  // toggle on an unanswered Q1 or Q2 handed over the passage text (the
-  // basis for the companion's answer) before the set finished; the
-  // learning feedback is repaid whole on the final companion's
-  // feedback below. Singleton passages keep the study peek.
-  const setIncomplete = !!passage && (passage.questionCount ?? 1) > 1 &&
+  // stay masked in general play exactly as in formal play.
+  const setIncomplete = !standalone && !!passage && (passage.questionCount ?? 1) > 1 &&
     (companionPending || picked === null);
   // The deferred Q1 explanation is repaid on the final companion so the
   // anti-leak delay does not cost the learner the first question's why.
-  const companionBase = passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
+  const companionBase = !standalone && passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
     ? ITEM_BY_ID.get(passage.groupId ?? "") : undefined;
   const companionBaseNote = companionBase?.tip;
   const feedbackRef = useRef<HTMLDivElement>(null);
   const scrollFeedback = useRef(false);
   const [prefix, suffix] = prompt.split("_____");
-  const [peekKey, setPeekKey] = useState("");
-  const peek = peekKey === `${question.id}:${mode}`;
-  // Per-question audio state keyed by question id so it cannot leak into
-  // the next question (same pattern as peek/playState below).
-  const [audioState, setAudioState] = useState({ id: "", slow: false, error: false, partial: false });
-  const slow = audioState.id === question.id && audioState.slow;
+  const [speed, setSpeed] = useState(() => {
+    try {
+      const rate = Number(localStorage.getItem("listening-speed"));
+      if ([.8, 1, 1.2].includes(rate)) return rate;
+    } catch { /* Storage can be disabled. */ }
+    return 1;
+  });
+  const [audioState, setAudioState] = useState({ id: "", error: false, partial: false });
   const audioError = audioState.id === question.id && audioState.error;
   const audioPartial = audioState.id === question.id && audioState.partial;
-  // Functional updates keyed by question id: the failure callback
-  // settles long after the tap, and writing the tap-time closure's
-  // slow/error values back reverted a slow toggle (or cleared an
-  // error) the player had set while the audio was playing.
-  const setSlow = (value: boolean) => setAudioState((state) =>
-    ({ id: question.id, slow: value, error: state.id === question.id && state.error, partial: state.id === question.id && state.partial }));
-  const setAudioError = (value: boolean, partial = false) => setAudioState((state) =>
-    ({ id: question.id, slow: state.id === question.id && state.slow, error: value, partial: value && partial }));
+  const setAudioError = (value: boolean, partial = false) => setAudioState(
+    { id: question.id, error: value, partial: value && partial });
   const [playState, setPlayState] = useState({ key: "", count: 0 });
   const playKey = `${question.id}:${mode}`;
   const plays = listeningPlays ?? (playState.key === playKey ? playState.count : 0);
@@ -179,6 +177,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
   // does); counting each option button against the 2-play limit made it
   // impossible to hear every option even once.
   const formalListening = mockMode || examMode;
+  const studyReady = !companionPending && !(formalListening && deferStudy);
   // A passage set's non-final question must not be replayable from its
   // feedback screen, formal or general: the companion shares the
   // passage, so feedback replays leaked extra listening before Q2 (and
@@ -345,7 +344,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
       if (onListeningPlay) onListeningPlay();
       else setPlayState((state) => ({ key: playKey, count: (state.key === playKey ? state.count : 0) + 1 }));
     };
-    speakListening(main ? clip?.url : undefined, text, resolved, !formalListening && slow, main ? optionText : null, {
+    speakListening(main ? clip?.url : undefined, text, resolved, guarded ? 1 : speed, main ? optionText : null, {
       onStarted: () => {
         if (token !== playToken.current) return;
         clearPending();
@@ -463,7 +462,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
           <Action className="action-primary listening-play" disabled={!available || replayLocked || (formalListening && picked === null && plays >= 2 && !pendingPlay && !playingPlay)}
             aria-busy={pendingPlay || playingPlay} aria-disabled={pendingPlay || playingPlay || undefined}
             onClick={() => playListening(mockPart2Text ?? (passage ? `${passage.passage} ${passage.question}` : prompt), true)}>
-            <AudioLines size={25} />{replayLocked ? "題組完成後可重播" : pendingPlay ? "準備播放中…" : playingPlay ? "播放中…" : formalListening && picked === null && plays >= 2 ? "播放次數已用完" : mockPart2Text && picked === null ? "播放考題與選項" : "播放考題"}
+            <AudioLines size={25} />{replayLocked ? "題組完成後可重播" : pendingPlay ? "準備播放中…" : playingPlay ? "播放中…" : formalListening && picked === null && plays >= 2 ? "播放次數已用完" : mockPart2Text && picked === null ? "播放考題與選項" : picked !== null ? "重播考題" : "播放考題"}
           </Action>
           <div className="listening-tools">
             {picked === null && onMute && <button className="quiet-pill" onClick={onMute}>🔇 現在不方便聽</button>}
@@ -478,21 +477,17 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
             {formalListening && (picked === null || companionPending)
               ? <span className="training-chip" aria-label={mockMode ? "990 模擬聽力規則" : "考場限時聽力規則"}>{mockMode ? "990 模擬" : "考場限時"}：可播 2 次{listening ? "（含選項）" : ""}・已播 {plays} 次・無逐字稿{replayLocked ? "・題組完成後可重播" : ""}</span>
               : <>
-                <button type="button" className="training-chip" aria-pressed={slow} onClick={() => setSlow(!slow)}>
-                  <Gauge size={15} />慢速 {slow ? "0.72×" : "1×"}
-                </button>
-                {picked === null && !setIncomplete && <button type="button" className="transcript-toggle" aria-expanded={peek}
-                  onClick={() => setPeekKey(peek ? "" : `${question.id}:${mode}`)}>{peek ? "收起逐字稿" : "偷看逐字稿"}</button>}
+                <div className="speed-options" role="group" aria-label="聽力播放速度">
+                  {[.8, 1, 1.2].map(rate => <button type="button" key={rate} aria-pressed={rate === speed}
+                    onClick={() => {
+                      setSpeed(rate);
+                      try { localStorage.setItem("listening-speed", String(rate)); } catch { /* Session only. */ }
+                    }}>{rate.toFixed(1)}×</button>)}
+                </div>
                 {setIncomplete && <span className="training-chip">題組完成後公布逐字稿與解析</span>}
               </>}
           </div>
           {passage && <h2 className="passage-question" lang="en">{prompt}</h2>}
-          {/* !formalListening / !setIncomplete are load-bearing, not
-              redundant with the hidden toggle: peek state can survive a
-              storage sync that turns this round into a mock/timed
-              snapshot (or a set companion), and the transcript must
-              never render before the set is complete. */}
-          {picked === null && peek && !formalListening && !setIncomplete && <p className="listening-transcript" lang="en">{passage?.passage ?? prompt}</p>}
           {(audioError || !available) && <p className="audio-error" role="status">{formalListening && (picked === null || companionPending)
             // Mid-match the mock toggle is locked, so "turn the mock off
             // first" was an action the UI itself refuses. A play that
@@ -503,7 +498,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
               : `播放失敗，這次不扣播放次數，可再按一次播放；${mockMode ? "990 模擬" : "考場限時"}不開放逐字稿，若持續失敗請換瀏覽器，完成本場後再關閉${mockMode ? "模擬" : "限時"}練習。`
             : setIncomplete
               ? `目前無法播放發音；逐字稿與解析會在題組完成後公布${available ? "，可再按一次播放" : "，請換支援語音播放的瀏覽器"}。`
-              : "目前無法播放發音，可查看逐字稿。"}</p>}
+              : "目前無法播放發音，請稍後重試。"}</p>}
         </div> : <div className="prompt-row">
           <div className="question-stem">
             {mode === "reading7" && passage && <div className="reading-passage" lang="en">{passage.passage}</div>}
@@ -552,14 +547,10 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
             </div>
             {companionPending
               ? <p className="feedback-answer">題組還有下一題，完整{mode === "part34" ? "逐字稿" : "短文重點"}與解析會在最後一題後顯示，避免先洩題。</p>
+              : listening || mode === "part34"
+              ? studyReady && <Transcript item={item}/>
               : passage
-              ? <><div className="feedback-caption"><BookOpen size={14} />{mode === "part34" ? "聽力逐字稿" : "短文重點"}</div>
-                <div className="listening-reveal"><p lang="en">{passage.passage}</p><p>{passage.passageZh}</p></div>
-                <span className="mode-tag"><i className="tag-diamond" />{passage.skill}</span></>
-              : listening
-              ? <><div className="feedback-caption"><BookOpen size={14} />考題逐字稿</div>
-                <div className="listening-reveal"><p lang="en">{prompt}</p><p>{listening.questionZh}</p></div>
-                <span className="mode-tag"><i className="tag-diamond" />{listening.trap}</span></>
+              ? <div className="listening-reveal"><p lang="en">{passage.passage}</p><p>{passage.passageZh}</p></div>
               : <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
             {!companionPending && <p className="feedback-answer">正解 <strong>{question.answer}</strong>{feedback?.bonusStreak ? <span> · {feedback.bonusStreak} 連對</span> : null}</p>}
             {example && !listening && !companionPending && <>
@@ -573,24 +564,16 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
                 題組第 1 題{companionCorrect ? "答對了" : "答錯了"}，正解「{companionBase.passage.answer}」。
               </span>}
               {companionBaseNote && companionBaseNote !== note && <span className="usage-note">題組第 1 題解析：{companionBaseNote}</span>}
-              {!correct && picked !== null && picked >= 0 && <span className="usage-note">
-                你選的「{question.options[picked]}」{listening
-                  ? `踩了「${listening.trap}」陷阱：它聽起來相關，但沒有回答題目的疑問詞與時態。`
-                  : passage
-                  ? `不符合「${passage.skill}」要的證據；回到原文對照上面的證據句，看它缺了哪個條件或多了哪個原文沒說的延伸。`
-                  : item.part === 6
-                  ? `放回短文後與前後句的時間、指涉或邏輯不合（本題考「${item.zh}」），單看空格容易被表面意思誤導。`
-                  : item.part
-                  ? `詞性或句型不合空格（本題考「${item.zh}」），代回原句讀一次就會卡住。`
-                  : "意思接近但不符合本題情境與搭配，代回原句排除。"}
-              </span>}
-
               <span className="weakness-tags">{weaknessLabels(item).map((label) => {
                 const diagnosed = diagnosedWeaknesses.includes(label);
                 return <span key={label} className={`topic-tag${diagnosed ? " weakness-diagnosed" : ""}`}>
                   {diagnosed ? `弱點・${label}` : label}</span>;
               })}</span>
             </span></div>}
+            {!companionPending && detail.gloss && <p lang="en">[={detail.gloss}]</p>}
+            {!companionPending && selected && (optionNote || (!correct && meaning)) &&
+              <p className="usage-note">你選的「{selected}」{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
+            {studyReady && <SaveExpression item={item}/>}
             <Action className="action-primary next-action" disabled={nextDisabled} onClick={onNext}>{nextLabel}<ArrowRight size={18} /></Action>
           </motion.div>
         )}

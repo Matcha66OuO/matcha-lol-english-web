@@ -221,7 +221,7 @@ function finalAiRemainingMs(progress: Progress, now: number): number | null {
   const responseMs = aiTurn(opponent, round.question, matchLength(progress) - 1,
     aiStreak + 1, nonce, duelMockMode(progress)).responseMs;
   const clockElapsed = Math.max(0, (round.pausedAt ?? now) - round.startedAt);
-  const remaining = responseMs - clockElapsed;
+  const remaining = Math.min(responseMs, round.feedback.responseMs + 900) - clockElapsed;
   if (remaining <= 0) return 0;
   // A paused clock never elapses on its own; the resume commit shifts
   // startedAt and re-derives, so no wake-up timer is armed while paused.
@@ -644,6 +644,8 @@ export default function App() {
     // the final pick announced the result before the AI's thinking
     // time elapsed. Names ride in the marker as well as the ref, so a
     // reload or cross-tab reveal still flushes them exactly once.
+    const cleared = !quietAchievements && next.masteredWeakPoints > before.masteredWeakPoints
+      ? ["✦ 已攻克弱點！"] : [];
     const revealPending = duelRevealState(next, now);
     if (setVerdictPending(next) || revealPending) {
       // A toast from the previous question still on screen when the set
@@ -651,7 +653,7 @@ export default function App() {
       if (!setVerdictPending(before) && !duelRevealState(before, now)) {
         setToast(""); window.clearTimeout(toastTimer.current);
       }
-      const names = newAchievements.map(([, name]) => name);
+      const names = [...cleared, ...newAchievements.map(([, name]) => name)];
       pendingAchievementNames.current.push(...names);
       const marker = revealMarker(next);
       if (marker && names.length) {
@@ -668,7 +670,7 @@ export default function App() {
       // imported profile -- the exact early disclosure the marker
       // exists to defer, for a match the import just replaced.
       const markerNames = quietAchievements ? [] : revealMarker(before)?.deferredAchievements ?? [];
-      const names = quietAchievements ? [] : [...new Set([...pendingAchievementNames.current, ...markerNames,
+      const names = quietAchievements ? [] : [...new Set([...pendingAchievementNames.current, ...markerNames, ...cleared,
         ...newAchievements.map(([, name]) => name)])];
       pendingAchievementNames.current = [];
       // Nothing is pending any more (revealed, AI time elapsed, or the
@@ -1234,6 +1236,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <JourneyActions value={{
+        cards: progress.customCards,
+        addCard: card => commit(old => old.customCards.some(c => c.word.toLowerCase() === card.word.toLowerCase())
+          ? old : { ...old, customCards: [card, ...old.customCards] }),
         replay: () => setReplay(true),
         target: targetScore => commit(old => ({ ...old, targetScore })),
         report: report => {
@@ -1332,7 +1337,11 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {progress.tab === "ranked" && <RankedView onPracticeAnswer={(q, ok, combo) => commit(old => scorePractice(old, q, ok, Date.now(), combo))} drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
+            {progress.tab === "ranked" && <RankedView onPracticeAnswer={(q, ok, combo) => {
+              const before = current.current.coins ?? 0;
+              const after = commit(old => scorePractice(old, q, ok, Date.now(), combo));
+              return (after.coins ?? 0) - before;
+            }} drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
                 const updated = { ...old, duelLength, preferredOpponent };
                 if (!old.matchRun.answers.length && !formalMatchActive(old))
@@ -1372,11 +1381,11 @@ export default function App() {
                   const before = current.current;
                   if (commit(old => claimReward(old, id)) !== before) void playSound("achievement");
                 }}
-                onDrill={(source,cat) => {
+                onDrill={(source,cat,ids) => {
                   if (duelRevealBlocked()) return;
                   stopSpeech();
                   void playSound("battle");
-                  setDrill(cat ? {source, weaknessLabel: `文法：${cat}`} : {source});
+                  setDrill(ids ? {source, ids} : cat ? {source, weaknessLabel: `文法：${cat}`} : {source});
                   practicing.current = true;
                   setCasual(true);
                   setSummaryDismissed(true);

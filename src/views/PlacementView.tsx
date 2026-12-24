@@ -36,7 +36,7 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
       <div className="view-intro">
         <p className="overline"><Crosshair size={15} /> 自適應能力檢測</p>
         <h1>定級賽</h1>
-        <p>共 10 題，初始段位最高為白金 IV。金牌以上須答對至少 8 題，並通過進階題考驗。</p>
+        <p>共 {PLACEMENT_LENGTH} 題，依題目難度與答題表現估算起始段位。</p>
       </div>
       {active && tier ? (
         <div className="focused-layout">

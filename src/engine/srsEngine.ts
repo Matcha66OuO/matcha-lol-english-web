@@ -66,7 +66,9 @@ export function deckOverview(progress: Progress, filter: Difficulty, now: number
       add({ custom: true, id: customId(word), term: word, zh: meaning, exampleEn: example || undefined, srs }, true);
     }
   }
+  const personal = new Set(filter === "auto" ? progress.customCards.map(c => c.word.trim().toLowerCase()) : []);
   for (const item of [...savedLegacyItems(progress), ...WORDS]) {
+    if (personal.has(item.term.toLowerCase())) continue;
     if (item.part || (filter !== "auto" && item.tier !== filter)) continue;
     const srs = progress.items[item.id]?.srs;
     const isNew = item.archived ? progress.bookmarks.includes(item.id) : filter !== "auto" || item.tier === group;
@@ -86,9 +88,9 @@ const delays = [600_000, DAY_MS, 3 * DAY_MS, 7 * DAY_MS];
 export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: number) {
   const old = p.weakPoints[id];
   if (correct && (!old || now < old.due)) return {};
-  const box = correct ? Math.min(3, old.box + 1) : 0;
+  const box = correct ? 3 : 0;
   return {
     weakPoints: { ...p.weakPoints, [id]: { box, due: now + delays[box] } },
-    masteredWeakPoints: p.masteredWeakPoints + Number(box === 3 && old?.box === 2),
+    masteredWeakPoints: p.masteredWeakPoints + Number(box === 3 && old?.box !== 3),
   };
 }

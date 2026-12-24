@@ -192,7 +192,7 @@ function validProgress(value: unknown): value is Progress {
     ) &&
     Array.isArray(placements) && placements.length <= 20 && placements.every((result) =>
       record(result) && integer(result.date, 0, MAX_TIMESTAMP) && integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-      Array.isArray(result.answers) && result.answers.length === PLACEMENT_LENGTH && result.answers.every(answer),
+      Array.isArray(result.answers) && [10, PLACEMENT_LENGTH].includes(result.answers.length) && result.answers.every(answer),
     ) && placementRun(value.active);
 }
 
@@ -400,7 +400,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const placements = Array.isArray(value.placements) ? value.placements.filter((result) =>
     record(result) && integer(result.date, 0, MAX_TIMESTAMP) &&
     integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-    Array.isArray(result.answers) && result.answers.length === PLACEMENT_LENGTH &&
+    Array.isArray(result.answers) && [10, PLACEMENT_LENGTH].includes(result.answers.length) &&
     result.answers.every(answer)).slice(0, 20) : [];
   if (record(matchRun)) {
     const answersOk = Array.isArray(matchRun.answers) &&
@@ -513,6 +513,9 @@ function sanitizeOptional(value: Record<string, unknown>) {
     firstWinDay: dayOk(value.firstWinDay) ? value.firstWinDay : "",
     mockMode: typeof value.mockMode === "boolean" && blueprintQueue ? value.mockMode : undefined,
     duelStats: cleanDuelStats,
+    practiceTurns: count(value.practiceTurns),
+    practicePaid: record(value.practicePaid) ? Object.fromEntries(Object.entries(value.practicePaid)
+      .filter(([id, at]) => ITEM_BY_ID.has(id) && integer(at, 0, MAX_TIMESTAMP))) : {},
     coins: count(value.coins),
     inventory: cleanInventory,
     equipped: {
@@ -651,7 +654,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",
   "recent", "mixedIndex", "history", "placements", "active", "duelStats",
-  "coins", "inventory", "equipped", "achievements", "claimed", "chestPity",
+  "practiceTurns", "practicePaid", "coins", "inventory", "equipped", "achievements", "claimed", "chestPity",
   // App's pending-reveal marker (pre-match snapshot + deferred
   // achievements, or the revealed tombstone): known, so the unknown-
   // field budget cannot prune it and drop the mask (or re-mask a

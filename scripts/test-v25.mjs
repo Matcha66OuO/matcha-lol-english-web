@@ -78,6 +78,13 @@ try {
   const answers = Array(10).fill({ id: question.id, mode: question.mode, correct: true });
   const placements = [{date:at(0), rank:first.rank, mmr:first.mmr, answers}];
   assert.equal(reload({...old,placements}).onboarded, true);
+  assert.deepEqual(reload({...old,placements}).placements, placements);
+  const {draw} = await server.ssrLoadModule("/src/engine/practice.ts");
+  const casual = draw(1, [], false, first.mmr, undefined, undefined, first);
+  const credited = reload(scorePractice(first, casual, true, at(0), 3));
+  assert.equal(credited.coins, first.coins + 10);
+  assert.equal(scorePractice(credited, casual, true, at(0)+1, 3), credited);
+  assert.equal(scorePractice(credited, {...casual,practiceTurn:1}, true, at(0)+2, 3).coins, credited.coins);
   for (const evidence of [{played:1}, {history:ranked.history}, {active:startPlacement(first)},
     {items:trained.items}, {duelStats:{matches:1}}, {weakPoints:scorePractice(first,question,false,at(0)).weakPoints}]) {
     assert.equal(reload({...old,...evidence}).onboarded, true, Object.keys(evidence)[0]);
