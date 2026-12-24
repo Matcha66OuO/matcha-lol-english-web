@@ -1,3 +1,4 @@
+import {installAnalytics} from "./services/analyticsService"
 import { StrictMode, useEffect, useState, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -19,6 +20,7 @@ import { ErrorBoundary, purgeCacheAndReload } from './components/ErrorBoundary.t
 // Offline safety is unchanged: vite.config.ts still shell-precaches every
 // JS chunk (bank included) and the worker fails install if one is missing.
 installSoundUnlock()
+installAnalytics()
 const appPromise = import('./App.tsx')
 // The boot component attaches its own handlers after first paint; swallow
 // here so an early chunk failure is not an unhandled rejection meanwhile.

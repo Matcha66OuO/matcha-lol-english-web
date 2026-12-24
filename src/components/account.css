@@ -1,0 +1,164 @@
+.cloud-card,
+.cloud-dialog {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --ice: #82eaf3;
+}
+.cloud-card .cloud-crest {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 12px 15px 17px;
+  margin: 12px 0;
+  border: 1px solid #42718588;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at left, #16506a80, transparent 80%),
+    repeating-linear-gradient(120deg, #72dcff08 0 1px, transparent 1px 12px), #071425;
+}
+.cloud-crest > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  transform: rotate(45deg);
+  border: 1px solid #d8b670;
+  background: #0b243b;
+  box-shadow:
+    0 0 0 3px #0a1426,
+    0 0 0 4px #b08f4c66,
+    0 0 18px #23bef344;
+  color: var(--ice);
+}
+.cloud-crest svg {
+  transform: rotate(-45deg);
+  width: 21px;
+}
+.cloud-crest strong {
+  font-size: 14px;
+  color: var(--ice);
+  letter-spacing: 0.04em;
+}
+.cloud-card small {
+  display: block;
+  font-size: 12px;
+  color: #a9bdd2;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+.cloud-card h3 {
+  border-top: 1px solid #d7b46f47;
+  padding-top: 13px;
+  margin: 15px 0 0;
+  color: #eccb87;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.cloud-switch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  color: #dfebf7;
+  font-size: 14px;
+}
+.cloud-switch i {
+  margin-left: auto;
+  width: 42px;
+  padding: 3px;
+  border-radius: 16px;
+  background: #384962;
+  border: 1px solid #607088;
+}
+.cloud-switch i:before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+}
+.cloud-switch[aria-checked="true"] i {
+  border-color: #64e2ef;
+  background: #08758a;
+  box-shadow: 0 0 10px #3edfec30;
+}
+.cloud-switch[aria-checked="true"] i:before {
+  transform: translateX(18px);
+}
+.cloud-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cloud-card .action,
+.cloud-dialog .action {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  padding-inline: 6px;
+  min-height: 44px;
+}
+.cloud-dialog form,
+.cloud-dialog label {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.cloud-dialog label,
+.cloud-card .action-danger {
+  margin-top: 12px;
+  color: #e5c58b;
+  font-size: 13px;
+}
+.cloud-card .action-danger {
+  color: #ffb4ab;
+}
+.cloud-dialog input {
+  min-width: 0;
+  width: 100%;
+  padding: 11px;
+  border-radius: 5px;
+  border: 1px solid #42617b;
+  background: #070f1c;
+  color: #effaff;
+  font-size: 16px;
+}
+.cloud-dialog input:focus {
+  outline: 1px solid var(--ice);
+}
+.cloud-dialog .cloud-hint {
+  border-left: 2px solid var(--ice);
+  background: #0d354c88;
+  color: #bff6ff;
+  padding: 10px;
+}
+.cloud-dialog .cloud-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  background: #51263659;
+  border: 1px solid #c16c665e;
+  border-radius: 5px;
+  color: #ffcec5;
+}
+.cloud-warning svg {
+  flex: none;
+  margin-top: 1px;
+  color: #ffa58e;
+}
+.cloud-dialog .cloud-pair svg {
+  flex: none;
+}
+.cloud-dialog .cloud-pair .action:disabled,
+.cloud-dialog form .action:disabled {
+  opacity: 1;
+  background: linear-gradient(#1b2a3c, #101b2c);
+  border-color: #88734e;
+  color: #d7dce3;
+  box-shadow: inset 0 1px #ffffff0d;
+  cursor: not-allowed;
+}

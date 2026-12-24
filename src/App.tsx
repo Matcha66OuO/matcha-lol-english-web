@@ -1,3 +1,5 @@
+import { changed, connect, localWiped } from "./services/authSyncService";
+import { track } from "./services/analyticsService";
 import { JourneyActions } from "./components/journeyActions";
 import { Guide } from "./components/Journey";
 import { addReport, bonus, checkIn, claimDaily } from "./engine/daily";
@@ -336,6 +338,7 @@ export default function App() {
     commit(old => ({ ...old, muted: !old.muted }));
   }
   const [at, setAt] = useState(Date.now);
+  const persisted = useRef(true);
   const [saved, setSaved] = useState(true);
   const [online, setOnline] = useState(() => navigator.onLine);
   const [preSettlement, setPreSettlement] = useState<{ match: Progress["matchRun"]; rank: Progress["rank"] }>();
@@ -386,7 +389,8 @@ export default function App() {
         showToast("目前題目還沒答完，先答完這一題再切換分頁");
       }
     }
-    setSaved(saveProgress(current.current));
+    persisted.current = saveProgress(current.current);
+    setSaved(persisted.current);
     setSoundMuted(!current.current.sound);
     // A pending settlement's equipped sound pack may be a skin this match
     // unlocked (legacy/imported); play the masked pack until the reveal.
@@ -414,6 +418,7 @@ export default function App() {
         setSoundPack(landedReveal
           ? maskedEquipped(landed, landedReveal)?.soundPack
           : landed.equipped?.soundPack);
+        persisted.current = true;
         setSaved(true);
         setPromotion(false);
         // The synced save replaces this tab's state wholesale: a toast or
@@ -537,15 +542,29 @@ export default function App() {
       commit(old => pauseRankedClock(old, Date.now()));
       return;
     }
+    if (localWiped()) return;
     const next = startRankedClock(current.current, Date.now());
     if (next === current.current) return;
     current.current = next;
     setProgress(next);
-    setSaved(saveProgress(next));
+    persisted.current = saveProgress(next);
+    setSaved(persisted.current);
   }, [progress.onboarded, progress.round, progress.tab, progress.timedMode, progress.mockMode, casual]);
 
-  function commit(update: Progress | ((old: Progress) => Progress), quietAchievements = false) {
+  useEffect(() => connect({
+    read: () => {
+      if (!persisted.current) throw new Error("本機存檔尚未寫入");
+      return current.current;
+    },
+    apply: merged => {
+      commit(merged, true, true);
+      return persisted.current;
+    },
+  }), []);
+
+  function commit(update: Progress | ((old: Progress) => Progress), quietAchievements = false, fromCloud = false) {
     const before = current.current;
+    if (localWiped()) return before;
     const rawUpdated = typeof update === "function" ? update(before) : update;
     if (before === rawUpdated) return before;
     // Repair placement/ranked overlap on every state transition, not
@@ -676,7 +695,17 @@ export default function App() {
     if (completedNow) setSummaryDismissed(true);
     current.current = next;
     setProgress(next);
-    setSaved(saveProgress(next));
+    persisted.current = saveProgress(next);
+    setSaved(persisted.current);
+    if (!fromCloud && persisted.current) changed();
+    if (!quietAchievements) {
+      if (!before.onboarded && next.onboarded) track("onboarding_completed");
+      if (!before.active && next.active) track("placement_started");
+      if (before.active && next.placements[0]?.date !== before.placements[0]?.date) track("placement_completed");
+      if (!before.matchRun.answers.length && next.matchRun.answers.length === 1) track("match_started");
+      if (completedNow) track("match_completed");
+      if (next.reports.length > before.reports.length) track("question_reported");
+    }
     setAt(Date.now());
     if (next.sound !== before.sound) setSoundMuted(!next.sound);
     return next;
@@ -1216,6 +1245,7 @@ export default function App() {
           const before = current.current;
           const next = commit(old => claimDaily(old, date));
           const amount = (next.coins ?? 0) - (before.coins ?? 0);
+          if (next.quests.claimed.length > before.quests.claimed.length) track("quest_claimed");
           if (amount > 0) void playSound("achievement");
           return amount;
         },
@@ -1442,6 +1472,7 @@ export default function App() {
                       : Math.min(CHEST_PITY_LIMIT, (old.chestPity ?? 0) + 1),
                     inventory: [...new Set([...(old.inventory ?? []), prize.id])] });
                   if (old.sound) void playSound("shake");
+                  track("chest_opened");
                   return prize;
                 }}
                 onReset={() => {

@@ -26,3 +26,4 @@ dist-ssr
 # Local reference & codex output
 .reference-canvas.tsx
 .codex-last.md
+.env

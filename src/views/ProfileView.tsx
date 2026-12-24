@@ -1,3 +1,4 @@
+import { AccountCard } from "../components/AccountCard";
 import { JourneySettings } from "../components/Journey";
 import { fitWords } from "../components/fitWords";
 import { ChestCeremony } from "../components/ChestCeremony";
@@ -687,6 +688,8 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
             </>}
         </section>
         )}
+        {page === 0 && (
+        <AccountCard />)}
         {page === 0 && (
         <section className="panel profile-section backup-panel">
           <SectionTitle title="進度與備份" icon={<Save size={18} />} />

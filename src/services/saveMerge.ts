@@ -1,0 +1,116 @@
+import { dayNumber } from "../engine/activity";
+import type { Progress, Counts, Srs } from "../types";
+
+const dateValue = (s: string) => (s ? dayNumber(s) : 0);
+type Meta = { localUpdatedAt?: number; cloudUpdatedAt?: number };
+const union = <T>(a: T[] = [], b: T[] = []) => [...new Set([...a, ...b])];
+function combine<T>(a: Record<string, T>, b: Record<string, T>, pick: (x: T, y: T) => T) {
+  return Object.fromEntries(
+    union(Object.keys(a), Object.keys(b)).map((k) => [
+      k,
+      Object.hasOwn(a, k) && Object.hasOwn(b, k) ? pick(a[k], b[k]) : Object.hasOwn(a, k) ? a[k] : b[k],
+    ]),
+  ) as Record<string, T>;
+}
+const counts = (a: Counts, b: Counts) => ({
+  wins: Math.max(a.wins, b.wins),
+  total: Math.max(a.total, b.total),
+});
+function reviews(a?: Srs, b?: Srs) {
+  if (!a || !b) return a ?? b;
+  return b.reviews > a.reviews || (b.reviews === a.reviews && b.due > a.due) ? b : a;
+}
+function unique<T>(rows: T[], key: (r: T) => string) {
+  return [...new Map(rows.map((r) => [key(r), r])).values()];
+}
+export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta = {}): Progress {
+  if (!cloud || !Object.keys(cloud).length) return structuredClone(local);
+  const [a, b] = (meta.cloudUpdatedAt ?? 0) > (meta.localUpdatedAt ?? 0) ? [cloud, local] : [local, cloud];
+  const p = structuredClone(a);
+  for (const k of [
+    "coins",
+    "played",
+    "wins",
+    "best",
+    "masteredWeakPoints",
+    "longestStreak",
+    "timedCount",
+    "totalResponseMs",
+  ] as const)
+    p[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
+  p.onboarded = a.onboarded || b.onboarded;
+  if (
+    dateValue(b.lastActiveDate) > dateValue(a.lastActiveDate) ||
+    (b.lastActiveDate === a.lastActiveDate && b.currentStreak > a.currentStreak)
+  ) {
+    p.lastActiveDate = b.lastActiveDate;
+    p.currentStreak = b.currentStreak;
+    p.streakShield = b.streakShield;
+  }
+  if (dateValue(b.day) > dateValue(a.day)) {
+    p.day = b.day;
+    p.daily = b.daily;
+    p.dailyStreak = b.dailyStreak;
+  } else if (b.day === a.day) p.daily = Math.max(a.daily, b.daily);
+  if (dateValue(b.firstWinDay) > dateValue(a.firstWinDay)) p.firstWinDay = b.firstWinDay;
+  if (dateValue(b.lastPlayedDay) > dateValue(a.lastPlayedDay)) p.lastPlayedDay = b.lastPlayedDay;
+  const x = a.quests,
+    y = b.quests;
+  if (dateValue(y.date) > dateValue(x.date)) p.quests = y;
+  else if (y.date === x.date)
+    p.quests = {
+      date: x.date,
+      reviews: Math.max(x.reviews, y.reviews),
+      bestCombo: Math.max(x.bestCombo, y.bestCombo),
+      claimed: union(x.claimed, y.claimed),
+    };
+  p.inventory = union(a.inventory, b.inventory);
+  p.claimed = union(a.claimed, b.claimed);
+  p.bookmarks = union(a.bookmarks, b.bookmarks);
+  p.achievements = combine(a.achievements ?? {}, b.achievements ?? {}, Math.max);
+  p.mistakes = combine(a.mistakes, b.mistakes, Math.max);
+  p.skills = combine(a.skills, b.skills, counts) as Progress["skills"];
+  p.grammarCats = combine(a.grammarCats, b.grammarCats, counts);
+  p.items = combine(a.items, b.items, (u, v) => ({
+    ...counts(u, v),
+    run: v.total > u.total ? v.run : u.run,
+    srs: reviews(u.srs, v.srs),
+  }));
+  p.weakPoints = combine(a.weakPoints, b.weakPoints, (u, v) =>
+    v.due > u.due || (v.due === u.due && v.box > u.box) ? v : u,
+  );
+  const cards = new Map<string, Progress["customCards"][number]>();
+  for (const c of [...b.customCards, ...a.customCards]) {
+    const key = c.word.trim().toLowerCase();
+    cards.set(key, { ...c, srs: reviews(c.srs, cards.get(key)?.srs) });
+  }
+  p.customCards = [...cards.values()];
+  p.reports = unique([...b.reports, ...a.reports], (r) => JSON.stringify([r.id, r.timestamp, r.issue])).sort(
+    (u, v) => u.timestamp - v.timestamp,
+  );
+  p.history = unique([...a.history, ...b.history], (r) => JSON.stringify([r.at, r.id, r.mode]))
+    .sort((u, v) => v.at - u.at)
+    .slice(0, 30);
+  p.placements = unique([...a.placements, ...b.placements], (r) => String(r.date))
+    .sort((u, v) => v.date - u.date)
+    .slice(0, 20);
+  const evidence = (s: Progress) => s.played + s.placements.reduce((n, r) => n + r.answers.length, 0);
+  if (evidence(b) > evidence(a) || (evidence(b) === evidence(a) && b.mmr > a.mmr)) {
+    p.mmr = b.mmr;
+    p.rank = b.rank;
+  }
+  p.abilities = combine(a.abilities, b.abilities, (u, v) =>
+    v.rating > u.rating ? v : u,
+  ) as Progress["abilities"];
+  const d = a.duelStats,
+    e = b.duelStats;
+  if (e)
+    p.duelStats = d
+      ? {
+          ...(e.matches > d.matches ? e : d),
+          bossWins: union(d.bossWins, e.bossWins),
+          bestScore: Math.max(d.bestScore, e.bestScore),
+        }
+      : e;
+  return structuredClone(p);
+}

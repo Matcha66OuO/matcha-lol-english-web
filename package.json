@@ -1,16 +1,18 @@
 {
   "name": "matcha-lol-english-web",
   "private": true,
-  "version": "2.5.0",
+  "version": "2.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "audit": "node scripts/audit-bank.mjs"
+    "audit": "node scripts/audit-bank.mjs",
+    "test:v26": "node scripts/test-v26.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
