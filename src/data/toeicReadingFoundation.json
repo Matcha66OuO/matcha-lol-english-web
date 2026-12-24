@@ -10,12 +10,18 @@
     "question": "When will normal service probably return?",
     "answer": "By noon on Thursday",
     "distractors": [
+      "On Thursday evening",
       "On Friday morning",
-      "Next week",
-      "At the reception desk"
+      "By noon on Wednesday"
     ],
-    "note": "公告說預計週四中午前恢復。證據句：「We expect normal service to return by noon.」",
-    "passageZh": "三樓影印機週四上午維修，期間請使用接待櫃檯旁的機器，預計中午前恢復。"
+    "note": "週四上午維修，預計中午前恢復。當天傍晚比預計時間晚。週五已是維修隔天。週三尚未開始維修。",
+    "passageZh": "三樓影印機週四上午維修，期間請使用接待櫃檯旁的機器，預計中午前恢復。",
+    "optionNotes": {
+      "By noon on Thursday": "週四上午維修，預計中午前恢復。",
+      "On Thursday evening": "當天傍晚比預計時間晚。",
+      "On Friday morning": "週五已是維修隔天。",
+      "By noon on Wednesday": "週三尚未開始維修。"
+    }
   },
   {
     "id": "p7_002",
@@ -64,12 +70,18 @@
     "question": "Where is the offer available?",
     "answer": "At the campus bookstore",
     "distractors": [
-      "In the campus bookstore for sale items",
-      "In stores offering a third umbrella",
-      "At a bookstore outside the campus"
+      "At the campus gift shop",
+      "At the downtown bookstore",
+      "At the station kiosk"
     ],
-    "note": "廣告限定校園書店。證據句：「This offer is available in our campus bookstore only and ends on Monday.」",
-    "passageZh": "校園書店買兩把雨傘送一把，優惠週一截止，特價商品不適用。"
+    "note": "優惠限定在校內書店。同在校內，但店別限定為書店。市區書店不符合校內限定。車站攤位不在指定地點。",
+    "passageZh": "校園書店買兩把雨傘送一把，優惠週一截止，特價商品不適用。",
+    "optionNotes": {
+      "At the campus bookstore": "優惠限定在校內書店。",
+      "At the campus gift shop": "同在校內，但店別限定為書店。",
+      "At the downtown bookstore": "市區書店不符合校內限定。",
+      "At the station kiosk": "車站攤位不在指定地點。"
+    }
   },
   {
     "id": "p7_005",
@@ -154,12 +166,18 @@
     "question": "When will the deposit be returned?",
     "answer": "Within fourteen days after inspection",
     "distractors": [
-      "Before tenants move out",
-      "Thirty days before inspection",
-      "If there is damage to the property"
+      "Within thirty days after inspection",
+      "On the day notice is given",
+      "Two weeks before inspection"
     ],
-    "note": "押金在最後檢查後十四天內退還。證據句：「The security deposit will be returned within fourteen days after the final inspection, provided there is no damage beyond normal wear.」",
-    "passageZh": "房客搬出須提前三十天通知，押金在最後檢查後十四天內退還。"
+    "note": "以最後檢查日為起點，十四天內退還。三十天是搬離前的通知期。通知搬離時還沒完成最後檢查。把檢查後的期限誤讀成檢查前。",
+    "passageZh": "房客搬出須提前三十天通知，押金在最後檢查後十四天內退還。",
+    "optionNotes": {
+      "Within fourteen days after inspection": "以最後檢查日為起點，十四天內退還。",
+      "Within thirty days after inspection": "三十天是搬離前的通知期。",
+      "On the day notice is given": "通知搬離時還沒完成最後檢查。",
+      "Two weeks before inspection": "把檢查後的期限誤讀成檢查前。"
+    }
   },
   {
     "id": "p7_010",
@@ -458,14 +476,20 @@
     "skill": "推論",
     "passage": "Memo: To reduce printing costs, reports longer than ten pages should be shared electronically unless a client specifically requests paper copies.",
     "question": "When may long reports be printed?",
-    "answer": "When a client requests paper",
+    "answer": "When a client requests a paper copy",
     "distractors": [
-      "On Fridays after client meetings",
-      "For internal meetings",
-      "When under ten pages"
+      "When a manager calls a meeting",
+      "When a report exceeds twenty pages",
+      "When the author works off site"
     ],
-    "note": "客戶明確要求紙本時，才列印超過十頁的報告。證據句：「To reduce printing costs, reports longer than ten pages should be shared electronically unless a client specifically requests paper copies.」",
-    "passageZh": "長報告原則上電子分享。"
+    "note": "客戶明確要求紙本才是長篇報告的例外。主管開會並非列印例外。超過二十頁也適用電子分享原則。規定沒有按作者工作地點區分。",
+    "passageZh": "長報告原則上電子分享。",
+    "optionNotes": {
+      "When a client requests a paper copy": "客戶明確要求紙本才是長篇報告的例外。",
+      "When a manager calls a meeting": "主管開會並非列印例外。",
+      "When a report exceeds twenty pages": "超過二十頁也適用電子分享原則。",
+      "When the author works off site": "規定沒有按作者工作地點區分。"
+    }
   },
   {
     "id": "p7_043",
@@ -478,12 +502,18 @@
     "question": "When does the offer end?",
     "answer": "Sunday",
     "distractors": [
-      "When styles end",
-      "Half price Friday",
-      "After two shirts"
+      "Friday",
+      "Saturday",
+      "Monday"
     ],
-    "note": "優惠到週日結束。證據句：「The offer applies to selected styles and ends Sunday.」",
-    "passageZh": "買二送第三件半價，週日截止。"
+    "note": "廣告明寫 ends Sunday，週日截止。週五比截止日早兩天。週六仍在截止日之前。週一已超過優惠期限。",
+    "passageZh": "指定款式襯衫買兩件，第三件半價，優惠至週日截止。",
+    "optionNotes": {
+      "Sunday": "廣告明寫 ends Sunday，週日截止。",
+      "Friday": "週五比截止日早兩天。",
+      "Saturday": "週六仍在截止日之前。",
+      "Monday": "週一已超過優惠期限。"
+    }
   },
   {
     "id": "p7_044",
@@ -1852,14 +1882,20 @@
     "question": "By how much will rent increase in the renewal year?",
     "answer": "Three percent",
     "distractors": [
-      "Ninety percent",
-      "Three days before",
-      "One year of rent"
+      "One percent",
+      "Nine percent",
+      "Five percent"
     ],
-    "note": "證據是 Rent for the renewal year will increase by three percent，漲幅百分之三；九十天是通知期限，一年是續約期間，故排除。",
+    "note": "續約年度租金調漲百分之三。一年指續約長度，並非漲幅。九十天是通知期限，不能換算成九趴。租約並未約定百分之五的漲幅。",
     "groupId": "p7_110",
     "questionIndex": 2,
-    "questionCount": 2
+    "questionCount": 2,
+    "optionNotes": {
+      "Three percent": "續約年度租金調漲百分之三。",
+      "One percent": "一年指續約長度，並非漲幅。",
+      "Nine percent": "九十天是通知期限，不能換算成九趴。",
+      "Five percent": "租約並未約定百分之五的漲幅。"
+    }
   },
   {
     "id": "p7_111",
@@ -2085,13 +2121,19 @@
     "answer": "About ninety minutes",
     "distractors": [
       "About an hour",
-      "Half a day",
-      "Ninety minutes by car"
+      "About two hours",
+      "About forty-five minutes"
     ],
-    "note": "證據是 takes about ninety minutes at an easy pace，輕鬆騎行約九十分鐘；文中未給一小時或半天說法，路線主體也是自行車而非開車，故排除。",
+    "note": "沿海自行車道慢騎約九十分鐘。一小時比預估少半小時。兩小時比慢騎時間多半小時。四十五分鐘只有文中車程的一半。",
     "groupId": "p7_118",
     "questionIndex": 2,
-    "questionCount": 2
+    "questionCount": 2,
+    "optionNotes": {
+      "About ninety minutes": "沿海自行車道慢騎約九十分鐘。",
+      "About an hour": "一小時比預估少半小時。",
+      "About two hours": "兩小時比慢騎時間多半小時。",
+      "About forty-five minutes": "四十五分鐘只有文中車程的一半。"
+    }
   },
   {
     "id": "p7_124",

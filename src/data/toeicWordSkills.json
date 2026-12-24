@@ -963,17 +963,23 @@
     "id": "ws_401",
     "skill": "情境填空",
     "term": "schedule",
-    "prompt": "The meeting is on my _____ for 3 p.m.",
+    "prompt": "The three o'clock interview is the only appointment on my _____ today.",
     "answer": "schedule",
     "distractors": [
       "receipt",
-      "ticket",
-      "address"
+      "map",
+      "menu"
     ],
-    "note": "會議排在下午三點，on my schedule 表示在行程表上。",
+    "note": "面試是行程表上的預約事項。收據列的是消費明細，不會安排面試。",
     "cefr": "A2",
     "tier": 1,
-    "topic": "職場辦公"
+    "topic": "職場辦公",
+    "optionNotes": {
+      "schedule": "面試是行程表上的預約事項。",
+      "receipt": "收據列的是消費明細，不會安排面試。",
+      "map": "地圖標示地點，無法列出當日預約。",
+      "menu": "菜單列出餐點，與面試行程無關。"
+    }
   },
   {
     "id": "ws_402",
@@ -3522,18 +3528,24 @@
   {
     "id": "ws_641",
     "skill": "情境填空",
-    "term": "schedule",
-    "prompt": "The meeting is _____ for Monday morning.",
+    "term": "scheduled",
+    "prompt": "According to the timetable, the first train is _____ to leave at six.",
     "answer": "scheduled",
     "distractors": [
-      "scheduling",
-      "postponing",
-      "schedules"
+      "invited",
+      "advised",
+      "hired"
     ],
-    "note": "be scheduled for 是排定於。",
+    "note": "時刻表列出預定發車時間，搭配 be scheduled to。受邀的是人，列車不會受邀發車。",
     "cefr": "A2",
     "tier": 1,
-    "topic": "職場辦公"
+    "topic": "職場辦公",
+    "optionNotes": {
+      "scheduled": "時刻表列出預定發車時間，搭配 be scheduled to。",
+      "invited": "受邀的是人，列車不會受邀發車。",
+      "advised": "建議針對能採取行動的人，時刻表列的是班次。",
+      "hired": "租用列車與表定發車時間是兩回事。"
+    }
   },
   {
     "id": "ws_642",
@@ -5011,17 +5023,23 @@
     "id": "ws_814",
     "skill": "詞彙搭配",
     "term": "sign a contract",
-    "prompt": "Both companies will sign the _____ after the final review.",
+    "prompt": "After agreeing on all the terms, both firms will sign the _____ that legally binds them for two years.",
     "answer": "contract",
     "distractors": [
-      "contractor",
-      "contracting",
-      "contractual"
+      "estimate",
+      "invoice",
+      "agenda"
     ],
-    "note": "sign a contract 表示簽署合約，屬於高頻商務搭配。",
+    "note": "雙方簽署後受條款約束，符合 sign the contract 的用法。估價單列出預估費用，無法說明雙方的兩年承諾。",
     "cefr": "B2",
     "tier": 3,
-    "topic": "商務合約"
+    "topic": "商務合約",
+    "optionNotes": {
+      "contract": "雙方簽署後受條款約束，符合 sign the contract 的用法。",
+      "estimate": "估價單列出預估費用，無法說明雙方的兩年承諾。",
+      "invoice": "發票記載請款金額，不是雙方約定的條款。",
+      "agenda": "議程列出討論順序，不具契約效力。"
+    }
   },
   {
     "id": "ws_815",
@@ -9086,5 +9104,1445 @@
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
+  },
+  {
+    "id": "ws_1073",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "answer": "ticket",
+    "distractors": [
+      "space",
+      "meter",
+      "garage"
+    ],
+    "optionNotes": {
+      "ticket": "離場要掃描入場時取得的停車票。",
+      "space": "車位是停車地點，無法拿到出口掃描。",
+      "meter": "計時收費器固定在停車處。",
+      "garage": "停車場是建築物，並非手持憑證。"
+    },
+    "note": "離場要掃描入場時取得的停車票。車位是停車地點，無法拿到出口掃描。",
+    "skill": "情境填空",
+    "prompt": "Please keep your parking _____ until you leave, as you will need to scan it at the exit.",
+    "term": "ticket",
+    "completed": "Please keep your parking ticket until you leave, as you will need to scan it at the exit.",
+    "gloss": "entry slip"
+  },
+  {
+    "id": "ws_1074",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "職場辦公",
+    "answer": "arrange",
+    "distractors": [
+      "fold",
+      "reserve",
+      "repair"
+    ],
+    "optionNotes": {
+      "arrange": "要讓座位面向螢幕，得把椅子排成幾列。",
+      "fold": "摺起椅子就無法讓大家入座。",
+      "reserve": "預留座位並未調整椅子朝向。",
+      "repair": "修理只處理損壞，無法表達排列方式。"
+    },
+    "note": "要讓座位面向螢幕，得把椅子排成幾列。摺起椅子就無法讓大家入座。",
+    "skill": "情境填空",
+    "prompt": "To let everyone see the slides, please _____ the chairs in rows facing the screen.",
+    "term": "arrange",
+    "completed": "To let everyone see the slides, please arrange the chairs in rows facing the screen.",
+    "gloss": "set out"
+  },
+  {
+    "id": "ws_1075",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "answer": "short",
+    "distractors": [
+      "late",
+      "free",
+      "slow"
+    ],
+    "optionNotes": {
+      "short": "只剩兩盒，run short of 表示快用完。",
+      "late": "run late 指時間落後，不接 of 表示缺貨。",
+      "free": "run free 是自由活動，與存量無關。",
+      "slow": "run slow 可形容鐘走得慢，不能表示短缺。"
+    },
+    "note": "只剩兩盒，run short of 表示快用完。run late 指時間落後，不接 of 表示缺貨。",
+    "skill": "情境填空",
+    "prompt": "With just two boxes left and no delivery until Friday, we are running _____ of packing tape.",
+    "term": "short",
+    "completed": "With just two boxes left and no delivery until Friday, we are running short of packing tape.",
+    "gloss": "low in supply"
+  },
+  {
+    "id": "ws_1076",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "answer": "reimburse",
+    "distractors": [
+      "charge",
+      "fine",
+      "bill"
+    ],
+    "optionNotes": {
+      "reimburse": "提供自付車資的收據即可向飯店請款。",
+      "charge": "向我們收費與退回代墊款方向相反。",
+      "fine": "罰款須有違規事由，搭車並未違規。",
+      "bill": "寄帳單是要求付款，不是核銷支出。"
+    },
+    "note": "提供自付車資的收據即可向飯店請款。向我們收費與退回代墊款方向相反。",
+    "skill": "情境填空",
+    "prompt": "The hotel will _____ us for the full amount we spent on the taxi ride if we send in the receipt showing what we paid.",
+    "term": "reimburse",
+    "completed": "The hotel will reimburse us for the full amount we spent on the taxi ride if we send in the receipt showing what we paid.",
+    "gloss": "pay back"
+  },
+  {
+    "id": "ws_1077",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "職場辦公",
+    "answer": "attach",
+    "distractors": [
+      "address",
+      "forward",
+      "return"
+    ],
+    "optionNotes": {
+      "attach": "要能另外下載，須把表單當成附件。",
+      "address": "address an email 是填寫收件人。",
+      "forward": "轉寄是把信件傳給其他收件人。",
+      "return": "退回表單沒有表達新增附件的動作。"
+    },
+    "note": "要能另外下載，須把表單當成附件。address an email 是填寫收件人。",
+    "skill": "情境填空",
+    "prompt": "Please _____ the signed form to your email so I can download it separately.",
+    "term": "attach",
+    "completed": "Please attach the signed form to your email so I can download it separately.",
+    "gloss": "add as a file"
+  },
+  {
+    "id": "ws_1078",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "人資管理",
+    "answer": "mentor",
+    "distractors": [
+      "candidate",
+      "client",
+      "recruiter"
+    ],
+    "optionNotes": {
+      "mentor": "持續提供職涯建議是導師的任務。",
+      "candidate": "應徵者尚在爭取職位。",
+      "client": "客戶接受服務，並非新人輔導角色。",
+      "recruiter": "招募人員負責找人，這裡強調到職後的指導。"
+    },
+    "note": "持續提供職涯建議是導師的任務。應徵者尚在爭取職位。",
+    "skill": "情境填空",
+    "prompt": "Each new employee is paired with a _____ who offers career advice throughout the first year.",
+    "term": "mentor",
+    "completed": "Each new employee is paired with a mentor who offers career advice throughout the first year.",
+    "gloss": "experienced guide"
+  },
+  {
+    "id": "ws_1079",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "answer": "demand",
+    "distractors": [
+      "supply",
+      "price",
+      "discount"
+    ],
+    "optionNotes": {
+      "demand": "增開夜班是為了滿足市場需求。",
+      "supply": "供給是工廠增加的產量，不能說滿足供給。",
+      "price": "價格會上漲，但不會靠增產來滿足價格。",
+      "discount": "折扣是減價幅度，並非待滿足的訂購需求。"
+    },
+    "note": "增開夜班是為了滿足市場需求。供給是工廠增加的產量，不能說滿足供給。",
+    "skill": "情境填空",
+    "prompt": "The factory added a night shift to meet the growing _____ for electric bicycles.",
+    "term": "demand",
+    "completed": "The factory added a night shift to meet the growing demand for electric bicycles.",
+    "gloss": "customer demand"
+  },
+  {
+    "id": "ws_1080",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "answer": "change",
+    "distractors": [
+      "inspect",
+      "delay",
+      "operate"
+    ],
+    "optionNotes": {
+      "change": "沒有直達車，必須在中途站換車。",
+      "inspect": "檢查列車是維修工作，與轉乘無關。",
+      "delay": "延誤列車無法解決沒有直達班次的問題。",
+      "operate": "駕駛列車是司機的工作。"
+    },
+    "note": "沒有直達車，必須在中途站換車。檢查列車是維修工作，與轉乘無關。",
+    "skill": "情境填空",
+    "prompt": "Passengers must _____ trains at Pine Junction because there is no direct service to the coast.",
+    "term": "change",
+    "completed": "Passengers must change trains at Pine Junction because there is no direct service to the coast.",
+    "gloss": "switch"
+  },
+  {
+    "id": "ws_1081",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "財務金融",
+    "answer": "interest",
+    "distractors": [
+      "rent",
+      "compensation",
+      "commission"
+    ],
+    "optionNotes": {
+      "interest": "按年利率計算的存款收益是利息。",
+      "rent": "租金是使用房屋或設備的費用。",
+      "compensation": "賠償金用來彌補損失，並非按存款計息。",
+      "commission": "佣金通常依交易額計算，這裡依存款計息。"
+    },
+    "note": "按年利率計算的存款收益是利息。租金是使用房屋或設備的費用。",
+    "skill": "情境填空",
+    "prompt": "The bank pays _____ on the money in this account at an annual rate of two percent.",
+    "term": "interest",
+    "completed": "The bank pays interest on the money in this account at an annual rate of two percent.",
+    "gloss": "earnings on savings"
+  },
+  {
+    "id": "ws_1082",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "日常溝通",
+    "answer": "furnished",
+    "distractors": [
+      "insured",
+      "occupied",
+      "renovated"
+    ],
+    "optionNotes": {
+      "furnished": "床和沙發都是家具，表示公寓已備妥家具。",
+      "insured": "投保情形無法從家具清單得知。",
+      "occupied": "有家具不代表已有人入住。",
+      "renovated": "整修指翻新房屋，不等於附家具。"
+    },
+    "note": "床和沙發都是家具，表示公寓已備妥家具。投保情形無法從家具清單得知。",
+    "skill": "情境填空",
+    "prompt": "The apartment comes fully _____, with beds, a sofa and even a dining table.",
+    "term": "furnished",
+    "completed": "The apartment comes fully furnished, with beds, a sofa and even a dining table.",
+    "gloss": "equipped with furniture"
+  },
+  {
+    "id": "ws_1083",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "answer": "expiration",
+    "distractors": [
+      "delivery",
+      "production",
+      "order"
+    ],
+    "optionNotes": {
+      "expiration": "超過日期就要丟棄，指的是有效期限。",
+      "delivery": "送達後仍可食用，送貨日不是期限。",
+      "production": "製造日是生產時間，並非丟棄日。",
+      "order": "下單日期與食品保存期限不同。"
+    },
+    "note": "超過日期就要丟棄，指的是有效期限。送達後仍可食用，送貨日不是期限。",
+    "skill": "情境填空",
+    "prompt": "Please check the _____ date on the yogurt and discard any cups that are past it.",
+    "term": "expiration",
+    "completed": "Please check the expiration date on the yogurt and discard any cups that are past it.",
+    "gloss": "end of shelf life"
+  },
+  {
+    "id": "ws_1084",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "人資管理",
+    "answer": "mandatory",
+    "distractors": [
+      "optional",
+      "flexible",
+      "voluntary"
+    ],
+    "optionNotes": {
+      "mandatory": "週一全員到班且無例外，表示強制規定。",
+      "optional": "可自行選擇與全員必到矛盾。",
+      "flexible": "可彈性安排不符合週一固定到班。",
+      "voluntary": "自願參加允許拒絕，與規定相反。"
+    },
+    "note": "週一全員到班且無例外，表示強制規定。可自行選擇與全員必到矛盾。",
+    "skill": "情境填空",
+    "prompt": "Staff may work from home twice a week, but office attendance is _____ on Mondays without exception.",
+    "term": "mandatory",
+    "completed": "Staff may work from home twice a week, but office attendance is mandatory on Mondays without exception.",
+    "gloss": "required"
+  },
+  {
+    "id": "ws_1085",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "answer": "delayed",
+    "distractors": [
+      "canceled",
+      "advanced",
+      "replaced"
+    ],
+    "optionNotes": {
+      "delayed": "晚兩小時降落表示班機誤點。",
+      "canceled": "取消的航班不會照樣飛抵目的地。",
+      "advanced": "提前與晚到的時間方向相反。",
+      "replaced": "更換航班不等於原班機晚到。"
+    },
+    "note": "晚兩小時降落表示班機誤點。取消的航班不會照樣飛抵目的地。",
+    "skill": "情境填空",
+    "prompt": "Our flight was _____ by thick fog, so we landed two hours later than planned.",
+    "term": "delayed",
+    "completed": "Our flight was delayed by thick fog, so we landed two hours later than planned.",
+    "gloss": "held up"
+  },
+  {
+    "id": "ws_1086",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "職場辦公",
+    "answer": "available",
+    "distractors": [
+      "occupied",
+      "closed",
+      "reserved"
+    ],
+    "optionNotes": {
+      "available": "該時段能預訂，表示房間有空。",
+      "occupied": "有人使用就無法再訂同一時段。",
+      "closed": "關閉期間不能安排面試。",
+      "reserved": "已被預訂與仍可訂位矛盾。"
+    },
+    "note": "該時段能預訂，表示房間有空。有人使用就無法再訂同一時段。",
+    "skill": "情境填空",
+    "prompt": "The interview room is _____ from noon to one, so you can book it for that hour.",
+    "term": "available",
+    "completed": "The interview room is available from noon to one, so you can book it for that hour.",
+    "gloss": "free for use"
+  },
+  {
+    "id": "ws_1087",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "財務金融",
+    "answer": "receipt",
+    "distractors": [
+      "quote",
+      "budget",
+      "reminder"
+    ],
+    "optionNotes": {
+      "receipt": "收據證明全額現金已收訖。",
+      "quote": "報價只列預計金額，不能證明付款。",
+      "budget": "預算列出支出計畫，並非付款紀錄。",
+      "reminder": "催款通知通常提醒尚未支付的款項。"
+    },
+    "note": "收據證明全額現金已收訖。報價只列預計金額，不能證明付款。",
+    "skill": "情境填空",
+    "prompt": "The clerk gave me a _____ showing that I had paid the full amount in cash.",
+    "term": "receipt",
+    "completed": "The clerk gave me a receipt showing that I had paid the full amount in cash.",
+    "gloss": "proof of payment"
+  },
+  {
+    "id": "ws_1088",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "answer": "wrap",
+    "distractors": [
+      "seal",
+      "fill",
+      "tie"
+    ],
+    "optionNotes": {
+      "wrap": "用兩層軟布包裹花瓶才能防撞。",
+      "seal": "密封著重封住開口，軟布無法密封。",
+      "fill": "填充花瓶應用 fill with，這裡是包住外側。",
+      "tie": "綁緊著重打結，不表示用兩層布包覆。"
+    },
+    "note": "用兩層軟布包裹花瓶才能防撞。密封著重封住開口，軟布無法密封。",
+    "skill": "情境填空",
+    "prompt": "To protect the glass during shipping, _____ each vase in two layers of soft cloth.",
+    "term": "wrap",
+    "completed": "To protect the glass during shipping, wrap each vase in two layers of soft cloth.",
+    "gloss": "cover completely"
+  },
+  {
+    "id": "ws_1089",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "人資管理",
+    "answer": "resign",
+    "distractors": [
+      "apply",
+      "graduate",
+      "recover"
+    ],
+    "optionNotes": {
+      "resign": "已接受海外工作，要辭去現職，用 resign from。",
+      "apply": "申請職位用 apply for，且現職已在任。",
+      "graduate": "畢業離開的是學校或課程。",
+      "recover": "recover from 指從疾病或挫折中恢復。"
+    },
+    "note": "已接受海外工作，要辭去現職，用 resign from。申請職位用 apply for，且現職已在任。",
+    "skill": "情境填空",
+    "prompt": "Leo accepted a job overseas and will _____ from his current position at the end of June.",
+    "term": "resign",
+    "completed": "Leo accepted a job overseas and will resign from his current position at the end of June.",
+    "gloss": "step down"
+  },
+  {
+    "id": "ws_1090",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "answer": "additional",
+    "distractors": [
+      "original",
+      "total",
+      "fixed"
+    ],
+    "optionNotes": {
+      "additional": "只付標價，表示行李不另外收費。",
+      "original": "原始成本指一開始的成本。",
+      "total": "總成本包含票價，並非完全免費。",
+      "fixed": "固定成本與是否加收費用不同。"
+    },
+    "note": "只付標價，表示行李不另外收費。原始成本指一開始的成本。",
+    "skill": "情境填空",
+    "prompt": "The fare includes one suitcase at no _____ cost, so you pay only the listed price.",
+    "term": "additional",
+    "completed": "The fare includes one suitcase at no additional cost, so you pay only the listed price.",
+    "gloss": "extra"
+  },
+  {
+    "id": "ws_1091",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "職場辦公",
+    "answer": "refill",
+    "distractors": [
+      "remove",
+      "empty",
+      "lock"
+    ],
+    "optionNotes": {
+      "refill": "紙匣已空，需要重新補紙才能列印。",
+      "remove": "取下紙匣仍然沒有紙可用。",
+      "empty": "紙匣已空，無法再清空。",
+      "lock": "鎖上紙匣不能補充紙張。"
+    },
+    "note": "紙匣已空，需要重新補紙才能列印。取下紙匣仍然沒有紙可用。",
+    "skill": "情境填空",
+    "prompt": "The printer is out of paper. Please _____ the empty tray before sending another job.",
+    "term": "refill",
+    "completed": "The printer is out of paper. Please refill the empty tray before sending another job.",
+    "gloss": "fill again"
+  },
+  {
+    "id": "ws_1092",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "商務合約",
+    "answer": "valid",
+    "distractors": [
+      "final",
+      "accurate",
+      "formal"
+    ],
+    "optionNotes": {
+      "valid": "報價在週五前有效，過期就不適用。",
+      "final": "最終報價指不再議價，並非有效期間。",
+      "accurate": "準確描述價格是否正確，不表示效期。",
+      "formal": "正式與否取決於提出方式，無關期限。"
+    },
+    "note": "報價在週五前有效，過期就不適用。最終報價指不再議價，並非有效期間。",
+    "skill": "情境填空",
+    "prompt": "This offer is _____ only until Friday, after which the quoted price will no longer apply.",
+    "term": "valid",
+    "completed": "This offer is valid only until Friday, after which the quoted price will no longer apply.",
+    "gloss": "in effect"
+  },
+  {
+    "id": "ws_1093",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "商務合約",
+    "answer": "renew",
+    "distractors": [
+      "terminate",
+      "assign",
+      "breach"
+    ],
+    "optionNotes": {
+      "renew": "維持原條件再租一年，就是續約。",
+      "terminate": "終止租約不會延長一年。",
+      "assign": "轉讓租約會換承租人，與租期無關。",
+      "breach": "違反租約無法表示依法延長租期。"
+    },
+    "note": "維持原條件再租一年，就是續約。終止租約不會延長一年。",
+    "skill": "情境填空",
+    "prompt": "The tenant may _____ the lease for another year on the same terms by giving written notice.",
+    "term": "renew",
+    "completed": "The tenant may renew the lease for another year on the same terms by giving written notice.",
+    "gloss": "extend its term"
+  },
+  {
+    "id": "ws_1094",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "財務金融",
+    "answer": "discrepancy",
+    "distractors": [
+      "deduction",
+      "deposit",
+      "commission"
+    ],
+    "optionNotes": {
+      "discrepancy": "申報與實支相差五十元，指出兩筆金額不符。",
+      "deduction": "扣除額是從原金額減去的款項。",
+      "deposit": "訂金是預付款，無法描述帳目差異。",
+      "commission": "佣金是交易報酬，未必是兩數的差額。"
+    },
+    "note": "申報與實支相差五十元，指出兩筆金額不符。扣除額是從原金額減去的款項。",
+    "skill": "情境填空",
+    "prompt": "A review of the receipts revealed a $50 _____ between the amount claimed and the amount actually spent.",
+    "term": "discrepancy",
+    "completed": "A review of the receipts revealed a $50 discrepancy between the amount claimed and the amount actually spent.",
+    "gloss": "mismatch"
+  },
+  {
+    "id": "ws_1095",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "行銷營運",
+    "answer": "double",
+    "distractors": [
+      "halve",
+      "triple",
+      "maintain"
+    ],
+    "optionNotes": {
+      "double": "一千六百是八百的兩倍，產量須加倍。",
+      "halve": "減半會只剩四百條。",
+      "triple": "三倍應為兩千四百條。",
+      "maintain": "維持產量就仍是八百條。"
+    },
+    "note": "一千六百是八百的兩倍，產量須加倍。減半會只剩四百條。",
+    "skill": "情境填空",
+    "prompt": "As orders doubled, the bakery had to _____ its daily output from 800 loaves to 1,600.",
+    "term": "double",
+    "completed": "As orders doubled, the bakery had to double its daily output from 800 loaves to 1,600.",
+    "gloss": "increase twofold"
+  },
+  {
+    "id": "ws_1096",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "職場辦公",
+    "answer": "verify",
+    "distractors": [
+      "register",
+      "classify",
+      "disclose"
+    ],
+    "optionNotes": {
+      "verify": "對照原始申請表是為了核對姓名。",
+      "register": "登記是輸入資料，這裡要檢查既有資料。",
+      "classify": "分類需要類別，與查錯無關。",
+      "disclose": "揭露姓名指讓他人知悉，並非核對。"
+    },
+    "note": "對照原始申請表是為了核對姓名。登記是輸入資料，這裡要檢查既有資料。",
+    "skill": "情境填空",
+    "prompt": "Please _____ the names against the original applications to make sure none were entered incorrectly.",
+    "term": "verify",
+    "completed": "Please verify the names against the original applications to make sure none were entered incorrectly.",
+    "gloss": "check for accuracy"
+  },
+  {
+    "id": "ws_1097",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "人資管理",
+    "answer": "eligible",
+    "distractors": [
+      "responsible",
+      "available",
+      "prepared"
+    ],
+    "optionNotes": {
+      "eligible": "年資決定能否領取津貼，搭配 eligible for。",
+      "responsible": "負責管理津貼與有資格領取不同。",
+      "available": "有空通常描述人能否出席或工作。",
+      "prepared": "做好準備無法表達制度上的資格。"
+    },
+    "note": "年資決定能否領取津貼，搭配 eligible for。負責管理津貼與有資格領取不同。",
+    "skill": "情境填空",
+    "prompt": "Only employees who have completed six months of service are _____ for the travel allowance.",
+    "term": "eligible",
+    "completed": "Only employees who have completed six months of service are eligible for the travel allowance.",
+    "gloss": "qualified to receive"
+  },
+  {
+    "id": "ws_1098",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "行銷營運",
+    "answer": "stack",
+    "distractors": [
+      "scatter",
+      "label",
+      "unpack"
+    ],
+    "optionNotes": {
+      "stack": "一箱放在另一箱上，就是堆疊。",
+      "scatter": "分散紙箱會占用更多走道空間。",
+      "label": "貼標籤不表示上下排列。",
+      "unpack": "拆箱是取出內容物，與疊箱不同。"
+    },
+    "note": "一箱放在另一箱上，就是堆疊。分散紙箱會占用更多走道空間。",
+    "skill": "情境填空",
+    "prompt": "To keep the aisles clear, the manager asked staff to _____ the cartons neatly on top of one another.",
+    "term": "stack",
+    "completed": "To keep the aisles clear, the manager asked staff to stack the cartons neatly on top of one another.",
+    "gloss": "pile in layers"
+  },
+  {
+    "id": "ws_1099",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "財務金融",
+    "answer": "recover",
+    "distractors": [
+      "estimate",
+      "divide",
+      "inflate"
+    ],
+    "optionNotes": {
+      "recover": "節省的電費足以在兩年內回收成本。",
+      "estimate": "估算費用不表示靠節電取回支出。",
+      "divide": "分攤成本需要分配對象。",
+      "inflate": "灌高成本與靠節省電費回本無關。"
+    },
+    "note": "節省的電費足以在兩年內回收成本。估算費用不表示靠節電取回支出。",
+    "skill": "情境填空",
+    "prompt": "We can _____ the cost of the new lamps in lower electricity bills within two years.",
+    "term": "recover",
+    "completed": "We can recover the cost of the new lamps in lower electricity bills within two years.",
+    "gloss": "earn back"
+  },
+  {
+    "id": "ws_1100",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "answer": "waive",
+    "distractors": [
+      "impose",
+      "raise",
+      "collect"
+    ],
+    "optionNotes": {
+      "waive": "免費托運表示航空公司免收費用。",
+      "impose": "徵收費用與免費相反。",
+      "raise": "調高費用不會變成免費。",
+      "collect": "收費與免付費用矛盾。"
+    },
+    "note": "免費托運表示航空公司免收費用。徵收費用與免費相反。",
+    "skill": "情境填空",
+    "prompt": "The airline will _____ the baggage fee for musicians, allowing them to check one instrument free of charge.",
+    "term": "waive",
+    "completed": "The airline will waive the baggage fee for musicians, allowing them to check one instrument free of charge.",
+    "gloss": "forgo collecting"
+  },
+  {
+    "id": "ws_1101",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "職場辦公",
+    "answer": "concise",
+    "distractors": [
+      "lengthy",
+      "verbal",
+      "confidential"
+    ],
+    "optionNotes": {
+      "concise": "限一張投影片又不能縮字，摘要須精簡。",
+      "lengthy": "冗長文字難以放入有限空間。",
+      "verbal": "口頭說明無法直接排在投影片上。",
+      "confidential": "機密等級與文字長短無關。"
+    },
+    "note": "限一張投影片又不能縮字，摘要須精簡。冗長文字難以放入有限空間。",
+    "skill": "情境填空",
+    "prompt": "The director asked us to cut the report down to a _____ summary that would fit on a single slide without reducing the font size.",
+    "term": "concise",
+    "completed": "The director asked us to cut the report down to a concise summary that would fit on a single slide without reducing the font size.",
+    "gloss": "brief but clear"
+  },
+  {
+    "id": "ws_1102",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "行銷營運",
+    "answer": "replace",
+    "distractors": [
+      "repair",
+      "inspect",
+      "return"
+    ],
+    "optionNotes": {
+      "replace": "用新品換掉瑕疵品，搭配 replace A with B。",
+      "repair": "修理會保留原機，並非換新。",
+      "inspect": "檢驗只確認狀況，不提供替換品。",
+      "return": "退回商品未表達用新品取代。"
+    },
+    "note": "用新品換掉瑕疵品，搭配 replace A with B。修理會保留原機，並非換新。",
+    "skill": "情境填空",
+    "prompt": "The supplier agreed to _____ the defective units with new ones at its own expense.",
+    "term": "replace A with B",
+    "completed": "The supplier agreed to replace the defective units with new ones at its own expense.",
+    "gloss": "exchange"
+  },
+  {
+    "id": "ws_1103",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "商務合約",
+    "answer": "clarify",
+    "distractors": [
+      "justify",
+      "insist",
+      "promise"
+    ],
+    "optionNotes": {
+      "clarify": "要釐清報價涵蓋哪一項，用 clarify whether。",
+      "justify": "說明理由未必能回答涵蓋範圍。",
+      "insist": "堅持某主張通常接 that 子句。",
+      "promise": "承諾未來行動與詢問現有報價不同。"
+    },
+    "note": "要釐清報價涵蓋哪一項，用 clarify whether。說明理由未必能回答涵蓋範圍。",
+    "skill": "情境填空",
+    "prompt": "Before we sign, please _____ whether the quoted amount includes installation or covers parts alone.",
+    "term": "clarify",
+    "completed": "Before we sign, please clarify whether the quoted amount includes installation or covers parts alone.",
+    "gloss": "make clear"
+  },
+  {
+    "id": "ws_1104",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "人資管理",
+    "answer": "available",
+    "distractors": [
+      "absent",
+      "occupied",
+      "unreachable"
+    ],
+    "optionNotes": {
+      "available": "輪流午休可確保隨時有人能接聽。",
+      "absent": "缺席無法保障有人值班。",
+      "occupied": "忙於其他事就未必能接聽。",
+      "unreachable": "聯絡不上正是排班想避免的情況。"
+    },
+    "note": "輪流午休可確保隨時有人能接聽。缺席無法保障有人值班。",
+    "skill": "情境填空",
+    "prompt": "To avoid a gap in coverage, we staggered lunch breaks so that at least one agent was _____ at all times.",
+    "term": "available",
+    "completed": "To avoid a gap in coverage, we staggered lunch breaks so that at least one agent was available at all times.",
+    "gloss": "present for duty"
+  },
+  {
+    "id": "ws_1105",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "財務金融",
+    "answer": "provisional",
+    "distractors": [
+      "final",
+      "binding",
+      "permanent"
+    ],
+    "optionNotes": {
+      "provisional": "查帳後還可能修改，數字只是暫定。",
+      "final": "定案與仍可能變動矛盾。",
+      "binding": "具約束力強調必須遵守，非數據狀態。",
+      "permanent": "永久不變與可能調整相反。"
+    },
+    "note": "查帳後還可能修改，數字只是暫定。定案與仍可能變動矛盾。",
+    "skill": "情境填空",
+    "prompt": "The figures are still _____ and may change once the external auditor finishes checking the accounts.",
+    "term": "provisional",
+    "completed": "The figures are still provisional and may change once the external auditor finishes checking the accounts.",
+    "gloss": "subject to revision"
+  },
+  {
+    "id": "ws_1106",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "answer": "direct",
+    "distractors": [
+      "admit",
+      "transfer",
+      "restrict"
+    ],
+    "optionNotes": {
+      "direct": "箭頭可引導旅客前往正確月台。",
+      "admit": "准許進入要看通行資格，箭頭只指方向。",
+      "transfer": "轉送旅客需要交通安排，光靠箭頭無法運送。",
+      "restrict": "限制活動範圍與提供方向指引不同。"
+    },
+    "note": "箭頭可引導旅客前往正確月台。准許進入要看通行資格，箭頭只指方向。",
+    "skill": "情境填空",
+    "prompt": "To _____ passengers to the correct platform, the station installed arrows at every turn.",
+    "term": "direct",
+    "completed": "To direct passengers to the correct platform, the station installed arrows at every turn.",
+    "gloss": "guide"
+  },
+  {
+    "id": "ws_1107",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "行銷營運",
+    "answer": "prospective",
+    "distractors": [
+      "existing",
+      "regular",
+      "former"
+    ],
+    "optionNotes": {
+      "prospective": "看過型錄卻從未購買，屬於潛在客戶。",
+      "existing": "既有客戶已建立交易關係。",
+      "regular": "常客表示經常購買。",
+      "former": "過去的客戶曾經下單。"
+    },
+    "note": "看過型錄卻從未購買，屬於潛在客戶。既有客戶已建立交易關係。",
+    "skill": "情境填空",
+    "prompt": "The campaign aims to convert first-time visitors into buyers by targeting _____ customers who have browsed our catalog but have never placed an order.",
+    "term": "prospective",
+    "completed": "The campaign aims to convert first-time visitors into buyers by targeting prospective customers who have browsed our catalog but have never placed an order.",
+    "gloss": "potential buyers"
+  },
+  {
+    "id": "ws_1108",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "職場辦公",
+    "answer": "minimize",
+    "distractors": [
+      "measure",
+      "predict",
+      "report"
+    ],
+    "optionNotes": {
+      "minimize": "每分鐘備份能盡量減少斷電損失。",
+      "measure": "備份不會計算遺失多少資料。",
+      "predict": "存檔不能預測何時發生損失。",
+      "report": "儲存副本不等於發送遺失通知。"
+    },
+    "note": "每分鐘備份能盡量減少斷電損失。備份不會計算遺失多少資料。",
+    "skill": "情境填空",
+    "prompt": "The software saves a copy every minute to _____ data loss in the event of a power failure.",
+    "term": "minimize",
+    "completed": "The software saves a copy every minute to minimize data loss in the event of a power failure.",
+    "gloss": "keep to a minimum"
+  },
+  {
+    "id": "ws_1109",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "商務合約",
+    "answer": "compromise",
+    "distractors": [
+      "deadlock",
+      "verdict",
+      "majority"
+    ],
+    "optionNotes": {
+      "compromise": "雙方各退一步達成妥協。",
+      "deadlock": "僵局表示談判卡住，與談妥相反。",
+      "verdict": "裁決由審判者作出，並非雙方協商。",
+      "majority": "多數是票數或比例，這裡沒有表決。"
+    },
+    "note": "雙方各退一步達成妥協。僵局表示談判卡住，與談妥相反。",
+    "skill": "情境填空",
+    "prompt": "The two sides reached a _____ when each agreed to give up part of its original demand.",
+    "term": "compromise",
+    "completed": "The two sides reached a compromise when each agreed to give up part of its original demand.",
+    "gloss": "mutual concession"
+  },
+  {
+    "id": "ws_1110",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "財務金融",
+    "answer": "separate",
+    "distractors": [
+      "exempt",
+      "eligible",
+      "secure"
+    ],
+    "optionNotes": {
+      "separate": "分用兩張卡是為了把兩類支出分開。",
+      "exempt": "豁免通常指免稅或免除義務。",
+      "eligible": "符合資格通常接 for，無法表達分帳管理。",
+      "secure": "安全性與區分支出用途不同。"
+    },
+    "note": "分用兩張卡是為了把兩類支出分開。豁免通常指免稅或免除義務。",
+    "skill": "情境填空",
+    "prompt": "Please keep personal purchases _____ from business expenses by using a different card for each.",
+    "term": "separate",
+    "completed": "Please keep personal purchases separate from business expenses by using a different card for each.",
+    "gloss": "apart"
+  },
+  {
+    "id": "ws_1111",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "answer": "detour",
+    "distractors": [
+      "shortcut",
+      "transfer",
+      "stopover"
+    ],
+    "optionNotes": {
+      "detour": "為了避開積水路段而繞道。",
+      "shortcut": "捷徑強調縮短路程，但這趟多走了十英里。",
+      "transfer": "轉乘要換車，文中仍由原司機駕駛。",
+      "stopover": "中途停留不表示改走其他道路。"
+    },
+    "note": "為了避開積水路段而繞道。捷徑強調縮短路程，但這趟多走了十英里。",
+    "skill": "情境填空",
+    "prompt": "The driver took a _____ through the hills, adding ten miles to the trip to avoid the flooded section of the highway.",
+    "term": "detour",
+    "completed": "The driver took a detour through the hills, adding ten miles to the trip to avoid the flooded section of the highway.",
+    "gloss": "roundabout route"
+  },
+  {
+    "id": "ws_1112",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "人資管理",
+    "answer": "optional",
+    "distractors": [
+      "compulsory",
+      "intensive",
+      "introductory"
+    ],
+    "optionNotes": {
+      "optional": "不參加也不影響考績，表示可自由選修。",
+      "compulsory": "強制課程不能自由缺席。",
+      "intensive": "密集描述上課頻率，無關是否必修。",
+      "introductory": "入門只描述課程程度。"
+    },
+    "note": "不參加也不影響考績，表示可自由選修。強制課程不能自由缺席。",
+    "skill": "情境填空",
+    "prompt": "Because the course is _____, employees can choose to skip it without affecting their performance reviews.",
+    "term": "optional",
+    "completed": "Because the course is optional, employees can choose to skip it without affecting their performance reviews.",
+    "gloss": "not compulsory"
+  },
+  {
+    "id": "ws_1113",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "answer": "supersede",
+    "distractors": [
+      "supplement",
+      "reinstate",
+      "incorporate"
+    ],
+    "optionNotes": {
+      "supersede": "只有今天的條款有效，新約取代所有舊版。",
+      "supplement": "補充條款仍保留原約效力。",
+      "reinstate": "恢復舊約效力與只適用新版相反。",
+      "incorporate": "納入舊版會讓先前內容繼續適用。"
+    },
+    "note": "只有今天的條款有效，新約取代所有舊版。補充條款仍保留原約效力。",
+    "skill": "情境填空",
+    "prompt": "The revised agreement will _____ all earlier versions, leaving only the terms signed today in force.",
+    "term": "supersede",
+    "completed": "The revised agreement will supersede all earlier versions, leaving only the terms signed today in force.",
+    "gloss": "replace with legal effect"
+  },
+  {
+    "id": "ws_1114",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "answer": "reconcile",
+    "distractors": [
+      "consolidate",
+      "freeze",
+      "archive"
+    ],
+    "optionNotes": {
+      "reconcile": "逐筆追查直到餘額一致，是調節帳目。",
+      "consolidate": "合併報表著重彙總，不要求兩份餘額相等。",
+      "freeze": "凍結帳戶會限制交易，不會調節餘額。",
+      "archive": "封存帳目不會消除差異。"
+    },
+    "note": "逐筆追查直到餘額一致，是調節帳目。合併報表著重彙總，不要求兩份餘額相等。",
+    "skill": "情境填空",
+    "prompt": "To _____ the two sets of accounts, Mina traced each unmatched payment until both closing balances agreed.",
+    "term": "reconcile",
+    "completed": "To reconcile the two sets of accounts, Mina traced each unmatched payment until both closing balances agreed.",
+    "gloss": "bring into agreement"
+  },
+  {
+    "id": "ws_1115",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "answer": "bottleneck",
+    "distractors": [
+      "benchmark",
+      "milestone",
+      "incentive"
+    ],
+    "optionNotes": {
+      "bottleneck": "單一檢驗員限制整條線的出貨速度，形成瓶頸。",
+      "benchmark": "基準用於比較表現，本身不限制流量。",
+      "milestone": "里程碑標示進度，未指出產能受限。",
+      "incentive": "誘因鼓勵行動，與阻塞流程相反。"
+    },
+    "note": "單一檢驗員限制整條線的出貨速度，形成瓶頸。基準用於比較表現，本身不限制流量。",
+    "skill": "情境填空",
+    "prompt": "With only one inspector authorized to release shipments, final inspection became the _____ that held up the entire production line.",
+    "term": "bottleneck",
+    "completed": "With only one inspector authorized to release shipments, final inspection became the bottleneck that held up the entire production line.",
+    "gloss": "point limiting throughput"
+  },
+  {
+    "id": "ws_1116",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "answer": "preclude",
+    "distractors": [
+      "exempt",
+      "deter",
+      "release"
+    ],
+    "optionNotes": {
+      "preclude": "未揭露利益衝突會使投標者不得繼續參與。",
+      "exempt": "豁免是免除義務，仍可選擇參加。",
+      "deter": "嚇阻只會降低意願，無法表示取消資格。",
+      "release": "解除責任不等於禁止繼續投標。"
+    },
+    "note": "未揭露利益衝突會使投標者不得繼續參與。豁免是免除義務，仍可選擇參加。",
+    "skill": "情境填空",
+    "prompt": "Under a rule that automatically disqualifies noncompliant bidders, failure to disclose a conflict of interest will _____ a bidder from taking any further part in the tender.",
+    "term": "preclude",
+    "completed": "Under a rule that automatically disqualifies noncompliant bidders, failure to disclose a conflict of interest will preclude a bidder from taking any further part in the tender.",
+    "gloss": "bar"
+  },
+  {
+    "id": "ws_1117",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "人資管理",
+    "answer": "contingent",
+    "distractors": [
+      "binding",
+      "incumbent",
+      "conclusive"
+    ],
+    "optionNotes": {
+      "contingent": "任命以收到兩份合格推薦資料為條件。",
+      "binding": "有約束力無法表達尚待滿足的先決條件。",
+      "incumbent": "incumbent on 指責任落在某人身上。",
+      "conclusive": "確定的結果與聘書仍可能失效不符。"
+    },
+    "note": "任命以收到兩份合格推薦資料為條件。有約束力無法表達尚待滿足的先決條件。",
+    "skill": "情境填空",
+    "prompt": "The board made the appointment _____ on receipt of two satisfactory references, so the offer could still lapse.",
+    "term": "contingent",
+    "completed": "The board made the appointment contingent on receipt of two satisfactory references, so the offer could still lapse.",
+    "gloss": "conditional"
+  },
+  {
+    "id": "ws_1118",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "answer": "substantiate",
+    "distractors": [
+      "retract",
+      "quantify",
+      "amend"
+    ],
+    "optionNotes": {
+      "substantiate": "有日期的照片能佐證風災前就有損壞的說法。",
+      "retract": "撤回主張應由提出主張的人表示。",
+      "quantify": "衡量損失金額無法證明受損時間。",
+      "amend": "修改陳述與提供證據支持原說法不同。"
+    },
+    "note": "有日期的照片能佐證風災前就有損壞的說法。撤回主張應由提出主張的人表示。",
+    "skill": "情境填空",
+    "prompt": "To verify the timeline, the insurer asked for dated photographs to _____ the owner's assertion that the damage predated the storm.",
+    "term": "substantiate",
+    "completed": "To verify the timeline, the insurer asked for dated photographs to substantiate the owner's assertion that the damage predated the storm.",
+    "gloss": "support with evidence"
+  },
+  {
+    "id": "ws_1119",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "職場辦公",
+    "answer": "mitigate",
+    "distractors": [
+      "assess",
+      "exacerbate",
+      "attribute"
+    ],
+    "optionNotes": {
+      "mitigate": "備援設備只能減輕故障後果，無法消除風險。",
+      "assess": "評估影響需要分析，裝幫浦是在降低損失。",
+      "exacerbate": "加劇影響與備援目的相反。",
+      "attribute": "歸因需要指出成因，並非降低衝擊。"
+    },
+    "note": "備援設備只能減輕故障後果，無法消除風險。評估影響需要分析，裝幫浦是在降低損失。",
+    "skill": "情境填空",
+    "prompt": "After identifying a risk it could not eliminate, the team installed a backup pump to _____ the impact of a failure.",
+    "term": "mitigate",
+    "completed": "After identifying a risk it could not eliminate, the team installed a backup pump to mitigate the impact of a failure.",
+    "gloss": "lessen the severity of"
+  },
+  {
+    "id": "ws_1120",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "answer": "relinquish",
+    "distractors": [
+      "assert",
+      "retain",
+      "enforce"
+    ],
+    "optionNotes": {
+      "relinquish": "開放其他公司經銷就得放棄獨家權利。",
+      "assert": "主張專屬權與開放經銷矛盾。",
+      "retain": "保有獨家權就無法讓其他公司同享經銷權。",
+      "enforce": "強制執行專屬權會排除其他業者。"
+    },
+    "note": "開放其他公司經銷就得放棄獨家權利。主張專屬權與開放經銷矛盾。",
+    "skill": "情境填空",
+    "prompt": "Under the settlement, the publisher must _____ its exclusive rights and allow other firms to distribute the guide.",
+    "term": "relinquish",
+    "completed": "Under the settlement, the publisher must relinquish its exclusive rights and allow other firms to distribute the guide.",
+    "gloss": "give up"
+  },
+  {
+    "id": "ws_1121",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "answer": "attributable",
+    "distractors": [
+      "comparable",
+      "incidental",
+      "proportional"
+    ],
+    "optionNotes": {
+      "attributable": "自身銷量沒變，市占增加可歸因於對手銷量下滑。",
+      "comparable": "可比較只表示能對照，沒有說明原因。",
+      "incidental": "附帶發生無法指出市占變化的成因。",
+      "proportional": "成比例需要數量關係，原文只交代原因。"
+    },
+    "note": "自身銷量沒變，市占增加可歸因於對手銷量下滑。可比較只表示能對照，沒有說明原因。",
+    "skill": "情境填空",
+    "prompt": "With sales unchanged, the apparent gain in market share was entirely _____ to a decline in competitors' sales.",
+    "term": "attributable",
+    "completed": "With sales unchanged, the apparent gain in market share was entirely attributable to a decline in competitors' sales.",
+    "gloss": "explained by"
+  },
+  {
+    "id": "ws_1122",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "answer": "commensurate",
+    "distractors": [
+      "concurrent",
+      "incompatible",
+      "interchangeable"
+    ],
+    "optionNotes": {
+      "commensurate": "每期撥款與完工比例相稱，用 commensurate with。",
+      "concurrent": "同步發生描述時間，比例不是事件。",
+      "incompatible": "不相容與按進度撥款矛盾。",
+      "interchangeable": "金額與完工比例的單位不同，不能互換。"
+    },
+    "note": "每期撥款與完工比例相稱，用 commensurate with。同步發生描述時間，比例不是事件。",
+    "skill": "情境填空",
+    "prompt": "To match funding to progress, the grant will be paid in three installments, each _____ with the proportion of the work completed by that date.",
+    "term": "commensurate",
+    "completed": "To match funding to progress, the grant will be paid in three installments, each commensurate with the proportion of the work completed by that date.",
+    "gloss": "in keeping"
+  },
+  {
+    "id": "ws_1123",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "職場辦公",
+    "answer": "corroborate",
+    "distractors": [
+      "contradict",
+      "invalidate",
+      "undermine"
+    ],
+    "optionNotes": {
+      "corroborate": "兩人獨立陳述一致，能印證主管的證詞。",
+      "contradict": "內容相同就沒有反駁證詞。",
+      "invalidate": "相符的證據不會使證詞失效。",
+      "undermine": "一致的說法會提高可信度，並非削弱。"
+    },
+    "note": "兩人獨立陳述一致，能印證主管的證詞。內容相同就沒有反駁證詞。",
+    "skill": "情境填空",
+    "prompt": "Two staff members independently gave accounts matching the supervisor’s statement, helping to _____ the supervisor's testimony.",
+    "term": "corroborate",
+    "completed": "Two staff members independently gave accounts matching the supervisor’s statement, helping to corroborate the supervisor's testimony.",
+    "gloss": "confirm independently"
+  },
+  {
+    "id": "ws_1124",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "answer": "forfeit",
+    "distractors": [
+      "reclaim",
+      "defer",
+      "recoup"
+    ],
+    "optionNotes": {
+      "forfeit": "取消後一毛都拿不回來，就是喪失訂金。",
+      "reclaim": "取回訂金與不退款相反。",
+      "defer": "延後付款不是放棄已付的款項。",
+      "recoup": "收回支出與全額沒收相反。"
+    },
+    "note": "取消後一毛都拿不回來，就是喪失訂金。取回訂金與不退款相反。",
+    "skill": "情境填空",
+    "prompt": "Once the cooling-off period expires, buyers who cancel without cause must _____ their deposit and will receive nothing back.",
+    "term": "forfeit",
+    "completed": "Once the cooling-off period expires, buyers who cancel without cause must forfeit their deposit and will receive nothing back.",
+    "gloss": "lose the right to"
+  },
+  {
+    "id": "ws_1125",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "answer": "accrue",
+    "distractors": [
+      "mature",
+      "lapse",
+      "stabilize"
+    ],
+    "optionNotes": {
+      "accrue": "款項撥出就開始累計利息，繳款日則在七月。",
+      "mature": "到期的是票據或存款，並非每天累積的利息。",
+      "lapse": "失效與開始計息方向相反。",
+      "stabilize": "趨穩表示變動減少，無法表達開始計息。"
+    },
+    "note": "款項撥出就開始累計利息，繳款日則在七月。到期的是票據或存款，並非每天累積的利息。",
+    "skill": "情境填空",
+    "prompt": "Although the first payment is not due until July, interest begins to _____ on the outstanding balance as soon as funds are released.",
+    "term": "accrue",
+    "completed": "Although the first payment is not due until July, interest begins to accrue on the outstanding balance as soon as funds are released.",
+    "gloss": "accumulate over time"
+  },
+  {
+    "id": "ws_1126",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "人資管理",
+    "answer": "attrition",
+    "distractors": [
+      "recruitment",
+      "promotion",
+      "absenteeism"
+    ],
+    "optionNotes": {
+      "attrition": "員工離開後遇缺不補，讓人力自然縮減。",
+      "recruitment": "招募會增加人力，與不補缺相反。",
+      "promotion": "升遷改變職位，不會直接減少總人數。",
+      "absenteeism": "缺勤員工仍在職，並未留下職缺。"
+    },
+    "note": "員工離開後遇缺不補，讓人力自然縮減。招募會增加人力，與不補缺相反。",
+    "skill": "情境填空",
+    "prompt": "Seeking to reduce headcount without layoffs, management plans to rely on natural _____ by leaving vacated posts unfilled.",
+    "term": "attrition",
+    "completed": "Seeking to reduce headcount without layoffs, management plans to rely on natural attrition by leaving vacated posts unfilled.",
+    "gloss": "gradual workforce reduction"
+  },
+  {
+    "id": "ws_1127",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "answer": "ceiling",
+    "distractors": [
+      "floor",
+      "surplus",
+      "tolerance"
+    ],
+    "optionNotes": {
+      "ceiling": "許可證對週日產量設上限，搭配 ceiling on。",
+      "floor": "下限是至少要生產的數量。",
+      "surplus": "剩餘量是超過需求的部分。",
+      "tolerance": "容許誤差是偏離標準的範圍。"
+    },
+    "note": "許可證對週日產量設上限，搭配 ceiling on。下限是至少要生產的數量。",
+    "skill": "情境填空",
+    "prompt": "The plant can increase output on weekdays, but the permit sets a strict _____ of 400 units on Sunday production that must never be exceeded.",
+    "term": "ceiling on production",
+    "completed": "The plant can increase output on weekdays, but the permit sets a strict ceiling of 400 units on Sunday production that must never be exceeded.",
+    "gloss": "upper limit"
+  },
+  {
+    "id": "ws_1128",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "answer": "arbitration",
+    "distractors": [
+      "mediation",
+      "litigation",
+      "conciliation"
+    ],
+    "optionNotes": {
+      "arbitration": "由中立第三方作成具拘束力的裁決，指仲裁。",
+      "mediation": "調解人協助協商，通常不直接裁決。",
+      "litigation": "訴訟要走法院程序，題幹已排除。",
+      "conciliation": "調處促成和解，並非由第三方判定勝負。"
+    },
+    "note": "由中立第三方作成具拘束力的裁決，指仲裁。調解人協助協商，通常不直接裁決。",
+    "skill": "情境填空",
+    "prompt": "Rather than settle the dispute in court, both suppliers agreed to submit it to binding _____, with a neutral third party empowered to issue a final award.",
+    "term": "arbitration",
+    "completed": "Rather than settle the dispute in court, both suppliers agreed to submit it to binding arbitration, with a neutral third party empowered to issue a final award.",
+    "gloss": "private adjudication"
+  },
+  {
+    "id": "ws_1129",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "answer": "material",
+    "distractors": [
+      "negligible",
+      "inadvertent",
+      "immaterial"
+    ],
+    "optionNotes": {
+      "material": "足以改變投資決策的錯誤具有重大性。",
+      "negligible": "由盈轉虧的影響不能忽略。",
+      "inadvertent": "是否無心造成不能從損益變化判斷。",
+      "immaterial": "不重大與足以影響投資決策相反。"
+    },
+    "note": "足以改變投資決策的錯誤具有重大性。由盈轉虧的影響不能忽略。",
+    "skill": "情境填空",
+    "prompt": "The auditor found the omission _____ because correcting it would reverse the reported profit and could alter investors' decisions.",
+    "term": "material omission",
+    "completed": "The auditor found the omission material because correcting it would reverse the reported profit and could alter investors' decisions.",
+    "gloss": "significant to a decision"
+  },
+  {
+    "id": "ws_1130",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "職場辦公",
+    "answer": "dispersed",
+    "distractors": [
+      "adjacent",
+      "centralized",
+      "contiguous"
+    ],
+    "optionNotes": {
+      "dispersed": "相隔數百公里表示存放地點分散。",
+      "adjacent": "相鄰地點不會相距數百公里。",
+      "centralized": "集中存放與分置兩地相反。",
+      "contiguous": "接壤的地點不符合相距甚遠的描述。"
+    },
+    "note": "相隔數百公里表示存放地點分散。相鄰地點不會相距數百公里。",
+    "skill": "情境填空",
+    "prompt": "To ensure that no single outage disables both copies, the records are kept at two geographically _____ sites hundreds of kilometers apart.",
+    "term": "dispersed",
+    "completed": "To ensure that no single outage disables both copies, the records are kept at two geographically dispersed sites hundreds of kilometers apart.",
+    "gloss": "widely separated"
+  },
+  {
+    "id": "ws_1131",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "answer": "offset",
+    "distractors": [
+      "accelerate",
+      "mirror",
+      "precipitate"
+    ],
+    "optionNotes": {
+      "offset": "總營收不變，表示維修收入抵銷銷售下滑。",
+      "accelerate": "加速下滑會擴大損失。",
+      "mirror": "同步下滑會讓總收入減少。",
+      "precipitate": "引發銷售下滑沒有表達彌補缺口。"
+    },
+    "note": "總營收不變，表示維修收入抵銷銷售下滑。加速下滑會擴大損失。",
+    "skill": "情境填空",
+    "prompt": "The retailer hopes that revenue from repairs will _____ the decline in product sales, leaving total revenue unchanged.",
+    "term": "offset",
+    "completed": "The retailer hopes that revenue from repairs will offset the decline in product sales, leaving total revenue unchanged.",
+    "gloss": "counterbalance"
+  },
+  {
+    "id": "ws_1132",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "answer": "apportion",
+    "distractors": [
+      "consolidate",
+      "itemize",
+      "reimburse"
+    ],
+    "optionNotes": {
+      "apportion": "依持股比例把費用分攤給各合夥人。",
+      "consolidate": "合併帳單把多筆變成一筆，方向相反。",
+      "itemize": "逐項列明費用並未決定各人負擔額。",
+      "reimburse": "償還代墊款應指明受款人，並非按比例拆帳。"
+    },
+    "note": "依持股比例把費用分攤給各合夥人。合併帳單把多筆變成一筆，方向相反。",
+    "skill": "情境填空",
+    "prompt": "Under the cost-sharing clause, the partners must _____ the bill among themselves according to their respective ownership stakes.",
+    "term": "apportion",
+    "completed": "Under the cost-sharing clause, the partners must apportion the bill among themselves according to their respective ownership stakes.",
+    "gloss": "divide proportionally"
   }
 ]
