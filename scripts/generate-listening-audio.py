@@ -2,9 +2,8 @@
 """Pre-record TOEIC listening audio with free Microsoft Edge Neural TTS.
 
 One MP3 per listening question (Part 2 prompt; Part 3/4 passage), ONE accent
-per question. Accents (US/UK/AU/CA) are dealt round-robin over a seeded
-shuffle of the accent "units" (Part 2 items; Part 3/4 passage groups, so the
-questions of one set share the same recording). Multi-speaker passages use
+per question. Manifest accents are fixed. New accents rotate over new units (Part 2 items; Part 3/4 passage groups, so the
+questions of one set share the same voice plan). Multi-speaker passages use
 different voices of the SAME accent per speaker; speaker labels are never
 spoken. Resumable: valid existing outputs are skipped.
 
@@ -13,7 +12,7 @@ Usage: /tmp/tts-venv/bin/python scripts/generate-listening-audio.py [--workers 5
 import argparse, asyncio, hashlib, json, os, random, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
-import edge_tts
+
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "src" / "data"
@@ -66,11 +65,25 @@ def split_turns(passage: str):
     return turns
 
 
-def assign_accents(p2, base):
+def assign_accents(p2, base, rows):
+    groups = {r["id"]: r.get("groupId") or r["id"] for r in rows}
     units = [("p2", x["id"]) for x in p2] + [("grp", g) for g in sorted(base)]
-    rng = random.Random(SEED)
-    rng.shuffle(units)
-    return {key: ACCENT_ORDER[i % 4] for i, key in enumerate(units)}
+    manifest = json.loads(MANIFEST.read_text())
+    assigned = {}
+    for qid, entry in manifest.items():
+        key = ("p2", qid) if qid.startswith("p2_") else ("grp", groups.get(qid, qid))
+        if assigned.setdefault(key, entry["accent"]) != entry["accent"]:
+            raise ValueError(f"Conflicting accents for {key}")
+    # Existing files without metadata have no verified voice. Never infer
+    # their accent for playback or include them in the new recording queue.
+    missing = [key for key in units if key not in assigned]
+    for key in missing:
+        if (OUT / f"{key[1]}.mp3").exists():
+            # Used only for an explicit --force re-recording.
+            assigned[key] = ACCENT_ORDER[h(key[1]) % len(ACCENT_ORDER)]
+    for i, key in enumerate(key for key in missing if key not in assigned):
+        assigned[key] = ACCENT_ORDER[i % len(ACCENT_ORDER)]
+    return assigned
 
 
 def plan_passage(gid, passage, accent):
@@ -112,7 +125,7 @@ def plan_passage(gid, passage, accent):
 
 def build_jobs():
     p2, rows, base = load()
-    accents = assign_accents(p2, base)
+    accents = assign_accents(p2, base, rows)
     jobs = {}
     for x in p2:
         accent = accents[("p2", x["id"])]
@@ -140,6 +153,7 @@ def valid(path: Path) -> bool:
 
 
 async def synth(text, voice, dest: Path, sem):
+    import edge_tts
     delay = 1.5
     for attempt in range(7):
         try:
@@ -168,7 +182,9 @@ def normalize(src: Path, dst: Path):
 
 async def make(qid, job, sem, force, gap, qgap):
     final = OUT / f"{qid}.mp3"
-    if not force and valid(final):
+    if not force and final.exists() and not valid(final):
+        raise RuntimeError("Existing audio failed validation; inspect before replacing")
+    if not force and final.exists():
         return "skip"
     tmp = Path(tempfile.mkdtemp(prefix=f"{qid}-", dir=WORK))
     try:
@@ -199,14 +215,32 @@ async def main():
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--pending", action="store_true", help="Process just unrecorded manifest entries")
+    ap.add_argument("--register", action="store_true", help="Register missing jobs without synthesizing")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     jobs = build_jobs()
+    manifest = json.loads(MANIFEST.read_text())
+    for qid, job in jobs.items():
+        if (OUT / f"{qid}.mp3").exists():
+            continue
+        manifest.setdefault(qid, {"accent": job["accent"], "voices": sorted({t[0] for t in job["turns"]}),
+                                  "pending": True})
+    ids = args.only or list(jobs)
+    if args.pending:
+        ids = [qid for qid in ids if manifest.get(qid, {}).get("pending")]
+    def save_manifest():
+        tmp = MANIFEST.with_suffix(".tmp")
+        tmp.write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
+        tmp.replace(MANIFEST)
     if args.dry_run:
         from collections import Counter
-        print(len(jobs), Counter(j["accent"] for j in jobs.values()))
-        for q in (args.only or list(jobs)[:3]):
+        print(len(ids), Counter(jobs[q]["accent"] for q in ids))
+        for q in (ids if args.only else ids[:3]):
             print(q, json.dumps(jobs[q], ensure_ascii=False))
+        return
+    if args.register:
+        save_manifest()
         return
     OUT.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
@@ -215,7 +249,6 @@ async def main():
     qgap = WORK / "qgap.wav"
     silence(qgap, QUESTION_GAP)
     sem = asyncio.Semaphore(args.workers)
-    ids = args.only or list(jobs)
     results, errors = {}, {}
 
     async def run(qid):
@@ -225,6 +258,14 @@ async def main():
             errors[qid] = str(e)
 
     await asyncio.gather(*(run(q) for q in ids))
+    for qid, status in results.items():
+        if status == "done" or manifest.get(qid, {}).get("pending"):
+            duration = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+                "format=duration", "-of", "csv=p=0", str(OUT / f"{qid}.mp3")])
+            manifest[qid] = {"accent": jobs[qid]["accent"],
+                             "voices": sorted({t[0] for t in jobs[qid]["turns"]}),
+                             "duration": round(float(duration), 2)}
+    save_manifest()
     print("done", sum(v == "done" for v in results.values()), "skipped",
           sum(v == "skip" for v in results.values()), "errors", len(errors))
     for q, e in list(errors.items())[:20]:

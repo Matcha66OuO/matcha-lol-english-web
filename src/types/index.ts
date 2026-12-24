@@ -17,7 +17,7 @@ export type PassageItem = Explanation & {
   // Companion questions (questionIndex > 1) omit the text in JSON and
   // inherit it from the set's first question during bank loading, so a
   // passage is stored once and cannot drift between its questions.
-  passage?: string; passageZh?: string; question: string; answer: string; distractors: Triple; note: string;
+  passage?: string; passage2?: string; crossDocument?: boolean; passageZh?: string; question: string; answer: string; distractors: Triple; note: string;
   // Optional so older data/saves stay valid: questions sharing a groupId
   // form one TOEIC-style passage set, asked in questionIndex order.
   groupId?: string; questionIndex?: number; questionCount?: number;

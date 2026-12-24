@@ -250,6 +250,13 @@ for (const [index, row] of passages.entries()) {
   const words = String(row.passage ?? "").trim().split(/\s+/).filter(Boolean).length;
   if ((row.questionIndex ?? 1) === 1 && (words < 18 || words > 95)) errors.push(`${label}: passage has ${words} words, expected short 18-95`);
   if (!String(row.question ?? "").endsWith("?")) errors.push(`${label}: question must end with ?`);
+  if (row.passage2 !== undefined) {
+    auditText(label + " passage2", row.passage2);
+    unique(prompts, row.passage2, label);
+    const second = String(row.passage2).trim().split(/\s+/).length;
+    if (row.kind !== "reading" || row.questionIndex !== 1 || second < 18 || second > 95 ||
+        words + second < 140 || words + second > 220) errors.push(label + ": invalid double passage");
+  }
   if (passageCefr[row.kind]) {
     count(passageCefr[row.kind], row.cefr, `${label} CEFR`);
     count(passageTiers[row.kind], row.tier, `${label} tier`);

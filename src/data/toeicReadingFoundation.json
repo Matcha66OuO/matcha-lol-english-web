@@ -2934,5 +2934,113 @@
       "Pay the instructor": "學費由公司支付。",
       "Reserve the lounge": "休息室是上課地點，學員只須報名。"
     }
+  },
+  {
+    "id": "p7_280000",
+    "kind": "reading",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "groupId": "p7_280000",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Saturday shuttle timetable — Pine Lake. Buses leave Central Station at 8:00, 9:00, 10:00 and 11:00. Each trip takes thirty minutes. The first two buses stop at the farm gate before reaching the lake. The later buses run straight to the lake. Bikes are welcome on the last two departures. Please buy your ticket inside the station before joining the line outside. The driver can take bags but cannot accept money.",
+    "passageZh": "接駁車有四個班次，莉娜和喬爾要帶自行車到湖邊布置賽道。",
+    "passage2": "From Lina to Joel — Saturday ride. I fixed the flat tire, so let's take our bikes on the Pine Lake bus after all. I promised to meet the rest of the club by the water at eleven. We need to get there before then to put up the flags for the race. Could you bring the red ones from the garage? I have the blue ones in my desk drawer at work.",
+    "question": "Where should passengers pay?",
+    "answer": "Inside the station",
+    "distractors": [
+      "At the farm gate",
+      "On board the bus",
+      "By the lake entrance"
+    ],
+    "note": "時刻表要求在車站內先買票。Inside 指在建築物裡面，排隊的地點才是車站外面。",
+    "optionNotes": {
+      "Inside the station": "時刻表要求在車站內先買票。",
+      "At the farm gate": "農場門口是前兩班的停靠站。",
+      "On board the bus": "司機可以收行李，但不收錢。",
+      "By the lake entrance": "湖邊是目的地，上車前就得買票。"
+    }
+  },
+  {
+    "id": "p7_280001",
+    "kind": "reading",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "groupId": "p7_280000",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "Which bus can Lina and Joel take?",
+    "answer": "The 10:00 bus",
+    "distractors": [
+      "The 8:00 bus",
+      "The 11:00 bus",
+      "The 9:00 bus"
+    ],
+    "note": "只有末兩班能載車，十點班十點半抵達，趕得上布置。兩人要趕在十一點之前抵達，還得把半小時車程算進去。",
+    "optionNotes": {
+      "The 10:00 bus": "只有末兩班能載車，十點班十點半抵達，趕得上布置。",
+      "The 8:00 bus": "八點班雖早，卻不能載自行車。",
+      "The 11:00 bus": "十一點出發會比集合時間晚半小時到。",
+      "The 9:00 bus": "九點班也屬於不能載車的前兩班。"
+    }
+  },
+  {
+    "id": "p7_280002",
+    "kind": "reading",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "skill": "細節",
+    "groupId": "p7_280002",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Window sign — Clay Corner. Make a bowl with us this month! Our Monday class meets in the morning and our Tuesday class starts at six in the evening. Both are for adults. On Wednesday evenings families can work together on a single bowl. Saturday mornings are for children without an adult helper. We supply clay and tools. Bring an old shirt to wear over your clothes and leave your finished work here to dry.",
+    "passageZh": "陶藝教室依年齡與上課方式分班，阿里想和女兒一起做禮物。",
+    "passage2": "Customer message from Ali. My daughter turns nine next week and wants to try making something with me for her grandmother. We would like to put both our names on the bottom. I work until five on weekdays but we live just around the corner. We can also come at the weekend. How long will we have to wait before we can take our gift home? Her grandmother is visiting next month.",
+    "question": "What should students bring to Clay Corner?",
+    "answer": "An old shirt",
+    "distractors": [
+      "A bag of clay",
+      "A small bowl",
+      "A set of tools"
+    ],
+    "note": "教室提醒穿件舊襯衫保護衣服。題目問學員要自己帶的物品，注意教室提供的材料和個人衣物的差別。",
+    "optionNotes": {
+      "An old shirt": "教室提醒穿件舊襯衫保護衣服。",
+      "A bag of clay": "黏土由教室提供。",
+      "A small bowl": "碗是要現場製作的作品。",
+      "A set of tools": "工具已包含在課程內。"
+    }
+  },
+  {
+    "id": "p7_280003",
+    "kind": "reading",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "skill": "推論",
+    "groupId": "p7_280002",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "Which session fits Ali's plans?",
+    "answer": "Wednesday evening",
+    "distractors": [
+      "Monday morning",
+      "Saturday morning",
+      "Tuesday evening"
+    ],
+    "note": "父女想合做一件作品，週三晚間的家庭班符合需求。關鍵是兩人要在同一個碗上署名，所以必須能一起動手做。",
+    "optionNotes": {
+      "Wednesday evening": "父女想合做一件作品，週三晚間的家庭班符合需求。",
+      "Monday morning": "週一早上阿里要上班。",
+      "Saturday morning": "週六班讓孩子獨立製作，家長不能協助。",
+      "Tuesday evening": "週二時間雖可行，卻是成人班。"
+    }
   }
 ]

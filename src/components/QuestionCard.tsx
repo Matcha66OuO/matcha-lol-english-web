@@ -90,6 +90,17 @@ export function WordExample({ item, accent, text = item.exampleEn }: { item: Stu
   );
 }
 
+function ReadingPair({ first, second }: { first: string; second: string }) {
+  const [page, setPage] = useState(0);
+  return <div className="reading-pair">
+    <div className="reading-switch" role="group" aria-label="切換文章">
+      {[0, 1].map(index => <button key={index} type="button" aria-pressed={page === index}
+        onClick={() => setPage(index)}>文章 {index + 1}</button>)}
+    </div>
+    <div key={page} className="reading-passage" lang="en" tabIndex={0}>{page ? second : first}</div>
+  </div>;
+}
+
 export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", nextDisabled = false, timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
   standalone?: boolean; deferStudy?: boolean; onMute?: () => void; question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
   onAccent: (accent: Accent) => void; onStar: () => void; onPick: (option: number) => void;
@@ -195,7 +206,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
         `Option ${String.fromCharCode(65 + index)}. ${/[.!?]$/.test(option) ? option : `${option}.`}`).join(" ")
     : null;
   const mockPart2Text = optionText ? `${prompt} ${optionText}` : null;
-  const available = speechAvailable() || (!!clip && !optionText && typeof Audio !== "undefined");
+  const available = speechAvailable() || (!!clip?.url && !optionText && typeof Audio !== "undefined");
 
   const lastCountedPlayAt = useRef(0);
   const lastCountedKey = useRef("");
@@ -477,7 +488,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
                 second play can use another accent. pending/playing are
                 only set for guarded formal plays, so training audio
                 keeps the picker live. */}
-            <AccentPicker accent={accent} recordedAccent={clip?.accent} onAccent={onAccent} seed={question.id} disabled={pendingPlay || playingPlay} />
+            <AccentPicker accent={clip && !clip.url ? resolved : accent} recordedAccent={clip?.url ? clip.accent : undefined} onAccent={onAccent} seed={question.id} disabled={pendingPlay || playingPlay} />
             {formalListening && (picked === null || companionPending)
               ? <span className="training-chip" aria-label={mockMode ? "990 模擬聽力規則" : "考場限時聽力規則"}>{mockMode ? "990 模擬" : "考場限時"}：可播 2 次{listening ? "（含選項）" : ""}・已播 {plays} 次・無逐字稿{replayLocked ? "・題組完成後可重播" : ""}</span>
               : <>
@@ -505,7 +516,9 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
               : "目前無法播放發音，請稍後重試。"}</p>}
         </div> : <div className="prompt-row">
           <div className="question-stem">
-            {mode === "reading7" && passage && <div className="reading-passage" lang="en">{passage.passage}</div>}
+            {mode === "reading7" && passage && (passage.passage2
+              ? <ReadingPair key={passage.groupId} first={passage.passage ?? ""} second={passage.passage2} />
+              : <div className="reading-passage" lang="en">{passage.passage}</div>)}
             <h2 ref={fitWords} className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""} ${item.part === 6 ? "passage-prompt" : ""}`}
               lang={mode === "zhEn" ? "zh-Hant" : "en"}>
               {termStart >= 0
@@ -554,7 +567,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
               : listening || mode === "part34"
               ? studyReady && <Transcript item={item}/>
               : passage
-              ? <div className="listening-reveal"><p lang="en">{passage.passage}</p><p>{passage.passageZh}</p></div>
+              ? <div className="listening-reveal">{!passage.passage2 && <p lang="en">{passage.passage}</p>}<p>{passage.passageZh}</p></div>
               : <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
             {!companionPending && <p className="feedback-answer">正解 <strong>{question.answer}</strong>{feedback?.bonusStreak ? <span> · {feedback.bonusStreak} 連對</span> : null}</p>}
             {example && !listening && !companionPending && <>
@@ -578,6 +591,12 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             {!companionPending && !note && gloss}
             {!companionPending && !correct && selected && (optionNote || meaning) &&
               <p className="option-feedback"><strong>你選的「{selected}」</strong>{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
+            {studyReady && !setIncomplete && [companionBase?.passage, passage].map(row =>
+              row?.passage2 && row.optionNotes && <details key={row.id} className="reading-explanations">
+                <summary>第 {row.questionIndex} 題各選項解析</summary>
+                {Object.entries(row.optionNotes).map(([option, reason]) =>
+                  <p key={option}><strong lang="en">{option}</strong>　{reason}</p>)}
+              </details>)}
             {studyReady && <SaveExpression item={item}/>}
             <Action className="action-primary next-action" disabled={nextDisabled} onClick={onNext}>{nextLabel}<ArrowRight size={18} /></Action>
           </motion.div>

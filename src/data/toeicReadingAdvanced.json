@@ -4202,5 +4202,437 @@
       "Westbridge was not given a seat": "各分店均有一席，差別在誰使用。",
       "Easton's deputy is ineligible because of rank": "名額屬於分店，並無職級限制。"
     }
+  },
+  {
+    "id": "p7_280004",
+    "kind": "reading",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "職場辦公",
+    "skill": "目的",
+    "groupId": "p7_280004",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Facilities memo — Room bookings. During the lobby repairs, rooms facing the street will be too noisy for recording. These are Birch and Elm. Cedar and Ash face the garden. A fixed camera is available in Elm and Ash, while the other rooms have portable screens for slides. For security reasons, outside equipment cannot be connected to our network. Return room keys to reception by noon even if your booking extends into the afternoon.",
+    "passageZh": "大廳施工影響部分會議室，培訓團隊需要合適的場地錄製安全課程。",
+    "passage2": "Booking request — Staff development. We need a quiet place to film a short safety lesson for employees joining our evening shift. Our usual camera operator is away, so we will have to use a camera already mounted in the room. No slides are planned. Please reserve a morning slot next Thursday and leave fifteen minutes at the end for us to move the demonstration table back into storage. We will collect the key at nine.",
+    "question": "Why is extra time requested at the end?",
+    "answer": "To put away a table",
+    "distractors": [
+      "To rehearse the lesson",
+      "To set up a screen",
+      "To check the network"
+    ],
+    "note": "團隊預留十五分鐘把示範桌搬回庫房。",
+    "optionNotes": {
+      "To put away a table": "團隊預留十五分鐘把示範桌搬回庫房。",
+      "To rehearse the lesson": "預留時間在拍攝後，並非事前排練。",
+      "To set up a screen": "這次沒有安排投影片。",
+      "To check the network": "網路限制出現在備忘錄，申請人沒要求測試。"
+    }
+  },
+  {
+    "id": "p7_280005",
+    "kind": "reading",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "職場辦公",
+    "skill": "推論",
+    "groupId": "p7_280004",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "Which room should reception assign?",
+    "answer": "Ash",
+    "distractors": [
+      "Elm",
+      "Birch",
+      "Cedar"
+    ],
+    "note": "拍片需要安靜且有固定攝影機，花園側僅有 Ash 兩者兼備。",
+    "optionNotes": {
+      "Ash": "拍片需要安靜且有固定攝影機，花園側僅有 Ash 兩者兼備。",
+      "Elm": "Elm 有攝影機，卻面向施工噪音。",
+      "Birch": "Birch 臨街且只有活動銀幕。",
+      "Cedar": "Cedar 雖面向花園，但沒有固定攝影機。"
+    }
+  },
+  {
+    "id": "p7_280006",
+    "kind": "reading",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "財務金融",
+    "skill": "細節",
+    "groupId": "p7_280006",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Accounts memo — Field meals. For trips lasting less than a day, we cover the cost of food and nonalcoholic drinks up to thirty dollars per person. Delivery fees count toward that limit. Tips are personal expenses. If a restaurant includes a compulsory service charge, however, treat it as part of the meal. Attach the itemized bill and write the site number on the back. A card receipt alone will delay payment.",
+    "passageZh": "外勤餐費有補助上限，餐廳帳單分列餐點、配送、服務費和小費。",
+    "passage2": "Lunch invoice — Canal Kitchen. One boxed lunch for the survey crew leader at site seventeen, delivered at noon on Friday. Sandwich and fruit, eighteen dollars. Lemonade, four dollars. Local delivery, three dollars. Required service charge, two dollars. Voluntary driver tip, five dollars. Total paid by card, thirty-two dollars. A paper copy of this invoice was placed under the lid of the box at the customer's request. Thank you for choosing our kitchen.",
+    "question": "What must be written on the bill?",
+    "answer": "A site number",
+    "distractors": [
+      "A card number",
+      "A driver's name",
+      "A trip date"
+    ],
+    "note": "備忘錄要求在帳單背面填工地編號。",
+    "optionNotes": {
+      "A site number": "備忘錄要求在帳單背面填工地編號。",
+      "A card number": "刷卡單不足以核銷，並未要求填卡號。",
+      "A driver's name": "帳單列出司機小費，無須填姓名。",
+      "A trip date": "帳單有星期資訊，規定要補的是地點代碼。"
+    }
+  },
+  {
+    "id": "p7_280007",
+    "kind": "reading",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "財務金融",
+    "skill": "推論",
+    "groupId": "p7_280006",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "How much can the leader claim for this day trip?",
+    "answer": "Twenty-seven dollars",
+    "distractors": [
+      "Thirty dollars",
+      "Twenty-five dollars",
+      "Thirty-two dollars"
+    ],
+    "note": "餐飲二十二元，加運費三元及強制服務費兩元，共二十七元。",
+    "optionNotes": {
+      "Twenty-seven dollars": "餐飲二十二元，加運費三元及強制服務費兩元，共二十七元。",
+      "Thirty dollars": "三十元是上限，合格支出未達上限。",
+      "Twenty-five dollars": "二十五元漏算可核銷的強制服務費。",
+      "Thirty-two dollars": "全額含五元自願小費，須自行負擔。"
+    }
+  },
+  {
+    "id": "p7_280008",
+    "kind": "reading",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "groupId": "p7_280008",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Station notice — Locker repairs. From Friday through Sunday the large lockers beside platform six will be closed. Small lockers there remain available for bags under forty centimeters long. The staffed counter near platform two accepts larger items until four each afternoon. After that time, passengers with bulky luggage should use the hotel desk across the square. Keep your numbered ticket as staff cannot release a bag without seeing it.",
+    "passageZh": "車站週末維修大型置物櫃，努爾的列車延誤，抵達後得先寄放樣品箱。",
+    "passage2": "Saturday travel chat — Noor, 3:45. My train is still outside the station. The conductor expects us to arrive in half an hour. Can you meet me at the exhibition instead? I have a sixty-centimeter sample case to store before I join you. Ravi, 3:48. Sure. The exhibition stays open late on Saturdays. I will wait beside the model ships on the upper floor and keep your admission pass with me.",
+    "question": "Where will Ravi wait?",
+    "answer": "Near the model ships",
+    "distractors": [
+      "Beside platform six",
+      "At the station counter",
+      "Outside the hotel"
+    ],
+    "note": "拉維說會在樓上的模型船旁等。",
+    "optionNotes": {
+      "Near the model ships": "拉維說會在樓上的模型船旁等。",
+      "Beside platform six": "第六月台是維修地點。",
+      "At the station counter": "車站櫃檯供寄物，拉維已同意改在展場碰面。",
+      "Outside the hotel": "飯店提供寄物服務，並非約定地點。"
+    }
+  },
+  {
+    "id": "p7_280009",
+    "kind": "reading",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "groupId": "p7_280008",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "Where can Noor leave the case on arrival?",
+    "answer": "At the hotel desk",
+    "distractors": [
+      "In a small locker",
+      "At the staffed rail counter",
+      "In a large locker"
+    ],
+    "note": "預計四點一刻才到，箱子又超過四十公分，應到廣場對面飯店。",
+    "optionNotes": {
+      "At the hotel desk": "預計四點一刻才到，箱子又超過四十公分，應到廣場對面飯店。",
+      "In a small locker": "小櫃只收長度未滿四十公分的行李。",
+      "At the staffed rail counter": "車站人工櫃檯四點就停止收件。",
+      "In a large locker": "星期六仍在大櫃維修期間。"
+    }
+  },
+  {
+    "id": "p7_280010",
+    "kind": "reading",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "skill": "目的",
+    "groupId": "p7_280010",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Extract from a print agreement. A proof bearing the editor's initials authorizes production unless accompanied by a request for alterations. In that event, the printer must supply a revised proof, and the production window runs from its unconditional acceptance. Press time lost while awaiting such acceptance is chargeable to the publisher, except where the alteration remedies a departure from the specifications originally supplied. Changes in editorial preference do not qualify for this exemption.",
+    "passageZh": "印刷合約區分規格不符和編輯改稿，編輯針對地圖校樣衍生的費用提出異議。",
+    "passage2": "Email from the editor — Coast atlas. I initialed Monday's proof but attached a note asking you to restore the scale bars omitted from the maps. They appear on the artwork submitted with our order. Tuesday's replacement arrived intact and I signed it off immediately without comment. The invoice nevertheless includes a charge for keeping the press idle overnight. Please leave the separate charge for heavier covers in place, as that was a late request on our part.",
+    "question": "Why does the editor distinguish the covers from the maps?",
+    "answer": "To acknowledge an extra cost",
+    "distractors": [
+      "To withdraw a design request",
+      "To contest the paper weight",
+      "To document a shipping delay"
+    ],
+    "note": "編輯承認加厚封面是事後追加，同意保留費用。",
+    "optionNotes": {
+      "To acknowledge an extra cost": "編輯承認加厚封面是事後追加，同意保留費用。",
+      "To withdraw a design request": "信中要求保留封面費，沒有撤回變更。",
+      "To contest the paper weight": "編輯接受加厚處理，爭議在停機費。",
+      "To document a shipping delay": "隔夜等待發生在校樣階段，無關出貨。"
+    }
+  },
+  {
+    "id": "p7_280011",
+    "kind": "reading",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "skill": "推論",
+    "groupId": "p7_280010",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "How should the printer account for Monday night?",
+    "answer": "Waive the idle press fee",
+    "distractors": [
+      "Bill for an editorial revision",
+      "Charge for express printing",
+      "Split the cost of press time"
+    ],
+    "note": "原稿已有比例尺，補回漏印內容適用規格不符的免收條款。",
+    "optionNotes": {
+      "Waive the idle press fee": "原稿已有比例尺，補回漏印內容適用規格不符的免收條款。",
+      "Bill for an editorial revision": "補上原有圖示不屬於編輯偏好變更。",
+      "Charge for express printing": "隔天交校樣不代表客戶訂了急件。",
+      "Split the cost of press time": "合約對這類修正免收停機費，沒有分攤規定。"
+    }
+  },
+  {
+    "id": "p7_280012",
+    "kind": "reading",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "人資管理",
+    "skill": "目的",
+    "groupId": "p7_280012",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Secondment guidelines. A host division ordinarily assumes payroll costs as soon as a visiting analyst takes up duties. Where the assignment is interrupted by a recall exceeding five working days, responsibility reverts to the home division retroactively for the entire recall. Shorter interruptions are disregarded. A weekend falling within a recall neither counts toward the threshold nor breaks continuity. The host remains responsible for accommodation throughout, provided the original lease has not been surrendered.",
+    "passageZh": "借調辦法規範召回期間的薪資與住宿費，吳小姐因預測資料受損而短暫回原部門。",
+    "passage2": "Personnel file — Dana Wu. On loan from Pricing to Logistics through August. Dana resumed work in Pricing on Wednesday the third to help reconstruct a damaged forecast and returned to Logistics on Thursday the eleventh. Both departments operate Monday through Friday and observed no holidays that month. Dana retained the rented apartment near the depot because the landlord would have required a fresh deposit had the keys been handed back, even temporarily.",
+    "question": "What prompted Dana to keep the apartment?",
+    "answer": "Avoiding a second deposit",
+    "distractors": [
+      "Securing a lower monthly rent",
+      "Extending the assignment",
+      "Reducing the commute home"
+    ],
+    "note": "交還鑰匙後再租得重付押金，因此保留公寓。",
+    "optionNotes": {
+      "Avoiding a second deposit": "交還鑰匙後再租得重付押金，因此保留公寓。",
+      "Securing a lower monthly rent": "房東提到押金，沒有調降租金。",
+      "Extending the assignment": "借調原訂到八月，並未延長。",
+      "Reducing the commute home": "住處靠近倉庫，保留的原因是租約成本。"
+    }
+  },
+  {
+    "id": "p7_280013",
+    "kind": "reading",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "人資管理",
+    "skill": "推論",
+    "groupId": "p7_280012",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "Who bears Dana's costs for the third through the tenth?",
+    "answer": "Pricing pays wages and Logistics pays rent",
+    "distractors": [
+      "Logistics covers both wages and rent",
+      "Pricing covers both rent and wages",
+      "Logistics pays wages and Pricing pays rent"
+    ],
+    "note": "召回跨兩週共六個工作日，薪資追溯由原部門負擔，租約仍由借入方支付。",
+    "optionNotes": {
+      "Pricing pays wages and Logistics pays rent": "召回跨兩週共六個工作日，薪資追溯由原部門負擔，租約仍由借入方支付。",
+      "Logistics covers both wages and rent": "召回超過五個工作日，借入方不再負擔該段薪資。",
+      "Pricing covers both rent and wages": "原部門接回薪資責任，未接手仍有效的租約。",
+      "Logistics pays wages and Pricing pays rent": "這把原部門與借入方的責任對調了。"
+    }
+  },
+  {
+    "id": "p7_280014",
+    "kind": "reading",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "skill": "目的",
+    "groupId": "p7_280014",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Gallery circular — Reproduction rights. Inclusion in our online catalogue permits the press to reproduce an image in coverage of the exhibition, subject to attribution. This concession lapses when the exhibition closes. Images supplied separately by a lender are governed instead by the lender's terms, even where an identical view appears in the catalogue. Cropping requires specific consent under either arrangement. Please direct requests for additional permissions to the party that supplied the file.",
+    "passageZh": "藝廊與出借方的授權範圍不同，報社正在考慮如何排入港口照片。",
+    "passage2": "Message to the picture desk. The harbour photograph accompanying Sunday's review came straight from the maritime trust, which has authorized editorial use through December. Our exhibition ends on Saturday. The designer suggests trimming the foreground to accommodate a longer caption, although the photograph would fit unaltered if we moved the credit to the facing page. The trust's letter is silent on modifications. I have retained the original attachment in case you need to check its dimensions.",
+    "question": "Why might the credit be moved?",
+    "answer": "To preserve the full image",
+    "distractors": [
+      "To shorten the review",
+      "To identify the photographer",
+      "To replace a missing caption"
+    ],
+    "note": "把署名移到對頁就能放下完整照片。",
+    "optionNotes": {
+      "To preserve the full image": "把署名移到對頁就能放下完整照片。",
+      "To shorten the review": "版面問題來自圖說，沒有要求縮短評論。",
+      "To identify the photographer": "署名本來就有，移位是為了騰出空間。",
+      "To replace a missing caption": "圖說變長，並未遺失。"
+    }
+  },
+  {
+    "id": "p7_280015",
+    "kind": "reading",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "skill": "推論",
+    "groupId": "p7_280014",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "What would allow the proposed trim for Sunday?",
+    "answer": "Consent from the trust",
+    "distractors": [
+      "A catalogue attribution",
+      "An extension from the gallery",
+      "A link to the review"
+    ],
+    "note": "檔案直接來自信託機構，既有授權未含裁切，須由該機構另行同意。",
+    "optionNotes": {
+      "Consent from the trust": "檔案直接來自信託機構，既有授權未含裁切，須由該機構另行同意。",
+      "A catalogue attribution": "註明來源不能取代裁切許可。",
+      "An extension from the gallery": "展期不支配出借方直接提供的檔案。",
+      "A link to the review": "附上評論連結不會取得修改權。"
+    }
+  },
+  {
+    "id": "p7_280016",
+    "kind": "reading",
+    "tier": 6,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "skill": "目的",
+    "groupId": "p7_280016",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Tender addendum — Local sourcing. In assessing whether a bid clears the regional expenditure threshold, the panel shall disregard freight and duties on both sides of the calculation. Components assembled locally from imported kits attract credit solely for the value added within the region. A distributor's registered address is immaterial. Bidders falling short of half of eligible expenditure may still proceed to technical appraisal, but their price envelopes shall remain sealed pending a waiver from the procurement board.",
+    "passageZh": "招標補充條文界定在地支出與開標條件，評估表列出投標成本和審查進度。",
+    "passage2": "Evaluator's worksheet — Fen bid, in thousands. The quoted total of one hundred comprises ten for freight, forty for finished domestic castings and fifty for assemblies invoiced by a regional distributor. An inspection established that imported kits accounted for forty-six of the latter amount, the balance representing local fitting. No duties were payable. The board has deferred consideration of exceptions until next month. Engineering has reserved a bench for the sample this Friday.",
+    "question": "Why does the worksheet separate fitting from kit costs?",
+    "answer": "To isolate domestic input",
+    "distractors": [
+      "To establish freight liability",
+      "To revise the duty estimate",
+      "To verify the seller's address"
+    ],
+    "note": "拆出組裝工資才能辨識在地增加的價值。",
+    "optionNotes": {
+      "To isolate domestic input": "拆出組裝工資才能辨識在地增加的價值。",
+      "To establish freight liability": "運費已另列，拆分套件成本不影響運費歸屬。",
+      "To revise the duty estimate": "評估表已確認無須繳稅。",
+      "To verify the seller's address": "經銷商登記地不決定在地支出。"
+    }
+  },
+  {
+    "id": "p7_280017",
+    "kind": "reading",
+    "tier": 6,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "skill": "推論",
+    "groupId": "p7_280016",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "What may the panel do this Friday under the addendum?",
+    "answer": "Test the sample but defer price review",
+    "distractors": [
+      "Open the price bid before bench testing",
+      "Reject the sample as technically deficient",
+      "Credit the assemblies at full value"
+    ],
+    "note": "扣運費後基數九十，在地四十四未達一半，豁免未決仍可做技術測試。",
+    "optionNotes": {
+      "Test the sample but defer price review": "扣運費後基數九十，在地四十四未達一半，豁免未決仍可做技術測試。",
+      "Open the price bid before bench testing": "未達門檻且尚無豁免，報價須保持密封。",
+      "Reject the sample as technically deficient": "在地比例不足不能證明樣品技術不合格。",
+      "Credit the assemblies at full value": "組件中四十六屬進口成本，不能全額認列。"
+    }
+  },
+  {
+    "id": "p7_280018",
+    "kind": "reading",
+    "tier": 6,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "skill": "細節",
+    "groupId": "p7_280018",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Trust deed excerpt — Matching grants. An undertaking contingent on a future event is excluded from the matching base until the contingency is discharged. Once discharged, it is attributed to the quarter in which the undertaking was made, unless the accounts for that quarter have been certified. Certification forecloses restatement, in which case recognition shifts to the quarter of discharge. Cash settlement is immaterial to attribution. The trustees may withhold disbursement pending settlement without disturbing the matching base.",
+    "passageZh": "基金契約規定附條件捐款的認列季度，財務紀錄列出承諾、許可、查核和匯款日期。",
+    "passage2": "Treasurer's chronology — Orchard appeal. A donor signed a pledge in March conditional upon the council granting access to the adjoining plot. The auditors certified the January through March figures on April eighth. A provisional indication of support issued in February conferred no right of entry. Binding consent followed on April twelfth. The donor transferred the funds in July, by which time the trustees had already certified the figures for April through June.",
+    "question": "What distinction does the deed draw concerning settlement?",
+    "answer": "Payment can delay release without changing attribution",
+    "distractors": [
+      "Payment can reopen a previously certified period",
+      "Receipt of cash can substitute for council approval",
+      "Receipt of cash determines the original pledge date"
+    ],
+    "note": "款項未到可暫緩撥付配對款，但不改變認列期間。",
+    "optionNotes": {
+      "Payment can delay release without changing attribution": "款項未到可暫緩撥付配對款，但不改變認列期間。",
+      "Payment can reopen a previously certified period": "查核確認後不得因付款重編帳目。",
+      "Receipt of cash can substitute for council approval": "匯款與取得進入土地的權利是不同條件。",
+      "Receipt of cash determines the original pledge date": "承諾日期取決於簽署時間，與入帳日無關。"
+    }
+  },
+  {
+    "id": "p7_280019",
+    "kind": "reading",
+    "tier": 6,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "skill": "推論",
+    "groupId": "p7_280018",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "crossDocument": true,
+    "question": "Which event fixes the applicable quarter for the Orchard pledge?",
+    "answer": "The binding grant of access",
+    "distractors": [
+      "The signing of the pledge",
+      "The provisional council statement",
+      "The July transfer of funds"
+    ],
+    "note": "正式許可生效時第一季已結案，故改按四月條件成就的季度認列。",
+    "optionNotes": {
+      "The binding grant of access": "正式許可生效時第一季已結案，故改按四月條件成就的季度認列。",
+      "The signing of the pledge": "三月簽署時仍有條件，且該季先於許可完成查核。",
+      "The provisional council statement": "二月的初步表態未賦予進入權。",
+      "The July transfer of funds": "七月才收款可能影響撥付，無法改變認列季度。"
+    }
   }
 ]

@@ -3230,5 +3230,369 @@
     ],
     "note": "他們會先找出只有該分析師能做的工作，其餘重新分配。證據句：「Let us ask each manager to identify the tasks only she can do, then assign the rest to other staff.」",
     "passageZh": "兩個部門下週都需要同一名分析師且期限固定，女士建議先分出非她不可的任務，其餘交給他人。"
+  },
+  {
+    "id": "p34_280000",
+    "kind": "listening",
+    "tier": 2,
+    "cefr": "A2",
+    "topic": "日常溝通",
+    "skill": "細節",
+    "groupId": "p34_280000",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Hi, Ben. This is Rosa at Hill Street Shoes. Your boots are ready. We put new heels on them this morning. Please bring your yellow ticket when you come in. We're closing at four today for a staff party, but tomorrow we'll be here until seven.",
+    "passageZh": "鞋店通知班靴子已修好，領取時要帶黃單。",
+    "question": "What did Rosa's shop repair?",
+    "answer": "A pair of boots",
+    "distractors": [
+      "A leather bag",
+      "A yellow jacket",
+      "A pair of gloves"
+    ],
+    "note": "店員說已經替靴子換好鞋跟。前面提到靴子已可領取，接著說明早上做了哪些修補。",
+    "optionNotes": {
+      "A pair of boots": "店員說已經替靴子換好鞋跟。",
+      "A leather bag": "留言沒提到皮包送修。",
+      "A yellow jacket": "黃色指的是取件單，並非外套。",
+      "A pair of gloves": "更換鞋跟是修鞋工作，與手套無關。"
+    }
+  },
+  {
+    "id": "p34_280001",
+    "kind": "listening",
+    "tier": 2,
+    "cefr": "A2",
+    "topic": "日常溝通",
+    "skill": "目的",
+    "groupId": "p34_280000",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Why is the shop closing early?",
+    "answer": "For a staff party",
+    "distractors": [
+      "For a delivery",
+      "For a team meeting",
+      "For repair work"
+    ],
+    "note": "員工要聚餐慶祝，所以今天四點打烊。留意四點後面接著說明提早打烊的原因，明天則營業到七點。",
+    "optionNotes": {
+      "For a staff party": "員工要聚餐慶祝，所以今天四點打烊。",
+      "For a delivery": "留言通知顧客自取，未安排送貨。",
+      "For a team meeting": "員工活動是派對，沒有開會。",
+      "For repair work": "靴子早上就修好了，提早關門另有原因。"
+    }
+  },
+  {
+    "id": "p34_280002",
+    "kind": "listening",
+    "tier": 2,
+    "cefr": "A2",
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "groupId": "p34_280002",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Good morning, everyone. There's fresh paint on the stairs by the kitchen. Please take the lift to the second floor today. If you left a coat in the kitchen, call Kim at the front desk. She moved the coats to the small meeting room before the painters arrived.",
+    "passageZh": "廚房旁的樓梯剛油漆，金已把外套移到小會議室。",
+    "question": "How should staff reach the second floor today?",
+    "answer": "By lift",
+    "distractors": [
+      "By the back stairs",
+      "By ramp",
+      "By escalator"
+    ],
+    "note": "廣播請大家搭電梯上二樓。注意口語中的 lift 在這裡指上下樓用的電梯，樓梯的漆還沒乾。",
+    "optionNotes": {
+      "By lift": "廣播請大家搭電梯上二樓。",
+      "By the back stairs": "樓梯剛上漆，沒有指示走後梯。",
+      "By ramp": "廣播未介紹斜坡通道。",
+      "By escalator": "指定的是升降式電梯，沒有提到電扶梯。"
+    }
+  },
+  {
+    "id": "p34_280003",
+    "kind": "listening",
+    "tier": 2,
+    "cefr": "A2",
+    "topic": "職場辦公",
+    "skill": "細節",
+    "groupId": "p34_280002",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Where are the coats now?",
+    "answer": "In a meeting room",
+    "distractors": [
+      "At the front desk",
+      "Inside the kitchen",
+      "Near the stairs"
+    ],
+    "note": "金已把外套集中到小會議室。題目問現在的位置，要聽清楚金把衣物從廚房搬到了哪裡。",
+    "optionNotes": {
+      "In a meeting room": "金已把外套集中到小會議室。",
+      "At the front desk": "櫃檯是聯絡金的地方。",
+      "Inside the kitchen": "廚房是原先放外套的位置。",
+      "Near the stairs": "樓梯是油漆施工處。"
+    }
+  },
+  {
+    "id": "p34_280004",
+    "kind": "listening",
+    "tier": 2,
+    "cefr": "A2",
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "groupId": "p34_280004",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Welcome to our apple farm. We'll start with a walk to the oldest tree. Then we'll come back here to make juice. Please leave your bags on the bus and take a hat with you. It gets hot out in the fields. The farm shop opens after lunch.",
+    "passageZh": "果園導覽先看老樹，再回來榨汁，戶外炎熱要戴帽子。",
+    "question": "What will visitors see first?",
+    "answer": "An old apple tree",
+    "distractors": [
+      "A farm shop",
+      "A juice machine",
+      "A lunch room"
+    ],
+    "note": "導覽員說第一站是最老的蘋果樹。先聽導覽的起點，再分辨回到原地以後才進行的榨汁活動。",
+    "optionNotes": {
+      "An old apple tree": "導覽員說第一站是最老的蘋果樹。",
+      "A farm shop": "商店午餐後才開。",
+      "A juice machine": "看完樹才回來榨汁。",
+      "A lunch room": "午餐只是交代商店營業時間。"
+    }
+  },
+  {
+    "id": "p34_280005",
+    "kind": "listening",
+    "tier": 2,
+    "cefr": "A2",
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "groupId": "p34_280004",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Why does the guide recommend a hat?",
+    "answer": "The fields get hot",
+    "distractors": [
+      "The bus feels cold",
+      "The walk takes hours",
+      "The trees are low"
+    ],
+    "note": "田裡很熱，戴帽子可以遮陽。講者建議把袋子留在車上，帽子則要帶著，因為接下來要到戶外。",
+    "optionNotes": {
+      "The fields get hot": "田裡很熱，戴帽子可以遮陽。",
+      "The bus feels cold": "帽子要帶去田裡，與車上溫度無關。",
+      "The walk takes hours": "導覽員沒有說要走幾個小時。",
+      "The trees are low": "只提到樹齡，未說樹枝低垂。"
+    }
+  },
+  {
+    "id": "p34_280006",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "groupId": "p34_280006",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Looking for a quiet place to read after work? Try Moon Shelf on Garden Road. This week a cup of tea comes with any book you buy after five. Show your bus ticket at the counter and we'll wrap your book for free, too. Listen again tomorrow for a chance to win a reading lamp.",
+    "passageZh": "書店晚間買書送茶，出示公車票還可享免費包裝。",
+    "question": "What does the speaker advertise?",
+    "answer": "A bookshop offer",
+    "distractors": [
+      "A bus route",
+      "A tea tasting event",
+      "A lamp sale"
+    ],
+    "note": "廣告介紹書店買書享有的優惠。開頭以找地方看書吸引聽眾，接著才介紹買書可得到的贈品。",
+    "optionNotes": {
+      "A bookshop offer": "廣告介紹書店買書享有的優惠。",
+      "A bus route": "車票用來換優惠，沒有介紹路線。",
+      "A tea tasting event": "茶是買書贈品，並無品茶會。",
+      "A lamp sale": "檯燈是隔天的獎品。"
+    }
+  },
+  {
+    "id": "p34_280007",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "skill": "細節",
+    "groupId": "p34_280006",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "How can customers get free wrapping?",
+    "answer": "Show a bus ticket",
+    "distractors": [
+      "Order a cup of tea",
+      "Win a radio quiz",
+      "Visit before five"
+    ],
+    "note": "結帳時出示公車票即可免費包裝。請分清楚兩項優惠，購書時間決定是否送茶，出示票券才有包裝服務。",
+    "optionNotes": {
+      "Show a bus ticket": "結帳時出示公車票即可免費包裝。",
+      "Order a cup of tea": "茶是晚間購書的贈品。",
+      "Win a radio quiz": "隔天收聽節目有機會得到檯燈。",
+      "Visit before five": "五點是送茶活動的開始時間。"
+    }
+  },
+  {
+    "id": "p34_280008",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "groupId": "p34_280008",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Attention passengers flying to Brook Bay. The plane at gate twelve is going to Lake City. Your flight will leave from gate twenty instead. There's a free train between the two gates, but it's quicker to walk while the train is being cleaned. Follow the green signs past the bakery. Boarding begins in fifteen minutes.",
+    "passageZh": "飛往布魯克灣的旅客要換登機門，接駁車正在清潔，步行較快。",
+    "question": "Which gate should Brook Bay passengers use?",
+    "answer": "Gate twenty",
+    "distractors": [
+      "Gate twelve",
+      "Gate fifteen",
+      "Gate two"
+    ],
+    "note": "廣播把該航班改到二十號門。先聽目的地再對照號碼，廣播先說明原登機門的班機要飛去別處。",
+    "optionNotes": {
+      "Gate twenty": "廣播把該航班改到二十號門。",
+      "Gate twelve": "十二號門的班機飛往湖城。",
+      "Gate fifteen": "十五是距離登機的分鐘數。",
+      "Gate two": "兩個登機門之間有接駁車，並未指定二號門。"
+    }
+  },
+  {
+    "id": "p34_280009",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "groupId": "p34_280008",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Why does the speaker suggest walking?",
+    "answer": "The train is being cleaned",
+    "distractors": [
+      "The bakery is offering samples",
+      "The train requires a ticket",
+      "The airport is closing soon"
+    ],
+    "note": "列車正在清潔，現在走路比較快。兩個登機門之間平時有免費列車，但目前旅客得等清潔作業完成。",
+    "optionNotes": {
+      "The train is being cleaned": "列車正在清潔，現在走路比較快。",
+      "The bakery is offering samples": "麵包店只是沿途地標。",
+      "The train requires a ticket": "接駁列車免費，未提驗票。",
+      "The airport is closing soon": "即將開始的是登機程序。"
+    }
+  },
+  {
+    "id": "p34_280010",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "職場辦公",
+    "skill": "細節",
+    "groupId": "p34_280010",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Hello, Priya. It's Mark from the photo studio. The blue background you wanted for the team pictures won't arrive until Friday. I can use a grey one tomorrow or move your appointment to next week. Please call before lunch so I can let another customer know whether tomorrow morning is free.",
+    "passageZh": "攝影棚的藍色背景延遲到貨，馬克請客戶決定換色或改期。",
+    "question": "What has been delayed?",
+    "answer": "A studio backdrop",
+    "distractors": [
+      "A customer payment",
+      "A team lunch",
+      "A camera repair"
+    ],
+    "note": "藍色拍照背景要到週五才送到。攝影師提出換顏色或改期兩種方案，原因是原先指定的布景還沒送達。",
+    "optionNotes": {
+      "A studio backdrop": "藍色拍照背景要到週五才送到。",
+      "A customer payment": "沒有提到客戶欠款。",
+      "A team lunch": "午餐前是回電期限。",
+      "A camera repair": "攝影器材並未送修。"
+    }
+  },
+  {
+    "id": "p34_280011",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "職場辦公",
+    "skill": "目的",
+    "groupId": "p34_280010",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Why does Mark need a quick reply?",
+    "answer": "To confirm another booking",
+    "distractors": [
+      "To change a delivery address",
+      "To order some grey paint",
+      "To arrange a lunch meeting"
+    ],
+    "note": "另一位客人正在等明早時段是否空出的消息。如果客戶選擇改期，攝影師就能把明早的空檔留給另一位客人。",
+    "optionNotes": {
+      "To confirm another booking": "另一位客人正在等明早時段是否空出的消息。",
+      "To change a delivery address": "問題在到貨時間，沒有要改地址。",
+      "To order some grey paint": "灰色背景已有現貨可用。",
+      "To arrange a lunch meeting": "午餐是回覆期限，沒有約餐敘。"
+    }
+  },
+  {
+    "id": "p34_280012",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "groupId": "p34_280012",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Let me show you our new travel mug. Press the round button to open the lid with one hand. The narrow base fits a bicycle bottle holder. We've put a strip of rubber around the middle so the mug won't slip when your hands are wet. You're welcome to try one at the next table.",
+    "passageZh": "旅行杯可單手開蓋，窄底能放進自行車水壺架，橡膠環方便握持。",
+    "question": "What is being demonstrated?",
+    "answer": "A travel mug",
+    "distractors": [
+      "A bicycle lock",
+      "A bottle holder",
+      "A rubber glove"
+    ],
+    "note": "講者介紹隨行杯的杯蓋、底部與握把設計。自行車和水壺架都是用來說明杯子怎麼攜帶，並非示範的主角。",
+    "optionNotes": {
+      "A travel mug": "講者介紹隨行杯的杯蓋、底部與握把設計。",
+      "A bicycle lock": "自行車只用來說明放置位置。",
+      "A bottle holder": "水壺架是杯子能放入的配件。",
+      "A rubber glove": "橡膠用在杯身，沒有展示手套。"
+    }
+  },
+  {
+    "id": "p34_280013",
+    "kind": "listening",
+    "tier": 3,
+    "cefr": "B1",
+    "topic": "行銷營運",
+    "skill": "細節",
+    "groupId": "p34_280012",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "What helps users hold the product securely?",
+    "answer": "A rubber strip",
+    "distractors": [
+      "A narrow base",
+      "A round button",
+      "A raised lid"
+    ],
+    "note": "橡膠環能防止手濕時杯子滑落。題目問怎麼握得穩，講者提到手濕的情況時，特別介紹杯身中段的材質。",
+    "optionNotes": {
+      "A rubber strip": "橡膠環能防止手濕時杯子滑落。",
+      "A narrow base": "窄底是為了配合水壺架。",
+      "A round button": "圓鈕負責開蓋。",
+      "A raised lid": "掀開的蓋子沒有止滑功能。"
+    }
   }
 ]

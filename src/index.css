@@ -1357,3 +1357,22 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
   padding-inline: 15px;
 }
 .feedback-panel .next-action { margin-top: 14px; min-height: 48px; }
+
+.reading-pair { min-width: 0; width: 100%; }
+.reading-switch { display: flex; gap: 4px; margin-bottom: 4px; }
+.reading-switch button {
+  flex: 1; min-height: 44px; border: 1px solid currentColor; border-radius: 9px;
+  font: inherit; font-size: 15px; font-weight: 700; color: inherit; background: transparent;
+}
+.reading-switch button[aria-pressed="true"] { background: #eed291; color: #152338; border-color: #eed291; }
+.question-card .reading-pair .reading-passage {
+  max-height: clamp(110px, 21dvh, 184px); padding: 8px 11px; margin-bottom: 7px;
+  line-height: 1.5; text-align: left; overflow-y: auto; scrollbar-width: thin;
+}
+.reading-explanations summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
+.reading-explanations p { margin: 0 0 10px; line-height: 1.55; }
+@media (max-width: 640px) {
+  .question-card[data-fit="dense"] .reading-pair .reading-passage,
+  .question-card[data-fit="split"] .reading-pair .reading-passage,
+  .question-card[data-fit="passage"] .reading-pair .reading-passage { max-height: 112px; }
+}

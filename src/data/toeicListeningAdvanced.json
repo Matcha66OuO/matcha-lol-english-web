@@ -3982,5 +3982,421 @@
     "groupId": "p34_967",
     "questionIndex": 2,
     "questionCount": 2
+  },
+  {
+    "id": "p34_280014",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "groupId": "p34_280014",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Before we open the festival gates, a word for the volunteers collecting tickets. The scanners occasionally reject passes printed on glossy paper. If that happens, shade the barcode with your hand and try again. Should the screen remain blank, send the visitor to the blue tent, where we have a paper register. Please keep the main queue moving while our colleagues check the names.",
+    "passageZh": "活動志工遇到反光票券可先遮光重掃，仍無法辨識再請旅客到藍帳篷核對。",
+    "question": "What can interfere with ticket scanning?",
+    "answer": "A reflective surface",
+    "distractors": [
+      "A missing signature",
+      "A faded tent sign",
+      "A crowded entrance"
+    ],
+    "note": "亮面紙會反光，使掃描器讀不到條碼。",
+    "optionNotes": {
+      "A reflective surface": "亮面紙會反光，使掃描器讀不到條碼。",
+      "A missing signature": "票券並未要求簽名。",
+      "A faded tent sign": "帳篷顏色用來指路，和掃描無關。",
+      "A crowded entrance": "維持動線是目標，排隊人數不影響讀碼。"
+    }
+  },
+  {
+    "id": "p34_280015",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "groupId": "p34_280014",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "What should volunteers do after a second failed scan?",
+    "answer": "Refer the guest to a tent",
+    "distractors": [
+      "Write down the barcode",
+      "Issue a replacement pass",
+      "Restart the scanning device"
+    ],
+    "note": "重掃仍空白就交由帳篷人員查紙本名冊。",
+    "optionNotes": {
+      "Refer the guest to a tent": "重掃仍空白就交由帳篷人員查紙本名冊。",
+      "Write down the barcode": "紙本資料是既有名冊，無須抄條碼。",
+      "Issue a replacement pass": "志工未獲指示補發票券。",
+      "Restart the scanning device": "重試的是掃描動作，沒有要求重開機。"
+    }
+  },
+  {
+    "id": "p34_280016",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "職場辦公",
+    "skill": "目的",
+    "groupId": "p34_280016",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: This is a reminder for anyone moving to the west wing. The labels on your crates show desk numbers from an earlier floor plan. Leave them in place because the movers have a list matching those numbers to the new layout. Personal plants, however, should travel with you. Last time soil spilled into a crate of cables, and we spent an afternoon cleaning the connectors.",
+    "passageZh": "搬家公司有新舊座位對照表，員工需保留箱上標籤並自行搬盆栽。",
+    "question": "Why can the existing labels still be used?",
+    "answer": "The crew has a conversion list",
+    "distractors": [
+      "The old desks will stay in place",
+      "The crates contain spare labels",
+      "The floor plan remains unchanged"
+    ],
+    "note": "搬運人員可用清單對照新舊桌號。",
+    "optionNotes": {
+      "The crew has a conversion list": "搬運人員可用清單對照新舊桌號。",
+      "The old desks will stay in place": "保留的是標籤，未說桌子留在原處。",
+      "The crates contain spare labels": "箱內並無備用標籤。",
+      "The floor plan remains unchanged": "座位圖已更新，才需要對照。"
+    }
+  },
+  {
+    "id": "p34_280017",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "職場辦公",
+    "skill": "推論",
+    "groupId": "p34_280016",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "What problem is the plant policy meant to prevent?",
+    "answer": "Soil getting into equipment",
+    "distractors": [
+      "Plants receiving little light",
+      "Workers losing desk numbers",
+      "Cables tangling during transit"
+    ],
+    "note": "上回泥土弄髒接頭，因此這次盆栽要分開搬。",
+    "optionNotes": {
+      "Soil getting into equipment": "上回泥土弄髒接頭，因此這次盆栽要分開搬。",
+      "Plants receiving little light": "沒有提及新辦公室的採光。",
+      "Workers losing desk numbers": "桌號問題靠對照表處理。",
+      "Cables tangling during transit": "上回電線需要清潔，並非纏繞。"
+    }
+  },
+  {
+    "id": "p34_280018",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "行銷營運",
+    "skill": "細節",
+    "groupId": "p34_280018",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: You're listening to River Radio. If your winter coat is still hanging in the hall because the zipper sticks, bring it to Mend Street this Sunday. Our tailors will teach you to replace the zipper yourself. Admission covers tools and instruction. Bring a matching zipper or buy one at the door. Places are limited to the number of sewing machines, so reserve a seat online.",
+    "passageZh": "廣播介紹週日拉鍊更換課程，工具與教學包含在費用內，拉鍊需自備或另購。",
+    "question": "What is included in admission?",
+    "answer": "Use of tools",
+    "distractors": [
+      "A new zipper",
+      "A winter coat",
+      "Door delivery"
+    ],
+    "note": "入場費包含工具使用與教學。",
+    "optionNotes": {
+      "Use of tools": "入場費包含工具使用與教學。",
+      "A new zipper": "拉鍊要自備或現場購買。",
+      "A winter coat": "外套是學員帶來練習的衣物。",
+      "Door delivery": "門口販售材料，沒有到府配送。"
+    }
+  },
+  {
+    "id": "p34_280019",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "行銷營運",
+    "skill": "推論",
+    "groupId": "p34_280018",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Why should listeners book ahead?",
+    "answer": "Equipment is limited",
+    "distractors": [
+      "Prices rise on Sunday",
+      "Materials need shipping",
+      "Tailors travel between sites"
+    ],
+    "note": "縫紉機的數量決定名額上限。",
+    "optionNotes": {
+      "Equipment is limited": "縫紉機的數量決定名額上限。",
+      "Prices rise on Sunday": "週日是活動日，沒說當天漲價。",
+      "Materials need shipping": "材料可現場購買，不必等待寄送。",
+      "Tailors travel between sites": "沒有提到裁縫師跨場地移動。"
+    }
+  },
+  {
+    "id": "p34_280020",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "groupId": "p34_280020",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: As we enter the old mill, notice the shallow grooves in the stone floor. Guides used to attribute them to carts carrying grain. Then a retired miller showed us photographs of a sliding partition that ran along precisely those lines. We've left one section uncovered beneath the glass walkway so you can compare it with the photograph on your audio guide.",
+    "passageZh": "磨坊導覽說明老照片如何改變大家對地板凹槽用途的看法。",
+    "question": "What did guides once believe caused the grooves?",
+    "answer": "Grain carts",
+    "distractors": [
+      "Sliding doors",
+      "Glass panels",
+      "Water wheels"
+    ],
+    "note": "早期導覽把凹槽歸因於運穀推車。",
+    "optionNotes": {
+      "Grain carts": "早期導覽把凹槽歸因於運穀推車。",
+      "Sliding doors": "滑動隔板是後來照片支持的解釋。",
+      "Glass panels": "玻璃步道是現在的展示設施。",
+      "Water wheels": "講者沒有把痕跡連到水車。"
+    }
+  },
+  {
+    "id": "p34_280021",
+    "kind": "listening",
+    "tier": 4,
+    "cefr": "B2",
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "groupId": "p34_280020",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Why is part of the floor visible?",
+    "answer": "To illustrate a revised explanation",
+    "distractors": [
+      "To mark a route for delivery carts",
+      "To show damage from recent repairs",
+      "To locate a missing millstone"
+    ],
+    "note": "遊客可以比對凹槽和照片，理解新說法。",
+    "optionNotes": {
+      "To illustrate a revised explanation": "遊客可以比對凹槽和照片，理解新說法。",
+      "To mark a route for delivery carts": "推車是已被修正的舊說法。",
+      "To show damage from recent repairs": "痕跡早已存在，並非近期維修造成。",
+      "To locate a missing millstone": "展示焦點是隔板軌跡，沒有尋找磨石。"
+    }
+  },
+  {
+    "id": "p34_280022",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "skill": "細節",
+    "groupId": "p34_280022",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Mira, it's Leon from procurement. The supplier has offered to hold last year's unit price provided we take delivery in one batch. Tempting as that sounds, the overflow warehouse would cost more than we'd save, even allowing for the discount our landlord mentioned. I've pencilled in the staggered shipments for now. Before I commit, could you establish whether the vacant bay downstairs is actually spoken for? That would change the arithmetic considerably.",
+    "passageZh": "供應商提出一次交貨可維持舊價，採購人員要先查明樓下空間能否使用。",
+    "question": "What has Leon tentatively arranged?",
+    "answer": "Deliveries in stages",
+    "distractors": [
+      "A warehouse lease",
+      "A single large shipment",
+      "A landlord inspection"
+    ],
+    "note": "他先暫排分批交貨，尚未正式承諾。",
+    "optionNotes": {
+      "Deliveries in stages": "他先暫排分批交貨，尚未正式承諾。",
+      "A warehouse lease": "外租倉庫成本過高，尚未簽約。",
+      "A single large shipment": "整批到貨是供應商的優惠條件。",
+      "A landlord inspection": "房東提過折扣，沒有安排勘查。"
+    }
+  },
+  {
+    "id": "p34_280023",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "商務合約",
+    "skill": "推論",
+    "groupId": "p34_280022",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "What could make the supplier's offer worthwhile?",
+    "answer": "Access to unused space",
+    "distractors": [
+      "A reduction in order volume",
+      "An earlier payment deadline",
+      "Renewal of the current lease"
+    ],
+    "note": "樓下若可存貨，就有機會省去抵銷價差的外倉費。",
+    "optionNotes": {
+      "Access to unused space": "樓下若可存貨，就有機會省去抵銷價差的外倉費。",
+      "A reduction in order volume": "提案著眼交貨批次，未討論減量。",
+      "An earlier payment deadline": "付款期限不會消除倉儲成本。",
+      "Renewal of the current lease": "房東折扣已算入，續租並非待確認的變數。"
+    }
+  },
+  {
+    "id": "p34_280024",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "skill": "下一步",
+    "groupId": "p34_280024",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: A caution before you interpret the apparent surge in renewals on this morning's dashboard. Until June we recorded a renewal when the first instalment cleared. We now log it on signature, which can precede payment by several weeks. The transitional figures therefore capture two overlapping cohorts. Finance will reconstruct the earlier series on the new basis. In the meantime, I'd resist attributing the jump to the loyalty campaign, however encouraging the comments from subscribers have been.",
+    "passageZh": "續約統計由收款日改採簽約日，過渡期涵蓋兩批客戶，財務部將重算舊資料。",
+    "question": "What is Finance expected to do?",
+    "answer": "Recast historical figures",
+    "distractors": [
+      "Collect overdue instalments",
+      "Revise subscription prices",
+      "Survey existing subscribers"
+    ],
+    "note": "財務部會用新基準重編過往統計。",
+    "optionNotes": {
+      "Recast historical figures": "財務部會用新基準重編過往統計。",
+      "Collect overdue instalments": "首期付款是舊認列點，未提催收。",
+      "Revise subscription prices": "改變的是記錄時點，並非訂閱價格。",
+      "Survey existing subscribers": "講者已有客戶意見，沒要求財務部調查。"
+    }
+  },
+  {
+    "id": "p34_280025",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "財務金融",
+    "skill": "推論",
+    "groupId": "p34_280024",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Why is the speaker cautious about crediting the campaign?",
+    "answer": "Two groups appear in one reporting period",
+    "distractors": [
+      "Subscribers have criticized the incentives",
+      "The campaign began after the reporting period",
+      "Signed agreements have been withdrawn"
+    ],
+    "note": "新舊認列時點使兩批續約集中入帳，增幅未必來自行銷。",
+    "optionNotes": {
+      "Subscribers have criticized the incentives": "訂戶意見其實令人鼓舞。",
+      "The campaign began after the reporting period": "講者沒有交代活動起始日期。",
+      "Signed agreements have been withdrawn": "簽約和收款有時間差，沒有提及撤約。",
+      "Two groups appear in one reporting period": "新舊認列時點使兩批續約集中入帳，增幅未必來自行銷。"
+    }
+  },
+  {
+    "id": "p34_280026",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "skill": "細節",
+    "groupId": "p34_280026",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: You'll notice our prototype gives no audible warning when the filter first approaches capacity. In trials, technicians routinely silenced repeated alerts well before intervention was warranted, inadvertently suppressing the eventual safety signal as well. We've since reserved the tone for the point at which the pump disengages. The amber band still widens progressively, giving anyone monitoring the unit ample opportunity to schedule a replacement without interrupting production.",
+    "passageZh": "濾芯原型機改用逐漸變寬的色帶預警，直到幫浦停止才發出聲響。",
+    "question": "When does the revised unit sound a warning?",
+    "answer": "When the pump cuts out",
+    "distractors": [
+      "When the band first appears",
+      "When a filter is installed",
+      "When production resumes"
+    ],
+    "note": "新版在幫浦停止運轉時才發聲。",
+    "optionNotes": {
+      "When the pump cuts out": "新版在幫浦停止運轉時才發聲。",
+      "When the band first appears": "琥珀色帶是早期視覺提示。",
+      "When a filter is installed": "換裝濾芯是保養動作，並非警報觸發點。",
+      "When production resumes": "聲音對應停機，並非復工。"
+    }
+  },
+  {
+    "id": "p34_280027",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "行銷營運",
+    "skill": "推論",
+    "groupId": "p34_280026",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "What risk motivated the redesign?",
+    "answer": "A critical alert going unheard",
+    "distractors": [
+      "A technician misreading a gauge",
+      "A pump restarting unexpectedly",
+      "A replacement arriving too late"
+    ],
+    "note": "人員常把反覆提示靜音，連真正的安全警報也一起關掉。",
+    "optionNotes": {
+      "A critical alert going unheard": "人員常把反覆提示靜音，連真正的安全警報也一起關掉。",
+      "A technician misreading a gauge": "沒有提到讀錯儀表。",
+      "A pump restarting unexpectedly": "幫浦會停止，未描述意外重啟。",
+      "A replacement arriving too late": "色帶方便排程，改版起因並非零件延遲。"
+    }
+  },
+  {
+    "id": "p34_280028",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "人資管理",
+    "skill": "細節",
+    "groupId": "p34_280028",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "passage": "Speaker: Before the fellowship interviews begin, a clarification about references. Where a referee supervised two applicants, we normally discount comparative remarks to avoid giving either an advantage over candidates assessed in isolation. An exception applies if the comparison rests on a published benchmark common to the entire intake. Please retain any concrete examples of individual work regardless. The secretariat has flagged shared referees, but the distinction between relative praise and benchmark evidence is yours to make.",
+    "passageZh": "甄選委員應區分人選之間的相對評語與共同標準下的證據，並保留個人實例。",
+    "question": "What has the secretariat already identified?",
+    "answer": "Referees named by multiple applicants",
+    "distractors": [
+      "Candidates exceeding a published standard",
+      "Examples of outstanding individual work",
+      "Comments requiring automatic exclusion"
+    ],
+    "note": "秘書處已標示多位申請人共用的推薦人。",
+    "optionNotes": {
+      "Referees named by multiple applicants": "秘書處已標示多位申請人共用的推薦人。",
+      "Candidates exceeding a published standard": "是否符合共同基準仍待委員判讀。",
+      "Examples of outstanding individual work": "個人作品實例由委員保留。",
+      "Comments requiring automatic exclusion": "標記共用推薦人不代表評語直接作廢。"
+    }
+  },
+  {
+    "id": "p34_280029",
+    "kind": "listening",
+    "tier": 5,
+    "cefr": "C1",
+    "topic": "人資管理",
+    "skill": "推論",
+    "groupId": "p34_280028",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "question": "Which comparison may influence the panel's decision?",
+    "answer": "One grounded in a common public criterion",
+    "distractors": [
+      "One citing an internal ranking of two staff",
+      "One endorsed by a second shared referee",
+      "One based on a supervisor's personal preference"
+    ],
+    "note": "採用全體適用且公開的基準才符合比較評語的例外。",
+    "optionNotes": {
+      "One grounded in a common public criterion": "採用全體適用且公開的基準才符合比較評語的例外。",
+      "One citing an internal ranking of two staff": "兩人的內部排名缺乏全體共同基準。",
+      "One endorsed by a second shared referee": "增加推薦人並不滿足公開標準的要求。",
+      "One based on a supervisor's personal preference": "主管個人偏好仍屬相對評價。"
+    }
   }
 ]

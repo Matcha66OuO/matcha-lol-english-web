@@ -67,11 +67,12 @@ export const PASSAGE_ITEMS: StudyItem[] = passageData.map((row) => {
   const passage: PassageItem = {
     ...row,
     passage: row.passage ?? base?.passage ?? "",
+    passage2: base?.passage2,
     passageZh: row.passageZh ?? base?.passageZh ?? "",
   };
   return {
     id: passage.id, term: passage.question, zh: passage.skill, cefr: passage.cefr, topic: passage.topic,
-    tier: passage.tier, passage, exampleEn: passage.passage, exampleZh: passage.passageZh, tip: passage.note,
+    tier: passage.tier, passage, exampleEn: [passage.passage, passage.passage2].filter(Boolean).join("\n\n"), exampleZh: passage.passageZh, tip: passage.note,
   };
 });
 export const WORD_SKILL_ITEMS: StudyItem[] = (wordSkillData as WordSkillItem[]).map((wordSkill) => ({
