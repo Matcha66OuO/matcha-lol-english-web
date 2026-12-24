@@ -1292,6 +1292,8 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   // CSS selector, would be a chest prize that changes nothing when worn.
   const avatarSource = readFileSync(new URL("../src/components/AvatarSkin.tsx", import.meta.url), "utf8");
   const avatarKinds = [...avatarSource.matchAll(/kind: "(\w+)"/g)].map((m) => m[1]);
+  for (const kind of avatarKinds)
+    if (!avatarSource.includes('case "' + kind + '":')) errors.push("Missing avatar illustration: " + kind);
   if (new Set(avatarKinds).size !== avatarKinds.length)
     errors.push("AvatarSkin: duplicate mascot kind, two skins would render the same accessory");
   const cssSource = ["index.css", "arena.css"].map(file =>
@@ -1358,8 +1360,8 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
 }
 // Round guards: duel timing must mirror the player's per-question limit
 // (Part 6 sentence insertion 45s normal / 35s mock), Part 6 weakness must
-// have its own drill label, and avatar skins must stay memoised/gradient-
-// free so the collection grid scrolls on phones.
+// have its own drill label, and avatar skins must stay memoised with
+// instance-specific paint references in the collection grid.
 {
   const duelSource = readFileSync(new URL("../src/engine/duel.ts", import.meta.url), "utf8");
   const adaptiveSource = readFileSync(new URL("../src/engine/adaptiveEngine.ts", import.meta.url), "utf8");
@@ -1367,7 +1369,7 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   if (!duelSource.includes("mockMode")) errors.push("duel timing: 990 mock limits must reach duel scoring");
   if (!adaptiveSource.includes("題型：Part 6 情境填空")) errors.push("weakness: Part 6 needs its own drill label");
   const avatarSource = readFileSync(new URL("../src/components/AvatarSkin.tsx", import.meta.url), "utf8");
-  if (!avatarSource.includes("memo(") || avatarSource.includes("radialGradient")) errors.push("avatar skins must stay memoised and gradient-free for collection-grid performance");
+  if (!avatarSource.includes("memo(") || !avatarSource.includes("useId()") || /<\w+Gradient id="/.test(avatarSource)) errors.push("avatar skins must stay memoised and use per-instance gradient IDs");
   // Collection grid pages its cards and memoises diagnosis: mounting all
   // 85 collectibles (dozens of avatar SVGs) at once janks phone scroll.
   const profileSource = readFileSync(new URL("../src/views/ProfileView.tsx", import.meta.url), "utf8");

@@ -16,7 +16,7 @@ const ratings: { value: Rating; label: string; tone: string }[] = [
   { value: 1, label: "忘記", tone: "red" }, { value: 3, label: "模糊", tone: "amber" },
   { value: 4, label: "認識", tone: "cyan" }, { value: 5, label: "秒答", tone: "green" },
 ];
-const masteryOptions = ["未學", "學習中", "易錯", "已精通", "已收藏"];
+const masteryOptions = ["未學", "學習中", "易錯", "已攻克", "已精通", "已收藏"];
 type CardProps = { onCards: (cards: Progress["customCards"]) => void; progress: Progress; at: number; onAccent: (accent: Accent) => void; onStar: (id: string) => void; onReview: (id: string, rating: Rating) => void };
 
 function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps & { item: DeckCard }) {

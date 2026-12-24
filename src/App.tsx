@@ -7,12 +7,12 @@ import { RankUpOverlay } from "./components/RankUpOverlay";
 import { MatchSummaryModal } from "./components/MatchSummaryModal";
 import { spring } from "./components/presentation";
 import {
-  advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, startPlacement, startRankedClock,
+  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, startPlacement, startRankedClock,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
 import { answerSound, comboCount, controlSound, finishControlSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
 import { pauseSpeech, resumeSpeech, stopSpeech } from "./engine/speech";
-import { reviewCard } from "./engine/srsEngine";
+import { reviewWeakPoint, reviewCard } from "./engine/srsEngine";
 import { initialProgress, lastSeenSaveRaw, loadProgress, parseProgress, saveProgress, STORAGE_KEY } from "./engine/storage";
 import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
@@ -815,7 +815,11 @@ export default function App() {
   }
 
   function star(id: string) {
-    commit((old) => ({ ...old, bookmarks: old.bookmarks.includes(id) ? old.bookmarks.filter((value) => value !== id) : [...old.bookmarks, id] }));
+    commit(old => {
+      if (old.bookmarks.includes(id)) return { ...old, bookmarks: old.bookmarks.filter(value => value !== id) };
+      const schedule = old.weakPoints[id] ? {} : reviewWeakPoint(old, id, false, Date.now());
+      return { ...old, ...schedule, bookmarks: [...old.bookmarks, id] };
+    });
   }
 
   function queue(filters: Queue) {
@@ -1223,7 +1227,7 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {progress.tab === "ranked" && <RankedView drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
+            {progress.tab === "ranked" && <RankedView onPracticeAnswer={(q, ok) => commit(old => scorePractice(old, q, ok, Date.now()))} drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
                 const updated = { ...old, duelLength, preferredOpponent };
                 if (!old.matchRun.answers.length && !formalMatchActive(old))

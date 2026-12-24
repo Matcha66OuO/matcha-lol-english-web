@@ -35,6 +35,7 @@ export function reviewCard(progress: Progress, id: string, quality: Rating, now:
 }
 
 export function masteryOf(progress: Progress, id: string) {
+  if (progress.weakPoints[id]?.box === 3) return "已攻克";
   const item = progress.items[id];
   if (id in progress.mistakes) return "易錯";
   if (!item) return "未學";
@@ -78,4 +79,16 @@ export function deckOverview(progress: Progress, filter: Difficulty, now: number
 
 export function getDeck(progress: Progress, filter: Difficulty, now: number) {
   return deckOverview(progress, filter, now).deck;
+}
+
+// Question reviews coexist with the independent self-graded flashcard schedule.
+const delays = [600_000, DAY_MS, 3 * DAY_MS, 7 * DAY_MS];
+export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: number) {
+  const old = p.weakPoints[id];
+  if (correct && (!old || now < old.due)) return {};
+  const box = correct ? Math.min(3, old.box + 1) : 0;
+  return {
+    weakPoints: { ...p.weakPoints, [id]: { box, due: now + delays[box] } },
+    masteredWeakPoints: p.masteredWeakPoints + Number(box === 3 && old?.box === 2),
+  };
 }

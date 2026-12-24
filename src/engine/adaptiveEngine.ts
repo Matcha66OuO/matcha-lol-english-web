@@ -1,6 +1,7 @@
 import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, matchesTopic } from "../data/wordBank";
 import { vocabChoices } from "../data/vocabChoices";
-import type { Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
+import { reviewWeakPoint } from "./srsEngine";
+import type { Ability, Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
 import { newActivity } from "./activity";
 import { COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
@@ -11,7 +12,7 @@ export const MODE_LABEL: Record<Mode, string> = {
 };
 export const PLACEMENT_MODES = ["enZh", "grammar", "part2", "wordSkill", "reading7", "paraphrase", "zhEn", "part34", "cloze", "reading7"] as const;
 export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2", "part34", "reading7", "wordSkill"] as const;
-export const MIXED_MODES = ["enZh", "grammar", "zhEn", "wordSkill", "cloze", "part34", "reading7", "paraphrase"] as const;
+export const MIXED_MODES = ["enZh", "grammar", "zhEn", "wordSkill", "cloze", "part34", "reading7", "paraphrase", "part2"] as const;
 // 990 mock blueprint: one fixed slot per match position, so every 7-question
 // mock contains Part 2 and Part 3/4 listening, Part 7 reading, grammar
 // (Part 5 + Part 6 cloze), vocabulary and a word-skill drill. The slot is
@@ -146,6 +147,29 @@ const itemRatings = (() => {
 export function itemMmr(item: StudyItem) {
   return itemRatings.get(item.id)!;
 }
+
+export const abilityLabels = { vocab: "單字", grammar: "文法", reading: "閱讀", listening: "聽力", paraphrase: "同義替換" };
+export const abilities = Object.keys(abilityLabels) as Ability[];
+function estimate(rating: number) {
+  const { toeic, cefr } = rankView(rankFromMmr(rating)).info;
+  return { rating, toeic, cefr };
+}
+export function seedAbilities(base: number, saved: Record<string, unknown> = {}) {
+  return Object.fromEntries(abilities.map(key => {
+    const entry = saved[key];
+    const rating = entry && typeof entry === "object" && "rating" in entry ? entry.rating : null;
+    return [key, estimate(typeof rating === "number" && Number.isInteger(rating) ? clamp(rating, MMR_MIN, MMR_MAX) : base)];
+  })) as Progress["abilities"];
+}
+
+export function abilityFor(mode: QuestionMode): Ability {
+  if (mode === "part2" || mode === "part34") return "listening";
+  if (mode === "reading7") return "reading";
+  if (mode === "paraphrase") return mode;
+  return isSentence(mode) ? "grammar" : "vocab";
+}
+
+const SKILL_K = 24;
 
 function elo(mmr: number, item: StudyItem, correct: boolean, factor: number) {
   const expected = 1 / (1 + Math.pow(10, (itemMmr(item) - mmr) / 460));
@@ -612,23 +636,50 @@ function blockedBySeen(item: StudyItem, seen: SeenKeys): boolean {
   if (term && seen.terms.has(term)) return true;
   return lexicalHeads(item).some((head) => seen.heads.has(head) || seen.mates.has(head));
 }
-function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: number, recent: string[], progress?: Progress, levelCap = false, hard: readonly string[] = recent.slice(0, 1)) {
-  // Hard level cap for auto difficulty outside the blueprint: levelWindow
-  // falls back to the full pool when a niche filter has <8 items within
-  // 520 MMR, and nearest+weakness then served a question several tiers
-  // away instead of reporting the niche pool exhausted at this level.
-  // (Blueprint slots are exempt: tier-6 depth is the point of the mock,
-  // whatever the player's MMR. An explicitly chosen tier is exempt too,
-  // via levelCap only being set for auto difficulty.)
-  const capped = levelCap ? pool.filter((item) => Math.abs(itemMmr(item) - mmr) <= 520) : pool;
-  if (!capped.length) return null;
+// Draw the start of a passage when a later question is due. The companion
+// itself earns review credit only when it is answered.
+function reviewGroups(p: Progress, now: number) {
+  const groups = new Set<string>();
+  for (const [id, point] of Object.entries(p.weakPoints)) {
+    const group = ITEM_BY_ID.get(id)?.passage?.groupId;
+    if (group && point.due <= now) groups.add(group);
+  }
+  return groups;
+}
+
+export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode, form: number, now = Date.now(), roll = Math.random()) {
+  const rating = p.abilities[abilityFor(mode)].rating;
+  const tier = rankView(rankFromMmr(rating)).group;
+  const current = clamp(tier + (form <= -2 ? -1 : form >= 3 ? 1 : 0), 1, 6);
+  const groups = mode === "reading7" || mode === "part34" ? reviewGroups(p, now) : null;
+  const due = (item: StudyItem) => p.weakPoints[item.id]?.due <= now
+    || (item.passage?.groupId && groups?.has(item.passage.groupId));
+  const available = pool.filter(item => !p.weakPoints[item.id] && !due(item));
+  const review = roll < .15 ? pool.filter(due) : [];
+  const target = roll >= .15 && roll < .40 && form > -2 && form < 3 ? Math.min(6, current + 1) : current;
+  const band = (level: number) => available.filter(item => item.tier === level);
+  let candidates = review.length ? review : band(target);
+  if (!candidates.length) candidates = band(current);
+  if (!candidates.length) candidates = available.length ? available : pool;
+  return { candidates, rating };
+}
+
+export function tagged(q: Challenge, p: Progress): Challenge {
+  const item = ITEM_BY_ID.get(q.id)!;
+  if (p.weakPoints[q.id]?.due <= Date.now()) return { ...q, tag: "review" };
+  return item.tier > rankView(rankFromMmr(p.abilities[abilityFor(q.mode)].rating)).group
+    ? { ...q, tag: "challenge" } : q;
+}
+
+function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: number, recent: string[], progress?: Progress, adaptive = false, hard: readonly string[] = recent.slice(0, 1)) {
+  if (!pool.length) return null;
   const seen = new Set(recent);
   const seenAll = seenKeys(recent);
   const groupSeen = (item: StudyItem) => !!item.passage?.groupId && seenAll.groups.has(item.passage.groupId);
   // Fresh tier: nothing in the exclusion window may leak the draw -- no
   // repeated ID, passage set-mate, term, headword, or confusable mate of
   // any recently seen item.
-  const fresh = capped.filter((item) => !seen.has(item.id) && !groupSeen(item)
+  const fresh = pool.filter((item) => !seen.has(item.id) && !groupSeen(item)
     && !blockedBySeen(item, seenAll));
   // Niche-pool exhaustion may repeat an older recent item, but never the
   // just-revealed / on-screen questions (`hard`: previous draw, current
@@ -637,19 +688,24 @@ function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: 
   // pool holds only those, the draw reports no question (null) instead
   // of serving the leaked mate.
   const hardSeen = seenKeys(hard);
-  const others = fresh.length ? fresh : capped.filter((item) => item.id !== recent[0]
+  const others = fresh.length ? fresh : pool.filter((item) => item.id !== recent[0]
     && !hard.includes(item.id) && !groupSeen(item) && !blockedBySeen(item, hardSeen));
   if (!others.length) return null;
   const part = preferredPart(mode);
   const scores = progress ? weaknessScores(progress) : new Map<string, number>();
-  return nearest(others, (item) =>
-    (queue.difficulty === "auto" ? Math.abs(itemMmr(item) - mmr) : 0) + (part && item.part !== part ? 190 : 0)
+  const last = progress?.matchRun.answers ?? [];
+  const form = last.length >= 2 && last.slice(-2).every(a => !a.correct) ? -2
+    : last.length >= 3 && last.slice(-3).every(a => a.correct) ? 3 : 0;
+  const selection = progress && adaptive ? adaptivePool(others, progress, mode, form) : null;
+  return nearest(selection?.candidates ?? others, (item) =>
+    (queue.difficulty === "auto" ? Math.abs(itemMmr(item) - (selection?.rating ?? mmr)) : 0) + (part && item.part !== part ? 190 : 0)
       - (progress ? weaknessWeight(scores, item) : 0),
   ) ?? null;
 }
 
 export function rankedQuestion(progress: Progress, queue: Queue, previous = progress.recent): Challenge | null {
-  const candidate = drawRanked(progress, queue, previous);
+  const drawn = drawRanked(progress, queue, previous);
+  const candidate = drawn ? tagged(drawn, progress) : null;
   if (!progress.muted) return candidate;
   if (candidate ? !requiresListening(candidate) : queue.mode !== "part2" && queue.mode !== "part34") return candidate;
   return silentQuestion(progress, previous);
@@ -664,9 +720,9 @@ function silentQuestion(progress: Progress, previous: string[]) {
   const words = tier === "auto" ? WORDS : WORDS.filter(item => item.tier === tier);
   const excluded = [...previous, ...(progress.active?.answers.map(a => a.id) ?? [])];
   if (progress.active) excluded.push(progress.active.question.id);
-  const word = chooseRanked(words, "enZh", progress.queue, progress.mmr, excluded, progress)
+  const word = chooseRanked(words, "enZh", progress.queue, progress.mmr, excluded, progress, tier === "auto")
     ?? chooseRanked(WORDS, "enZh", DEFAULT_QUEUE, progress.mmr, excluded)!;
-  return makeQuestion(word, "enZh");
+  return tagged(makeQuestion(word, "enZh"), progress);
 }
 
 function drawRanked(progress: Progress, queue: Queue, previous: string[]): Challenge | null {
@@ -966,7 +1022,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
         (!blueprint || candidateMode !== "cloze" || item.part === 6) &&
         ((mode !== "grammar" && mode !== "cloze") || !grammarCat || grammarCat === "all" || item.zh === grammarCat),
       );
-      const item = chooseRanked(blueprint ? pool : attempt.difficulty === "auto" ? levelWindow(pool, mmr) : pool, candidateMode, attempt, mmr, exclusionIds, blueprint ? undefined : progress, !blueprint && attempt.difficulty === "auto", hardIds);
+      const item = chooseRanked(pool, candidateMode, attempt, mmr, exclusionIds, blueprint ? undefined : progress, !blueprint && attempt.difficulty === "auto", hardIds);
       // In-code blueprint guard, independent of the pool filters above:
       // a blueprint slot must never return a below-tier, multi-question
       // or wrong-part item even if a future pool change lets one through.
@@ -1114,7 +1170,7 @@ function placementQuestion(probe: number, answers: PlacementAnswer[], progress?:
 }
 
 export function startPlacement(progress?: Progress): PlacementRun {
-  return { probe: START_PROBE, answers: [], question: placementQuestion(START_PROBE, [], progress), picked: null };
+  return { startedAt: Date.now(), probe: START_PROBE, answers: [], question: placementQuestion(START_PROBE, [], progress), picked: null };
 }
 
 // A save can hold a placement run and a ranked round at once (import,
@@ -1226,7 +1282,20 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
   const grammarCats = cat && previous ? {
     ...progress.grammarCats, [cat]: { wins: previous.wins + Number(correct), total: previous.total + 1 },
   } : progress.grammarCats;
-  return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats };
+  const key = abilityFor(question.mode);
+  const previousRating = progress.abilities[key].rating;
+  const next = elo(previousRating, source, correct, SKILL_K);
+  // An easy correct answer (or a hard miss) can round to zero on the integer scale.
+  const rating = next === previousRating ? clamp(next + (correct ? 1 : -1), MMR_MIN, MMR_MAX) : next;
+  return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats,
+    abilities: { ...progress.abilities, [key]: estimate(rating) }, ...reviewWeakPoint(progress, id, correct, at) };
+}
+
+export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number): Progress {
+  if (!q.card) return { ...p, ...itemAfterAnswer(p, q, correct, at) };
+  // Personal cards have no calibrated difficulty. Assume an even match.
+  const vocab = estimate(clamp(p.abilities.vocab.rating + (correct ? SKILL_K : -SKILL_K) / 2, MMR_MIN, MMR_MAX));
+  return { ...p, abilities: { ...p.abilities, vocab }, ...reviewWeakPoint(p, "custom:" + q.id, correct, at) };
 }
 
 // Listening limits must fit the advertised two-play budget at real TTS
@@ -1502,7 +1571,11 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
   const item = ITEM_BY_ID.get(active.question.id)!;
   const correct = active.question.options[picked] === active.question.answer;
   const answers = [...active.answers, { id: item.id, mode: active.question.mode, correct }];
-  const probe = estimateAbility(answers);
+  const fast = active.startedAt != null && at >= active.startedAt && at - active.startedAt < rankTimeLimit(active.question) * .45;
+  const hot = correct && answers.at(-2)?.correct;
+  const estimate = estimateAbility(answers);
+  const probe = clamp(correct ? Math.max(active.probe + (hot && fast ? 180 : 60), estimate + (hot && fast ? 80 : 0))
+    : Math.min(active.probe - 120, estimate), MMR_MIN, MMR_MAX);
   return {
     ...progress, ...newActivity(progress, at), ...itemAfterAnswer(progress, active.question, correct, at),
     active: { ...active, picked, answers, probe },
@@ -1512,7 +1585,7 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
 export function advancePlacement(progress: Progress, at: number): Progress {
   if (!progress.active || progress.active.picked === null) return progress;
   const { probe, answers } = progress.active;
-  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { probe, answers, picked: null, question: placementQuestion(probe, answers, progress) } };
+  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { startedAt: at, probe, answers, picked: null, question: placementQuestion(probe, answers, progress) } };
   // The adaptive probe can climb to C1. Award a starting rank only
   // for demonstrated accuracy, including enough advanced evidence.
   const wins = answers.filter(a => a.correct).length;
@@ -1524,8 +1597,19 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     : Math.min(1170, 400 + wins * 110);
   const mmr = Math.min(probe, ceiling);
   const rank = rankFromMmr(mmr);
+  // The probe selects questions. Only the awarded MMR anchors skill estimates.
+  const calibrated = seedAbilities(mmr);
+  for (const key of abilities) {
+    const evidence = answers.filter(a => abilityFor(a.mode) === key);
+    if (!evidence.length) continue;
+    // One answer moves at most 50 points. Extra muted-mode questions
+    // cannot push the offset beyond ±100, well under a rank band.
+    const balance = evidence.reduce((sum, a) => sum + (a.correct ? 1 : -1), 0);
+    const offset = Math.round(100 * balance / Math.max(2, evidence.length));
+    calibrated[key] = estimate(clamp(mmr + offset, MMR_MIN, MMR_MAX));
+  }
   return enqueue({
-    ...progress, mmr, rank, momentum: 0, streak: 0, active: null,
+    ...progress, abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
     // Placement answers join `recent` so the first ranked draw after
     // placement cannot immediately re-ask a probe whose feedback was
     // just shown. Placement items are never passage sets, so this

@@ -22,6 +22,7 @@ import { playSound, comboCount } from "../engine/sfx";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
+  onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean) => void;
   drill?: import("../engine/profile").Drill;
   casual: boolean; onMode: (practice: boolean) => void; onMute: () => void;
   onDuelSettings: (length: 5 | 7, opponent: string) => void;

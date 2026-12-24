@@ -144,9 +144,9 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"title-streak7",limited:true,kind:"title",name:"七日不缺席",rarity:"稀有",condition:"連續練習 7 天",test:p=>!!p.achievements?.["daily-7"] },
   { id:"badge-1000",limited:true,kind:"badge",name:"千題斬徽章",rarity:"傳說",condition:"累計答對 1000 題",test:p=>!!p.achievements?.["correct-1000"] },
   // --- Original skins (avatar first): chest drops unless limited ---
-  { id:"avatar-matcha",kind:"avatar",name:"抹茶貓",rarity:"普通",condition:"初始擁有",test:()=>true },
-  { id:"avatar-fox",kind:"avatar",name:"通勤小狐",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
-  { id:"avatar-owl",kind:"avatar",name:"期限貓頭鷹",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
+  { id:"avatar-matcha",kind:"avatar",name:"抹茶咖啡師貓",rarity:"普通",condition:"初始擁有",test:()=>true },
+  { id:"avatar-fox",kind:"avatar",name:"霓虹小狐",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
+  { id:"avatar-owl",kind:"avatar",name:"符文貓頭鷹",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-robot",kind:"avatar",name:"收件匣機器人",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-panda",kind:"avatar",name:"會議熊貓",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-bat",kind:"avatar",name:"聽力夜蝠",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
@@ -180,7 +180,7 @@ export const COLLECTIBLES: Collectible[] = [
   // Non-limited legendaries: without these the advertised 3% 傳說 rate was
   // impossible, because every legendary was achievement/Boss-limited.
   { id:"avatar-aurora",kind:"avatar",name:"極光獨角獸",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
-  { id:"avatar-deer",kind:"avatar",name:"行程小鹿",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
+  { id:"avatar-deer",kind:"avatar",name:"鈴鐺小鹿",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-bee",kind:"avatar",name:"期限蜜蜂",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-koala",kind:"avatar",name:"會議無尾熊",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-raccoon",kind:"avatar",name:"檔案浣熊",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },

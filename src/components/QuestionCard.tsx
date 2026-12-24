@@ -440,7 +440,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
         <div className="question-glyph" aria-hidden="true"><i /><i /><i /><Swords size={89} strokeWidth={0.65} /></div>
         <div className="question-meta">
           <div className="question-tags">
-            <span className="mode-tag"><span className="tag-diamond" />{MODE_LABEL[mode]}</span>
+            <span className="mode-tag"><span className="tag-diamond" />{MODE_LABEL[mode]}{question.tag && <small>{question.tag === "review" ? "🔁 弱點複習" : "⚡ 進階挑戰"}</small>}</span>
             <span className="level-tag" title={`TOEIC 訓練區間 ${TIER_TOEIC[item.tier]}`}>{item.cefr} · 難度 {item.tier} · {TIER_TOEIC[item.tier]}</span>
             <span className="topic-tag">{item.topic}</span>
             {item.part && <span className="topic-tag">Part {item.part}</span>}

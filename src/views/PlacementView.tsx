@@ -72,7 +72,7 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
           <div className="placement-welcome-content">
             <div className="placement-sigil" aria-hidden="true"><Target size={56} strokeWidth={.9} /><i /></div>
             <h2>找出你的英語段位</h2>
-            <p>測驗涵蓋字彙、文法、單字技巧、同義替換、閱讀與聽力。開啟外出靜音時，聽力改為文法與同義替換。</p>
+            <p>從 B1 開始，依正確率與答題速度調整難度。測驗涵蓋字彙、文法、單字技巧、同義替換、閱讀與聽力。開啟外出靜音時，聽力改為文法與同義替換。</p>
             <Action className="action-primary" onClick={onStart}><Swords size={18} />開始定級賽<ArrowRight size={18} /></Action>
           </div>
         </section>

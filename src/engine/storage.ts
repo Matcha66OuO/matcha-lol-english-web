@@ -8,7 +8,7 @@
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { localDay } from "./activity";
-import { DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, PLACEMENT_LENGTH, PLACEMENT_MODES, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
+import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, PLACEMENT_LENGTH, PLACEMENT_MODES, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
@@ -43,6 +43,7 @@ export function initialProgress(at = Date.now()): Progress {
     ...upgradedFields(), claimed: [],
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0,
+    abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
     day: localDay(at), daily: 0, goal: 15, accent: "US", sound: true, tab: "ranked",
     queue: { ...DEFAULT_QUEUE }, round: null, recent: [], mixedIndex: 0,
@@ -451,6 +452,13 @@ function sanitizeOptional(value: Record<string, unknown>) {
     ? Math.min(0, Math.max(-4, Math.floor(value.momentum))) : 0;
   const repaired: Record<string, unknown> = {
     ...value,
+    abilities: seedAbilities(mmr, record(value.abilities) ? value.abilities : {}),
+    masteredWeakPoints: count(value.masteredWeakPoints),
+    weakPoints: record(value.weakPoints)
+      ? Object.fromEntries(Object.entries(value.weakPoints).flatMap(([id, entry]) =>
+        ((id.startsWith("custom:") && id.length <= 256) || itemId(id)) && record(entry) && integer(entry.box, 0, 3) && integer(entry.due)
+          ? [[id, { box: entry.box, due: entry.due }]] : []))
+      : Object.fromEntries([...Object.keys(mistakes), ...bookmarks].map(id => [id, { box: 0, due: 0 }])),
     mmr,
     rank: rank(value.rank) ? value.rank : rankFromMmr(mmr),
     streak,
@@ -570,7 +578,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
         promo: record(value.promo) ? pick(value.promo, ["active", "lostFirst", "targetStep", "wins", "losses"]) : value.promo }
     : value;
   const questionOnly = (value: unknown) =>
-    record(value) ? pick(value, ["id", "mode", "options", "answer"]) : value;
+    record(value) ? pick(value, ["id", "mode", "options", "answer", "tag"]) : value;
   const answersOnly = (value: unknown, keys: string[]) =>
     Array.isArray(value) ? value.map((entry) => record(entry) ? pick(entry, keys) : entry) : value;
   if (record(repaired.items))
@@ -591,7 +599,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
         ? pick(repaired.round.feedback, ["picked", "timedOut", "responseMs", "delta", "shieldUsed", "bonusStreak", "protected", "promotion"])
         : repaired.round.feedback };
   if (record(repaired.active))
-    repaired.active = { ...pick(repaired.active, ["probe", "picked"]),
+    repaired.active = { ...pick(repaired.active, ["probe", "picked", "startedAt"]),
       question: questionOnly(repaired.active.question),
       answers: answersOnly(repaired.active.answers, ["id", "mode", "correct"]) };
   if (record(repaired.matchRun))
@@ -617,7 +625,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 const KNOWN_PROGRESS_KEYS = new Set([
   "playerName", "muted", "customCards",
   "version", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
-  "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
+  "abilities", "weakPoints", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",

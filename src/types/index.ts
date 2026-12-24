@@ -74,9 +74,9 @@ export type DailyGoal = 10 | 15 | 20 | 30;
 export type Counts = { wins: number; total: number };
 export type Srs = { due: number; ease: number; interval: number; reps: number; reviews: number };
 export type ItemProgress = Counts & { run: number; srs?: Srs };
-export type Challenge = { id: string; mode: QuestionMode; options: string[]; answer: string };
+export type Challenge = { tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
 export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
-export type PlacementRun = { probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
+export type PlacementRun = { startedAt?: number; probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
 export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[] };
 export type Match = PlacementAnswer & { responseMs?: number; revenge: boolean; delta: number; at: number };
 export type RankedFeedback = {
@@ -108,7 +108,11 @@ export type AchievementState = Record<string, number>;
 export type Skill = "vocabulary" | "grammar" | "workplace" | "context";
 export type Skills = Record<Skill, Counts>;
 export type CustomCard = { word: string; meaning: string; example: string; srs?: Srs };
+export type Ability = "vocab" | "grammar" | "reading" | "listening" | "paraphrase";
 export type Progress = {
+  abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
+  weakPoints: Record<string, { due: number; box: number }>;
+  masteredWeakPoints: number;
   playerName: string;
   customCards: CustomCard[];
   muted: boolean;

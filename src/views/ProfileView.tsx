@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BackupButtons, BackupDialog } from "../components/BackupDialog";
 import type { BackupMode } from "../components/BackupDialog";
 import { DailyRing, RankShowcase, TrainingBadges } from "../components/RankDisplay";
+import { SkillRadar } from "../components/SkillRadar";
 import { HexRadar } from "../components/HexRadar";
 import { achievementProgress, rewardFor, radarStats, weakDrills } from "../engine/profile";
 import { Action, Meter, SectionTitle, SelectField } from "../components/ui";
@@ -355,7 +356,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
   // Diagnosis scans every answered item; memoise so unrelated re-renders
   // (install prompt, offline notice, the 30s clock) do not redo it while
   // the player is scrolling the collection grid.
-  const mastered = useMemo(() => Object.keys(progress.items).filter((id) => masteryOf(progress, id) === "已精通").length,
+  const mastered = useMemo(() => Object.keys(progress.items).filter((id) => ["已精通", "已攻克"].includes(masteryOf(progress, id))).length,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress.items]);
   const axes = useMemo(() => radarStats(progress), [progress]);
@@ -518,6 +519,10 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
               average={progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"}
               completion={Math.round(100 * unlocked.length / COLLECTIBLES.length)} />}
         </section>
+        <section className="panel profile-section">
+          <SectionTitle title="五科能力分析" icon={<Activity size={18}/>}/>
+          <SkillRadar progress={progress} at={at}/>
+        </section>
         <section className="panel profile-section radar-panel">
           <SectionTitle title="能力雷達" icon={<Activity size={18}/>}/>
           <HexRadar axes={axes}/>
@@ -646,7 +651,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
             const equipped = item.kind === "badge" ? displayEquipped?.badges?.includes(item.id) : displayEquipped?.[item.kind] === item.id;
             return <article key={item.id} data-rarity={item.rarity} className={`collectible loot-card ${has ? "" : "locked"}`}>
               {has && item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
-              {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={64} locked={!has} label={has ? item.name : "未解鎖頭像造型"} />}
+              {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} locked={!has} label={has ? item.name : "未解鎖頭像造型"} />}
               {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} locked={!has} label={has ? item.name : "未解鎖頭像框"} />}
               {!has && item.kind!=="avatar" && item.kind!=="frame" && <span className="mystery">?</span>}
               <strong>{has ? item.name : "？？？"}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>

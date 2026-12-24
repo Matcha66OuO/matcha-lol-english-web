@@ -812,7 +812,7 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
 .weakness-diagnosed{border-color:#ef444488!important;color:#fecaca!important;background:rgba(239,68,68,.14)}
 
 /* Equipped avatar frames must be visible, not just a name on the showcase. */
-.avatar-frame{display:inline-grid;place-items:center;border-radius:50%;flex:0 0 auto}
+.avatar-frame{display:inline-grid;place-items:center;border-radius:16%;flex:0 0 auto}
 .avatar-frame .avatar-skin{display:block;filter:drop-shadow(0 0 5px var(--rim-glow,#d6b26d66))}
 .avatar-frame[data-frame="frame-silver"]{--rim-glow:#cbd5e178}
 .avatar-frame[data-frame="frame-cyan"]{--rim-glow:#0ac8b988}
@@ -1303,3 +1303,19 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .card-rotator { grid-template-columns: minmax(0, 1fr); }
 .card-face { min-width: 0; }
 .card-front .flashcard-term { width: 100%; }
+
+.ability-row { display:grid; grid-template-columns:4.2em 3em 1fr auto; align-items:center; gap:8px; font-size:13px; margin:14px 0; font-variant-numeric:tabular-nums }
+.ability-row b { color:var(--pale-gold); border:1px solid currentColor; text-align:center; border-radius:5px; font-size:12px }
+.ability-row span,.ability-row i { display:block; border-radius:4px; height:6px; background:color-mix(in srgb,currentColor 15%,transparent) }
+.ability-row i { background:linear-gradient(90deg,var(--cyan),var(--pale-gold)) }
+.ability-report footer { text-align:center; font-size:14px; padding:12px 0 2px; border-top:1px solid var(--control-edge,#ffffff30) }
+.ability-report b { color:var(--pale-gold) }
+.mode-tag small { margin-inline-start:5px; color:var(--pale-gold) }
+.avatar-skin[data-rarity="稀有"] { filter:drop-shadow(0 0 4px #248affaa) }
+.avatar-skin[data-rarity="史詩"] { filter:drop-shadow(0 0 5px #ac65ff99) }
+.avatar-skin[data-rarity="傳說"] { filter:drop-shadow(0 0 6px #ffc44baf) }
+@keyframes prism-shift { to { filter:hue-rotate(360deg) } }
+@media (prefers-reduced-motion:no-preference) {
+  .prismatic { animation:prism-shift 9s linear infinite }
+}
+.collection-grid .avatar-frame { max-width:100%; aspect-ratio:1; height:auto!important }

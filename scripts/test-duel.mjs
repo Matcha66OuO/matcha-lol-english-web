@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 
@@ -9,7 +11,24 @@ const server = await createServer({
 try {
   const { initialProgress, parseProgress } = await server.ssrLoadModule("/src/engine/storage.ts");
   const { enqueue, matchLength, scoreRanked, settleDuel, milestones } = await server.ssrLoadModule("/src/engine/adaptiveEngine.ts");
-  const { duelPoints, duelScores } = await server.ssrLoadModule("/src/engine/duel.ts");
+  const { duelPoints, duelScores, COLLECTIBLES } = await server.ssrLoadModule("/src/engine/duel.ts");
+  const { AvatarSkin } = await server.ssrLoadModule("/src/components/AvatarSkin.tsx");
+  const avatars = COLLECTIBLES.filter(c => c.kind === "avatar");
+  const gallery = renderToStaticMarkup([...avatars, avatars[0]].map(({ id }, i) =>
+    createElement(AvatarSkin, { key: i, id, size: 112 })));
+  const ids = [...gallery.matchAll(/Gradient id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.length >= avatars.length + 1);
+  const clips = [...gallery.matchAll(/<clipPath id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(clips.length, avatars.length + 1);
+  assert.equal(new Set([...ids, ...clips]).size, ids.length + clips.length);
+  for (const [, attr, ref] of gallery.matchAll(/([\w-]+)="url\(#([^)]+)\)"/g)) {
+    assert.ok((attr === "clip-path" ? clips : ids).includes(ref), ref);
+  }
+  const illustrations = [...gallery.matchAll(/<g stroke="#10172e"[^>]+>(.*?)<g fill="none" stroke="url/g)]
+    .map(match => match[1].replaceAll(/url\(#[^)]+\)/g, "paint"));
+  assert.equal(new Set(illustrations).size, avatars.length);
+  console.log(avatars.length, "unique avatar illustrations and scoped gradients passed.");
   const reload = state => {
     const parsed = parseProgress(JSON.stringify(state), false);
     assert.ok(parsed);
@@ -86,7 +105,7 @@ try {
   const drills=weakDrills(report,axes);
   assert.deepEqual(drills.map(d=>d.source),[2,6]);
   for (const {source,cat} of drills) {
-    const question=draw(source,[],false,undefined,cat && `文法：${cat}`);
+    const question=draw(source,[],false,1000,undefined,cat && `文法：${cat}`);
     if (source===2) assert.equal(bank.ITEM_BY_ID.get(question.id).zh,samples[1].zh);
     else assert.equal(question.mode,"paraphrase");
   }

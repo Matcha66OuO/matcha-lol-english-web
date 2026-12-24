@@ -10,19 +10,20 @@ import { stopSpeech } from "../engine/speech";
 import type { Accent, Progress } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
-export function Practice({ drill, casual, progress: p, onMute, onStar, onAccent }: {
+export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute, onStar, onAccent }: {
+  onPracticeAnswer: (q: Exercise, correct: boolean) => void;
   drill?: import("../engine/profile").Drill; casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
 }) {
   const [source, select] = useState(drill?.source ?? 0);
   const [cat, setCat] = useState(drill?.weaknessLabel);
   const [q, setQuestion] = useState<Exercise|null>(null);
   const [picked, pick] = useState<number|null>(null);
-  const [score, update] = useState({ right:0, wrong:0, streak:0 });
+  const [score, update] = useState({ right:0, wrong:0, streak:0, misses:0 });
   function next(type: number, reset=false) {
     select(type);
     if (reset) setCat(undefined);
     pick(null);
-    setQuestion(draw(type,p.customCards,p.muted,p.mmr,q?.id, reset ? undefined : cat));
+    setQuestion(draw(type,p.customCards,p.muted,p.mmr,q?.id, reset ? undefined : cat, p, score.streak || -score.misses));
   }
   const [lastMuted, setLastMuted] = useState(p.muted);
   if (!casual) return null;
@@ -38,8 +39,9 @@ export function Practice({ drill, casual, progress: p, onMute, onStar, onAccent 
     if (!q || picked !== null) return;
     pick(i);
     const ok = q.options[i] === q.answer;
+    onPracticeAnswer(q, ok);
     answerSound(ok ? score.streak + 1 : 0);
-    update({right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
+    update({misses:ok ? 0 : score.misses+1, right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
   }
   return <div className="focused-layout practice" data-compact={[3, 4, 6].includes(source) || undefined}>
     {picked !== null && <CombatFlash points={Number(score.streak > 0)} streak={score.streak} />}
@@ -50,7 +52,7 @@ export function Practice({ drill, casual, progress: p, onMute, onStar, onAccent 
     {source===4 && p.muted && <button className="quiet-pill" onClick={() => { onMute(); pick(null); }}>靜音中，暫用單字題 · 開啟聽力</button>}
     {!q ? <section className="panel empty-panel">還沒有單字卡，請到「單字卡 → 我的自訂牌組」匯入。</section>
       : q.card ? <section className="question-card panel framed">
-        <div className="question-head"><span className="mode-tag">自訂單字卡</span><h2 ref={fitWords} lang="en" className="question-prompt">{q.card.word}</h2></div>
+        <div className="question-head"><span className="mode-tag">自訂單字卡{q.tag && " · 🔁 弱點複習"}</span><h2 ref={fitWords} lang="en" className="question-prompt">{q.card.word}</h2></div>
         <div className="question-options"><div className="answer-list">{q.options.map((option,i) =>
           <button key={option} className={"answer-option "+(picked===null ? "" : option===q.answer ? "right" : picked===i ? "wrong" : "dimmed")} disabled={picked!==null} onClick={() => answer(i)}>
             <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>
