@@ -1,3 +1,4 @@
+import { useBattleFit } from "./useBattleFit";
 import { ArrowRight, AudioLines, BookOpen, Check, CircleHelp, Gauge, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -109,6 +110,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
   onListeningPlayFailed?: (questionId: string) => void;
 }) {
   const item = ITEM_BY_ID.get(question.id)!;
+  const cardRef = useBattleFit(question.id, picked === null);
   const mode = question.mode;
   const listening = mode === "part2" ? item.part2 : undefined;
   const passage = mode === "part34" || mode === "reading7" ? item.passage : undefined;
@@ -417,13 +419,21 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
       report?.focus({ preventScroll: true });
       const top = report?.getBoundingClientRect().top ?? 0;
       const pageBottom = report?.closest("main")?.getBoundingClientRect().bottom ?? window.innerHeight;
-      if (top > Math.min(window.innerHeight, pageBottom) - 140) report?.scrollIntoView({ block: "start", behavior: "auto" });
+      if (!report || top <= Math.min(window.innerHeight, pageBottom) - 140) return;
+      // Keep the marked answers with the explanation whenever both fit
+      // between the pinned score strip and the bottom navigation.
+      const answers = report.closest(".training-column")?.querySelector(".answer-list");
+      const dock = document.querySelector(".bottom-nav")?.getBoundingClientRect().top ?? window.innerHeight;
+      const inset = Number.parseFloat(getComputedStyle(report).scrollMarginTop);
+      const reviewFits = answers && window.innerWidth <= 640 &&
+        report.getBoundingClientRect().bottom - answers.getBoundingClientRect().top + inset + 14 <= dock;
+      (reviewFits ? answers : report).scrollIntoView({ block: "start", behavior: "auto" });
     });
     return () => cancelAnimationFrame(frame);
   }, [picked, feedback?.timedOut]);
 
   return (
-    <motion.section className="question-card panel framed" aria-label="目前題目" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+    <motion.section ref={cardRef} className="question-card panel framed" aria-label="目前題目" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
       {timedFrom != null && picked === null && <Countdown key={timedFrom} from={timedFrom} duration={rankTimeLimit(question, mockMode)} onTimeout={timeout} />}
       <div className="question-head">
         <div className="question-glyph" aria-hidden="true"><i /><i /><i /><Swords size={89} strokeWidth={0.65} /></div>

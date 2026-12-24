@@ -1,3 +1,4 @@
+import { ChestCeremony } from "../components/ChestCeremony";
 import { Showcase } from "../components/Showcase";
 import { Activity, ArrowRight, BookOpen, Check, CircleHelp, CloudOff, Copy, Crosshair, Download, Flame, History, Save, ShieldAlert, ShieldCheck, Target, Trash2, TrendingUp, Trophy, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,7 +16,7 @@ import { GOLD_MMR, rankFromMmr, rankView, signedLp, TIER_LABEL } from "../engine
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
 import type { SaveSlotId, SaveSlotInfo } from "../engine/storage";
-import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, aiTurn, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, duelMockMode, duelScores, unlockedCollectibles } from "../engine/duel";
+import { type Collectible, ACHIEVEMENTS, ACHIEVEMENT_GROUPS, aiTurn, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, duelMockMode, duelScores, unlockedCollectibles } from "../engine/duel";
 import type { Counts, DailyGoal, Progress } from "../types";
 import { AvatarSkin } from "../components/AvatarSkin";
 
@@ -288,7 +289,8 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
   onName: (name:string) => void; progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void; onRevenge: (label?: string) => void;
   page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string)=>void; onClaim:(id:string)=>void;
-  onEquip: (id: string, kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack") => void; onOpenChest: () => { id: string; kind: "avatar" | "cardSkin" | "theme" | "victory" | "soundPack" | "title" | "badge" | "frame" } | null;
+  onEquip: (id: string, kind: Collectible["kind"]) => void;
+  onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
   onImport: (progress: Progress) => void; onReset: () => void;
 }) {
 
@@ -341,7 +343,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
   }, []);
   const [collectionKind, setCollectionKind] = useState<"all" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack" | "title" | "badge" | "frame">("avatar");
   const [ownedOnly, setOwnedOnly] = useState(false);
-  const [guaranteed, setGuaranteed] = useState(false);
+  const [dropInfo, setDropInfo] = useState({ guaranteed: false, duplicate: false, sequence: 0 });
   const [lastPrizeId, setLastPrizeId] = useState("");
   // Mounting every collectible (80 cards, dozens of avatar SVGs) at once
   // is the heaviest phone paint in the app; reveal in pages instead.
@@ -452,7 +454,8 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress.items]);
   const rewards = ACHIEVEMENTS.map(([id,name]) => ({id,name,...achievementProgress(duelView,id)}));
-  const pending = rewards.filter(r=>r.done && !progress.claimed?.includes(r.id)).length;
+  const claimable = rewards.filter(r=>r.done && !progress.claimed?.includes(r.id));
+  const pending = claimable.length;
   const near = rewards.filter(r=>!r.done)
     .sort((a,b)=>b.ratio-a.ratio || a.goal-a.value-(b.goal-b.value)).slice(0,2);
   function achievementCard({id,name,done,ratio,value,goal}:typeof rewards[number]) {
@@ -468,6 +471,15 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
       {done && !claimed ? <button disabled={!!duelReveal} onClick={()=>onClaim(id)}>領取 +{rewardFor(id)} 金幣</button>
         : <span className="reward">{claimed ? "已領取" : "獎勵"} · 🪙 {rewardFor(id)}</span>}
     </article>;
+  }
+  function openChest() {
+    const drop = onOpenChest();
+    if (!drop) return;
+    setDropInfo(prev => ({ guaranteed: odds.pityReady && !drop.duplicate, duplicate: !!drop.duplicate, sequence: prev.sequence + 1 }));
+    setLastPrizeId(drop.id);
+    setCollectionKind(drop.kind);
+    setOwnedOnly(false);
+    setCollectionLimit(16);
   }
   const prize = COLLECTIBLES.find(item=>item.id===freshPrizeId);
   return (
@@ -613,25 +625,11 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
               <i style={{ width: `${odds.epicRemaining ? Math.min(100, (progress.chestPity ?? 0) / CHEST_PITY_LIMIT * 100) : 0}%` }} />
             </span>
           </div>
-          <Action className="action-primary" disabled={!!duelReveal || (duelView.coins ?? 0) < CHEST_COST || !pool.length} onClick={() => {
-            const prize = onOpenChest();
-            // Reveal the drop: with kind/owned filters and paged rendering
-            // a non-avatar prize used to be invisible after opening.
-            if (prize) { setGuaranteed(odds.pityReady); setLastPrizeId(prize.id); setCollectionKind(prize.kind); setOwnedOnly(false); setCollectionLimit(16); }
-          }}>
+          <Action className="action-primary" disabled={!!duelReveal || (duelView.coins ?? 0) < CHEST_COST || !pool.length} onClick={openChest}>
             {duelReveal ? "結算揭曉後開寶箱" : pool.length ? `開寶箱（${CHEST_COST} 代幣）` : "寶箱收藏已全數取得"}</Action>
-          {prize && <div key={prize.id} role="status" data-rarity={prize.rarity} className="loot">
-            <span aria-hidden="true">
-              <svg width="54" height="48" viewBox="0 0 54 48" stroke="currentColor" strokeWidth="2" fill="#101729">
-                <path d="M3 21V13Q3 6 11 5L42 5Q51 6 51 13V21ZM4 24H50V40L47 43H7L4 40Z"/>
-                <path d="M11 6V20M43 6V20M11 25V42M43 25V42M3 16H51M4 38H50"/>
-                <path d="M27 13L37 23L27 34L17 23Z" fill="#080d16"/>
-                <path d="M27 19L31 23L27 28L23 23Z" fill="currentColor"/>
-              </svg>
-            </span>
-            <div><small>{guaranteed ? "保底觸發" : "全新收藏"} · {prize.rarity}</small><strong>{prize.name}</strong></div>
-            <button aria-label="關閉獎勵" onClick={()=>setLastPrizeId("")}><X size={18}/></button>
-          </div>}
+          {prize && !duelReveal && <ChestCeremony key={dropInfo.sequence} item={prize} guaranteed={dropInfo.guaranteed} duplicate={dropInfo.duplicate} progress={duelView}
+            onClose={() => setLastPrizeId("")} onEquip={() => onEquip(prize.id, prize.kind)}
+            again={pool.length && (duelView.coins ?? 0) >= CHEST_COST ? openChest : undefined} />}
           <div className="collection-filters" role="group" aria-label="收藏分類">
             {([["all", "全部"], ["avatar", "頭像造型"], ["cardSkin", "題卡皮膚"], ["theme", "背景主題"],
               ["victory", "勝利特效"], ["soundPack", "音效包"], ["title", "稱號"], ["badge", "徽章"], ["frame", "頭像框"]] as const)
@@ -669,6 +667,8 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
           {duelNeutralMask
             ? <p className="panel-note" role="status">1v1 結算揭曉中，成就會在揭曉後公布。</p>
             : <>
+              {pending > 0 && <div className="spotlight"><h3>🎁 待領獎勵 · {pending}</h3>
+                <div className="collection-grid">{claimable.map(achievementCard)}</div></div>}
               {!!near.length && <div className="spotlight"><h3>即將解鎖</h3>
                 <div className="collection-grid">{near.map(achievementCard)}</div></div>}
               {Object.entries(ACHIEVEMENT_GROUPS).map(([group,entries])=><div key={group}>

@@ -1,23 +1,66 @@
+import { RankStage } from "./RankDisplay";
+import { AvatarSkin } from "./AvatarSkin";
+import { achievementProgress } from "../engine/profile";
+import { ITEM_BY_ID } from "../data/wordBank";
+import { ACHIEVEMENTS, CHEST_COST, chestPool, duelPoints } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
-import { ArrowRight, Coins, Crosshair, Flame, Shield, Swords, Trophy, X } from "lucide-react";
+import { Coins, Crosshair, Flame, Shield, X } from "lucide-react";
 import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
-import { isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
-import { playSound } from "../engine/sound";
-import { DIAMOND_STEP, MAX_RANK_STEP, signedLp } from "../engine/rankSystem";
+import { useEffect, useRef, useState } from "react";
+import { fixedQuestionChoices, questionPrompt, isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
+import { playSound } from "../engine/sfx";
+import { DIAMOND_STEP, MAX_RANK_STEP, rankName, rankView, signedLp } from "../engine/rankSystem";
 import type { Counts, MatchRun, Progress, Rank } from "../types";
 import { duelMockMode, duelReward, duelScores } from "../engine/duel";
 import { averageResponseLabel } from "./presentation";
 import { Action } from "./ui";
 
-export function MatchSummaryModal({ match, rank, progress, duelMasked = false, onClose, onReplay, onRevenge }: {
-  match: MatchRun; rank: Rank; progress: Progress;
+function LpRoll({ delta, rank, startingRank, promoted, skip }: {
+  delta: number; rank: Rank; startingRank?: Rank; promoted: boolean; skip: boolean;
+}) {
+  const [fraction, setFraction] = useState(0);
+  useEffect(() => {
+    if (skip) return;
+    const start = performance.now() + 520;
+    let frame: number;
+    function step(now: number) {
+      const t = Math.min(1, Math.max(0, (now - start) / 850));
+      setFraction(1 - (1 - t) ** 3);
+      if (t < 1) frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [skip]);
+  const value = skip ? 1 : fraction;
+  // A successful BO3 starts at 100 LP. Ordinary division changes wrap
+  // through 100, and a demotion starts from the previous division at zero.
+  const raw = rank.lp - delta;
+  const failedSeries = delta === -25 && rank.lp === 75;
+  const shift = promoted || raw < 0 ? 1 : raw === 100 && delta < 0 && !failedSeries ? -1 : 0;
+  const previous = startingRank ?? { ...rank, step: Math.min(MAX_RANK_STEP, Math.max(0, rank.step - shift)),
+    lp: Math.max(0, Math.min(100, raw + 100 * shift)) };
+  const position = previous.lp + delta * value;
+  const fill = value === 1 ? rank.lp : position > 100 ? position - 100 : position < 0 ? position + 100 : position;
+  return <section className="lp-roll">
+    <RankStage rank={rankView(rank)} />
+    <div>
+      <div className="result-row"><b>{rankName(rankView(rank))}</b><strong>{signedLp(Math.round(delta * value))}</strong></div>
+      <progress aria-label="段位積分" value={fill} max={100} />
+      <div className="result-row"><span>{previous.step !== rank.step && rankName(rankView(previous))} {previous.lp} LP</span><span>→</span><b>{rank.lp} LP</b></div>
+    </div>
+  </section>;
+}
+
+export function MatchSummaryModal({ match, rank, startingRank, progress, duelMasked = false, onReward, onClose, onReplay, onRevenge }: {
+  match: MatchRun; rank: Rank; startingRank?: Rank; progress: Progress;
   // App gates opening this modal until the AI's final turn is revealed;
   // the mask is defence in depth for a sync/import landing while it is
   // open, so no score, result, coin reward or victory sound can leak.
   duelMasked?: boolean;
+  onReward: (page: number) => void;
   onClose: () => void; onReplay: () => void; onRevenge: () => void;
 }) {
+  const [skip, finish] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const dialog = useRef<HTMLDialogElement>(null);
   const duel = duelScores(progress); const victory = duel.player > duel.ai; const draw = duel.player === duel.ai;
   useEffect(() => {
@@ -69,60 +112,98 @@ export function MatchSummaryModal({ match, rank, progress, duelMasked = false, o
     );
   }
 
+  const pool = chestPool(progress);
+  const coins = progress.coins ?? 0;
+  const claim = ACHIEVEMENTS.some(([id]) => !progress.claimed?.includes(id) && achievementProgress(progress, id).done);
+  const openable = Math.min(pool.length, Math.floor(coins / CHEST_COST));
+  const chest = openable > 0;
+  const progressCoins = openable === pool.length ? CHEST_COST : coins % CHEST_COST;
+  let streak = 0;
+  let bonus = 0;
+  for (const [index, a] of match.answers.entries()) {
+    streak = a.correct ? streak + 1 : 0;
+    const points = (n: number) => duelPoints(a.correct, a.responseMs, index, n, a.mode, a.id, duelMockMode(progress), match.length);
+    bonus += points(streak) - points(0);
+  }
   return (
     <dialog ref={dialog} className="match-dialog" aria-labelledby="match-summary-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <motion.section className={`match-summary panel framed ${victory ? "match-victory" : "match-defeat"} victory-${progress.equipped?.victory ?? "victory-confetti"}`}
-        initial={{ opacity: 0, scale: .96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}>
+      <section onClick={() => finish(true)} data-skip={skip} className={`match-summary ceremony panel framed ${victory ? "match-victory" : draw ? "match-draw" : "match-defeat"} victory-${progress.equipped?.victory ?? "victory-confetti"}`}>
         <button type="button" className="icon-button match-close" aria-label="關閉結算並查看本題解析" onClick={onClose}><X size={19} /></button>
-        <header className="match-header">{victory && <div className="victory-fx" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>}
-          {victory ? <Trophy size={35} /> : <Swords size={35} />}
-          <h2 id="match-summary-title">賽後結算</h2>
-          <strong>{victory ? "勝利" : draw ? "平手" : "惜敗"}</strong>
-        </header>
-        <div className="match-stats">
-          <div><span>答題正確率</span><strong>{Math.round(wins / match.answers.length * 100)}%</strong><small>{wins} / {match.answers.length} 題</small></div>
-          <div><span>本場淨積分</span><strong>{signedLp(delta)}</strong></div>
-          <div><span>1v1 比分</span><strong>{duel.player} : {duel.ai}</strong><small className="summary-rival"><OpponentAvatar opponent={duel.opponent} size={32} />{duel.opponent.name}</small></div>
+        <div className="result-body">
+          {victory && <div className="victory-fx" aria-hidden="true">
+            {[6, 83, 28, 94, 14, 67, 41, 75, 19, 56, 89, 32].map((left, i) =>
+              <i key={left} style={{ left: left + "%", animationDelay: -(i * 7 % 13) * .14 + "s",
+                animationDuration: 2.1 + (i % 5) * .29 + "s" }} />)}
+          </div>}
+          <header className="match-header">
+            <h2 id="match-summary-title">{victory ? "VICTORY" : draw ? "DRAW" : "DEFEAT"}</h2>
+            <strong>{victory ? "勝 利" : draw ? "平 手" : "惜 敗"} · 賽後結算</strong>
+            <div className="versus">
+              <div><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={86}/><span>玩家 · {progress.playerName}</span></div>
+              <b><em className="vs-seal">VS</em>{duel.player} : {duel.ai}</b>
+              <div><OpponentAvatar opponent={duel.opponent} size={86}/><span>AI · {duel.opponent.name}</span></div>
+            </div>
+          </header>
+          <div className="result-accuracy"><b>正確率 {Math.round(wins / match.answers.length * 100)}%</b>
+            <span>{wins} / {match.answers.length} 題</span><span>{averageResponseLabel(responseMs, match.answers.length)}</span></div>
+          <LpRoll startingRank={startingRank} delta={delta} rank={rank} promoted={!!progress.round?.feedback?.promotion} skip={skip} />
+          {/* The mock label comes from the match snapshot (duelMockMode),
+              never the live toggle: a legacy completed match with no
+              snapshot must not be relabelled a 990 mock because the
+              toggle happens to be on now. The answers must also actually
+              be the tier-6 singleton blueprint (isMockBlueprintMatch):
+              a legacy/imported snapshot on off-blueprint, below-tier or
+              multi-question-set answers keeps its mock timing and duel
+              scoring as played but earns no 990 label here. */}
+          {duelMockMode(progress) && isMockBlueprintMatch(match.answers) &&
+            <p className="match-average">{mockPaceLabel(match.answers)}</p>}
+          <div className="match-rewards">
+            {/* Only claim the coin reward when this match is the one that was
+                actually awarded (a pre-V2 completed match never was). */}
+            {progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map((entry) => entry.id).join("|")) &&
+              <span className="training-chip" data-active="true"><Coins size={15} />知識代幣 +{duelReward(duel.player, duel.ai)}</span>}
+            {bonus > 0 && <span className="training-chip">🔥 連擊加成 +{bonus} 對戰分</span>}
+
+            {progress.round?.feedback?.protected && <span className="training-chip"><Shield size={15} />
+              {progress.round.feedback.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
+            {match.firstWinBonus > 0 && <>
+              <span className="training-chip" data-active="true"><Flame size={15} />每日首勝獎勵 {match.firstWinBonus} LP{progress.pendingDailyLp > 0 ? "（未入帳部分順延至下次勝利）" : ""}</span>
+              <span className="training-chip" data-active="true"><Shield size={15} />保級護盾已啟動</span>
+            </>}
+          </div>
+          <section className="result-vault">
+            <div className="result-row"><b>📦 寶箱進度</b><strong>{pool.length ? `可開 ${openable} 箱` : "已集滿"}</strong></div>
+            <progress aria-label="下一箱進度" max={CHEST_COST} value={progressCoins} />
+            <div className="result-row"><span>持有 🪙 {coins}</span><span>{!pool.length ? "收藏完成" : openable === pool.length ? "剩餘收藏皆可開啟" : `下一箱 ${progressCoins} / ${CHEST_COST}`}</span></div>
+          </section>
+          <details className="recap"><summary>回顧本場答題與段位進度</summary>
+            <dl className="match-details">
+              <div><dt>本場答對類別</dt><dd>{strongest ?? "本場尚未答對"}</dd></div>
+              <div><dt>本場錯題類別</dt><dd>{weakest ?? "本場全答對"}</dd></div>
+            </dl>
+            <div className="match-progression">
+              <p>{rank.step === MAX_RANK_STEP ? "已達最高段位" : rank.promo?.active
+                ? `BO3 晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} LP`}</p>
+              <p>{rank.step >= DIAMOND_STEP ? "已達鑽石（多益金色 860+）"
+                : !remaining ? "通過本次晉級賽即可晉級鑽石" : `鑽石目標・尚差 ${remaining.toLocaleString("zh-TW")} LP，另需通過晉級賽`}</p>
+            </div>
+            <div className="match-actions">
+              <Action onClick={onRevenge} disabled={!weakest}><Crosshair size={17} />專攻本場錯題</Action>
+            </div>
+            <ol>{match.answers.map((a, i) => {
+              const item = ITEM_BY_ID.get(a.id);
+              const answer = item && (fixedQuestionChoices(item, a.mode)?.[0] ?? (a.mode === "enZh" ? item.zh : item.term));
+              return <li key={i}>{a.correct ? "✅" : "❌"} {item ? questionPrompt(item, a.mode) : a.id}
+                <div>正解 · {answer}　{(a.responseMs / 1000).toFixed(1)} 秒</div></li>;
+            })}</ol>
+          </details>
         </div>
-        <p className="match-average">{averageResponseLabel(responseMs, match.answers.length)}</p>
-        {/* The mock label comes from the match snapshot (duelMockMode),
-            never the live toggle: a legacy completed match with no
-            snapshot must not be relabelled a 990 mock because the
-            toggle happens to be on now. The answers must also actually
-            be the tier-6 singleton blueprint (isMockBlueprintMatch):
-            a legacy/imported snapshot on off-blueprint, below-tier or
-            multi-question-set answers keeps its mock timing and duel
-            scoring as played but earns no 990 label here. */}
-        {duelMockMode(progress) && isMockBlueprintMatch(match.answers) &&
-          <p className="match-average">{mockPaceLabel(match.answers)}</p>}
-        <div className="match-rewards">
-          {/* Only claim the coin reward when this match is the one that was
-              actually awarded (a pre-V2 completed match never was). */}
-          {progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map((entry) => entry.id).join("|")) &&
-            <span className="training-chip" data-active="true"><Coins size={15} />知識代幣 +{duelReward(duel.player, duel.ai)}</span>}
-          {progress.round?.feedback?.protected && <span className="training-chip"><Shield size={15} />
-            {progress.round.feedback.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
-          {match.firstWinBonus > 0 && <>
-            <span className="training-chip" data-active="true"><Flame size={15} />每日首勝獎勵 {match.firstWinBonus} LP{progress.pendingDailyLp > 0 ? "（未入帳部分順延至下次勝利）" : ""}</span>
-            <span className="training-chip" data-active="true"><Shield size={15} />保級護盾已啟動</span>
-          </>}
-        </div>
-        <dl className="match-details">
-          <div><dt>本場答對類別</dt><dd>{strongest ?? "本場尚未答對"}</dd></div>
-          <div><dt>本場錯題類別</dt><dd>{weakest ?? "本場全答對"}</dd></div>
-        </dl>
-        <div className="match-progression">
-          <p>{rank.step === MAX_RANK_STEP ? "已達最高段位" : rank.promo?.active
-            ? `BO3 晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} LP`}</p>
-          <p>{rank.step >= DIAMOND_STEP ? "已達鑽石（多益金色 860+）"
-            : !remaining ? "通過本次晉級賽即可晉級鑽石" : `鑽石目標・尚差 ${remaining.toLocaleString("zh-TW")} LP，另需通過晉級賽`}</p>
-        </div>
-        <div className="match-actions">
-          <Action className="action-primary" onClick={onReplay} autoFocus>再打一場<ArrowRight size={17} /></Action>
-          <Action onClick={onRevenge} disabled={!weakest}><Crosshair size={17} />專攻本場錯題</Action>
-        </div>
-      </motion.section>
+        <footer className="match-actions">
+          <Action className="action-primary" onClick={onReplay}>⚔️ 再打一場</Action>
+          {(chest || claim) && <Action className="claim-glow" onClick={() => onReward(chest ? 1 : 2)}>🎁 {chest ? "立即開箱" : "立即領獎"}</Action>}
+        </footer>
+      </section>
     </dialog>
   );
 }

@@ -1,0 +1,92 @@
+import { HexChest } from "./HexChest";
+import { useEffect, useRef, useState } from "react";
+import { CHEST_COST, type Collectible } from "../engine/duel";
+import { playSound } from "../engine/sfx";
+import type { Progress } from "../types";
+import { AvatarSkin } from "./AvatarSkin";
+import { Action } from "./ui";
+
+const kindLabel: Record<Collectible["kind"], string> = {
+  avatar: "頭像造型", frame: "頭像框", title: "稱號", badge: "徽章",
+  cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包",
+};
+
+function Preview({ item, progress }: { item: Collectible; progress: Progress }) {
+  const { id, kind, name } = item;
+  const gear = progress.equipped;
+  switch (kind) {
+    case "avatar": case "frame":
+      return <AvatarSkin id={kind === "avatar" ? id : gear?.avatar} frame={kind === "frame" ? id : gear?.frame} size={112}/>;
+    case "soundPack":
+      return <button disabled={!progress.sound} onClick={() => void playSound("correct", 1, id)}>
+        {progress.sound ? "♫ 點擊試聽" : "♫ 音效已關閉"}</button>;
+    case "victory":
+      return <div className={`victory-${id}`}>VICTORY<div className="victory-fx"><i/><i/><i/><i/><i/><i/></div></div>;
+    case "theme": case "cardSkin":
+      return <div className="swatch" data-theme={id} data-card-skin={id}>
+        <div className={kind === "cardSkin" ? "question-card" : ""}>✦ MATCHA ✦</div></div>;
+    case "badge": return <span className="reward">✦ {name}</span>;
+    case "title": return <div><AvatarSkin id={gear?.avatar} frame={gear?.frame} size={64}/><p>〈{name}〉</p></div>;
+  }
+}
+
+export function ChestCeremony({ item, progress, guaranteed, duplicate, onClose, onEquip, again }: {
+  item: Collectible; progress: Progress; guaranteed: boolean; duplicate: boolean; onClose: () => void;
+  onEquip: () => void; again?: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, reveal] = useState(false);
+  const [ready, enable] = useState(false);
+  const sounded = useRef(false);
+  const equipped = item.kind === "badge" ? progress.equipped?.badges?.includes(item.id) : progress.equipped?.[item.kind] === item.id;
+  useEffect(() => {
+    const node = dialog.current;
+    node?.showModal();
+    const charge = setTimeout(() => reveal(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1500);
+    return () => { clearTimeout(charge); node?.close(); };
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    // A second tap on the bursting chest must never buy another one.
+    const unlock = setTimeout(() => enable(true), 1450);
+    return () => clearTimeout(unlock);
+  }, [open]);
+  useEffect(() => {
+    if (!open || sounded.current) return;
+    sounded.current = true;
+    void playSound("spark", ["普通","稀有","史詩","傳說"].indexOf(item.rarity));
+    dialog.current?.focus({ preventScroll: true });
+  }, [open, item]);
+  return <dialog className="chest-stage" ref={dialog} aria-label="寶箱獎勵" data-rarity={open ? item.rarity : "稀有"}
+    onCancel={event => { event.preventDefault(); onClose(); }}>
+    <button className="charging" data-open={open} disabled={open} aria-hidden={open} onClick={() => reveal(true)}>
+      <HexChest />
+      <span className="embers" aria-hidden="true">{Array.from({length:18}, (_,i) =>
+        <i key={i} style={{left: (i * 37 % 96) + "%", animationDelay: -(i * .21) + "s"}}/>)}</span>
+      <span>點擊開啟寶箱</span>
+    </button>
+    {open && <div className="drop">
+      <div className="rays" aria-hidden="true">{Array.from({length:24},(_,i) =>
+        <i key={i} style={{rotate: i * 15 + "deg", animationDelay: i % 5 * .07 + "s"}}/>)}</div>
+      <div className="prize-camera"><div className="prize-flip">
+        <div className="prize-back" aria-hidden="true">
+          <svg viewBox="0 0 160 180" width="160" fill="none" stroke="currentColor" strokeLinejoin="round">
+            <path d="M80 6 152 48V132L80 174 8 132V48Z" strokeWidth="3"/>
+            <path d="M80 15 144 52V128L80 165 16 128V52Z M80 6V36M80 144V174M8 48 34 63M126 117 152 132M8 132 34 117M126 63 152 48"/>
+            <path d="M80 36 126 63V117L80 144 34 117V63Z" strokeWidth="4" fill="#071728"/>
+            <path d="M80 47 114 90 80 133 46 90Z" fill="currentColor" fillOpacity=".26"/>
+            <path d="M80 57 88 82 107 90 88 98 80 123 72 98 53 90 72 82Z" fill="currentColor"/>
+            <path d="M80 76 87 90 80 104 73 90Z" fill="#fff"/>
+          </svg>
+        </div>
+        <article className="prize">
+        {duplicate ? <span className="reward">重複收藏 · 🪙 {CHEST_COST} 全額退回</span> : <b>NEW!</b>}<small>{guaranteed && "保底觸發 · "}{item.rarity} · {kindLabel[item.kind]}</small>
+        <Preview item={item} progress={progress}/><h2>{item.name}</h2>
+        </article>
+      </div></div>
+      <Action className="action-primary" disabled={equipped} onClick={onEquip}>{equipped ? "已裝備 ✓" : "立即裝備"}</Action>
+      {again && <Action disabled={!ready} onClick={again}>再開一箱 · 🪙 {CHEST_COST}</Action>}
+      <Action onClick={onClose}>返回收藏</Action>
+    </div>}
+  </dialog>;
+}

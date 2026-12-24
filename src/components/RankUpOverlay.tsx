@@ -28,7 +28,7 @@ export function RankUpOverlay({ rank, onClose }: { rank: RankView; onClose: () =
           })}
         </div>
         <RankStage rank={rank} />
-        <p className="overline">排位晉升</p>
+        <p className="overline">PROMOTION · 排位晉升</p>
         <h2 id="promotion-title">晉升 {rankName(rank)}</h2>
         <p>新的段位已解鎖</p>
         <Action className="action-primary" onClick={onClose} autoFocus>繼續排位<ArrowRight size={17} /></Action>

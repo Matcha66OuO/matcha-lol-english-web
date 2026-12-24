@@ -10,7 +10,7 @@ import {
   advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, startPlacement, startRankedClock,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
-import { playSound, setSoundMuted, setSoundPack } from "./engine/sound";
+import { answerSound, comboCount, unlockSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
 import { pauseSpeech, resumeSpeech, stopSpeech } from "./engine/speech";
 import { reviewCard } from "./engine/srsEngine";
 import { initialProgress, lastSeenSaveRaw, loadProgress, parseProgress, saveProgress, STORAGE_KEY } from "./engine/storage";
@@ -332,6 +332,7 @@ export default function App() {
   const [at, setAt] = useState(Date.now);
   const [saved, setSaved] = useState(true);
   const [online, setOnline] = useState(() => navigator.onLine);
+  const [preSettlement, setPreSettlement] = useState<{ match: Progress["matchRun"]; rank: Progress["rank"] }>();
   const [promotion, setPromotion] = useState(false);
   const [summaryDismissed, setSummaryDismissed] = useState(true);
   // Install banner latch: it may only enter the ranked view behind the
@@ -579,9 +580,12 @@ export default function App() {
     // browsable behind the snapshot mask instead.
     const now = Date.now();
     const settled = duelRevealState(updated, now) ? updated : settleDuel(updated);
+    if (updated.matchRun.pendingLp && !settled.matchRun.pendingLp) {
+      setPreSettlement({ match: settled.matchRun, rank: updated.rank });
+    }
     if (settled.rank.step > updated.rank.step && !quietAchievements) {
       setPromotion(true);
-      if (settled.sound && !completedNow) void playSound("rankUp");
+      if (settled.sound) void playSound("rankUp");
     }
     const enriched = quietAchievements ? settled : milestones(before, settled, now);
     const forced = rankedLockedTab(enriched, enriched.tab);
@@ -911,7 +915,7 @@ export default function App() {
     }
     if (feedback.promotion || pendingPromotion.current) setPromotion(true);
     pendingPromotion.current = false;
-    if (next.sound) void playSound(feedback.promotion ? "rankUp" : feedback.bonusStreak ? "combo" : correct ? "correct" : "wrong");
+    if (next.sound && !feedback.promotion) answerSound(correct ? comboCount(next.matchRun.answers) : 0);
   }
 
   function noteListeningPlay() {
@@ -1164,7 +1168,12 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
-      <div className="app-shell min-h-[100dvh] pb-28" data-theme={displayEquipped?.theme ?? "theme-obsidian"} data-card-skin={displayEquipped?.cardSkin ?? "card-classic"}>
+      <div className="app-shell min-h-[100dvh] pb-28" data-theme={displayEquipped?.theme ?? "theme-obsidian"}
+        data-card-skin={displayEquipped?.cardSkin ?? "card-classic"}
+        onPointerDownCapture={unlockSound} onKeyDownCapture={unlockSound}
+        onClickCapture={event => {
+          if ((event.target as Element).closest(".answer-option:enabled")) void playSound("tap");
+        }}>
         <header className="top-bar">
           <div className="top-inner">
             <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到排位" onClick={() => navigate("ranked")}>
@@ -1180,7 +1189,7 @@ export default function App() {
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
                 title={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"}
                 onClick={() => commit((old) => ({ ...old, sound: !old.sound }))}>
-                {progress.sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
+                {progress.sound ? <Volume2 size={19} /> : <VolumeX size={19} />}音效
               </button>
             </div>
           </div>
@@ -1329,8 +1338,8 @@ export default function App() {
                   const prize = chooseChestPrize(old);
                   if (!prize) return null;
                   if (unlockedCollectibles(old).some(item => item.id === prize.id)) {
-                    showToast(`重複收藏 · 已全額退回 ${CHEST_COST} 代幣，餘額不變`);
-                    return null;
+                    // Defensive duplicate path. Keep the full balance and pity.
+                    return { ...prize, duplicate: true };
                   }
                   const epic = prize.rarity === "史詩" || prize.rarity === "傳說";
                   // Once no epic-or-better collectible remains, pity can no
@@ -1341,7 +1350,7 @@ export default function App() {
                     chestPity: epic || epicLeftAfter === 0 ? 0
                       : Math.min(CHEST_PITY_LIMIT, (old.chestPity ?? 0) + 1),
                     inventory: [...new Set([...(old.inventory ?? []), prize.id])] });
-                  if (old.sound) void playSound("chest");
+                  if (old.sound) void playSound("shake");
                   return prize;
                 }}
                 onReset={() => {
@@ -1381,14 +1390,16 @@ export default function App() {
           });
         }} />}
         {progress.tab === "ranked" && !promotion && !summaryDismissed && !setVerdictPending(progress) && progress.matchRun.answers.length >= MATCH_LENGTH &&
-          <MatchSummaryModal match={progress.matchRun} rank={progress.rank} progress={progress} duelMasked={!!duelReveal} onClose={() => {
+          <MatchSummaryModal match={progress.matchRun}
+            startingRank={preSettlement?.match === progress.matchRun ? preSettlement.rank : undefined}
+            rank={progress.rank} progress={progress} duelMasked={!!duelReveal} onClose={() => {
             setSummaryDismissed(true);
             requestAnimationFrame(() => {
               const feedback = document.querySelector<HTMLElement>(".feedback-panel");
               feedback?.focus({ preventScroll: true });
               feedback?.scrollIntoView({ block: "nearest" });
             });
-          }} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
+          }} onReward={page => { navigate("profile"); setPage(page); }} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
       </div>
     </MotionConfig>
   );

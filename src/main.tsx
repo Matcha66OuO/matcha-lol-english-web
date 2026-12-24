@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './arena.css'
 import { ErrorBoundary, purgeCacheAndReload } from './components/ErrorBoundary.tsx'
 
 // Lazy bank boundary: App statically pulls the engine, views and the whole

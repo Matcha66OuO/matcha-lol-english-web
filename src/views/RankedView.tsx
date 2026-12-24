@@ -1,3 +1,4 @@
+import { Combo, CombatFlash, DuelHud } from "../components/Combo";
 import { OpponentAvatar } from "../components/OpponentAvatar";
 import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal, Swords, Timer, X, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -6,14 +7,14 @@ import { Practice } from "./Practice";
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import { DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
 import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
-import { aiTurn, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores } from "../engine/duel";
+import { aiTurn, duelPoints, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores } from "../engine/duel";
 import { AvatarSkin } from "../components/AvatarSkin";
 import type { Accent, Challenge, Difficulty, Mode, Progress, Queue, Topic } from "../types";
 import { QuestionCard } from "../components/QuestionCard";
 import { DailyOverview, RankShowcase, RankStrip, TrainingBadges } from "../components/RankDisplay";
 import { Action, SectionTitle, SelectField } from "../components/ui";
 import { spring } from "../components/presentation";
-import { playSound } from "../engine/sound";
+import { playSound, comboCount } from "../engine/sfx";
 
 // AI thinking time left per question, kept across unmounts: switching to
 // the profile tab and back must not hand the AI a fresh full clock while
@@ -150,6 +151,15 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   // the feedback screen revealed Q1 through the score/LP/streak the
   // moment the player moved on to Q2.
   const companionPending = setVerdictPending(progress);
+  const streak = companionPending ? 0 : comboCount(progress.matchRun.answers);
+  const last = progress.matchRun.answers.at(-1);
+  const hit = round?.feedback && streak && last
+    ? duelPoints(true, last.responseMs, index, streak, last.mode, last.id, duelMockMode(progress), MATCH_LENGTH) : 0;
+  const rivalHit = !companionPending && round?.feedback && aiAnswered && ai?.points;
+  const scale = Math.max(200, duel.player, displayAi);
+  function bar(points: number) {
+    return <span className="score-track"><i style={{ width: companionPending ? 0 : points / scale * 100 + "%" }} /></span>;
+  }
   // On the final companion's feedback, repay the deferred Q1 verdict
   // explicitly instead of leaving the player to infer it from the score
   // jump. Only when Q1 was answered in this same match.
@@ -219,12 +229,14 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
                 <span className="training-chip"><Shield size={15} />題組完成後公布段位與連勝</span>
               </section>
             : <RankStrip progress={progress} />}
-          <section className="panel duel-bar" aria-label="1v1 對戰比分">
-            <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>{progress.playerName}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b></div>
-            <div className="duel-center"><Swords size={18} /><span>第 {Math.min(MATCH_LENGTH, progress.matchRun.answers.length + Number(!round?.feedback))} / {MATCH_LENGTH} 題{index === MATCH_LENGTH - 1 ? "・決勝加倍 ×2" : ""}</span>
+          {round?.feedback && !companionPending && <CombatFlash points={hit} streak={streak} />}
+          <DuelHud hit={!!hit} rival={!!rivalHit}>
+            <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>{progress.playerName}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b>{bar(duel.player)}</div>
+            <div className="duel-center">{streak < 2 && <em className="vs-seal">VS</em>}
+              <Combo count={streak} /><span>第 {Math.min(MATCH_LENGTH, progress.matchRun.answers.length + Number(!round?.feedback))} / {MATCH_LENGTH} 題{index === MATCH_LENGTH - 1 ? "・決勝加倍 ×2" : ""}</span>
               <small>{!companionPending && round?.feedback && ai && aiAnswered ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
-            <div className="duel-player duel-rival"><OpponentAvatar opponent={duel.opponent} /><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : displayAi}</b></div>
-          </section>
+            <div className="duel-player duel-rival"><OpponentAvatar opponent={duel.opponent} /><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : displayAi}</b>{bar(displayAi)}</div>
+          </DuelHud>
           {companionPending
             ? <div className="training-badges" aria-label="每日訓練狀態">
                 <span className="training-chip"><Shield size={15} />題組完成後公布訓練狀態</span>
