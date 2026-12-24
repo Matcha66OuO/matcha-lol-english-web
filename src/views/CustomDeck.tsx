@@ -1,3 +1,4 @@
+import { fitWords } from "../components/fitWords";
 import { useMemo, useRef, useState } from "react";
 import { previewCards, wordKey } from "../engine/customCards";
 import { fitsBackup } from "../engine/storage";
@@ -30,7 +31,7 @@ export function CustomDeck({ progress, save }: { progress: Progress; save: (card
     {card ? <section className="panel deck-tools">
       <button className="study-face" onClick={() => flip(!back)}>
         <small>◆　{cards.indexOf(card)+1} / {cards.length}　◆</small>
-        <strong>{back ? card.meaning : card.word}</strong>
+        <strong ref={fitWords} lang={back ? "zh-Hant" : "en"}>{back ? card.meaning : card.word}</strong>
         {back && <span>{card.example}</span>}<small>點擊翻面</small>
       </button>
       <div className="deck-actions">{[-1,1].map(step => <button className="training-chip" key={step} onClick={() => {

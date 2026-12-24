@@ -1,3 +1,4 @@
+import { fitWords } from "../components/fitWords";
 import { ChestCeremony } from "../components/ChestCeremony";
 import { Showcase } from "../components/Showcase";
 import { Activity, ArrowRight, BookOpen, Check, CircleHelp, CloudOff, Copy, Crosshair, Download, Flame, History, Save, ShieldAlert, ShieldCheck, Target, Trash2, TrendingUp, Trophy, Upload, X } from "lucide-react";
@@ -536,7 +537,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
               <ul className="mistake-list">
                 {mistakes.slice(0, 6).map((id) => {
                   const item = ITEM_BY_ID.get(id)!;
-                  return <li key={id}><strong lang="en">{item.term}</strong><span>{item.zh}</span></li>;
+                  return <li key={id}><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.zh}</span></li>;
                 })}
               </ul>
               <Action className="action-primary" onClick={() => onRevenge()}><Flame size={17} />錯題復仇<ArrowRight size={16} /></Action>
@@ -590,7 +591,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
             const item = ITEM_BY_ID.get(match.id)!;
             return <li key={`${match.at}-${index}`} className={match.correct ? "win" : "loss"}>
               <span className="history-mark">{match.correct ? <Check size={17} /> : <X size={17} />}</span>
-              <span className="history-word"><strong lang="en">{item.term}</strong><small>{MODE_LABEL[match.mode]}{match.revenge ? " · 復仇" : ""}</small></span>
+              <span className="history-word"><strong ref={fitWords} lang="en">{item.term}</strong><small>{MODE_LABEL[match.mode]}{match.revenge ? " · 復仇" : ""}</small></span>
               <time dateTime={new Date(match.at).toISOString()}>{dateLabel(match.at)}</time>
               <strong className="mono">{signedLp(match.delta)}</strong>
             </li>;
@@ -644,6 +645,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
             const has = unlockedIds.has(item.id);
             const equipped = item.kind === "badge" ? displayEquipped?.badges?.includes(item.id) : displayEquipped?.[item.kind] === item.id;
             return <article key={item.id} data-rarity={item.rarity} className={`collectible loot-card ${has ? "" : "locked"}`}>
+              {has && item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
               {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={64} locked={!has} label={has ? item.name : "未解鎖頭像造型"} />}
               {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} locked={!has} label={has ? item.name : "未解鎖頭像框"} />}
               {!has && item.kind!=="avatar" && item.kind!=="frame" && <span className="mystery">?</span>}

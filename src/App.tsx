@@ -10,7 +10,7 @@ import {
   advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, startPlacement, startRankedClock,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
-import { answerSound, comboCount, unlockSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
+import { answerSound, comboCount, controlSound, finishControlSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
 import { pauseSpeech, resumeSpeech, stopSpeech } from "./engine/speech";
 import { reviewCard } from "./engine/srsEngine";
 import { initialProgress, lastSeenSaveRaw, loadProgress, parseProgress, saveProgress, STORAGE_KEY } from "./engine/storage";
@@ -321,6 +321,7 @@ export default function App() {
   const practicing = useRef(false);
   function switchBattle(practice: boolean) {
     stopSpeech();
+    if (practice !== practicing.current) void playSound("battle");
     practicing.current = practice;
     setCasual(practice);
     commit(old => practice ? pauseRankedClock(old, Date.now()) : resumeRankedClock(old, Date.now()));
@@ -965,6 +966,7 @@ export default function App() {
       return;
     }
     stopSpeech();
+    void playSound("next");
     commit((old) => enqueue(old));
     scrollToQuestion();
   }
@@ -1075,6 +1077,7 @@ export default function App() {
     }
     stopSpeech();
     setInstallBreakReady(false);
+    void playSound("battle");
     commit((old) => {
       const missed = [...new Set(old.matchRun.answers.filter((answer) => !answer.correct).map((answer) => answer.id))]
         .filter((id) => Object.hasOwn(old.mistakes, id));
@@ -1107,6 +1110,7 @@ export default function App() {
     }
     stopSpeech();
     setInstallBreakReady(false);
+    void playSound("battle");
     // Weakness/grammar drills are not 990 mocks; entering one ends mock
     // mode so its summary and time limits are not labelled as a mock.
     // A drill jump starts a fresh match: mixing drill questions into an
@@ -1124,7 +1128,7 @@ export default function App() {
     // Like pickRanked: prompt narration must not run on into the feedback
     // (and compete with the example audio) once the probe is answered.
     stopSpeech();
-    if (next.sound) void playSound(next.active?.answers.at(-1)?.correct ? "correct" : "wrong");
+    if (next.sound) answerSound(comboCount(next.active?.answers ?? []));
   }
 
   function nextPlacement() {
@@ -1132,7 +1136,7 @@ export default function App() {
     if (before.active?.picked == null) return;
     stopSpeech();
     const next = commit((old) => advancePlacement(old, Date.now()));
-    if (next.active) scrollToQuestion();
+    if (next.active) { void playSound("next"); scrollToQuestion(); }
     else {
       scrollPageToTop();
       if (next.sound) void playSound("reveal");
@@ -1170,10 +1174,9 @@ export default function App() {
     <MotionConfig reducedMotion="user" transition={spring}>
       <div className="app-shell min-h-[100dvh] pb-28" data-theme={displayEquipped?.theme ?? "theme-obsidian"}
         data-card-skin={displayEquipped?.cardSkin ?? "card-classic"}
-        onPointerDownCapture={unlockSound} onKeyDownCapture={unlockSound}
-        onClickCapture={event => {
-          if ((event.target as Element).closest(".answer-option:enabled")) void playSound("tap");
-        }}>
+        onClickCapture={event => controlSound(event.nativeEvent)}
+        onClick={event => finishControlSound(event.nativeEvent)}
+        onChangeCapture={event => { if (event.target instanceof HTMLSelectElement) void playSound("toggle"); }}>
         <header className="top-bar">
           <div className="top-inner">
             <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到排位" onClick={() => navigate("ranked")}>
@@ -1188,7 +1191,10 @@ export default function App() {
                 <span aria-hidden="true">🪙</span>{balance ?? "—"}</button>
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
                 title={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"}
-                onClick={() => commit((old) => ({ ...old, sound: !old.sound }))}>
+                onClick={() => {
+                  const next = commit((old) => ({ ...old, sound: !old.sound }));
+                  if (next.sound) void playSound("toggle");
+                }}>
                 {progress.sound ? <Volume2 size={19} /> : <VolumeX size={19} />}音效
               </button>
             </div>
@@ -1232,7 +1238,7 @@ export default function App() {
             <ErrorBoundary key={`${progress.tab}:${chunkGeneration}`} label="這個分頁載入失敗"
               onRetry={() => setChunkGeneration((generation) => generation + 1)}>
             <Suspense fallback={<p className="loading-view" role="status">讀取中…</p>}>
-              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => navigate("ranked")} onStart={() => {
+              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => { void playSound("battle"); navigate("ranked"); }} onStart={() => {
                 if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
                   showToast("正式場次進行中，先完成這場再定級");
                   return;
@@ -1243,6 +1249,7 @@ export default function App() {
                   showToast("本場 1v1 結算還沒揭曉，先回排位等對手作答揭曉再定級");
                   return;
                 }
+                void playSound("battle");
                 commit((old) => ({ ...old, active: startPlacement(old) }));
                 scrollPageToTop();
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
@@ -1252,11 +1259,14 @@ export default function App() {
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
                 onRevenge={(label) => jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: label })}
                 onClaim={id => {
-                  if (!duelRevealBlocked()) commit(old => claimReward(old,id));
+                  if (duelRevealBlocked()) return;
+                  const before = current.current;
+                  if (commit(old => claimReward(old, id)) !== before) void playSound("achievement");
                 }}
                 onDrill={(source,cat) => {
                   if (duelRevealBlocked()) return;
                   stopSpeech();
+                  void playSound("battle");
                   setDrill(cat ? {source, weaknessLabel: `文法：${cat}`} : {source});
                   practicing.current = true;
                   setCasual(true);
@@ -1320,6 +1330,8 @@ export default function App() {
                     ...(kind !== "badge" ? { [kind]: id } : {}),
                   } };
                   if (kind === "soundPack") setSoundPack(id);
+                  void playSound("equip");
+                  if (kind === "theme") showToast(`已套用背景：${item.name}`);
                   return next;
                 })}
                 onOpenChest={() => {

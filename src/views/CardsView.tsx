@@ -1,3 +1,4 @@
+import { fitWords } from "../components/fitWords";
 import { CustomDeck } from "./CustomDeck";
 import { ArrowLeftRight, BookOpen, Check, ChevronDown, Layers, Search, Star } from "lucide-react";
 import { motion } from "framer-motion";
@@ -35,7 +36,7 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
             <div className="card-face card-front framed" aria-hidden={flipped}>
               <div className="flashcard-grid" aria-hidden="true" />
               <span className="mode-tag"><span className="tag-diamond" />{item.custom ? "自訂單字卡" : `${item.cefr} · ${item.topic}`}</span>
-              <div className="flashcard-term" lang="en">{prompt}</div>
+              <div ref={fitWords} className="flashcard-term" lang="en">{prompt}</div>
               {item.pos && <div className="prompt-ipa">{item.ipa} <span>{item.pos}</span></div>}
               <span className="flip-hint"><ArrowLeftRight size={15} />點一下翻面</span>
             </div>
@@ -176,7 +177,7 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
             <div className="vault-item-top">
               <button type="button" aria-expanded={open === item.id} aria-controls={open === item.id ? `vault-${item.id}` : undefined}
                 onClick={() => { stopSpeech(); setOpen(open === item.id ? null : item.id); }}>
-                <span className="level-tag">{item.cefr}</span><span className="vault-word"><strong lang="en">{item.term}</strong><span>{item.zh}</span></span>
+                <span className="level-tag">{item.cefr}</span><span className="vault-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.zh}</span></span>
                 <span className="vault-mastery">{masteryOf(progress, item.id)}</span><ChevronDown className={open === item.id ? "chevron-open" : ""} size={16} />
               </button>
               <StarButton marked={marks.has(item.id)} onClick={() => onStar(item.id)} />

@@ -37,7 +37,7 @@ export function ChestCeremony({ item, progress, guaranteed, duplicate, onClose, 
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, reveal] = useState(false);
   const [ready, enable] = useState(false);
-  const sounded = useRef(false);
+
   const equipped = item.kind === "badge" ? progress.equipped?.badges?.includes(item.id) : progress.equipped?.[item.kind] === item.id;
   useEffect(() => {
     const node = dialog.current;
@@ -52,10 +52,14 @@ export function ChestCeremony({ item, progress, guaranteed, duplicate, onClose, 
     return () => clearTimeout(unlock);
   }, [open]);
   useEffect(() => {
-    if (!open || sounded.current) return;
-    sounded.current = true;
-    void playSound("spark", ["普通","稀有","史詩","傳說"].indexOf(item.rarity));
+    if (!open) return;
+    void playSound("burst");
+    const flip = setTimeout(() => void playSound("flip"), 320);
+    const sparkle = setTimeout(() => {
+      void playSound("spark", ["普通","稀有","史詩","傳說"].indexOf(item.rarity));
+    }, 850);
     dialog.current?.focus({ preventScroll: true });
+    return () => { clearTimeout(flip); clearTimeout(sparkle); };
   }, [open, item]);
   return <dialog className="chest-stage" ref={dialog} aria-label="寶箱獎勵" data-rarity={open ? item.rarity : "稀有"}
     onCancel={event => { event.preventDefault(); onClose(); }}>
@@ -84,7 +88,7 @@ export function ChestCeremony({ item, progress, guaranteed, duplicate, onClose, 
         <Preview item={item} progress={progress}/><h2>{item.name}</h2>
         </article>
       </div></div>
-      <Action className="action-primary" disabled={equipped} onClick={onEquip}>{equipped ? "已裝備 ✓" : "立即裝備"}</Action>
+      <Action className="action-primary" disabled={equipped} onClick={onEquip}>{equipped ? item.kind === "theme" ? `已套用背景：${item.name} ✓` : "已裝備 ✓" : "立即裝備"}</Action>
       {again && <Action disabled={!ready} onClick={again}>再開一箱 · 🪙 {CHEST_COST}</Action>}
       <Action onClick={onClose}>返回收藏</Action>
     </div>}

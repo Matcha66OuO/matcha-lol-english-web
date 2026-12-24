@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './arena.css'
+import { installSoundUnlock } from './engine/sfx'
 import { ErrorBoundary, purgeCacheAndReload } from './components/ErrorBoundary.tsx'
 
 // Lazy bank boundary: App statically pulls the engine, views and the whole
@@ -17,6 +18,7 @@ import { ErrorBoundary, purgeCacheAndReload } from './components/ErrorBoundary.t
 // buys nothing once sanitize is deferred behind this boundary.)
 // Offline safety is unchanged: vite.config.ts still shell-precaches every
 // JS chunk (bank included) and the worker fails install if one is missing.
+installSoundUnlock()
 const appPromise = import('./App.tsx')
 // The boot component attaches its own handlers after first paint; swallow
 // here so an early chunk failure is not an unhandled rejection meanwhile.

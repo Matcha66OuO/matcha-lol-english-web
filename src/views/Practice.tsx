@@ -1,3 +1,4 @@
+import { fitWords } from "../components/fitWords";
 import { Combo, CombatFlash } from "../components/Combo";
 import { answerSound } from "../engine/sfx";
 import { useState } from "react";
@@ -21,7 +22,7 @@ export function Practice({ drill, casual, progress: p, onMute, onStar, onAccent 
     select(type);
     if (reset) setCat(undefined);
     pick(null);
-    setQuestion(draw(type,p.customCards,p.muted,q?.card?.word, reset ? undefined : cat));
+    setQuestion(draw(type,p.customCards,p.muted,p.mmr,q?.id, reset ? undefined : cat));
   }
   const [lastMuted, setLastMuted] = useState(p.muted);
   if (!casual) return null;
@@ -49,7 +50,7 @@ export function Practice({ drill, casual, progress: p, onMute, onStar, onAccent 
     {source===4 && p.muted && <button className="quiet-pill" onClick={() => { onMute(); pick(null); }}>靜音中，暫用單字題 · 開啟聽力</button>}
     {!q ? <section className="panel empty-panel">還沒有單字卡，請到「單字卡 → 我的自訂牌組」匯入。</section>
       : q.card ? <section className="question-card panel framed">
-        <div className="question-head"><span className="mode-tag">自訂單字卡</span><h2 className="question-prompt">{q.card.word}</h2></div>
+        <div className="question-head"><span className="mode-tag">自訂單字卡</span><h2 ref={fitWords} lang="en" className="question-prompt">{q.card.word}</h2></div>
         <div className="question-options"><div className="answer-list">{q.options.map((option,i) =>
           <button key={option} className={"answer-option "+(picked===null ? "" : option===q.answer ? "right" : picked===i ? "wrong" : "dimmed")} disabled={picked!==null} onClick={() => answer(i)}>
             <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>

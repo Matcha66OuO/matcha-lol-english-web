@@ -1,3 +1,4 @@
+import { fitWords } from "./fitWords";
 import { useBattleFit } from "./useBattleFit";
 import { ArrowRight, AudioLines, BookOpen, Check, CircleHelp, Gauge, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
 import { motion } from "framer-motion";
@@ -505,7 +506,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
         </div> : <div className="prompt-row">
           <div className="question-stem">
             {mode === "reading7" && passage && <div className="reading-passage" lang="en">{passage.passage}</div>}
-            <h2 className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""} ${item.part === 6 ? "passage-prompt" : ""}`}
+            <h2 ref={fitWords} className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""} ${item.part === 6 ? "passage-prompt" : ""}`}
               lang={mode === "zhEn" ? "zh-Hant" : "en"}>
               {termStart >= 0
                 ? <>{prompt.slice(0, termStart)}<mark className="target-phrase">{item.term}</mark>{prompt.slice(termStart + item.term.length)}</>
@@ -528,7 +529,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
                   className={`answer-option ${outcome}`} disabled={picked !== null}
                   onClick={() => { scrollFeedback.current = true; pick(index); }}>
                   <span className="answer-letter">{String.fromCharCode(65 + index)}</span>
-                  <span className="answer-text" lang={mode === "enZh" ? "zh-Hant" : "en"}>{formalListening && listening && picked === null ? `選項 ${String.fromCharCode(65 + index)}（按上方播放聽選項）` : option}</span>
+                  <span ref={fitWords} className="answer-text" lang={mode === "enZh" ? "zh-Hant" : "en"}>{formalListening && listening && picked === null ? `選項 ${String.fromCharCode(65 + index)}（按上方播放聽選項）` : option}</span>
                   <span className="answer-indicator">
                     {outcome === "right" ? <Check size={17} aria-label="正解" /> : outcome === "wrong" ? <X size={17} aria-label="選錯" /> : <i />}
                   </span>
@@ -558,7 +559,7 @@ export function QuestionCard({ onMute, question, picked, feedback, lpPending, ac
               ? <><div className="feedback-caption"><BookOpen size={14} />考題逐字稿</div>
                 <div className="listening-reveal"><p lang="en">{prompt}</p><p>{listening.questionZh}</p></div>
                 <span className="mode-tag"><i className="tag-diamond" />{listening.trap}</span></>
-              : <div className="feedback-word"><strong lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
+              : <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
             {!companionPending && <p className="feedback-answer">正解 <strong>{question.answer}</strong>{feedback?.bonusStreak ? <span> · {feedback.bonusStreak} 連對</span> : null}</p>}
             {example && !listening && !companionPending && <>
               <div className="feedback-caption"><BookOpen size={14} />{item.part === 6 ? "完整短文" : "例句"}</div>

@@ -1,12 +1,22 @@
 import { soundVoice } from "./sound";
 
-type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick";
+type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next";
 type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType];
 
 const effects: Record<Sound, Note[]> = {
   unlock: [],
+  nav: [[410, 0, .075], [820, .024, .095, "sine"]],
+  toggle: [[630, 0, .077, "sine"]],
+  press: [[235, 0, .1], [940, .015, .086, "sine"]],
+  battle: [[125, 0, .32], [370, .045, .29], [1120, .19, .22, "sine"]],
+  equip: [[345, 0, .15], [1035, .045, .22, "sine"], [1552, .095, .25, "sine"]],
+  flip: [[530, 0, .11], [270, .072, .09]],
+  burst: [[190, 0, .28], [870, .022, .19], [1740, .045, .18, "sine"]],
+  open: [[360, 0, .14, "sine"]],
+  close: [[480, 0, .115, "sine"]],
+  next: [[470, 0, .09], [705, .036, .1, "sine"]],
   tap: [[340, 0, .045, "sine"]],
-  shake: [[85, 0, .24], [115, .36, .16], [95, .61, .24], [120, .8, .25]],
+  shake: [[190, 0, .14], [620, .043, .07], [240, .12, .12], [710, .157, .06]],
   spark: [[1400, 0, .32, "sine"], [2130, .045, .32, "sine"]],
   correct: [[659.25, 0, 0.12], [987.77, 0.075, 0.24, "sine"]],
   wrong: [[146.83, 0, 0.21, "triangle"], [98, 0.045, 0.28, "sine"]],
@@ -22,18 +32,23 @@ const effects: Record<Sound, Note[]> = {
 
 let context: AudioContext | undefined;
 let master: GainNode | undefined;
+const volume = .36;
 let muted = false;
+let effectSerial = 0;
 let pack = "sound-classic";
 export function setSoundPack(id?: string) { pack = id ?? "sound-classic"; }
 
 export function setSoundMuted(value: boolean) {
   muted = value;
   if (!context || !master) return;
-  master.gain.setTargetAtTime(value ? 0 : 0.55, context.currentTime, 0.02);
+  master.gain.setValueAtTime(value ? 0 : volume, context.currentTime);
 }
 
 export async function playSound(sound: Sound, level = 1, preview?: string) {
-  if (muted) return;
+  if (sound !== "unlock") {
+    if (muted) return;
+    effectSerial++;
+  }
   try {
     if (sound !== "unlock" && sound !== "tick" && navigator.userActivation?.hasBeenActive)
       navigator.vibrate?.(sound === "wrong" ? 28 : sound === "correct" && level >= 3 ? [12, 30, 18] : 8);
@@ -42,21 +57,26 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
     if (!context || context.state === "closed") {
       context = new Audio();
       master = context.createGain();
-      master.gain.value = 0.55;
+      master.gain.value = muted ? 0 : volume;
       master.connect(context.destination);
     }
+    // Retry inside each gesture even if an earlier iOS resume is still pending.
     if (context.state !== "running") await context.resume();
     if (muted || !master) return;
     const now = context.currentTime;
     const voice = preview ?? pack;
     const notes = effects[sound].slice();
-    if (sound === "correct" && level >= 3) {
-      // Add a short root/fifth impact beneath the existing chime.
-      notes.push([165, 0, .23], [247.5, 0, .2]);
-      if (level >= 5) notes.push([82.5, 0, .38], [330, 0, .32]);
+    if (sound === "correct" && [3, 5, 10].includes(level)) {
+      const count = level === 3 ? 2 : level === 5 ? 3 : 4;
+      for (const [hz, delay, length] of effects.combo.slice(-count))
+        notes.push([hz, delay + .12, length * .75, "sine"]);
     }
-    const pitch = sound === "correct" ? 1 + .055 * Math.min(level - 1, 10)
-      : sound === "spark" ? .65 + level * .32 : 1;
+    if (sound === "spark") {
+      // Rarity adds facets to the impact as well as raising its pitch.
+      for (let i = 0; i < level; i++) notes.push([515 + i * 180, .08 + i * .065, .24]);
+    }
+    const pitch = sound === "correct" ? 1 + .042 * Math.min(level - 1, 10)
+      : sound === "spark" ? .52 + level * .14 : 1;
     for (const [frequency, delay, duration, shape = "triangle"] of notes) {
       const oscillator = context.createOscillator();
       const envelope = context.createGain();
@@ -64,10 +84,13 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
       const tone = soundVoice(voice, shape, frequency * pitch);
       oscillator.type = tone.type;
       oscillator.frequency.setValueAtTime(tone.frequency, start);
-      if (sound === "tap" || sound === "wrong" || sound === "shake")
+      if (sound === "battle" || sound === "open")
+        oscillator.frequency.exponentialRampToValueAtTime(tone.frequency * 2, start + duration * .7);
+      if (["tap", "wrong", "shake", "close", "flip", "burst"].includes(sound))
         oscillator.frequency.exponentialRampToValueAtTime(48, start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(0.15, start + 0.012);
+      const peak = tone.type === "square" ? .052 : sound === "tap" ? .085 : .135;
+      envelope.gain.exponentialRampToValueAtTime(peak, start + .006);
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(envelope).connect(master);
       oscillator.start(start);
@@ -88,4 +111,55 @@ export function answerSound(streak: number) {
 
 export function comboCount(answers: readonly { correct: boolean }[]) {
   return answers.reduce((count, answer) => answer.correct ? count + 1 : 0, 0);
+}
+
+// Installed by the entry module, outside React's StrictMode mount cycle.
+export function installSoundUnlock() {
+  for (const name of ["pointerdown", "touchstart", "touchend", "click", "keydown"])
+    window.addEventListener(name, unlockSound, { capture: true, passive: true });
+  document.addEventListener("cancel", event => {
+    if (event.target instanceof HTMLDialogElement) void playSound("close");
+  }, true);
+  document.addEventListener("visibilitychange", () => {
+    if (context && !document.hidden) unlockSound();
+  });
+}
+
+// React can forward the same native click through multiple capture paths.
+const handledClicks = new WeakSet<MouseEvent>();
+
+const pendingControls = new WeakMap<MouseEvent, () => void>();
+
+export function finishControlSound(event: MouseEvent) {
+  const play = pendingControls.get(event);
+  pendingControls.delete(event);
+  play?.();
+}
+
+export function controlSound(event: MouseEvent) {
+  if (handledClicks.has(event)) return;
+  handledClicks.add(event);
+  const { target } = event;
+  if (muted || !(target instanceof Element)) return;
+  const button = target.closest("button:enabled, summary, [role=button], .ceremony");
+  if (!button || button.closest('[aria-disabled="true"], .sound-toggle')) return;
+  const dialog = button.closest("dialog");
+  const sound = button.matches(".flip-trigger") ? "flip"
+    : button.matches(".next-action") ? "next"
+    : button.closest(".bottom-nav, .segmented, .collection-filters") ? "nav"
+    : button.matches("[aria-expanded=true], details[open] > summary") ? "close"
+    : button.matches("[aria-expanded=false], summary") ? "open"
+    : button.matches("[aria-pressed], .training-chip, [role=switch]") ? "toggle"
+    : button.matches(".action-primary") ? "press" : "tap";
+  // Let a contextual effect (reward, preview, battle, etc.) own this click.
+  const serial = effectSerial;
+  const play = () => {
+    if (serial !== effectSerial) return;
+    void playSound(dialog && !dialog.open ? "close"
+      : !dialog && document.querySelector("dialog[open]") ? "open" : sound);
+  };
+  // Resolve navigation and filters after their handler, before another tap
+  // or background effect can invalidate this click's fallback.
+  if (sound === "nav" || sound === "toggle") pendingControls.set(event, play);
+  else window.setTimeout(play, 0);
 }

@@ -1294,7 +1294,9 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   const avatarKinds = [...avatarSource.matchAll(/kind: "(\w+)"/g)].map((m) => m[1]);
   if (new Set(avatarKinds).size !== avatarKinds.length)
     errors.push("AvatarSkin: duplicate mascot kind, two skins would render the same accessory");
-  const cssSource = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  const cssSource = ["index.css", "arena.css"].map(file =>
+    readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8")
+  ).join("\n");
   const soundSource = readFileSync(new URL("../src/engine/sound.ts", import.meta.url), "utf8");
   for (const [, id, , kind] of collectibles) {
     if (kind === "avatar" && !avatarSource.includes(`"${id}"`)) errors.push(`collectible ${id}: no AvatarSkin entry`);
