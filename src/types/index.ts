@@ -33,6 +33,7 @@ export type StudyItem = Explanation & {
   cefr: Cefr;
   topic: Topic;
   exampleEn?: string;
+  collocation?: string;
   exampleZh?: string;
   tip?: string;
   clozeEn?: string;

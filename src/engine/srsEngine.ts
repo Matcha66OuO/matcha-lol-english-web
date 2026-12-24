@@ -43,7 +43,7 @@ export function masteryOf(progress: Progress, id: string) {
 }
 
 const customId = (word: string) => `custom:${word}`;
-export type DeckCard = Pick<StudyItem, "id" | "term" | "zh"> & Partial<Pick<StudyItem, "exampleEn" | "exampleZh" | "tip" | "ipa" | "pos" | "cefr" | "topic">> & {
+export type DeckCard = Pick<StudyItem, "id" | "term" | "zh"> & Partial<Pick<StudyItem, "exampleEn" | "collocation" | "exampleZh" | "tip" | "ipa" | "pos" | "cefr" | "topic">> & {
   custom?: boolean;
   srs?: Srs;
 };
