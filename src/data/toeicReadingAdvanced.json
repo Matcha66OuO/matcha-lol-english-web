@@ -3710,5 +3710,497 @@
     "groupId": "p7_993",
     "questionIndex": 2,
     "questionCount": 2
+  },
+  {
+    "id": "p7_1017",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "推論",
+    "question": "What makes the apparent price advantage of Marsh uncertain?",
+    "passage": "From Procurement to Facilities — Both bids cover removal of the old flooring. Marsh has priced the work on the assumption that the east wing will be vacant throughout. Vale, whose estimate is higher, allows for moving the crews between floors as rooms become available. The clinic has since ruled out closing more than one floor at a time. Please give Marsh the same information before I take either figure to the committee.",
+    "passageZh": "兩份報價都含拆除舊地板。Marsh 假設東翼全空，Vale 則已計入工班逐層移動的成本。診所決定一次最多關閉一層，採購希望先讓 Marsh 知情再提報。",
+    "groupId": "p7_1017",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "It assumes the whole wing will be vacant",
+    "distractors": [
+      "It omits the cost of removing old flooring",
+      "It covers only a single floor",
+      "Its crews are based farther away"
+    ],
+    "note": "Marsh 以整個東翼騰空為前提，分層施工可能增加成本。",
+    "optionNotes": {
+      "It assumes the whole wing will be vacant": "Marsh 以整個東翼騰空為前提，分層施工可能增加成本。",
+      "It omits the cost of removing old flooring": "兩家都已計入拆除費。",
+      "It covers only a single floor": "一次關一層是施工限制，並非只翻修一層。",
+      "Its crews are based farther away": "移動指的是樓層間調度，未比較工班所在地。"
+    }
+  },
+  {
+    "id": "p7_1018",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "question": "What should Facilities do before the committee reviews the bids?",
+    "groupId": "p7_1017",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Ask Marsh to price the work in stages",
+    "distractors": [
+      "Seek a full closure of the wing",
+      "Have Vale remove its allowance for moving crews",
+      "Submit the lower estimate for provisional approval"
+    ],
+    "note": "應把逐層施工的限制告知 Marsh，請對方據此重新估價。",
+    "optionNotes": {
+      "Ask Marsh to price the work in stages": "應把逐層施工的限制告知 Marsh，請對方據此重新估價。",
+      "Seek a full closure of the wing": "診所已排除整區關閉。",
+      "Have Vale remove its allowance for moving crews": "分層作業正需要這筆費用。",
+      "Submit the lower estimate for provisional approval": "採購要求釐清條件後才送審。"
+    }
+  },
+  {
+    "id": "p7_1019",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "question": "What does the editor suspect about spring sales?",
+    "passage": "Editor's note to the advertising team: We sold all the space in the spring guide, but several advertisers tell me they booked only because a listing in the online directory came with it. The directory was free to all local businesses last year. Before we describe the print edition as a success in its own right, I'd like to see how many firms renew when the two products are sold separately this fall.",
+    "passageZh": "春季指南廣告售罄，但有客戶是為了附贈的線上名錄刊登才購買。去年所有本地業者都能免費登錄，編輯想先看秋季拆售後的續訂情況。",
+    "groupId": "p7_1019",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Demand for print alone may be overstated",
+    "distractors": [
+      "Some firms were charged twice for listings",
+      "The guide may have had fewer pages than usual",
+      "Most buyers had never advertised before"
+    ],
+    "note": "部分客戶看中的是線上曝光，售罄未必代表紙本本身有同等吸引力。",
+    "optionNotes": {
+      "Demand for print alone may be overstated": "部分客戶看中的是線上曝光，售罄未必代表紙本本身有同等吸引力。",
+      "Some firms were charged twice for listings": "線上刊登隨廣告附贈，沒有重複收費的證據。",
+      "The guide may have had fewer pages than usual": "售罄不代表版面數減少。",
+      "Most buyers had never advertised before": "去年免費登錄的資訊無法判斷買家的廣告經驗。"
+    }
+  },
+  {
+    "id": "p7_1020",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "目的",
+    "question": "Why does the editor bring up the fall renewals?",
+    "groupId": "p7_1019",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "To isolate the appeal of the printed guide",
+    "distractors": [
+      "To set a deadline for submitting copy",
+      "To justify another free directory listing",
+      "To estimate extra printing costs"
+    ],
+    "note": "拆售後仍續訂紙本的數量，有助判斷紙本本身的吸引力。",
+    "optionNotes": {
+      "To isolate the appeal of the printed guide": "拆售後仍續訂紙本的數量，有助判斷紙本本身的吸引力。",
+      "To set a deadline for submitting copy": "秋季是拆售時間，並非交稿期限。",
+      "To justify another free directory listing": "編輯要觀察分開銷售的效果，未提議再免費刊登。",
+      "To estimate extra printing costs": "續訂數用來評估需求，未討論印刷單價。"
+    }
+  },
+  {
+    "id": "p7_1021",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "推論",
+    "question": "How did the reviewer treat the card hold?",
+    "passage": "Expense review, file 82 — The hotel folio shows two nights, one of which the conference organizer paid for directly. Ms. Lin claimed only the other night. Her card statement also shows a hold equal to one night's rate. The hotel expects that entry to disappear once the account is settled. I have released the claim as submitted and left a reminder to check the next statement.",
+    "passageZh": "旅館明細列兩晚，主辦方直接支付一晚，林女士僅申報另一晚。信用卡另有一晚房價的預授權，結帳後應會解除。審核人員已照原申請放行，並安排核對下期帳單。",
+    "groupId": "p7_1021",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "As a temporary entry outside the claim",
+    "distractors": [
+      "As payment for the organizer's share",
+      "As grounds to delay reimbursement",
+      "As an additional night to reimburse"
+    ],
+    "note": "預授權預計會消失，因此原申請照准，沒有增減金額。",
+    "optionNotes": {
+      "As a temporary entry outside the claim": "預授權預計會消失，因此原申請照准，沒有增減金額。",
+      "As payment for the organizer's share": "主辦方已直接付款，預授權另列。",
+      "As grounds to delay reimbursement": "審核人員已放行申請。",
+      "As an additional night to reimburse": "申請只涵蓋一晚，未另加一晚。"
+    }
+  },
+  {
+    "id": "p7_1022",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "question": "Which finding on the next statement would warrant contacting the hotel?",
+    "groupId": "p7_1021",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "The hold has become a posted charge",
+    "distractors": [
+      "Only the traveler's own night appears",
+      "The temporary entry has disappeared",
+      "There is no credit from the organizer"
+    ],
+    "note": "預授權本應解除，若轉為正式請款就須確認是否多扣。",
+    "optionNotes": {
+      "The hold has become a posted charge": "預授權本應解除，若轉為正式請款就須確認是否多扣。",
+      "Only the traveler's own night appears": "只扣自付的一晚符合安排。",
+      "The temporary entry has disappeared": "預授權消失正是預期結果。",
+      "There is no credit from the organizer": "主辦方直接付給旅館，無須退款到個人信用卡。"
+    }
+  },
+  {
+    "id": "p7_1023",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "skill": "推論",
+    "question": "What can be inferred about the original shortlist?",
+    "passage": "Message to selection panel: The shortlist was drawn up before the board agreed to consider equivalent industry experience in place of a degree. Several applications never reached us because the portal screened them out automatically. We can keep Thursday's interview slots, provided we make no offers until the remaining files have been assessed under the revised criteria.",
+    "passageZh": "初選名單產生後，董事會才同意以同等業界經驗替代學歷。部分申請遭系統自動排除。週四面試可照常進行，但須按新標準審完其餘資料才能發聘書。",
+    "groupId": "p7_1023",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "It may omit newly eligible applicants",
+    "distractors": [
+      "It includes candidates with no relevant training",
+      "It may have been compiled by the board itself",
+      "It must be discarded in full"
+    ],
+    "note": "系統按舊學歷門檻篩選，可能漏掉經驗符合新規的人。",
+    "optionNotes": {
+      "It may omit newly eligible applicants": "系統按舊學歷門檻篩選，可能漏掉經驗符合新規的人。",
+      "It includes candidates with no relevant training": "文中沒有說入選者缺乏訓練。",
+      "It may have been compiled by the board itself": "董事會修改資格，未說親自編列名單。",
+      "It must be discarded in full": "原面試仍可進行，無須整份作廢。"
+    }
+  },
+  {
+    "id": "p7_1024",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "skill": "目的",
+    "question": "Why does the writer place a condition on keeping Thursday's appointments?",
+    "groupId": "p7_1023",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "To avoid committing to a hire too soon",
+    "distractors": [
+      "To ensure all interviews take place in one day",
+      "To give the board time to approve the change",
+      "To let applicants obtain their degrees"
+    ],
+    "note": "可以先面試，但須保留錄用機會給尚待重審的人。",
+    "optionNotes": {
+      "To avoid committing to a hire too soon": "可以先面試，但須保留錄用機會給尚待重審的人。",
+      "To ensure all interviews take place in one day": "條件限制發聘時間，沒有規定一天面試完畢。",
+      "To give the board time to approve the change": "董事會已同意新標準。",
+      "To let applicants obtain their degrees": "新規允許以經驗替代學歷，無須等畢業。"
+    }
+  },
+  {
+    "id": "p7_1025",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "question": "What risk does a passenger face by using the regular exit at Mill Street?",
+    "passage": "Rail service bulletin: During bridge repairs, tickets to North Quay will be honored on the harbor ferry at no extra cost. Passengers who leave the train at Mill Street should retain their tickets, as the exit gates there normally collect them. An attendant will open the side gate on request. The ferry operator cannot accept a receipt in lieu of a ticket.",
+    "passageZh": "橋梁施工期間，持北碼頭車票可免費轉搭渡輪。磨坊街站閘門通常會收走車票，乘客可請站員開側門保留車票。渡輪不接受收據替代車票。",
+    "groupId": "p7_1025",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Losing proof of eligibility for the ferry",
+    "distractors": [
+      "Being charged twice for the train ride",
+      "Missing the last train to North Quay",
+      "Receiving a ticket valid only on the bridge"
+    ],
+    "note": "一般閘門會收票，乘客可能因此失去免費轉乘所需的憑證。",
+    "optionNotes": {
+      "Losing proof of eligibility for the ferry": "一般閘門會收票，乘客可能因此失去免費轉乘所需的憑證。",
+      "Being charged twice for the train ride": "閘門會收走票，未提到重複扣款。",
+      "Missing the last train to North Quay": "公告沒有提供末班車時間。",
+      "Receiving a ticket valid only on the bridge": "閘門收票，不會另發限橋梁使用的票。"
+    }
+  },
+  {
+    "id": "p7_1026",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "question": "A traveler with a North Quay ticket is approaching the station exit. What should she do to transfer at no cost?",
+    "groupId": "p7_1025",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Request access through the side gate",
+    "distractors": [
+      "Exchange her ticket for a receipt",
+      "Pay the ferry fare and apply for a refund",
+      "Ask the ferry crew to open the station gate"
+    ],
+    "note": "請站員開側門才能保留渡輪要求的原票。",
+    "optionNotes": {
+      "Request access through the side gate": "請站員開側門才能保留渡輪要求的原票。",
+      "Exchange her ticket for a receipt": "渡輪明確不接受收據。",
+      "Pay the ferry fare and apply for a refund": "持原票即可轉乘，未設先付款再退費的程序。",
+      "Ask the ferry crew to open the station gate": "開車站側門的是站員，並非船員。"
+    }
+  },
+  {
+    "id": "p7_1027",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "question": "Which assumption does the writer challenge?",
+    "passage": "To the laboratory team — The replacement freezer reached the building on Tuesday, as promised. The courier's signature log tells us nothing about when it reached operating temperature. Please leave the samples in rented storage until the unit has held the specified temperature for a full day. Our rental runs through Friday, with extensions available in daily increments.",
+    "passageZh": "新冷凍櫃如期於週二送達，但簽收紀錄無法證明何時達到工作溫度。穩定維持指定溫度滿一天後才能移入樣本。租用的儲存空間可用到週五，之後可按日延租。",
+    "groupId": "p7_1027",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "That delivery started the monitoring period",
+    "distractors": [
+      "That the courier met the delivery deadline",
+      "That the rental can be extended by the day",
+      "That all samples require cold storage"
+    ],
+    "note": "須從達到指定溫度起算，簽收日期無法確定起算點。",
+    "optionNotes": {
+      "That delivery started the monitoring period": "須從達到指定溫度起算，簽收日期無法確定起算點。",
+      "That the courier met the delivery deadline": "開頭肯定準時送達。",
+      "That the rental can be extended by the day": "結尾明確確認可按日延租。",
+      "That all samples require cold storage": "作者要求繼續冷藏，並未質疑保存需求。"
+    }
+  },
+  {
+    "id": "p7_1028",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "question": "The freezer first reaches the required temperature at noon on Friday. What will the team most likely do?",
+    "groupId": "p7_1027",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Extend the rental by one day",
+    "distractors": [
+      "Move the samples on Friday evening",
+      "Use Tuesday as the certification date",
+      "Arrange a second delivery for Saturday"
+    ],
+    "note": "最快週六中午才滿一天，租期到週五，須多租一天。",
+    "optionNotes": {
+      "Extend the rental by one day": "最快週六中午才滿一天，租期到週五，須多租一天。",
+      "Move the samples on Friday evening": "週五晚上仍未滿二十四小時。",
+      "Use Tuesday as the certification date": "週二只代表送達，無法證明溫度。",
+      "Arrange a second delivery for Saturday": "現有設備已達標，只需等待穩定滿一天。"
+    }
+  },
+  {
+    "id": "p7_1029",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "question": "Where does the owner believe delays now occur?",
+    "passage": "Note from the café owner: The line at the register has all but disappeared since we introduced mobile ordering. Yet customers collecting drinks still crowd the doorway, and the time from payment to pickup has actually increased. For next week's trial, leave the register staffed as it is and assign the extra person to the espresso machine.",
+    "passageZh": "開放手機點餐後，收銀台幾乎沒人排隊，但取餐人潮仍堵住門口，付款到取餐的時間反而拉長。下週試行維持收銀人力，增派一人操作咖啡機。",
+    "groupId": "p7_1029",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "In preparing orders",
+    "distractors": [
+      "In processing payments",
+      "In downloading the app",
+      "In assigning tables"
+    ],
+    "note": "付款後等得更久，又把人派去操作咖啡機，顯示問題在製作端。",
+    "optionNotes": {
+      "In preparing orders": "付款後等得更久，又把人派去操作咖啡機，顯示問題在製作端。",
+      "In processing payments": "收銀台排隊情況已大幅改善。",
+      "In downloading the app": "付款後才計算的等待時間不含下載。",
+      "In assigning tables": "門口聚集的是取飲料的客人，未提候位。"
+    }
+  },
+  {
+    "id": "p7_1030",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "skill": "主旨",
+    "question": "Which statement best summarizes the note?",
+    "groupId": "p7_1029",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "The line has shifted to the pickup area",
+    "distractors": [
+      "Mobile sales have reduced staffing needs",
+      "A new entrance will improve customer flow",
+      "The café will suspend mobile orders"
+    ],
+    "note": "收銀排隊消失，取餐區卻壅塞，等候問題轉移到後段。",
+    "optionNotes": {
+      "The line has shifted to the pickup area": "收銀排隊消失，取餐區卻壅塞，等候問題轉移到後段。",
+      "Mobile sales have reduced staffing needs": "店主仍安排額外人力。",
+      "A new entrance will improve customer flow": "調整的是人力，未規劃新入口。",
+      "The café will suspend mobile orders": "試行內容沒有取消手機點餐。"
+    }
+  },
+  {
+    "id": "p7_1031",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "推論",
+    "question": "Which use remains covered after June?",
+    "passage": "Notice to licensees: The archive subscription permits photographs to remain in reports distributed before the subscription expires. Reprinting an unchanged report counts as a new distribution. Maintaining a copy on an internal server solely for record keeping does not. The annual report went to shareholders in May, and our subscription lapsed in June. Investor Relations now wants fifty more copies for a September event.",
+    "passageZh": "授權到期前已發出的報告可保留照片。原樣重印也算新發行，僅供內部存檔則不算。年報五月寄發，授權六月到期，投資人關係部希望九月再印五十份。",
+    "groupId": "p7_1031",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Leaving issued copies in circulation",
+    "distractors": [
+      "Giving new copies to guests in September",
+      "Sending a fresh print run to the same shareholders",
+      "Posting the report on a public website"
+    ],
+    "note": "五月已經寄出的報告可保留照片，無須收回。",
+    "optionNotes": {
+      "Leaving issued copies in circulation": "五月已經寄出的報告可保留照片，無須收回。",
+      "Giving new copies to guests in September": "九月增印屬到期後的新發行。",
+      "Sending a fresh print run to the same shareholders": "即使收件人相同，重印仍算新發行。",
+      "Posting the report on a public website": "公開上網超出僅供內部存檔的範圍。"
+    }
+  },
+  {
+    "id": "p7_1032",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "question": "What should Investor Relations do to distribute identical copies at the event?",
+    "groupId": "p7_1031",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Obtain permission for another print run",
+    "distractors": [
+      "Label each new copy as a May report",
+      "Save a copy on the internal server first",
+      "Limit the print run to fifty copies"
+    ],
+    "note": "要原樣增印就會再次使用照片，須取得新的發行授權。",
+    "optionNotes": {
+      "Obtain permission for another print run": "要原樣增印就會再次使用照片，須取得新的發行授權。",
+      "Label each new copy as a May report": "標示原日期不會改變實際增印時間。",
+      "Save a copy on the internal server first": "內部備份豁免不會延伸到對外發行。",
+      "Limit the print run to fifty copies": "條文沒有少量印製的例外。"
+    }
+  },
+  {
+    "id": "p7_1033",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "推論",
+    "question": "How much more could the donor be asked to match if further qualifying gifts arrive?",
+    "passage": "Memo to trustees: The donor will match individual gifts received in March up to a combined total of $20,000. Corporate contributions count toward our building target but do not trigger a match. Our March dashboard shows $23,000 before matching, including $6,000 from employers. Please resist announcing that we have exhausted the pledge while the campaign is still open.",
+    "passageZh": "捐助者承諾三月個人捐款等額加碼，最高兩萬美元。企業捐款計入建設目標，但無法獲得加碼。三月加碼前共募得兩萬三千美元，其中六千來自企業。活動尚未截止。",
+    "groupId": "p7_1033",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "$3,000",
+    "distractors": [
+      "$6,000",
+      "$17,000",
+      "$20,000"
+    ],
+    "note": "扣除企業的六千後，符合資格的是一萬七千，距兩萬上限還有三千。",
+    "optionNotes": {
+      "$3,000": "扣除企業的六千後，符合資格的是一萬七千，距兩萬上限還有三千。",
+      "$6,000": "六千是排除的企業款項，並非剩餘額度。",
+      "$17,000": "一萬七千是已符合加碼資格的金額。",
+      "$20,000": "兩萬是整個月的上限，已有部分額度用掉。"
+    }
+  },
+  {
+    "id": "p7_1034",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "skill": "目的",
+    "question": "Why does the writer caution the trustees against making an announcement?",
+    "groupId": "p7_1033",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Eligible gifts can still attract matching funds",
+    "distractors": [
+      "The building project has lost corporate support",
+      "The donor has yet to set a limit",
+      "March receipts already include the matching gift"
+    ],
+    "note": "個人捐款尚未用盡額度，太早宣布可能讓捐款人誤以為已無加碼。",
+    "optionNotes": {
+      "Eligible gifts can still attract matching funds": "個人捐款尚未用盡額度，太早宣布可能讓捐款人誤以為已無加碼。",
+      "The building project has lost corporate support": "企業仍捐了六千美元。",
+      "The donor has yet to set a limit": "捐助者已訂出兩萬美元的上限。",
+      "March receipts already include the matching gift": "儀表板明列的是加碼前金額。"
+    }
+  },
+  {
+    "id": "p7_1035",
+    "kind": "reading",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "skill": "推論",
+    "question": "Which distinction matters most in assessing the two requests?",
+    "passage": "From the training coordinator: We promised each branch a place at the workshop, not necessarily a place for its manager. All seats are now assigned. Westbridge has asked to send its deputy because the manager is on leave. Easton, whose manager has already confirmed, would also like its deputy to attend. Neither request was on file when the waiting list closed.",
+    "passageZh": "每家分店保留一席，出席者不限定店經理。目前已滿席。Westbridge 經理請假，想改派副理。Easton 經理已確認出席，還想加派副理。兩件申請都在候補截止後才提出。",
+    "answer": "Westbridge wants to switch attendees",
+    "distractors": [
+      "Easton applied before the waiting list closed",
+      "Westbridge was not given a seat",
+      "Easton's deputy is ineligible because of rank"
+    ],
+    "note": "Westbridge 是換人，Easton 是增額，只有前者能沿用原席位。",
+    "optionNotes": {
+      "Westbridge wants to switch attendees": "Westbridge 是換人，Easton 是增額，只有前者能沿用原席位。",
+      "Easton applied before the waiting list closed": "兩家都在候補截止後提出。",
+      "Westbridge was not given a seat": "各分店均有一席，差別在誰使用。",
+      "Easton's deputy is ineligible because of rank": "名額屬於分店，並無職級限制。"
+    }
   }
 ]

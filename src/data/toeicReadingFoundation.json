@@ -2362,5 +2362,577 @@
     "groupId": "p7_148",
     "questionIndex": 2,
     "questionCount": 2
+  },
+  {
+    "id": "p7_995",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "question": "Where should employees collect large packages?",
+    "passage": "Mailroom notice — Starting April 3, please pick up large packages at the loading dock. We will still bring letters to your desk. Show your staff badge to the attendant before taking a package.",
+    "passageZh": "4 月 3 日起，大型包裹請到卸貨區領取並出示員工證，信件仍會送到座位。",
+    "groupId": "p7_995",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "At the loading dock",
+    "distractors": [
+      "At their desks",
+      "In the mailroom",
+      "At the front desk"
+    ],
+    "note": "公告指定到卸貨區領大件包裹。證據句：「Starting April 3, please pick up large packages at the loading dock.」",
+    "optionNotes": {
+      "At the loading dock": "公告指定到卸貨區領大件包裹。",
+      "At their desks": "只有信件會送到座位。",
+      "In the mailroom": "收發室是發公告的單位，領件處在卸貨區。",
+      "At the front desk": "公告未安排櫃檯代收。"
+    }
+  },
+  {
+    "id": "p7_996",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "question": "What must employees show the attendant?",
+    "groupId": "p7_995",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "A staff badge",
+    "distractors": [
+      "A delivery receipt",
+      "A letter",
+      "A package label"
+    ],
+    "note": "領件前要出示員工證。證據句：「Show your staff badge to the attendant before taking a package.」",
+    "optionNotes": {
+      "A staff badge": "領件前要出示員工證。",
+      "A delivery receipt": "通知沒有要求簽收單。",
+      "A letter": "信件會直接送達，並非領件憑證。",
+      "A package label": "標籤在包裹上，查驗的是身分。"
+    }
+  },
+  {
+    "id": "p7_997",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "question": "When should Ms. Park be at the fountain?",
+    "passage": "Dear Ms. Park, Your bicycle tour leaves from the fountain in Market Square at 9 a.m. Please arrive fifteen minutes early to try on a helmet. We provide helmets and maps, but please bring your own water.",
+    "passageZh": "單車導覽上午九點從市集廣場噴水池出發，請提早十五分鐘試戴安全帽。主辦方提供安全帽和地圖，飲水自備。",
+    "groupId": "p7_997",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "At 8:45 a.m.",
+    "distractors": [
+      "At 9:00 a.m.",
+      "At 8:15 a.m.",
+      "At 9:15 a.m."
+    ],
+    "note": "九點出發，往前推十五分鐘是八點四十五分。證據句：「Your bicycle tour leaves from the fountain in Market Square at 9 a.m. Please arrive fifteen minutes early to try on a helmet.」",
+    "optionNotes": {
+      "At 8:45 a.m.": "九點出發，往前推十五分鐘是八點四十五分。",
+      "At 9:00 a.m.": "九點是車隊出發時間。",
+      "At 8:15 a.m.": "八點十五分會早到四十五分鐘。",
+      "At 9:15 a.m.": "九點十五分車隊已出發。"
+    }
+  },
+  {
+    "id": "p7_998",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "question": "What should Ms. Park bring herself?",
+    "groupId": "p7_997",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Drinking water",
+    "distractors": [
+      "A bike helmet",
+      "A street map",
+      "A bicycle lock"
+    ],
+    "note": "信末提醒要自備飲水。證據句：「We provide helmets and maps, but please bring your own water.」",
+    "optionNotes": {
+      "Drinking water": "信末提醒要自備飲水。",
+      "A bike helmet": "主辦方會提供安全帽。",
+      "A street map": "主辦方會提供地圖。",
+      "A bicycle lock": "集合說明沒有要求攜帶車鎖。"
+    }
+  },
+  {
+    "id": "p7_999",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "下一步",
+    "question": "How can customers get help choosing a design?",
+    "passage": "Oak Bakery now takes cake orders online. Choose a flavor on our website and call the shop if you need help with the design. Orders placed by noon on Thursday will be ready on Saturday afternoon. We do not deliver cakes.",
+    "passageZh": "橡樹烘焙坊開放線上訂蛋糕。請上網選口味，設計問題可來電。週四中午前下單，週六下午可取貨，恕不外送。",
+    "groupId": "p7_999",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "By calling the bakery",
+    "distractors": [
+      "By sending an e-mail",
+      "By asking a driver",
+      "By filling out a survey"
+    ],
+    "note": "需要設計建議時可直接打電話到店裡。證據句：「Choose a flavor on our website and call the shop if you need help with the design.」",
+    "optionNotes": {
+      "By calling the bakery": "需要設計建議時可直接打電話到店裡。",
+      "By sending an e-mail": "網站提供訂購服務，未列電子郵件諮詢。",
+      "By asking a driver": "店家不外送，沒有送貨員可詢問。",
+      "By filling out a survey": "線上選口味並非填寫問卷。"
+    }
+  },
+  {
+    "id": "p7_1000",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "question": "When can a customer pick up a cake ordered on Thursday morning?",
+    "groupId": "p7_999",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "On Saturday afternoon",
+    "distractors": [
+      "At noon on Thursday",
+      "On Friday evening",
+      "On Saturday morning"
+    ],
+    "note": "週四早上在截止時間前，週六下午可取。證據句：「Orders placed by noon on Thursday will be ready on Saturday afternoon.」",
+    "optionNotes": {
+      "On Saturday afternoon": "週四早上在截止時間前，週六下午可取。",
+      "At noon on Thursday": "週四中午是下單期限。",
+      "On Friday evening": "店家沒有承諾隔天晚上就能取貨。",
+      "On Saturday morning": "週六要等到下午才備妥。"
+    }
+  },
+  {
+    "id": "p7_1001",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "主旨",
+    "question": "What is the main news about the class?",
+    "passage": "To all new hires: Friday's safety class has moved from Room 210 to the training center across the street. The class still begins at ten. Please read the first chapter of the safety handbook before you come.",
+    "passageZh": "週五新進員工安全課程從 210 室改到對街的訓練中心，仍於十點開始。課前請讀完安全手冊第一章。",
+    "groupId": "p7_1001",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Its location",
+    "distractors": [
+      "Its starting time",
+      "Its subject",
+      "Its scheduled day"
+    ],
+    "note": "上課地點由 210 室改到對街。證據句：「Friday's safety class has moved from Room 210 to the training center across the street.」",
+    "optionNotes": {
+      "Its location": "上課地點由 210 室改到對街。",
+      "Its starting time": "仍然十點開始。",
+      "Its subject": "課程內容仍是安全訓練。",
+      "Its scheduled day": "上課日仍是週五。"
+    }
+  },
+  {
+    "id": "p7_1002",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "question": "What should new hires do before class?",
+    "groupId": "p7_1001",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Read part of a handbook",
+    "distractors": [
+      "Finish a safety test",
+      "Visit Room 210",
+      "Print the entire handbook"
+    ],
+    "note": "課前要讀安全手冊第一章。證據句：「Please read the first chapter of the safety handbook before you come.」",
+    "optionNotes": {
+      "Read part of a handbook": "課前要讀安全手冊第一章。",
+      "Finish a safety test": "通知只要求閱讀，未安排課前測驗。",
+      "Visit Room 210": "210 室是原本的教室。",
+      "Print the entire handbook": "只指定第一章，也沒有列印要求。"
+    }
+  },
+  {
+    "id": "p7_1003",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "細節",
+    "question": "Which expense still needs a receipt?",
+    "passage": "Hi Joel, I received your train tickets and hotel bill. I still need the receipt for your taxi ride to the station. Please send me a photo of it by Wednesday so I can include it in Friday's payment. — Mia",
+    "passageZh": "Joel，你的火車票和旅館帳單我都收到了。請在週三前傳搭計程車到車站的收據照片，才能併入週五的款項。Mia",
+    "groupId": "p7_1003",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "The taxi fare",
+    "distractors": [
+      "The hotel stay",
+      "The rail fare",
+      "The parking fee"
+    ],
+    "note": "缺的是搭計程車到車站的收據。證據句：「I still need the receipt for your taxi ride to the station.」",
+    "optionNotes": {
+      "The taxi fare": "缺的是搭計程車到車站的收據。",
+      "The hotel stay": "旅館帳單已收到。",
+      "The rail fare": "火車票已交給 Mia。",
+      "The parking fee": "信中沒有停車支出。"
+    }
+  },
+  {
+    "id": "p7_1004",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "question": "How does Mia want Joel to send the missing document?",
+    "groupId": "p7_1003",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "As a photo",
+    "distractors": [
+      "By regular mail",
+      "In a folder",
+      "By fax"
+    ],
+    "note": "Mia 明確要求傳一張照片。證據句：「I still need the receipt for your taxi ride to the station. Please send me a photo of it by Wednesday so I can include it in Friday's payment.」",
+    "optionNotes": {
+      "As a photo": "Mia 明確要求傳一張照片。",
+      "By regular mail": "寄送正本並非信中要求。",
+      "In a folder": "Mia 沒有要求整理成資料夾。",
+      "By fax": "信中要的是照片，未指定傳真。"
+    }
+  },
+  {
+    "id": "p7_1005",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "question": "How many tools may a member borrow at once?",
+    "passage": "Library members can borrow up to three tools from our new tool desk. Tools are due back in seven days. Please return them directly to a staff member. The book drop is for books and magazines only.",
+    "passageZh": "圖書館會員可向新設的工具櫃檯借用最多三件工具，七天內須親自交還館員。還書箱只收書刊。",
+    "groupId": "p7_1005",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Up to three",
+    "distractors": [
+      "Only one",
+      "As many as seven",
+      "Up to five"
+    ],
+    "note": "一次最多可借三件工具。證據句：「Library members can borrow up to three tools from our new tool desk.」",
+    "optionNotes": {
+      "Up to three": "一次最多可借三件工具。",
+      "Only one": "可同時借多件。",
+      "As many as seven": "七是借用天數。",
+      "Up to five": "五件超過三件的上限。"
+    }
+  },
+  {
+    "id": "p7_1006",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通",
+    "skill": "下一步",
+    "question": "How should members return tools?",
+    "groupId": "p7_1005",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Hand them to a staff member",
+    "distractors": [
+      "Leave them in the book drop",
+      "Mail them to the library",
+      "Put them on a shelf"
+    ],
+    "note": "規定要將工具直接交給館員。證據句：「Please return them directly to a staff member.」",
+    "optionNotes": {
+      "Hand them to a staff member": "規定要將工具直接交給館員。",
+      "Leave them in the book drop": "還書箱只收書刊。",
+      "Mail them to the library": "郵寄無法依規定當面交還。",
+      "Put them on a shelf": "自行放回架上會略過館員點收。"
+    }
+  },
+  {
+    "id": "p7_1007",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "question": "What comes free with a desk lamp during the sale?",
+    "passage": "From June 1 through June 7, buy any desk lamp at our downtown store and receive a free light bulb. The offer is not available online. Keep your receipt if you plan to exchange the lamp.",
+    "passageZh": "6 月 1 日至 7 日，在市中心門市購買任一檯燈即贈燈泡，網購不適用。換貨請保留收據。",
+    "groupId": "p7_1007",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "A light bulb",
+    "distractors": [
+      "A lamp shade",
+      "A desk mat",
+      "A gift card"
+    ],
+    "note": "活動贈品是一顆燈泡。證據句：「From June 1 through June 7, buy any desk lamp at our downtown store and receive a free light bulb.」",
+    "optionNotes": {
+      "A light bulb": "活動贈品是一顆燈泡。",
+      "A lamp shade": "燈罩並未列為贈品。",
+      "A desk mat": "活動商品是檯燈，沒有加贈桌墊。",
+      "A gift card": "店家贈送實物，沒有提供禮物卡。"
+    }
+  },
+  {
+    "id": "p7_1008",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "推論",
+    "question": "Which customer qualifies for the offer?",
+    "groupId": "p7_1007",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "A shopper buying a lamp downtown on June 5",
+    "distractors": [
+      "An online shopper ordering a lamp on June 2",
+      "A customer buying a desk on June 3",
+      "A store visitor buying a lamp on June 8"
+    ],
+    "note": "日期在活動期間內，也符合門市限制。證據句：「From June 1 through June 7, buy any desk lamp at our downtown store and receive a free light bulb. The offer is not available online.」",
+    "optionNotes": {
+      "A shopper buying a lamp downtown on June 5": "日期在活動期間內，也符合門市限制。",
+      "An online shopper ordering a lamp on June 2": "網購不適用。",
+      "A customer buying a desk on June 3": "須購買檯燈，單買書桌不符資格。",
+      "A store visitor buying a lamp on June 8": "八日已超過活動期限。"
+    }
+  },
+  {
+    "id": "p7_1009",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通",
+    "skill": "目的",
+    "question": "Why was this update issued?",
+    "passage": "Passenger update: The elevator at the north entrance of Bay Station is out of service. For elevator access, use the east entrance beside the pharmacy. Trains are running on schedule while repairs are in progress.",
+    "passageZh": "海灣站北口電梯故障。要搭電梯請走藥局旁的東口，維修期間列車照常行駛。",
+    "groupId": "p7_1009",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "To direct passengers to another elevator",
+    "distractors": [
+      "To announce a train delay",
+      "To advertise a new pharmacy",
+      "To explain a change in train fares"
+    ],
+    "note": "北口電梯故障，因此引導旅客改走東口。證據句：「For elevator access, use the east entrance beside the pharmacy.」",
+    "optionNotes": {
+      "To direct passengers to another elevator": "北口電梯故障，因此引導旅客改走東口。",
+      "To announce a train delay": "列車仍依時刻表行駛。",
+      "To advertise a new pharmacy": "藥局只是用來指路的地標。",
+      "To explain a change in train fares": "維修影響通行動線，沒有調整票價。"
+    }
+  },
+  {
+    "id": "p7_1010",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "question": "What is next to the recommended entrance?",
+    "groupId": "p7_1009",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "A pharmacy",
+    "distractors": [
+      "A repair shop",
+      "A ticket office",
+      "A bus stop"
+    ],
+    "note": "東口就在藥局旁邊。證據句：「For elevator access, use the east entrance beside the pharmacy.」",
+    "optionNotes": {
+      "A pharmacy": "東口就在藥局旁邊。",
+      "A repair shop": "維修指的是電梯工程，並非店家。",
+      "A ticket office": "公告沒有用售票處指路。",
+      "A bus stop": "指示的地標是商店，未提到公車站。"
+    }
+  },
+  {
+    "id": "p7_1011",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "下一步",
+    "question": "What does Lina ask Sam to do?",
+    "passage": "Sam, could you put twelve chairs around the long table before our visitors arrive? I have already set out the name cards. Ben will bring coffee from the café downstairs at two. Thanks, Lina",
+    "passageZh": "Sam，訪客抵達前請在長桌旁放十二張椅子。我已擺好名牌，Ben 兩點會從樓下咖啡廳帶咖啡過來。Lina",
+    "groupId": "p7_1011",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Arrange some chairs",
+    "distractors": [
+      "Move a long table",
+      "Pick up coffee",
+      "Prepare name cards"
+    ],
+    "note": "Lina 請 Sam 在長桌旁排好椅子。證據句：「Sam, could you put twelve chairs around the long table before our visitors arrive?」",
+    "optionNotes": {
+      "Arrange some chairs": "Lina 請 Sam 在長桌旁排好椅子。",
+      "Move a long table": "長桌是擺椅子的位置，無須搬動。",
+      "Pick up coffee": "咖啡由 Ben 負責。",
+      "Prepare name cards": "Lina 已擺好名牌。"
+    }
+  },
+  {
+    "id": "p7_1012",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "question": "Who will bring the drinks?",
+    "groupId": "p7_1011",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Ben",
+    "distractors": [
+      "Sam",
+      "Lina",
+      "The visitors"
+    ],
+    "note": "Ben 會在兩點帶咖啡過來。證據句：「Ben will bring coffee from the café downstairs at two.」",
+    "optionNotes": {
+      "Ben": "Ben 會在兩點帶咖啡過來。",
+      "Sam": "Sam 負責排椅子。",
+      "Lina": "Lina 已處理名牌。",
+      "The visitors": "訪客抵達前由工作人員準備會場。"
+    }
+  },
+  {
+    "id": "p7_1013",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "商務合約",
+    "skill": "細節",
+    "question": "What costs extra under the rental agreement?",
+    "passage": "Your copier rental includes paper and routine service. We charge separately for color ink. To request service, enter the machine number on our support page. You can find the number inside the front cover.",
+    "passageZh": "影印機租金包含紙張及例行保養，彩色墨水另計。報修時請在客服網頁輸入機號，號碼位於前蓋內側。",
+    "groupId": "p7_1013",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Color ink",
+    "distractors": [
+      "Copy paper",
+      "Routine service",
+      "A machine number"
+    ],
+    "note": "彩色墨水會另外計費。證據句：「We charge separately for color ink.」",
+    "optionNotes": {
+      "Color ink": "彩色墨水會另外計費。",
+      "Copy paper": "紙張已包含在租金中。",
+      "Routine service": "例行保養屬於租約內的服務。",
+      "A machine number": "機號是報修資料，並非加購項目。"
+    }
+  },
+  {
+    "id": "p7_1014",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "question": "A customer needs to request a repair. What should the customer check for the machine number?",
+    "groupId": "p7_1013",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "The inside of the front cover",
+    "distractors": [
+      "The support page",
+      "The area behind the paper tray",
+      "The rental bill"
+    ],
+    "note": "最後一句指出機號印在前蓋內側。證據句：「You can find the number inside the front cover.」",
+    "optionNotes": {
+      "The inside of the front cover": "最後一句指出機號印在前蓋內側。",
+      "The support page": "客服網頁是輸入機號的地方。",
+      "The area behind the paper tray": "文中提到紙張，但沒有指向紙匣。",
+      "The rental bill": "說明請使用者查看機身，未提到帳單。"
+    }
+  },
+  {
+    "id": "p7_1015",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "細節",
+    "question": "What must participants pay for?",
+    "passage": "Join our lunchtime Spanish course in September. Classes meet every Tuesday in the staff lounge. The company pays for the lessons, but participants must buy their own workbooks. Sign up with Nora in Human Resources by August 20.",
+    "passageZh": "九月起每週二午休在員工休息室上西班牙文課。公司支付學費，學員自購習作。請於八月二十日前向人資部 Nora 報名。",
+    "groupId": "p7_1015",
+    "questionIndex": 1,
+    "questionCount": 2,
+    "answer": "Their workbooks",
+    "distractors": [
+      "The lessons",
+      "A room rental",
+      "A registration fee"
+    ],
+    "note": "學員須自行購買習作。證據句：「The company pays for the lessons, but participants must buy their own workbooks.」",
+    "optionNotes": {
+      "Their workbooks": "學員須自行購買習作。",
+      "The lessons": "課程費用由公司負擔。",
+      "A room rental": "上課使用員工休息室，沒有場租要求。",
+      "A registration fee": "報名只須聯絡 Nora，未列報名費。"
+    }
+  },
+  {
+    "id": "p7_1016",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "question": "What should interested employees do by August 20?",
+    "groupId": "p7_1015",
+    "questionIndex": 2,
+    "questionCount": 2,
+    "answer": "Contact Nora",
+    "distractors": [
+      "Attend a lesson",
+      "Pay the instructor",
+      "Reserve the lounge"
+    ],
+    "note": "八月二十日前要向 Nora 報名。證據句：「Sign up with Nora in Human Resources by August 20.」",
+    "optionNotes": {
+      "Contact Nora": "八月二十日前要向 Nora 報名。",
+      "Attend a lesson": "九月才開始上課。",
+      "Pay the instructor": "學費由公司支付。",
+      "Reserve the lounge": "休息室是上課地點，學員只須報名。"
+    }
   }
 ]

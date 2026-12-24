@@ -8533,5 +8533,530 @@
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
+  },
+  {
+    "id": "pp_570",
+    "term": "weigh the merits of",
+    "prompt": "The landlord agreed to weigh the merits of a shorter lease but stopped well short of promising one.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "answer": "consider",
+    "distractors": [
+      "approve",
+      "draw up",
+      "insist on"
+    ],
+    "note": "房東願意考慮縮短租期，但尚未承諾。",
+    "optionNotes": {
+      "consider": "房東願意考慮縮短租期，但尚未承諾。",
+      "approve": "核准代表已有決定，與後半句矛盾。",
+      "draw up": "起草租約比考慮提議更進一步。",
+      "insist on": "房東願意討論，並未堅持縮短租期。"
+    }
+  },
+  {
+    "id": "pp_571",
+    "term": "cushion",
+    "prompt": "A modest gain on currency exchange helped cushion the impact of higher fuel costs on earnings.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "answer": "soften",
+    "distractors": [
+      "defer",
+      "measure",
+      "fully offset"
+    ],
+    "note": "匯兌收益抵銷部分成本壓力，使獲利受到的衝擊減輕。",
+    "optionNotes": {
+      "soften": "匯兌收益抵銷部分成本壓力，使獲利受到的衝擊減輕。",
+      "defer": "緩和衝擊不代表延後認列。",
+      "measure": "收益能抵銷損失，無法衡量損失。",
+      "fully offset": "僅說有所幫助，不能推斷已全數抵銷。"
+    }
+  },
+  {
+    "id": "pp_572",
+    "term": "dispense with",
+    "prompt": "We can dispense with a second interview in cases where the panel reaches a unanimous decision in the first round.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "answer": "do without",
+    "distractors": [
+      "cut short",
+      "reschedule",
+      "delegate"
+    ],
+    "note": "首輪意見一致時，可以省去第二輪面試。",
+    "optionNotes": {
+      "do without": "首輪意見一致時，可以省去第二輪面試。",
+      "cut short": "縮短面試仍要舉行第二輪。",
+      "reschedule": "改期表示之後仍要面試。",
+      "delegate": "交由別人面試並未省略程序。"
+    }
+  },
+  {
+    "id": "pp_573",
+    "term": "translate into",
+    "prompt": "The publicity surrounding the award did little to translate into repeat orders, despite a surge in inquiries.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "answer": "lead to",
+    "distractors": [
+      "coincide with",
+      "stand in for",
+      "depend on"
+    ],
+    "note": "詢問大增，卻沒帶來多少回購訂單。",
+    "optionNotes": {
+      "lead to": "詢問大增，卻沒帶來多少回購訂單。",
+      "coincide with": "同時發生未表達宣傳帶來的成效。",
+      "stand in for": "宣傳無法代替客戶下單。",
+      "depend on": "依賴訂單會把因果方向顛倒。"
+    }
+  },
+  {
+    "id": "pp_574",
+    "term": "take the pulse of",
+    "prompt": "The director asked us to take the pulse of the branch managers before circulating even a preliminary proposal.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "answer": "gauge the views of",
+    "distractors": [
+      "brief",
+      "seek consent from",
+      "issue a warning to"
+    ],
+    "note": "連草案都還沒發，主管想先探詢各分店經理的想法。",
+    "optionNotes": {
+      "gauge the views of": "連草案都還沒發，主管想先探詢各分店經理的想法。",
+      "brief": "簡報是提供資訊，方向相反。",
+      "seek consent from": "探詢看法還不到請求同意的階段。",
+      "issue a warning to": "尚在研擬提案，沒有要警告經理。"
+    }
+  },
+  {
+    "id": "pp_575",
+    "term": "make good on",
+    "prompt": "The insurer will make good on its pledge to replace damaged stock, even though the policy has since expired.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "answer": "honor",
+    "distractors": [
+      "renew",
+      "qualify",
+      "estimate the cost of"
+    ],
+    "note": "保單雖已到期，保險公司仍會履行先前的承諾。",
+    "optionNotes": {
+      "honor": "保單雖已到期，保險公司仍會履行先前的承諾。",
+      "renew": "履行既有承諾不必重新承諾。",
+      "qualify": "加上限制會縮小承諾的範圍。",
+      "estimate the cost of": "估算承諾的成本不等於實際換貨。"
+    }
+  },
+  {
+    "id": "pp_576",
+    "term": "chip away at",
+    "prompt": "The extra stop would chip away at the hour we had set aside for clearing customs.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "answer": "use up part of",
+    "distractors": [
+      "add to",
+      "account for",
+      "use up all of"
+    ],
+    "note": "加停一站會占用原本預留的部分通關時間。",
+    "optionNotes": {
+      "use up part of": "加停一站會占用原本預留的部分通關時間。",
+      "add to": "多停一站只會壓縮可用時間。",
+      "account for": "這一小時原本是為通關預留的。",
+      "use up all of": "時間會減少，未必一整小時都用掉。"
+    }
+  },
+  {
+    "id": "pp_577",
+    "term": "put a figure on",
+    "prompt": "The auditor declined to put a figure on the loss while several warehouses remained inaccessible.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "answer": "estimate the size of",
+    "distractors": [
+      "acknowledge",
+      "assign blame for",
+      "set a ceiling on"
+    ],
+    "note": "還有倉庫無法進入，查核人員不願估算損失金額。",
+    "optionNotes": {
+      "estimate the size of": "還有倉庫無法進入，查核人員不願估算損失金額。",
+      "acknowledge": "不報金額不代表否認有損失。",
+      "assign blame for": "追究責任與量化損失是兩件事。",
+      "set a ceiling on": "估算實際損失並非訂定賠償上限。"
+    }
+  },
+  {
+    "id": "pp_578",
+    "term": "wean shoppers off",
+    "prompt": "The retailer plans to wean shoppers off paper receipts by offering loyalty points for choosing digital copies.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "answer": "gradually move customers away from",
+    "distractors": [
+      "temporarily deny shoppers access to",
+      "immediately stop giving customers",
+      "encourage shoppers to keep"
+    ],
+    "note": "業者用點數鼓勵顧客選電子收據，逐步減少對紙本的依賴。",
+    "optionNotes": {
+      "gradually move customers away from": "業者用點數鼓勵顧客選電子收據，逐步減少對紙本的依賴。",
+      "temporarily deny shoppers access to": "暫停暗示之後還會恢復。",
+      "immediately stop giving customers": "一次全面停發少了逐步調整的過程。",
+      "encourage shoppers to keep": "鼓勵保留紙本與減少依賴的方向相反。"
+    }
+  },
+  {
+    "id": "pp_579",
+    "term": "stand",
+    "prompt": "The chair let the objection stand in the minutes despite a request to strike it from the record.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "answer": "remain on record",
+    "distractors": [
+      "prevail",
+      "go unanswered",
+      "be restated"
+    ],
+    "note": "有人要求刪除異議，主席仍讓它留在紀錄中。",
+    "optionNotes": {
+      "remain on record": "有人要求刪除異議，主席仍讓它留在紀錄中。",
+      "prevail": "保留異議並不表示異議獲採納。",
+      "go unanswered": "是否回應與紀錄是否保留無關。",
+      "be restated": "留下原文不需要重新陳述。"
+    }
+  },
+  {
+    "id": "pp_580",
+    "term": "spell out",
+    "prompt": "Legal counsel advised us to spell out which repairs fall to the tenant, leaving no room for competing interpretations.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "answer": "specify clearly",
+    "distractors": [
+      "expand",
+      "negotiate",
+      "summarize briefly"
+    ],
+    "note": "為避免解讀不同，應明確列出租戶負責的修繕項目。",
+    "optionNotes": {
+      "specify clearly": "為避免解讀不同，應明確列出租戶負責的修繕項目。",
+      "expand": "寫清楚不等於擴大租戶責任。",
+      "negotiate": "協商是決定分工，這裡談的是如何表述。",
+      "summarize briefly": "簡述重點未必能排除歧義。"
+    }
+  },
+  {
+    "id": "pp_581",
+    "term": "bridge the gap",
+    "prompt": "A six-month appointment would bridge the gap until the incoming director is released from her current contract.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "answer": "meet our needs temporarily",
+    "distractors": [
+      "secure our funding",
+      "put us ahead of schedule",
+      "delay recruitment"
+    ],
+    "note": "新主管仍受現約約束，半年聘期可暫時補足人力。",
+    "optionNotes": {
+      "meet our needs temporarily": "新主管仍受現約約束，半年聘期可暫時補足人力。",
+      "secure our funding": "聘期安排沒有保障經費。",
+      "put us ahead of schedule": "補空缺是維持運作，沒有提前進度。",
+      "delay recruitment": "新主管已有人選，等待的是合約結束。"
+    }
+  },
+  {
+    "id": "pp_582",
+    "term": "ring-fence",
+    "prompt": "The board chose to ring-fence the maintenance fund so that it could not be tapped to meet payroll.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "answer": "reserve for a specific use",
+    "distractors": [
+      "freeze all spending from",
+      "replenish",
+      "transfer control of"
+    ],
+    "note": "維修基金不得挪去發薪，表示這筆錢有指定用途。",
+    "optionNotes": {
+      "reserve for a specific use": "維修基金不得挪去發薪，表示這筆錢有指定用途。",
+      "freeze all spending from": "仍可支應維修，並未全面凍結。",
+      "replenish": "限制用途不會增加餘額。",
+      "transfer control of": "沒有提到更換基金管理人。"
+    }
+  },
+  {
+    "id": "pp_583",
+    "term": "temper",
+    "prompt": "The pilot stores were chosen for convenience, a fact that should temper our enthusiasm for a nationwide rollout.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "answer": "moderate",
+    "distractors": [
+      "reinforce",
+      "justify",
+      "extinguish"
+    ],
+    "note": "試辦店取樣受便利性影響，因此對全面推行應保留幾分。",
+    "optionNotes": {
+      "moderate": "試辦店取樣受便利性影響，因此對全面推行應保留幾分。",
+      "reinforce": "樣本可能有偏差，無法增強信心。",
+      "justify": "選店方便不足以證明值得推廣。",
+      "extinguish": "提醒審慎並未要求完全打消念頭。"
+    }
+  },
+  {
+    "id": "pp_584",
+    "term": "go some way toward",
+    "prompt": "The carrier offered meal vouchers to go some way toward compensating passengers for the overnight delay.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "answer": "partly help with",
+    "distractors": [
+      "take the place of",
+      "commit fully to",
+      "set a deadline for"
+    ],
+    "note": "餐券只能在一定程度上彌補旅客過夜等候的損失。",
+    "optionNotes": {
+      "partly help with": "餐券只能在一定程度上彌補旅客過夜等候的損失。",
+      "take the place of": "餐券本身就是補償的一部分。",
+      "commit fully to": "原文刻意限定補償程度。",
+      "set a deadline for": "片語表示程度，沒有設定期限。"
+    }
+  },
+  {
+    "id": "pp_585",
+    "term": "preclude",
+    "prompt": "Nothing in the settlement shall preclude either party from pursuing claims unrelated to this shipment.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "answer": "bar",
+    "distractors": [
+      "excuse",
+      "discourage",
+      "exempt"
+    ],
+    "note": "和解條款不妨礙雙方就其他貨運提出請求，否定來自句首的 Nothing。",
+    "optionNotes": {
+      "bar": "和解條款不妨礙雙方就其他貨運提出請求，否定來自句首的 Nothing。",
+      "excuse": "免除責任與禁止行使權利不同。",
+      "discourage": "法律條文談權利限制，語氣比勸阻強。",
+      "exempt": "豁免通常針對義務，求償是權利。"
+    }
+  },
+  {
+    "id": "pp_586",
+    "term": "take it up with",
+    "prompt": "I'll take it up with the building manager, since only her office can authorize after-hours access.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "answer": "raise the matter with",
+    "distractors": [
+      "file a complaint against",
+      "take over from",
+      "settle it on behalf of"
+    ],
+    "note": "只有大樓管理處有權核准，因此要向經理提出此事。",
+    "optionNotes": {
+      "raise the matter with": "只有大樓管理處有權核准，因此要向經理提出此事。",
+      "file a complaint against": "向經理反映不代表要檢舉她。",
+      "take over from": "經理仍握有核准權，並未交接。",
+      "settle it on behalf of": "代為解決會誤把說話者當成授權人。"
+    }
+  },
+  {
+    "id": "pp_587",
+    "term": "take a haircut on",
+    "prompt": "The bank is willing to take a haircut on the loan by reducing it to the value of the collateral but will not forgive the balance that remains afterward.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "answer": "accept a loss on",
+    "distractors": [
+      "cancel",
+      "document the terms of",
+      "extend the term of"
+    ],
+    "note": "貸款帳面金額可減至擔保品價值，剩餘款項仍須償還。",
+    "optionNotes": {
+      "accept a loss on": "貸款帳面金額可減至擔保品價值，剩餘款項仍須償還。",
+      "cancel": "全數免除與仍須還款矛盾。",
+      "document the terms of": "記錄條款無法使金額降到指定水準。",
+      "extend the term of": "調整的是金額，並非期限。"
+    }
+  },
+  {
+    "id": "pp_588",
+    "term": "proved resilient",
+    "prompt": "Sales of the basic model have proved resilient since the less expensive version appeared.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "answer": "remained strong",
+    "distractors": [
+      "rebounded",
+      "been delayed",
+      "overtaken projections"
+    ],
+    "note": "低價版推出後，基本款銷量仍有不錯的表現。",
+    "optionNotes": {
+      "remained strong": "低價版推出後，基本款銷量仍有不錯的表現。",
+      "rebounded": "回升需要先有下滑的跡象。",
+      "been delayed": "此處評估銷售表現，沒有說延後銷售。",
+      "overtaken projections": "表現令人驚喜，不代表高於正式預測。"
+    }
+  },
+  {
+    "id": "pp_589",
+    "term": "govern",
+    "prompt": "Although the new roster will be posted on Thursday, the old one will still govern weekend assignments.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "人資管理",
+    "answer": "determine",
+    "distractors": [
+      "override",
+      "list",
+      "restrict"
+    ],
+    "note": "新班表雖已公告，週末仍依舊班表決定人員配置。",
+    "optionNotes": {
+      "determine": "新班表雖已公告，週末仍依舊班表決定人員配置。",
+      "override": "舊班表是排班依據，並非推翻已排定的勤務。",
+      "list": "列出班次不代表仍有效力，關鍵是新舊班表何者適用。",
+      "restrict": "作為依據不等於限制可排的班次。"
+    }
+  },
+  {
+    "id": "pp_590",
+    "term": "construed as",
+    "prompt": "The buyer's silence should not be construed as acceptance of the revised delivery terms.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "商務合約",
+    "answer": "interpreted as",
+    "distractors": [
+      "recorded after",
+      "substituted for",
+      "attributed to"
+    ],
+    "note": "條文提醒不得把買方沉默解讀為接受新條件。",
+    "optionNotes": {
+      "interpreted as": "條文提醒不得把買方沉默解讀為接受新條件。",
+      "recorded after": "原句討論沉默的意義，並非紀錄的先後順序。",
+      "substituted for": "以沉默替代程序與解讀沉默的含義不同。",
+      "attributed to": "歸因於接受條款是在解釋沉默的原因。"
+    }
+  },
+  {
+    "id": "pp_591",
+    "term": "on ice",
+    "prompt": "The operations chief agreed to put the proposal on ice until the union had been consulted.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "職場辦公",
+    "answer": "on hold for now",
+    "distractors": [
+      "beyond further consideration",
+      "under wraps",
+      "to a vote"
+    ],
+    "note": "須先徵詢工會意見，因此提案暫時擱置。",
+    "optionNotes": {
+      "on hold for now": "須先徵詢工會意見，因此提案暫時擱置。",
+      "beyond further consideration": "仍有重啟討論的機會。",
+      "under wraps": "暫緩處理不表示需要保密。",
+      "to a vote": "付諸表決反而是推進程序。"
+    }
+  },
+  {
+    "id": "pp_592",
+    "term": "make provision for",
+    "prompt": "The supplier can make provision for a change in color this late in production, but a change in size would require a new mold.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "行銷營運",
+    "answer": "allow for",
+    "distractors": [
+      "recommend",
+      "absorb the cost of",
+      "guarantee"
+    ],
+    "note": "生產已進入後期，供應商仍能配合改色。",
+    "optionNotes": {
+      "allow for": "生產已進入後期，供應商仍能配合改色。",
+      "recommend": "能配合不代表主動建議。",
+      "absorb the cost of": "願意改色未說由誰付費。",
+      "guarantee": "有能力配合與保證成果有別。"
+    }
+  },
+  {
+    "id": "pp_593",
+    "term": "hinge on",
+    "prompt": "The apparent savings hinge on every branch meeting its volume target, which only two did last year.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "財務金融",
+    "answer": "depend on",
+    "distractors": [
+      "result in",
+      "fall short of",
+      "make up for"
+    ],
+    "note": "省錢的前提是每家分店都達標，去年只有兩家辦到。",
+    "optionNotes": {
+      "depend on": "省錢的前提是每家分店都達標，去年只有兩家辦到。",
+      "result in": "達標是前提，並非省錢的結果。",
+      "fall short of": "金額與分店達標這件事無法直接比較高低。",
+      "make up for": "節省開支並非要補償達標。"
+    }
+  },
+  {
+    "id": "pp_594",
+    "term": "as the house manager sees fit",
+    "prompt": "Late arrivals may be admitted as the house manager sees fit, provided there is a break in the performance.",
+    "cefr": "C1",
+    "tier": 5,
+    "topic": "旅遊交通",
+    "answer": "if the manager approves",
+    "distractors": [
+      "on notifying the manager",
+      "with the manager present",
+      "as the manager requires"
+    ],
+    "note": "即使演出有空檔，仍由前台經理決定是否放行。",
+    "optionNotes": {
+      "if the manager approves": "即使演出有空檔，仍由前台經理決定是否放行。",
+      "on notifying the manager": "通知經理還不等於獲准。",
+      "with the manager present": "經理在場本身不足以取得許可。",
+      "as the manager requires": "經理有裁量權，沒有要求所有遲到者入場。"
+    }
   }
 ]

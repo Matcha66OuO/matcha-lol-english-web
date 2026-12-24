@@ -5439,13 +5439,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "行銷營運",
-  "answer": "I'd hold off until we have clearance.",
+  "answer": "I would wait for the inspector to sign off.",
   "distractors": [
    "The inspector signed in at reception.",
    "The opening remarks lasted ten minutes."
   ],
   "optionNotes": {
-   "I'd hold off until we have clearance.": "建議等核准再說，表示現在宣布太早。",
+   "I would wait for the inspector to sign off.": "建議等核准再說，表示現在宣布太早。",
    "The inspector signed in at reception.": "訪客報到不等於檢查通過。",
    "The opening remarks lasted ten minutes.": "開場致詞長度與開幕公告時機無關。"
   },
@@ -5559,13 +5559,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "人資管理",
-  "answer": "There's a cap of ten nights.",
+  "answer": "The allowance covers up to ten nights.",
   "distractors": [
    "The movers arrived ten minutes early.",
    "The temporary position has been filled."
   ],
   "optionNotes": {
-   "There's a cap of ten nights.": "住宿最多補助十晚，間接確認有涵蓋。",
+   "The allowance covers up to ten nights.": "住宿最多補助十晚，間接確認有涵蓋。",
    "The movers arrived ten minutes early.": "搬家人員到達時間與補助天數無關。",
    "The temporary position has been filled.": "臨時職缺不是臨時住宿。"
   },
@@ -5579,13 +5579,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "商務合約",
-  "answer": "Better than I'd anticipated.",
+  "answer": "Much better than I had expected.",
   "distractors": [
    "I sent the news by registered mail.",
    "The rate is reviewed every other year."
   ],
   "optionNotes": {
-   "Better than I'd anticipated.": "反應比預期好，回答接受程度。",
+   "Much better than I had expected.": "反應比預期好，回答接受程度。",
    "I sent the news by registered mail.": "說明通知方式，並非客戶反應。",
    "The rate is reviewed every other year.": "費率檢討週期與這次反應無關。"
   },
@@ -5619,13 +5619,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "旅遊交通",
-  "answer": "We're flying all the way now.",
+  "answer": "We switched to flights for the entire trip.",
   "distractors": [
    "The vote was taken by a show of hands.",
    "The entire trip takes about six hours."
   ],
   "optionNotes": {
-   "We're flying all the way now.": "已改成全程搭機，鐵路路段不再存在。",
+   "We switched to flights for the entire trip.": "已改成全程搭機，鐵路路段不再存在。",
    "The vote was taken by a show of hands.": "表決方式沒指出受影響的路段。",
    "The entire trip takes about six hours.": "總時間無法辨別哪一段受影響。"
   },
@@ -5639,13 +5639,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "財務金融",
-  "answer": "I'd rather pay the adjusted amount.",
+  "answer": "I would prefer to pay the adjusted amount.",
   "distractors": [
    "Their credit rating improved last quarter.",
    "The note was written in pencil."
   ],
   "optionNotes": {
-   "I'd rather pay the adjusted amount.": "偏好付調整後的金額，暗示要等折讓單。",
+   "I would prefer to pay the adjusted amount.": "偏好付調整後的金額，暗示要等折讓單。",
    "Their credit rating improved last quarter.": "信用評等與折讓單不同。",
    "The note was written in pencil.": "手寫便條與帳務折讓文件不同。"
   },
@@ -5679,13 +5679,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "人資管理",
-  "answer": "We've outsourced it for now.",
+  "answer": "An outside firm is handling payroll for now.",
   "distractors": [
    "Mabel was paid on the last Friday of each month.",
    "The vacancy was posted on our internal site."
   ],
   "optionNotes": {
-   "We've outsourced it for now.": "暫交外部單位辦理，回答誰負責。",
+   "An outside firm is handling payroll for now.": "暫交外部單位辦理，回答誰負責。",
    "Mabel was paid on the last Friday of each month.": "提到發薪日，沒有交代接手者。",
    "The vacancy was posted on our internal site.": "刊登職缺不代表已有人代辦薪資。"
   },
@@ -5699,13 +5699,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "行銷營運",
-  "answer": "It won't fit on their display racks.",
+  "answer": "The new boxes are too wide for their racks.",
   "distractors": [
    "The labels were translated into Spanish.",
    "The largest branch is near the harbor."
   ],
   "optionNotes": {
-   "It won't fit on their display racks.": "包裝放不下展示架，能解釋銷量未增。",
+   "The new boxes are too wide for their racks.": "包裝放不下展示架，能解釋銷量未增。",
    "The labels were translated into Spanish.": "把轉化為銷量誤聽成語言翻譯。",
    "The largest branch is near the harbor.": "旗艦店位置無法解釋小店表現。"
   },
@@ -5819,13 +5819,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "職場辦公",
-  "answer": "The clerk wouldn't accept substitutions.",
+  "answer": "The clerk refused to accept any substitutions.",
   "distractors": [
    "The drawing class meets twice a week.",
    "My parking permit expires at the end of May."
   ],
   "optionNotes": {
-   "The clerk wouldn't accept substitutions.": "承辦人拒絕抽換，解釋為何未照原計畫辦理。",
+   "The clerk refused to accept any substitutions.": "承辦人拒絕抽換，解釋為何未照原計畫辦理。",
    "The drawing class meets twice a week.": "繪畫課與申請圖面無關。",
    "My parking permit expires at the end of May.": "個人停車證效期無法回答圖面是否換過。"
   },
@@ -5879,13 +5879,13 @@
   "tier": 5,
   "cefr": "C1",
   "topic": "行銷營運",
-  "answer": "Let's price that separately before we decide.",
+  "answer": "We should get a separate quote for that first.",
   "distractors": [
    "Our machines are numbered in order of installation.",
    "The annual dinner invitations have gone out."
   ],
   "optionNotes": {
-   "Let's price that separately before we decide.": "先另估校正費，才能公平比較總價。",
+   "We should get a separate quote for that first.": "先另估校正費，才能公平比較總價。",
    "Our machines are numbered in order of installation.": "機器編號規則與漏估費用無關。",
    "The annual dinner invitations have gone out.": "年度晚宴與年度校正毫無關係。"
   },

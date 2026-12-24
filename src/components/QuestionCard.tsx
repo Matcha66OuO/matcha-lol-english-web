@@ -177,7 +177,11 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   // does); counting each option button against the 2-play limit made it
   // impossible to hear every option even once.
   const formalListening = mockMode || examMode;
-  const studyReady = !companionPending && !(formalListening && deferStudy);
+  // Only practice permits a post-answer peek before deferred review.
+  const reviewReady = picked !== null && !companionPending;
+  const peek = reviewReady && deferStudy;
+  const studyReady = (reviewReady && !deferStudy) || (peek && !formalListening);
+  const gloss = detail.gloss && <span className="feedback-gloss" lang="en">[={detail.gloss}]</span>;
   // A passage set's non-final question must not be replayable from its
   // feedback screen, formal or general: the companion shares the
   // passage, so feedback replays leaked extra listening before Q2 (and
@@ -564,15 +568,16 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
                 題組第 1 題{companionCorrect ? "答對了" : "答錯了"}，正解「{companionBase.passage.answer}」。
               </span>}
               {companionBaseNote && companionBaseNote !== note && <span className="usage-note">題組第 1 題解析：{companionBaseNote}</span>}
+              {gloss}
               <span className="weakness-tags">{weaknessLabels(item).map((label) => {
                 const diagnosed = diagnosedWeaknesses.includes(label);
                 return <span key={label} className={`topic-tag${diagnosed ? " weakness-diagnosed" : ""}`}>
                   {diagnosed ? `弱點・${label}` : label}</span>;
               })}</span>
             </span></div>}
-            {!companionPending && detail.gloss && <p lang="en">[={detail.gloss}]</p>}
-            {!companionPending && selected && (optionNote || (!correct && meaning)) &&
-              <p className="usage-note">你選的「{selected}」{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
+            {!companionPending && !note && gloss}
+            {!companionPending && !correct && selected && (optionNote || meaning) &&
+              <p className="option-feedback"><strong>你選的「{selected}」</strong>{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
             {studyReady && <SaveExpression item={item}/>}
             <Action className="action-primary next-action" disabled={nextDisabled} onClick={onNext}>{nextLabel}<ArrowRight size={18} /></Action>
           </motion.div>

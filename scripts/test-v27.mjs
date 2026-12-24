@@ -38,6 +38,9 @@ try {
   Object.assign(item.wordSkill,{optionNotes:{[q.options[picked]]:"專屬解析"},completed:"A complete example.",gloss:"sample"});
   const html = view({question:q,picked});
   for (const text of ["專屬解析","A complete example.","[=sample]"]) assert.ok(html.includes(text));
+  assert.match(html, /class="feedback-gloss"[^>]*>\[=sample\]<\/span>/);
+  assert.match(html, /class="option-feedback".*專屬解析.*save-expression.*next-action/s);
+  assert.doesNotMatch(view({question:q,picked:q.options.indexOf(q.answer)}), /class="option-feedback"/);
   assert.equal(expressionCard(item).example, "A complete example.");
   console.log("Prediction, formal reveal, transcript, flashcards and contextual feedback passed.");
 } finally {

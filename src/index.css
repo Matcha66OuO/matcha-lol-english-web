@@ -1321,3 +1321,39 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .collection-grid .avatar-frame { max-width:100%; aspect-ratio:1; height:auto!important }
 .strip-toeic {display:flex;flex-wrap:wrap;column-gap:8px}
 .strip-toeic span {white-space:nowrap}
+
+.feedback-panel .usage-tip { margin: 14px 0 10px; line-height: 1.65; }
+.feedback-panel .usage-tip > svg { flex: none; }
+.feedback-gloss {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 11px;
+  border: 1px solid #78dfcd55;
+  border-radius: 16px;
+  background: #53cebc14;
+  color: #a2ebdf;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.option-feedback {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff09;
+  color: #d1d7df;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.incorrect .option-feedback strong { color: #ffb6ae; }
+.feedback-panel .save-expression {
+  display: block;
+  margin: 14px 0 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding-inline: 15px;
+}
+.feedback-panel .next-action { margin-top: 14px; min-height: 48px; }
