@@ -1,0 +1,67 @@
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import assert from "node:assert/strict";
+import { createServer } from "vite";
+
+const server = await createServer({
+  configFile: false,
+  server: { middlewareMode: true, watch: null, ws: false, hmr: false },
+  optimizeDeps: { noDiscovery: true },
+});
+try {
+  const load = file => server.ssrLoadModule("/src/" + file + ".ts");
+  const { initialProgress, parseProgress, encodeSaveCode, decodeSaveCode } = await load("engine/storage");
+  const { rankRewards, nextReward } = await load("engine/rankRewards");
+  const { changeLp, playPromotion } = await load("engine/rankSystem");
+  const { chestPool, unlockedCollectibles, COLLECTIBLES } = await load("engine/duel");
+  const { mergeSaves } = await load("services/saveMerge");
+  const { earningsBetween, closestAchievement } = await load("engine/profile");
+  const fresh = initialProgress();
+  const at = (step,lp=0) => ({...fresh, rank:{...fresh.rank,step,lp}});
+  const reload = p => parseProgress(JSON.stringify(p),false);
+  const badges = p => unlockedCollectibles(p).filter(i=>i.id.startsWith("badge-rank-"));
+  assert.equal(new Set(COLLECTIBLES.map(i=>i.id)).size,COLLECTIBLES.length);
+  assert.deepEqual(rankRewards.map(r=>r.step),[0,4,8,12,16,20,24,28,29,30]);
+  for (const [i,r] of rankRewards.entries()) {
+    assert.equal(badges(at(r.step)).length,i+1);
+    assert.ok(!chestPool(fresh).some(item=>item.id===r.id));
+    if (!i) continue;
+    const before = at(r.step-1,65);
+    const next = nextReward(before);
+    assert.equal(next.reward.id,r.id);
+    assert.equal(next.max-next.value,35);
+    assert.equal(next.remaining,35);
+    const {rank} = changeLp(before.rank,35);
+    if (r.step<=28) {
+      const series = playPromotion(rank,true).rank;
+      assert.equal(nextReward({...before,rank:series}).requirement,"BO3 再勝 1 場");
+      assert.equal(playPromotion(series,true).rank.step,r.step);
+    } else assert.equal(rank.step,r.step);
+  }
+  assert.equal(nextReward(at(30)),null);
+  const old = reload({...at(8),achievements:{diamond:123}});
+  assert.equal(badges(old).length,7);
+  const peak = reload(at(29));
+  const down = changeLp({...peak.rank,zeroLosses:1},-12).rank;
+  assert.equal(down.step,28);
+  const saved = reload({...peak,rank:down,equipped:{...peak.equipped,badges:["badge-rank-grandmaster"]}});
+  const backup = await decodeSaveCode(await encodeSaveCode(saved));
+  assert.deepEqual(backup.equipped.badges,["badge-rank-grandmaster"]);
+  for (const p of [backup,mergeSaves(fresh,backup),mergeSaves(backup,fresh)]) {
+    assert.equal(badges(reload(p)).length,9);
+    assert.equal(nextReward(p).reward.step,30);
+  }
+  const earned = earningsBetween(fresh,{...at(4),coins:35,achievements:{lightning:100}});
+  assert.deepEqual(earned,{coins:35,score:0,unlocks:["lightning","badge-rank-bronze"]});
+  assert.equal(closestAchievement({...fresh,wins:99}).id,"correct-100");
+  assert.deepEqual(reload({...fresh,matchRun:{...fresh.matchRun,earnings:earned}}).matchRun.earnings,earned);
+  const { RewardRoad, MatchRewards } = await server.ssrLoadModule("/src/components/RewardRoad.tsx");
+  const road = renderToStaticMarkup(h(RewardRoad,{p:at(3,65)}));
+  assert.match(road,/再 35 LP＋通過 1 次 BO3/);
+  assert.match(road,/王者戰徽/);
+  const result = renderToStaticMarkup(h(MatchRewards,{p:{...fresh,coins:120},earned,skip:true}));
+  for (const label of ["金幣 +35","再 80 枚","銅牌戰徽","閃電作答","TOEIC 預估"]) assert.ok(result.includes(label),label);
+  console.log("Rank rewards, series, persistence, chest isolation and earnings passed.");
+} finally {
+  await server.close();
+}

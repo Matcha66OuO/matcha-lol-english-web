@@ -1,3 +1,4 @@
+import { RewardRoad } from "../components/RewardRoad";
 import { DailyEntry } from "../components/Journey";
 import { Combo, CombatFlash, DuelHud } from "../components/Combo";
 import { OpponentAvatar } from "../components/OpponentAvatar";
@@ -24,7 +25,7 @@ import { playSound, comboCount } from "../engine/sfx";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
-  onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => number;
+  onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => import("../types").Earnings;
   drill?: import("../engine/profile").Drill;
   casual: boolean; onMode: (practice: boolean) => void; onMute: () => void;
   onDuelSettings: (length: 5 | 7, opponent: string) => void;
@@ -51,6 +52,7 @@ export function RankedView(props: RankedProps) {
     {!setVerdictPending(progress) && <DailyEntry p={progress} at={props.at}/>}
     {!setVerdictPending(progress) && <ScoreEstimate p={progress}/>}
     {casual && <Practice {...props} />}
+    {!casual && !setVerdictPending(progress) && <RewardRoad p={progress}/>}
     {!casual && <Duel {...props} />}
   </>;
 }

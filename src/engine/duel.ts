@@ -1,3 +1,4 @@
+import { rankRewards } from "./rankRewards";
 import type { MatchAnswer, Progress, Tier } from "../types";
 import { ITEM_BY_ID } from "../data/wordBank";
 
@@ -110,11 +111,12 @@ export function duelScores(progress: Progress) {
   return { opponent, player, ai };
 }
 
-// limited items are achievement/Boss drops only (SPEC V2 §2): the coin
+// limited items are rank, achievement or Boss rewards (SPEC V2 §2): the coin
 // chest must never hand them out, or beating the 990 boss becomes optional.
 export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; test: (p: Progress) => boolean };
 const wins = (p: Progress) => p.duelStats?.wins ?? 0;
 export const COLLECTIBLES: Collectible[] = [
+  ...rankRewards,
   { id:"title-rookie",kind:"title",name:"初出茅廬",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單題 2 秒內答對",test:p=>!!p.achievements?.["fast-answer"] },
   { id:"title-comeback",limited:true,kind:"title",name:"決勝翻盤王",rarity:"史詩",condition:"決勝加倍題逆轉勝",test:p=>!!p.achievements?.["final-comeback"] },

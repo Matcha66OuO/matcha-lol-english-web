@@ -1,0 +1,47 @@
+.reward-road,.earnings,.road-dialog {
+  box-sizing:border-box; width:100%; min-width:0; text-align:left; color:#e7f4ff;
+  background:linear-gradient(115deg,#18324a,#101b30); border:1px solid #45617b;
+  border-radius:14px; padding:10px 12px; font-size:12px; line-height:1.5;
+}
+.reward-road,.road-dialog>div {display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px}
+.reward-road:has([data-grade=傳說]),[data-grade=傳說]{--halo:#ffbf56}
+.reward-road:has([data-grade=史詩]),[data-grade=史詩]{--halo:#cb9aff}
+.reward-road:has([data-grade=稀有]),[data-grade=稀有]{--halo:#64dcff}
+.reward-crest {width:48px;filter:drop-shadow(0 0 6px var(--halo,#adc3dc88))}
+.reward-road small,.earnings>div:first-child,.road-dialog header {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px}
+.reward-road small,.earnings small,.road-dialog small {font-size:12px;color:#c5d7e5}
+.reward-road b,.road-dialog b {color:#83efde}
+.reward-road strong,.road-dialog>div {color:var(--halo,#f2ebd9);font-size:14px}
+.reward-road progress,.result-body .reward-road progress,.coin-track {display:block;width:100%;height:5px;margin:4px 0;accent-color:#66e1d6}
+.road-dialog {width:min(360px,92vw);max-height:86dvh;margin:auto;padding-top:0}
+.road-dialog::backdrop {background:#030812cc}
+.road-dialog header {position:sticky;top:0;background:#14273d;z-index:1;font-size:18px}
+.road-dialog button {padding:12px;color:#88eee1}
+.road-dialog>div {grid-template-columns:44px 1fr auto;border-top:1px solid #ffffff22;padding:6px 0}
+.road-dialog small,.earnings small,.new-loot {display:block}
+.road-dialog b {font-size:12px}
+.earnings {background:linear-gradient(115deg,#103b40,#101e30);border-color:#247874}
+.earnings strong {color:#ffdc85;font-size:16px}
+.earnings .new-loot {font-size:13px;text-shadow:0 0 10px #ffc75e77}
+.coin-track {background:#ffffff24;border-radius:6px;overflow:hidden}
+.coin-track i {display:block;height:100%;background:linear-gradient(90deg,#19a99d,#96ffe2)}
+@media(max-width:520px){
+  .ceremony .result-body {gap:8px;padding-inline:12px}
+  .ceremony .result-body .match-header {padding-top:6px}
+  .ceremony .result-body .match-header h2 {font-size:34px}
+  .ceremony .result-body .versus {margin-top:6px}
+  .ceremony .lp-roll {padding:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .match-dialog .ceremony,.match-dialog .ceremony * {animation:none!important;transition:none!important}
+}
+.practice-result {margin:auto;width:min(94vw,420px);max-height:90dvh;padding:14px;background:#0a1829;color:#f2ebd9;border:1px solid #45617b;border-radius:18px}
+.practice-result::backdrop {background:#030812cc}
+.practice-result[open] {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.practice-result h2 {font-size:18px;text-align:center}
+.practice-result footer {position:sticky;bottom:0;background:#0a1829;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.practice-result footer button {min-width:0;padding-inline:4px}
+@media(prefers-reduced-motion:no-preference){
+  .new-loot {animation:reward-light .65s ease-out both}
+  @keyframes reward-light {from {opacity:.45;text-shadow:0 0 18px #fff} to {opacity:1;text-shadow:0 0 8px #ffc75e77}}
+}

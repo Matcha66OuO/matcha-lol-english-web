@@ -12,6 +12,7 @@ import { emptyQuests, localDay } from "./activity";
 import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, PLACEMENT_LENGTH, PLACEMENT_MODES, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
+import { peakStep } from "./rankRewards";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
 import { ACCENTS } from "./speech";
 import { ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
@@ -297,6 +298,11 @@ function sanitizeOptional(value: Record<string, unknown>) {
         (typeof round.startedAt !== "number" || round.pausedAt >= round.startedAt) &&
         (typeof round.timedFrom !== "number" || round.pausedAt >= round.timedFrom))) round.pausedAt = null;
   if (record(matchRun)) {
+    const e = matchRun.earnings;
+    if (!record(e) || !integer(e.coins,0,1000) || !integer(e.score,-990,990) ||
+        !Array.isArray(e.unlocks) || e.unlocks.length > 200 ||
+        !e.unlocks.every(id => typeof id === "string" && id.length <= 60)) delete matchRun.earnings;
+    else matchRun.earnings = { coins:e.coins, score:e.score, unlocks:e.unlocks };
     if (matchRun.length !== 5 || (Array.isArray(matchRun.answers) && matchRun.answers.length > 5)) matchRun.length = 7;
     if (typeof matchRun.pendingLp !== "boolean" || (matchRun.pendingLp && (!Array.isArray(matchRun.answers) || matchRun.answers.length !== matchRun.length))) delete matchRun.pendingLp;
     if (!(typeof matchRun.opponentId === "string" && matchRun.opponentId.length <= 40)) delete matchRun.opponentId;
@@ -345,7 +351,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -480,6 +486,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
           ? [[id, { box: entry.box, due: entry.due }]] : []))
       : Object.fromEntries([...Object.keys(mistakes), ...bookmarks].map(id => [id, { box: 0, due: 0 }])),
     mmr,
+    peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0,
     rank: rank(value.rank) ? value.rank : rankFromMmr(mmr),
     streak,
     best: Math.max(streak, clampCount(value.best)),
@@ -626,7 +633,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
       question: questionOnly(repaired.active.question),
       answers: answersOnly(repaired.active.answers, ["id", "mode", "correct"]) };
   if (record(repaired.matchRun))
-    repaired.matchRun = { ...pick(repaired.matchRun, ["length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid"]),
+    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid"]),
       answers: answersOnly(repaired.matchRun.answers, ["id", "mode", "correct", "delta", "responseMs", "cat"]) };
   repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at", "responseMs"]);
   if (Array.isArray(repaired.placements))
@@ -648,7 +655,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "playerName", "muted", "customCards",
-  "version", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
+  "version", "peakStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
   "abilities", "weakPoints", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
@@ -825,6 +832,7 @@ export function parseProgress(raw: string | null, markSeen = true): Progress | n
       active: merged.active !== null && !placementRun(merged.active) ? null : merged.active,
     } : merged;
     if (!validProgress(value)) return null;
+    value.peakStep = peakStep(value);
     value.onboarded ||= Boolean(value.played || value.daily || value.dailyStreak || value.lastPlayedDay || value.history.length ||
       value.placements.length || value.active || value.duelStats?.matches || value.matchRun.answers.length ||
       value.round?.feedback || Object.keys(value.items).length || Object.keys(value.weakPoints).length ||

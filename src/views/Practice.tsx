@@ -1,28 +1,38 @@
+import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { ReportButton } from "../components/Journey";
 import { fitWords } from "../components/fitWords";
 import { Combo, CombatFlash } from "../components/Combo";
 import { answerSound } from "../engine/sfx";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AvatarSkin } from "../components/AvatarSkin";
 import { QuestionCard } from "../components/QuestionCard";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { draw, mistakeMode, type Exercise } from "../engine/practice";
 import { makeQuestion, requiresListening } from "../engine/adaptiveEngine";
 import { stopSpeech } from "../engine/speech";
-import type { Accent, Progress } from "../types";
+import type { Accent, Progress, Earnings } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
 export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute, onStar, onAccent }: {
-  onPracticeAnswer: (q: Exercise, correct: boolean, combo: number) => number;
+  onPracticeAnswer: (q: Exercise, correct: boolean, combo: number) => Earnings;
   drill?: import("../engine/profile").Drill; casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
 }) {
   const [remaining, setRemaining] = useState(drill?.ids);
-  const [earned, setEarned] = useState(0);
+  const [earned, setEarned] = useState<Earnings>({coins:0,score:0,unlocks:[]});
+  const [last, setLast] = useState(0);
   const [source, select] = useState(drill?.source ?? 0);
   const [cat, setCat] = useState(drill?.weaknessLabel);
   const [q, setQuestion] = useState<Exercise|null>(null);
   const [picked, pick] = useState<number|null>(null);
   const [score, update] = useState({ right:0, wrong:0, streak:0, misses:0 });
+  const turns = score.right + score.wrong;
+  const summary = useRef<HTMLDialogElement>(null);
+  const complete = picked !== null && (turns % 7 === 0 || remaining?.length === 0);
+  useEffect(() => {
+    const dialog = summary.current;
+    if (complete) dialog?.showModal();
+    return () => dialog?.close();
+  }, [complete]);
   function next(type: number, reset=false) {
     select(type);
     if (reset) { setCat(undefined); setRemaining(undefined); }
@@ -56,7 +66,12 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
     stopSpeech();
     pick(i);
     const ok = q.options[i] === q.answer;
-    setEarned(onPracticeAnswer(q, ok, ok ? score.streak + 1 : 0));
+    const receipt = onPracticeAnswer(q, ok, ok ? score.streak + 1 : 0);
+    setLast(receipt.coins);
+    setEarned(turns % 7 === 0 ? receipt : {
+      coins:earned.coins + receipt.coins, score:earned.score + receipt.score,
+      unlocks:[...earned.unlocks,...receipt.unlocks],
+    });
     answerSound(ok ? score.streak + 1 : 0);
     update({misses:ok ? 0 : score.misses+1, right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
   }
@@ -67,7 +82,13 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
     <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>
     {remaining ? <strong className="mode-tag">錯題特訓 · 尚有 {remaining.length + Number(picked === null)} 題</strong>
       : source !== 5 && <small className="practice-pay" role="status">
-        {picked !== null && <b>本題 +{earned} 金幣　</b>}答對 +8 · 連對 3 題起每題再 +2 · 每 7 題 +9（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}
+        {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +8 · 連對 3 題起每題再 +2 · 每 7 題 +9（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}
+    {complete && <dialog ref={summary} className="practice-result" aria-label="一般對戰結算">
+      <h2>一般對戰結算 · 本輪 {turns%7 || 7} 題</h2>
+      <MatchRewards p={p} earned={earned}/><RewardRoad p={p}/>
+      <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>
+        <button className="action action-primary" onClick={()=>next(source)}>{remaining?.length===0 ? "完成特訓" : "繼續練習"}</button></footer>
+    </dialog>}
     {cat && <span className="mode-tag">專練 · {cat}</span>}
     {source===4 && p.muted && <button className="quiet-pill" onClick={() => { onMute(); pick(null); }}>靜音中，暫用單字題 · 開啟聽力</button>}
     {!q ? <section className="panel empty-panel">還沒有單字卡，請到「單字卡 → 我的自訂牌組」匯入。</section>
@@ -80,6 +101,6 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
         </div></section>
       : <QuestionCard standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
-    <small>自由練習 · 不計入段位、積分與勝負紀錄</small>
+    <small>本輪 {turns % 7 || (complete ? 7 : 0)}/7 · 一般對戰不計入段位與勝負</small>
   </div>;
 }

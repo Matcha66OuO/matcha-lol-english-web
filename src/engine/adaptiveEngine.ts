@@ -1,3 +1,4 @@
+import { peakStep } from "./rankRewards";
 import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, matchesTopic } from "../data/wordBank";
 import { vocabChoices } from "../data/vocabChoices";
 import { reviewWeakPoint } from "./srsEngine";
@@ -1617,7 +1618,7 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     calibrated[key] = estimate(clamp(mmr + offset, MMR_MIN, MMR_MAX));
   }
   return enqueue({
-    ...progress, abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
+    ...progress, peakStep: Math.max(peakStep(progress), rank.step), abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
     // Placement answers join `recent` so the first ranked draw after
     // placement cannot immediately re-ask a probe whose feedback was
     // just shown. Placement items are never passage sets, so this
@@ -1693,7 +1694,7 @@ export function settleDuel(p: Progress): Progress {
     achievements["promo-comeback"] ??= p.history[0]?.at ?? Date.now();
   const promotion = changed.rank.step > rank.step ? rankName(rankView(changed.rank)) : "";
   const delta = changed.applied;
-  return { ...p, achievements, rank: changed.rank,
+  return { ...p, peakStep: Math.max(peakStep(p), changed.rank.step), achievements, rank: changed.rank,
     pendingDailyLp: changed.rank.step === MAX_RANK_STEP && changed.rank.lp === 100 ? 0
       : p.pendingDailyLp + (first ? 15 : 0) - used,
     firstWinDay: first ? p.day : p.firstWinDay,
