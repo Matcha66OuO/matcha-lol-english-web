@@ -592,7 +592,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             {!companionPending && !correct && selected && (optionNote || meaning) &&
               <p className="option-feedback"><strong>你選的「{selected}」</strong>{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
             {studyReady && !setIncomplete && [companionBase?.passage, passage].map(row =>
-              row?.passage2 && row.optionNotes && <details key={row.id} className="reading-explanations">
+              row?.optionNotes && (row.passage2 || (row.questionCount ?? 1) > 1) && <details key={row.id} className="reading-explanations">
                 <summary>第 {row.questionIndex} 題各選項解析</summary>
                 {Object.entries(row.optionNotes).map(([option, reason]) =>
                   <p key={option}><strong lang="en">{option}</strong>　{reason}</p>)}

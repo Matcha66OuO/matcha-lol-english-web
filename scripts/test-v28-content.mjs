@@ -13,6 +13,8 @@ const server = await createServer({ configFile: false, server: { middlewareMode:
 try {
   const load = path => server.ssrLoadModule("/src/" + path);
   const { ITEM_BY_ID } = await load("data/wordBank.ts");
+  const { draw } = await load("engine/practice.ts");
+  const { initialProgress } = await load("engine/storage.ts");
   const { makeQuestion } = await load("engine/adaptiveEngine.ts");
   const { QuestionCard } = await load("components/QuestionCard.tsx");
   const { listeningClip } = await load("engine/listeningClip.ts");
@@ -24,6 +26,42 @@ try {
     assert.equal(bases.length, count);
     assert.equal(rows.length, count * 2);
     assert.deepEqual(new Set(rows.map(row => row.tier)), new Set(tiers));
+    // Make only Q2 due. Adaptive review must start at Q1 even in mixed mode.
+    const pair = rows.filter(row => row.groupId === bases[0].id);
+    const progress = initialProgress();
+    progress.weakPoints[pair[1].id] = { due: 0 };
+    const random = Math.random;
+    try {
+      for (const source of [reading ? 3 : 4, 0]) {
+        // Choose the source, force review, then take the last candidate
+        // so a cold Q2 would win if companions were in the starter pool.
+        const rolls = [0.01, 0.99999];
+        if (!reading) rolls.unshift(0.1);
+        if (!source) rolls.unshift(reading ? 0.45 : 0.65);
+        Math.random = () => rolls.shift() ?? 0.01;
+        const first = draw(source, [], false, 1000, undefined, undefined, progress);
+        assert.equal(first.id, pair[0].id);
+        const last = draw(source, [], false, 1000, first.id);
+        assert.equal(last.id, pair[1].id);
+        assert.equal(last.mode, reading ? "reading7" : "part34");
+        if (!reading) assert.doesNotMatch(draw(source, [], true, 1000, first.id).mode, /^part/);
+        const render = (question, picked) => renderToStaticMarkup(h(QuestionCard,
+          { question, picked, accent: "US", marked: false }));
+        const pending = render(first, 0) + render(last, null);
+        const reviewed = render(last, 0);
+        if (!reading) {
+          assert.doesNotMatch(pending, /答後逐句逐字稿/);
+          assert.match(reviewed, /答後逐句逐字稿/);
+        }
+        for (const detail of [pair[0].passageZh, ...pair.flatMap(row => [row.note, ...Object.values(row.optionNotes)])]) {
+          const escaped = renderToStaticMarkup(detail);
+          assert.ok(!pending.includes(escaped), first.id);
+          assert.ok(reviewed.includes(escaped), last.id + " missing " + detail);
+        }
+      }
+    } finally {
+      Math.random = random;
+    }
     const lengths = [];
     for (const base of bases) {
       const group = rows.filter(row => row.groupId === base.id);

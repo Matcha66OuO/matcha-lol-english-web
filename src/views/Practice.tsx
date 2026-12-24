@@ -23,6 +23,7 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
   const [source, select] = useState(drill?.source ?? 0);
   const [cat, setCat] = useState(drill?.weaknessLabel);
   const [q, setQuestion] = useState<Exercise|null>(null);
+  const [companionCorrect, setCompanionCorrect] = useState<boolean|null>(null);
   const [picked, pick] = useState<number|null>(null);
   const [score, update] = useState({ right:0, wrong:0, streak:0, misses:0 });
   const turns = score.right + score.wrong;
@@ -37,6 +38,7 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
     select(type);
     if (reset) { setCat(undefined); setRemaining(undefined); }
     pick(null);
+    setCompanionCorrect(!reset && q && picked !== null ? q.options[picked] === q.answer : null);
 
     if (remaining && !reset) {
       const [id, ...rest] = remaining;
@@ -45,7 +47,7 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
       setQuestion(item ? makeQuestion(item, mistakeMode(item, p)) : null);
       return;
     }
-    setQuestion(draw(type,p.customCards,p.muted,p.mmr,q?.id, reset ? undefined : cat, p, score.streak || -score.misses));
+    setQuestion(draw(type,p.customCards,p.muted,p.mmr,reset || picked === null ? undefined : q?.id, reset ? undefined : cat, p, score.streak || -score.misses));
   }
   const [lastMuted, setLastMuted] = useState(p.muted);
   if (!casual) return null;
@@ -99,7 +101,7 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
             <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>
           {picked!==null && <div className="deck-tools"><b>{q.options[picked]===q.answer ? "答對了" : "正解 · "+q.answer}</b>{q.card.example}<button className="export-card" onClick={() => next(source)}>下一題</button></div>}
         </div></section>
-      : <QuestionCard standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
+      : <QuestionCard companionCorrect={companionCorrect} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
     <small>本輪 {turns % 7 || (complete ? 7 : 0)}/7 · 一般對戰不計入段位與勝負</small>
   </div>;

@@ -1,9 +1,9 @@
-import { PARAPHRASE_ITEMS, WORD_SKILL_ITEMS, WORDS, GRAMMAR_ITEMS, READING7_ITEMS, PART2_ITEMS, LISTENING34_ITEMS } from "../data/wordBank";
+import { ITEM_BY_ID, PARAPHRASE_ITEMS, WORD_SKILL_ITEMS, WORDS, GRAMMAR_ITEMS, READING7_ITEMS, PART2_ITEMS, LISTENING34_ITEMS } from "../data/wordBank";
 import { adaptivePool, tagged, itemMmr, levelWindow, makeQuestion, weaknessLabels } from "./adaptiveEngine";
 import type { Progress, QuestionMode, Challenge, CustomCard, StudyItem } from "../types";
 
-const reading = READING7_ITEMS.filter(item => (item.passage?.questionCount ?? 1) === 1);
-const audio = LISTENING34_ITEMS.filter(item => (item.passage?.questionCount ?? 1) === 1);
+const reading = READING7_ITEMS.filter(item => (item.passage?.questionIndex ?? 1) === 1);
+const audio = LISTENING34_ITEMS.filter(item => (item.passage?.questionIndex ?? 1) === 1);
 function random<T>(pool: T[]) { return pool[Math.floor(Math.random()*pool.length)]; }
 export type Exercise = Challenge & { card?: CustomCard };
 export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 1000, previous?: string, weaknessLabel?:string, p?: Progress, form = 0): Exercise | null {
@@ -46,6 +46,17 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
       if (!options.includes(meaning)) options.splice(Math.floor(Math.random()*(options.length+1)),0,meaning);
     }
     return { tag: due.includes(card) ? "review" : undefined, card, id: card.word, mode: "enZh", answer: card.meaning, options };
+  }
+  // Continue before mixed mode rolls a new source. Only starters enter pick().
+  const passage = previous ? ITEM_BY_ID.get(previous)?.passage : undefined;
+  if (passage?.groupId && (passage.questionIndex ?? 1) < (passage.questionCount ?? 1)) {
+    const listening = passage.kind === "listening";
+    if ((source === 0 || source === (listening ? 4 : 3)) && !(listening && muted)) {
+      const bank = listening ? LISTENING34_ITEMS : READING7_ITEMS;
+      const next = bank.find(item => item.passage?.groupId === passage.groupId
+        && item.passage?.questionIndex === (passage.questionIndex ?? 1) + 1);
+      if (next) return question(next, listening ? "part34" : "reading7");
+    }
   }
   const kind = source === 4 && muted ? 1 : source || random(muted ? [1,2,3,6] : [1,2,3,4,6]);
   if (kind === 6) return question(pick(PARAPHRASE_ITEMS, "paraphrase"), "paraphrase");
