@@ -1376,3 +1376,11 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
   .question-card[data-fit="split"] .reading-pair .reading-passage,
   .question-card[data-fit="passage"] .reading-pair .reading-passage { max-height: 112px; }
 }
+.recall-switch { margin-bottom: 14px; }
+.recall { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; }
+.recall strong { font-size: 21px; color: var(--pale-gold); }
+.recall p { margin: 0; line-height: 1.55; }
+.recall p[lang=en] { font-size: 18px; }
+.recall label { color: var(--slate); font-size: 13px; }
+.recall-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.recall-entry input { min-width: 0; padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #c89b3c88; background: var(--control-base, #081622); color: var(--ivory); scroll-margin-block: 180px 100px; }

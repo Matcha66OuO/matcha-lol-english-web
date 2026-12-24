@@ -2,6 +2,7 @@ import type { GrammarItem, ParaphraseItem, Part2Item, PassageItem, Progress, Wor
 import { LEGACY_ITEMS } from "./legacyWordBank";
 import grammarData from "./toeicGrammar.json";
 import vocabData from "./toeicVocab.json";
+import recallExamples from "./recallExamples.json";
 import part2Data from "./toeicPart2.json";
 import paraphraseData from "./toeicParaphrase.json";
 import listeningFoundationData from "./toeicListeningFoundation.json";
@@ -30,9 +31,11 @@ for (const { term, cat, answer, prompt } of grammarData) {
   }
 }
 
+const examples = new Map(Object.entries(recallExamples));
+
 export const WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, zh, cefr, topic, , tier]) => {
   const id = `v:${term}`;
-  return { id, term, ipa, pos, zh, cefr, topic, tier, exampleEn: exampleByTerm.get(term) };
+  return { id, term, ipa, pos, zh, cefr, topic, tier, exampleEn: exampleByTerm.get(term), ...examples.get(term) };
 });
 
 export const GRAMMAR_ITEMS: StudyItem[] = (grammarData as GrammarItem[]).map((grammar) => ({

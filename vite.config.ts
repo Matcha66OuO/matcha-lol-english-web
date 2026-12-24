@@ -35,6 +35,7 @@ export default defineConfig({
             { name: 'toeic-reading-foundation', test: /\/toeicReadingFoundation\.json$/ },
             { name: 'toeic-reading-advanced', test: /\/toeicReadingAdvanced\.json$/ },
             { name: 'toeic-word-skills', test: /\/toeicWordSkills\.json$/ },
+            { name: 'recall-examples', test: //recallExamples.json$/ },
           ],
         },
       },

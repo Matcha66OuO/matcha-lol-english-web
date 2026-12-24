@@ -1,0 +1,802 @@
+{
+  "conference": {
+    "exampleEn": "Our annual conference will take place in Taipei this May.",
+    "exampleZh": "今年的年度研討會將於五月在台北舉行。",
+    "collocation": "annual conference · 年度研討會"
+  },
+  "railway": {
+    "exampleEn": "A new railway line connects the port to the industrial park.",
+    "exampleZh": "新鐵路線連接港口與工業園區。",
+    "collocation": "railway line · 鐵路線"
+  },
+  "airport": {
+    "exampleEn": "The hotel runs a free airport shuttle every hour.",
+    "exampleZh": "飯店每小時提供一班免費機場接駁車。",
+    "collocation": "airport shuttle · 機場接駁車"
+  },
+  "media": {
+    "exampleEn": "The product launch attracted considerable media attention.",
+    "exampleZh": "新品發表會引起媒體廣泛關注。",
+    "collocation": "media attention · 媒體關注"
+  },
+  "publish": {
+    "exampleEn": "The association publishes a trade journal every quarter.",
+    "exampleZh": "協會每季出版一本業界期刊。",
+    "collocation": "publish a journal · 出版期刊"
+  },
+  "informal": {
+    "exampleEn": "We had an informal meeting over lunch to discuss pricing.",
+    "exampleZh": "我們利用午餐時間開了場非正式會議，討論定價。",
+    "collocation": "informal meeting · 非正式會議"
+  },
+  "poster": {
+    "exampleEn": "Please put up a poster near the staff entrance.",
+    "exampleZh": "請在員工入口附近張貼海報。",
+    "collocation": "put up a poster · 張貼海報"
+  },
+  "supermarket": {
+    "exampleEn": "A local supermarket chain has agreed to stock our tea.",
+    "exampleZh": "一家本地連鎖超市已同意上架我們的茶葉。",
+    "collocation": "supermarket chain · 連鎖超市"
+  },
+  "passport": {
+    "exampleEn": "Passengers must present a valid passport at check-in.",
+    "exampleZh": "旅客辦理報到時須出示有效護照。",
+    "collocation": "valid passport · 有效護照"
+  },
+  "vacation": {
+    "exampleEn": "Mei will be on vacation until next Wednesday.",
+    "exampleZh": "小梅將休假到下週三。",
+    "collocation": "on vacation · 休假中"
+  },
+  "euro": {
+    "exampleEn": "The supplier quoted all prices in euros.",
+    "exampleZh": "供應商的報價一律以歐元計價。",
+    "collocation": "in euros · 以歐元計價"
+  },
+  "underground": {
+    "exampleEn": "Visitors can use the underground parking garage after six.",
+    "exampleZh": "訪客六點後可使用地下停車場。",
+    "collocation": "underground parking garage · 地下停車場"
+  },
+  "architect": {
+    "exampleEn": "The lead architect presented two designs for the lobby.",
+    "exampleZh": "主任建築師提出了兩套大廳設計方案。",
+    "collocation": "lead architect · 主任建築師"
+  },
+  "electrical": {
+    "exampleEn": "A technician will inspect the electrical wiring before we move in.",
+    "exampleZh": "搬入前，技師會檢查電線配置。",
+    "collocation": "electrical wiring · 電線配置"
+  },
+  "lab": {
+    "exampleEn": "Send the samples to the testing lab by noon.",
+    "exampleZh": "請在中午前把樣品送到檢測實驗室。",
+    "collocation": "testing lab · 檢測實驗室"
+  },
+  "recycle": {
+    "exampleEn": "Our warehouse recycles cardboard boxes from incoming shipments.",
+    "exampleZh": "倉庫會回收到貨時使用的紙箱。",
+    "collocation": "recycle cardboard · 回收紙板"
+  },
+  "correctly": {
+    "exampleEn": "Check that the shipping label is attached correctly.",
+    "exampleZh": "請確認貨運標籤已正確貼妥。",
+    "collocation": "attach correctly · 正確貼上"
+  },
+  "instructor": {
+    "exampleEn": "A certified instructor will lead the safety workshop.",
+    "exampleZh": "安全講習將由合格講師主持。",
+    "collocation": "certified instructor · 合格講師"
+  },
+  "reception": {
+    "exampleEn": "Leave your visitor badge at reception on your way out.",
+    "exampleZh": "離開時請將訪客證交還接待處。",
+    "collocation": "at reception · 在接待處"
+  },
+  "tidy": {
+    "exampleEn": "Please keep your work area tidy between shifts.",
+    "exampleZh": "交班時請保持工作區整齊。",
+    "collocation": "keep tidy · 保持整齊"
+  },
+  "gym": {
+    "exampleEn": "Staff members get a discount on gym memberships.",
+    "exampleZh": "員工申辦健身房會員可享折扣。",
+    "collocation": "gym membership · 健身房會員資格"
+  },
+  "trainer": {
+    "exampleEn": "Our sales trainer will demonstrate how to handle complaints.",
+    "exampleZh": "業務培訓講師將示範如何處理客訴。",
+    "collocation": "sales trainer · 業務培訓講師"
+  },
+  "midnight": {
+    "exampleEn": "Online registration closes at midnight on Friday.",
+    "exampleZh": "線上報名將於週五午夜截止。",
+    "collocation": "at midnight · 在午夜"
+  },
+  "blank": {
+    "exampleEn": "Leave the last line blank if you have no dependents.",
+    "exampleZh": "若無扶養親屬，最後一行請留白。",
+    "collocation": "leave blank · 留白"
+  },
+  "lamp": {
+    "exampleEn": "Each workstation comes with an adjustable desk lamp.",
+    "exampleZh": "每個工作站都配有可調式檯燈。",
+    "collocation": "desk lamp · 檯燈"
+  },
+  "tablet": {
+    "exampleEn": "Drivers collect signatures on a tablet computer.",
+    "exampleZh": "司機使用平板電腦讓收件人簽收。",
+    "collocation": "tablet computer · 平板電腦"
+  },
+  "noisy": {
+    "exampleEn": "Wear ear protection in noisy areas of the plant.",
+    "exampleZh": "在廠內噪音大的區域請戴上護耳裝備。",
+    "collocation": "noisy area · 吵雜區域"
+  },
+  "bicycle": {
+    "exampleEn": "The city installed bicycle racks outside the station.",
+    "exampleZh": "市政府在車站外設置了自行車停車架。",
+    "collocation": "bicycle rack · 自行車停車架"
+  },
+  "chef": {
+    "exampleEn": "Our head chef has revised the banquet menu.",
+    "exampleZh": "主廚已調整宴會菜單。",
+    "collocation": "head chef · 主廚"
+  },
+  "flu": {
+    "exampleEn": "The clinic offers free flu shots to all employees.",
+    "exampleZh": "診所為全體員工免費接種流感疫苗。",
+    "collocation": "flu shot · 流感疫苗"
+  },
+  "upstairs": {
+    "exampleEn": "Please go upstairs to collect your name tag.",
+    "exampleZh": "請上樓領取名牌。",
+    "collocation": "go upstairs · 上樓"
+  },
+  "downstairs": {
+    "exampleEn": "The courier is waiting downstairs with your parcel.",
+    "exampleZh": "快遞員帶著您的包裹在樓下等候。",
+    "collocation": "wait downstairs · 在樓下等候"
+  },
+  "polite": {
+    "exampleEn": "Keep your tone polite when responding to a complaint.",
+    "exampleZh": "回覆客訴時請保持禮貌。",
+    "collocation": "polite tone · 有禮貌的語氣"
+  },
+  "government": {
+    "exampleEn": "The local government approved our expansion plans.",
+    "exampleZh": "地方政府核准了我們的擴建計畫。",
+    "collocation": "local government · 地方政府"
+  },
+  "system": {
+    "exampleEn": "The booking system will be offline for an hour tonight.",
+    "exampleZh": "訂位系統今晚將暫停服務一小時。",
+    "collocation": "booking system · 訂位系統"
+  },
+  "service": {
+    "exampleEn": "Our customer service team handles returns by phone.",
+    "exampleZh": "客服團隊透過電話處理退貨。",
+    "collocation": "customer service · 客戶服務"
+  },
+  "provide": {
+    "exampleEn": "The venue provides free Wi-Fi for exhibitors.",
+    "exampleZh": "場地方為參展商提供免費無線網路。",
+    "collocation": "provide free Wi-Fi · 提供免費無線網路"
+  },
+  "social": {
+    "exampleEn": "The retreat includes several social events for new hires.",
+    "exampleZh": "這次員工活動安排了幾場給新人的社交聚會。",
+    "collocation": "social event · 社交活動"
+  },
+  "book": {
+    "exampleEn": "The bookstore offers discounts on business books this week.",
+    "exampleZh": "書店本週推出商管書籍折扣。",
+    "collocation": "business books · 商管書籍"
+  },
+  "report": {
+    "exampleEn": "Please submit your expense report by Friday.",
+    "exampleZh": "請在週五前繳交費用報告。",
+    "collocation": "expense report · 費用報告"
+  },
+  "law": {
+    "exampleEn": "The seminar covers recent changes in labor law.",
+    "exampleZh": "研討會將介紹勞動法規近期的修訂內容。",
+    "collocation": "labor law · 勞動法"
+  },
+  "general": {
+    "exampleEn": "For general inquiries, please call our main office.",
+    "exampleZh": "一般洽詢請致電總公司。",
+    "collocation": "general inquiries · 一般洽詢"
+  },
+  "consider": {
+    "exampleEn": "We are considering a second location near the station.",
+    "exampleZh": "我們正考慮在車站附近開第二家店。",
+    "collocation": "consider a second location · 考慮增設據點"
+  },
+  "public": {
+    "exampleEn": "The museum offers free public access to its archives.",
+    "exampleZh": "博物館免費開放館藏檔案供大眾查閱。",
+    "collocation": "public access · 開放大眾使用"
+  },
+  "fall": {
+    "exampleEn": "The store recorded a sharp fall in sales last month.",
+    "exampleZh": "這家店上個月的銷售額大幅下滑。",
+    "collocation": "a sharp fall · 大幅下降"
+  },
+  "community": {
+    "exampleEn": "The local business community welcomed the new rail link.",
+    "exampleZh": "當地商界樂見新鐵路通車。",
+    "collocation": "business community · 商界"
+  },
+  "control": {
+    "exampleEn": "The kitchen uses digital scales to control portion sizes.",
+    "exampleZh": "廚房用電子秤控制每份餐點的分量。",
+    "collocation": "control portion sizes · 控制每份分量"
+  },
+  "research": {
+    "exampleEn": "Market research helped us choose a name for the brand.",
+    "exampleZh": "市場研究幫助我們選定品牌名稱。",
+    "collocation": "market research · 市場研究"
+  },
+  "industry": {
+    "exampleEn": "The tourism industry needs more bilingual guides.",
+    "exampleZh": "觀光業需要更多雙語導遊。",
+    "collocation": "tourism industry · 觀光業"
+  },
+  "major": {
+    "exampleEn": "Freight costs are a major concern for exporters.",
+    "exampleZh": "運費是出口商主要的顧慮。",
+    "collocation": "major concern · 主要顧慮"
+  },
+  "condition": {
+    "exampleEn": "The rented equipment arrived in excellent condition.",
+    "exampleZh": "租來的設備送達時狀況極佳。",
+    "collocation": "in excellent condition · 狀況極佳"
+  },
+  "develop": {
+    "exampleEn": "The team is developing a new payment system.",
+    "exampleZh": "團隊正在開發新的付款系統。",
+    "collocation": "develop a system · 開發系統"
+  },
+  "involve": {
+    "exampleEn": "The position involves frequent travel to regional offices.",
+    "exampleZh": "這個職位需要經常出差到各地辦公室。",
+    "collocation": "involve frequent travel · 需要經常出差"
+  },
+  "international": {
+    "exampleEn": "All international flights depart from Terminal Two.",
+    "exampleZh": "所有國際航班都從第二航廈起飛。",
+    "collocation": "international flight · 國際航班"
+  },
+  "department": {
+    "exampleEn": "Our accounting department processes invoices every Tuesday.",
+    "exampleZh": "會計部每週二處理發票。",
+    "collocation": "accounting department · 會計部"
+  },
+  "ground": {
+    "exampleEn": "Keep the wooden crates off the ground to prevent moisture damage.",
+    "exampleZh": "木箱請墊高，避免受潮。",
+    "collocation": "off the ground · 離地"
+  },
+  "evidence": {
+    "exampleEn": "The audit found no evidence of fraud.",
+    "exampleZh": "稽核並未發現詐欺證據。",
+    "collocation": "evidence of fraud · 詐欺證據"
+  },
+  "third": {
+    "exampleEn": "We expect demand to peak in the third quarter.",
+    "exampleZh": "我們預期需求將在第三季達到高峰。",
+    "collocation": "third quarter · 第三季"
+  },
+  "role": {
+    "exampleEn": "Packaging plays a key role in protecting fragile goods.",
+    "exampleZh": "包裝在保護易碎品方面扮演關鍵角色。",
+    "collocation": "play a key role · 扮演關鍵角色"
+  },
+  "land": {
+    "exampleEn": "The company bought a plot of land beside the warehouse.",
+    "exampleZh": "公司買下了倉庫旁的一塊土地。",
+    "collocation": "a plot of land · 一塊土地"
+  },
+  "support": {
+    "exampleEn": "Most shareholders supported the proposal to open a branch overseas.",
+    "exampleZh": "多數股東支持在海外開設分公司的提案。",
+    "collocation": "support a proposal · 支持提案"
+  },
+  "field": {
+    "exampleEn": "Applicants need three years of experience in a related field.",
+    "exampleZh": "應徵者須有三年相關領域的經驗。",
+    "collocation": "related field · 相關領域"
+  },
+  "care": {
+    "exampleEn": "Handle the glass panels with care during installation.",
+    "exampleZh": "安裝時請小心搬動玻璃板。",
+    "collocation": "with care · 小心地"
+  },
+  "record": {
+    "exampleEn": "We keep detailed records of every repair.",
+    "exampleZh": "我們詳細記錄每次維修的情形。",
+    "collocation": "keep detailed records · 保留詳細紀錄"
+  },
+  "manager": {
+    "exampleEn": "The branch manager will interview the finalists tomorrow.",
+    "exampleZh": "分行經理明天將面試進入最後一輪的應徵者。",
+    "collocation": "branch manager · 分行經理"
+  },
+  "raise": {
+    "exampleEn": "The carrier raised its rates in April.",
+    "exampleZh": "這家運輸公司在四月調高了費率。",
+    "collocation": "raise rates · 調高費率"
+  },
+  "light": {
+    "exampleEn": "The new scanner is light enough to carry in one hand.",
+    "exampleZh": "新款掃描器很輕，單手就能拿。",
+    "collocation": "light enough to carry · 輕到方便攜帶"
+  },
+  "relationship": {
+    "exampleEn": "We have a close working relationship with our suppliers.",
+    "exampleZh": "我們與供應商的合作關係密切。",
+    "collocation": "working relationship · 工作上的合作關係"
+  },
+  "human": {
+    "exampleEn": "The hiring software still requires human judgment.",
+    "exampleZh": "使用這套招募軟體仍需要人為判斷。",
+    "collocation": "human judgment · 人的判斷力"
+  },
+  "method": {
+    "exampleEn": "Select a payment method before placing your order.",
+    "exampleZh": "下單前請選擇付款方式。",
+    "collocation": "payment method · 付款方式"
+  },
+  "reduce": {
+    "exampleEn": "Better insulation reduced our heating costs last winter.",
+    "exampleZh": "去年冬天，改善隔熱措施降低了我們的暖氣費用。",
+    "collocation": "reduce heating costs · 降低暖氣費用"
+  },
+  "director": {
+    "exampleEn": "Our marketing director approved the campaign budget.",
+    "exampleZh": "行銷主管核准了這次宣傳活動的預算。",
+    "collocation": "marketing director · 行銷主管"
+  },
+  "secretary": {
+    "exampleEn": "The committee secretary circulated the minutes after the meeting.",
+    "exampleZh": "委員會祕書在會後將會議紀錄傳給大家。",
+    "collocation": "committee secretary · 委員會祕書"
+  },
+  "simple": {
+    "exampleEn": "Follow these simple steps to reset your password.",
+    "exampleZh": "請依照以下簡單步驟重設密碼。",
+    "collocation": "simple steps · 簡單步驟"
+  },
+  "source": {
+    "exampleEn": "Membership fees are our main source of income.",
+    "exampleZh": "會員費是我們的主要收入來源。",
+    "collocation": "source of income · 收入來源"
+  },
+  "factor": {
+    "exampleEn": "Delivery time was the deciding factor in our choice of supplier.",
+    "exampleZh": "交貨時間是我們選擇供應商的決定性因素。",
+    "collocation": "deciding factor · 決定性因素"
+  },
+  "region": {
+    "exampleEn": "Sales in the northern region rose by eight percent.",
+    "exampleZh": "北部地區的銷售額成長了百分之八。",
+    "collocation": "northern region · 北部地區"
+  },
+  "attention": {
+    "exampleEn": "Please pay close attention to the revised delivery dates.",
+    "exampleZh": "請特別留意更新後的交貨日期。",
+    "collocation": "pay close attention to · 特別留意"
+  },
+  "refer": {
+    "exampleEn": "The chair referred to last year's figures in her opening remarks.",
+    "exampleZh": "主席在開場致詞中提到去年的數據。",
+    "collocation": "refer to figures · 提及數據"
+  },
+  "technology": {
+    "exampleEn": "The factory uses laser technology to cut sheet metal.",
+    "exampleZh": "工廠使用雷射技術切割金屬板。",
+    "collocation": "laser technology · 雷射技術"
+  },
+  "energy": {
+    "exampleEn": "Motion sensors help reduce energy consumption in the building.",
+    "exampleZh": "動作感應器有助於降低大樓的能源消耗。",
+    "collocation": "energy consumption · 能源消耗"
+  },
+  "final": {
+    "exampleEn": "The board will make its final decision on Monday.",
+    "exampleZh": "董事會將於週一做出最終決定。",
+    "collocation": "final decision · 最終決定"
+  },
+  "response": {
+    "exampleEn": "The free trial drew a positive response from customers.",
+    "exampleZh": "免費試用獲得顧客的正面回應。",
+    "collocation": "positive response · 正面回應"
+  },
+  "hall": {
+    "exampleEn": "A map of the building hangs in the entrance hall.",
+    "exampleZh": "入口大廳掛著大樓平面圖。",
+    "collocation": "entrance hall · 入口大廳"
+  },
+  "avoid": {
+    "exampleEn": "Book early to avoid delays at the rental counter.",
+    "exampleZh": "請提早預訂，以免在租車櫃檯耽擱。",
+    "collocation": "avoid delays · 避免延誤"
+  },
+  "save": {
+    "exampleEn": "Save the file before closing the application.",
+    "exampleZh": "關閉應用程式前請先儲存檔案。",
+    "collocation": "save a file · 儲存檔案"
+  },
+  "nearly": {
+    "exampleEn": "Nearly half of our orders come from overseas.",
+    "exampleZh": "我們將近一半的訂單來自海外。",
+    "collocation": "nearly half · 將近一半"
+  },
+  "remove": {
+    "exampleEn": "Please remove the protective film before using the screen.",
+    "exampleZh": "使用螢幕前請撕下保護膜。",
+    "collocation": "remove the protective film · 撕下保護膜"
+  },
+  "specific": {
+    "exampleEn": "Each client has specific requirements for packaging.",
+    "exampleZh": "每位客戶都有特定的包裝需求。",
+    "collocation": "specific requirements · 特定需求"
+  },
+  "replace": {
+    "exampleEn": "The hotel replaced its old elevators last summer.",
+    "exampleZh": "飯店去年夏天汰換了老舊電梯。",
+    "collocation": "replace old elevators · 汰換舊電梯"
+  },
+  "image": {
+    "exampleEn": "Upload a high-resolution image of each product.",
+    "exampleZh": "請為每項商品上傳一張高解析度圖片。",
+    "collocation": "high-resolution image · 高解析度圖片"
+  },
+  "oil": {
+    "exampleEn": "Check the oil level before starting the engine.",
+    "exampleZh": "發動引擎前請檢查機油油位。",
+    "collocation": "oil level · 油位"
+  },
+  "goal": {
+    "exampleEn": "Our team reached its monthly sales goal a week early.",
+    "exampleZh": "團隊提前一週達成每月銷售目標。",
+    "collocation": "sales goal · 銷售目標"
+  },
+  "sign": {
+    "exampleEn": "Follow the signs to the baggage claim area.",
+    "exampleZh": "請依照指標前往行李提領區。",
+    "collocation": "follow the signs · 依照指標行進"
+  },
+  "ability": {
+    "exampleEn": "The job requires the ability to work under pressure.",
+    "exampleZh": "這份工作需要在壓力下工作的能力。",
+    "collocation": "ability to work under pressure · 在壓力下工作的能力"
+  },
+  "variety": {
+    "exampleEn": "The cafeteria offers a wide variety of vegetarian dishes.",
+    "exampleZh": "員工餐廳供應各式各樣的素食餐點。",
+    "collocation": "a wide variety of · 各式各樣的"
+  },
+  "competition": {
+    "exampleEn": "Small retailers face stiff competition from online stores.",
+    "exampleZh": "小型零售商面臨網路商店的激烈競爭。",
+    "collocation": "face stiff competition · 面臨激烈競爭"
+  },
+  "speaker": {
+    "exampleEn": "Our guest speaker will discuss trends in retail banking.",
+    "exampleZh": "特邀講者將探討個人金融業務的趨勢。",
+    "collocation": "guest speaker · 特邀講者"
+  },
+  "check": {
+    "exampleEn": "The clerk checked my reservation number twice.",
+    "exampleZh": "櫃檯人員核對了兩次我的訂位編號。",
+    "collocation": "check a reservation number · 核對訂位編號"
+  },
+  "independent": {
+    "exampleEn": "We hired an independent consultant to assess the risks.",
+    "exampleZh": "我們聘請獨立顧問評估風險。",
+    "collocation": "independent consultant · 獨立顧問"
+  },
+  "notice": {
+    "exampleEn": "Tenants received written notice of the rent increase.",
+    "exampleZh": "房客收到了調漲租金的書面通知。",
+    "collocation": "written notice · 書面通知"
+  },
+  "weight": {
+    "exampleEn": "The shipping fee depends on the total weight of the order.",
+    "exampleZh": "運費取決於訂單的總重量。",
+    "collocation": "total weight · 總重量"
+  },
+  "solution": {
+    "exampleEn": "The engineers found a practical solution to the drainage problem.",
+    "exampleZh": "工程師找到了切實可行的排水問題解決方案。",
+    "collocation": "practical solution · 可行的解決方案"
+  },
+  "organization": {
+    "exampleEn": "A nonprofit organization runs the recycling center.",
+    "exampleZh": "這座回收中心由非營利組織經營。",
+    "collocation": "nonprofit organization · 非營利組織"
+  },
+  "option": {
+    "exampleEn": "Tenants have the option to renew the lease for another year.",
+    "exampleZh": "房客可以選擇再續租一年。",
+    "collocation": "have the option to · 可選擇做某事"
+  },
+  "arrangement": {
+    "exampleEn": "Our assistant made travel arrangements for the visiting delegation.",
+    "exampleZh": "助理為來訪的代表團安排了行程。",
+    "collocation": "make travel arrangements · 安排行程"
+  },
+  "network": {
+    "exampleEn": "Connect to the guest network using this password.",
+    "exampleZh": "請使用這組密碼連上訪客網路。",
+    "collocation": "guest network · 訪客網路"
+  },
+  "fly": {
+    "exampleEn": "We fly directly to Osaka three times a week.",
+    "exampleZh": "我們每週有三班航班直飛大阪。",
+    "collocation": "fly directly to · 直飛"
+  },
+  "equipment": {
+    "exampleEn": "The rental fee includes all safety equipment.",
+    "exampleZh": "租金包含所有安全裝備。",
+    "collocation": "safety equipment · 安全裝備"
+  },
+  "strategy": {
+    "exampleEn": "The team revised its pricing strategy after the survey.",
+    "exampleZh": "調查結束後，團隊調整了定價策略。",
+    "collocation": "pricing strategy · 定價策略"
+  },
+  "review": {
+    "exampleEn": "The contract is still under review by our legal team.",
+    "exampleZh": "法務團隊仍在審查這份合約。",
+    "collocation": "under review · 審查中"
+  },
+  "employee": {
+    "exampleEn": "New employees attend a two-day orientation session.",
+    "exampleZh": "新進員工要參加為期兩天的職前訓練。",
+    "collocation": "new employee · 新進員工"
+  },
+  "perform": {
+    "exampleEn": "Our technicians perform routine maintenance on Sundays.",
+    "exampleZh": "技術人員每週日進行例行保養。",
+    "collocation": "perform routine maintenance · 進行例行保養"
+  },
+  "sale": {
+    "exampleEn": "Online sales doubled during the holiday season.",
+    "exampleZh": "假期期間的網路銷售額成長了一倍。",
+    "collocation": "online sales · 網路銷售"
+  },
+  "fair": {
+    "exampleEn": "Both parties agreed that the price was fair.",
+    "exampleZh": "雙方都認為價格合理公道。",
+    "collocation": "fair price · 公道的價格"
+  },
+  "train": {
+    "exampleEn": "The last train leaves the station at eleven.",
+    "exampleZh": "末班車十一點離站。",
+    "collocation": "last train · 末班車"
+  },
+  "cash": {
+    "exampleEn": "Customers who pay in cash receive a small discount.",
+    "exampleZh": "使用現金付款的顧客可享小額折扣。",
+    "collocation": "pay in cash · 付現"
+  },
+  "employ": {
+    "exampleEn": "The plant employs over two hundred skilled workers.",
+    "exampleZh": "這座工廠僱用了兩百多名技術工人。",
+    "collocation": "employ skilled workers · 僱用技術工人"
+  },
+  "safe": {
+    "exampleEn": "Keep a safe distance from moving machinery.",
+    "exampleZh": "請與運轉中的機器保持安全距離。",
+    "collocation": "safe distance · 安全距離"
+  },
+  "route": {
+    "exampleEn": "Road repairs forced drivers to take a different route.",
+    "exampleZh": "道路施工迫使駕駛改道。",
+    "collocation": "take a different route · 改道"
+  },
+  "regular": {
+    "exampleEn": "Regular inspections help prevent costly repairs.",
+    "exampleZh": "定期檢查有助於避免高額維修費用。",
+    "collocation": "regular inspections · 定期檢查"
+  },
+  "employer": {
+    "exampleEn": "My previous employer provided a letter of recommendation.",
+    "exampleZh": "前雇主為我寫了一封推薦信。",
+    "collocation": "previous employer · 前雇主"
+  },
+  "vehicle": {
+    "exampleEn": "Park company vehicles in the designated spaces.",
+    "exampleZh": "公司車輛請停在指定車位。",
+    "collocation": "company vehicle · 公司車輛"
+  },
+  "arrange": {
+    "exampleEn": "The hotel arranged transportation for our guests.",
+    "exampleZh": "飯店為我們的賓客安排了交通接送。",
+    "collocation": "arrange transportation · 安排交通接送"
+  },
+  "expert": {
+    "exampleEn": "A safety expert will inspect the construction site.",
+    "exampleZh": "安全專家將視察施工現場。",
+    "collocation": "safety expert · 安全專家"
+  },
+  "colleague": {
+    "exampleEn": "Please share the updated schedule with your colleagues.",
+    "exampleZh": "請將更新後的時程表分享給同事。",
+    "collocation": "share with colleagues · 與同事分享"
+  },
+  "lift": {
+    "exampleEn": "Take the lift to the fifth floor for the interview.",
+    "exampleZh": "請搭電梯到五樓面試。",
+    "collocation": "take the lift · 搭電梯"
+  },
+  "background": {
+    "exampleEn": "Candidates should have a strong background in finance.",
+    "exampleZh": "應徵者應具備扎實的金融專業背景。",
+    "collocation": "background in finance · 金融專業背景"
+  },
+  "sheet": {
+    "exampleEn": "Print both pages on a single sheet of paper.",
+    "exampleZh": "請將兩頁內容印在同一張紙上。",
+    "collocation": "a sheet of paper · 一張紙"
+  },
+  "appearance": {
+    "exampleEn": "A fresh coat of paint improved the appearance of the storefront.",
+    "exampleZh": "重新粉刷後，店面外觀煥然一新。",
+    "collocation": "improve the appearance · 改善外觀"
+  },
+  "audience": {
+    "exampleEn": "The ad failed to reach its target audience.",
+    "exampleZh": "這則廣告未能觸及目標受眾。",
+    "collocation": "target audience · 目標受眾"
+  },
+  "formal": {
+    "exampleEn": "We need formal approval before signing the lease.",
+    "exampleZh": "我們必須先取得正式核准才能簽租約。",
+    "collocation": "formal approval · 正式核准"
+  },
+  "factory": {
+    "exampleEn": "The factory floor is closed to visitors during production.",
+    "exampleZh": "生產期間，工廠作業區不開放參觀。",
+    "collocation": "factory floor · 工廠作業區"
+  },
+  "working": {
+    "exampleEn": "Our working hours vary with the season.",
+    "exampleZh": "我們的工作時間隨季節調整。",
+    "collocation": "working hours · 工作時間"
+  },
+  "error": {
+    "exampleEn": "A billing error led to a duplicate charge.",
+    "exampleZh": "帳務錯誤導致重複扣款。",
+    "collocation": "billing error · 帳務錯誤"
+  },
+  "temperature": {
+    "exampleEn": "Store the samples at room temperature.",
+    "exampleZh": "請將樣品存放於室溫環境。",
+    "collocation": "room temperature · 室溫"
+  },
+  "guest": {
+    "exampleEn": "Hotel guests can borrow umbrellas from the front desk.",
+    "exampleZh": "房客可向飯店櫃檯借傘。",
+    "collocation": "hotel guest · 飯店房客"
+  },
+  "noise": {
+    "exampleEn": "The new windows block out traffic noise.",
+    "exampleZh": "新窗戶能隔絕交通噪音。",
+    "collocation": "traffic noise · 交通噪音"
+  },
+  "search": {
+    "exampleEn": "You can search the database by invoice number.",
+    "exampleZh": "您可以用發票號碼搜尋資料庫。",
+    "collocation": "search the database · 搜尋資料庫"
+  },
+  "suggestion": {
+    "exampleEn": "The manager welcomed suggestions for improving the checkout process.",
+    "exampleZh": "經理樂於聽取改善結帳流程的建議。",
+    "collocation": "welcome suggestions · 樂於聽取建議"
+  },
+  "attractive": {
+    "exampleEn": "The company offers an attractive benefits package.",
+    "exampleZh": "公司提供優渥的福利方案。",
+    "collocation": "attractive benefits package · 優渥的福利方案"
+  },
+  "engineer": {
+    "exampleEn": "A civil engineer examined the bridge after the storm.",
+    "exampleZh": "暴風雨過後，土木工程師檢查了這座橋。",
+    "collocation": "civil engineer · 土木工程師"
+  },
+  "focus": {
+    "exampleEn": "Customer retention is the main focus of this year's campaign.",
+    "exampleZh": "留住顧客是今年行銷活動的主要重點。",
+    "collocation": "main focus · 主要重點"
+  },
+  "column": {
+    "exampleEn": "Enter the unit price in the last column.",
+    "exampleZh": "請在最後一欄填入單價。",
+    "collocation": "last column · 最後一欄"
+  },
+  "complain": {
+    "exampleEn": "Several guests complained about the slow Wi-Fi.",
+    "exampleZh": "幾位房客抱怨無線網路速度太慢。",
+    "collocation": "complain about · 抱怨"
+  },
+  "quantity": {
+    "exampleEn": "The minimum order quantity is fifty units.",
+    "exampleZh": "最低訂購量為五十件。",
+    "collocation": "minimum order quantity · 最低訂購量"
+  },
+  "abroad": {
+    "exampleEn": "Employees traveling abroad can claim meal expenses.",
+    "exampleZh": "出國出差的員工可以申報餐費。",
+    "collocation": "travel abroad · 出國"
+  },
+  "permission": {
+    "exampleEn": "Obtain written permission before reproducing the photographs.",
+    "exampleZh": "翻印照片前請先取得書面許可。",
+    "collocation": "written permission · 書面許可"
+  },
+  "mail": {
+    "exampleEn": "We collect outgoing mail at four every afternoon.",
+    "exampleZh": "我們每天下午四點收取待寄郵件。",
+    "collocation": "outgoing mail · 待寄郵件"
+  },
+  "platform": {
+    "exampleEn": "The express train departs from platform three.",
+    "exampleZh": "快車從第三月臺發車。",
+    "collocation": "depart from a platform · 從月臺發車"
+  },
+  "electronic": {
+    "exampleEn": "The store now issues electronic receipts by default.",
+    "exampleZh": "這家店現在預設開立電子收據。",
+    "collocation": "electronic receipt · 電子收據"
+  },
+  "compete": {
+    "exampleEn": "Local firms compete for government contracts.",
+    "exampleZh": "本地企業競相爭取政府合約。",
+    "collocation": "compete for contracts · 爭取合約"
+  },
+  "salary": {
+    "exampleEn": "The starting salary depends on prior experience.",
+    "exampleZh": "起薪依過往工作經驗而定。",
+    "collocation": "starting salary · 起薪"
+  },
+  "profile": {
+    "exampleEn": "Please attach a brief company profile to your proposal.",
+    "exampleZh": "請在提案中附上公司簡介。",
+    "collocation": "company profile · 公司簡介"
+  },
+  "communicate": {
+    "exampleEn": "Our overseas offices communicate mainly by email.",
+    "exampleZh": "海外各辦公室主要透過電子郵件聯繫。",
+    "collocation": "communicate by email · 透過電子郵件溝通"
+  },
+  "advertise": {
+    "exampleEn": "We advertised the vacancy in a local newspaper.",
+    "exampleZh": "我們在當地報紙刊登了徵才廣告。",
+    "collocation": "advertise a vacancy · 刊登徵才廣告"
+  },
+  "mobile": {
+    "exampleEn": "Use our mobile app to track your shipment.",
+    "exampleZh": "請使用我們的行動應用程式追蹤貨件。",
+    "collocation": "mobile app · 行動應用程式"
+  },
+  "run": {
+    "exampleEn": "The family runs a small chain of bakeries.",
+    "exampleZh": "這家人經營一家小型連鎖麵包店。",
+    "collocation": "run a business · 經營企業"
+  },
+  "expect": {
+    "exampleEn": "Analysts expect demand to rise in June.",
+    "exampleZh": "分析師預期六月需求將上升。",
+    "collocation": "expect demand to rise · 預期需求上升"
+  },
+  "receive": {
+    "exampleEn": "You will receive a confirmation email within an hour.",
+    "exampleZh": "您會在一小時內收到確認信。",
+    "collocation": "receive a confirmation email · 收到確認信"
+  }
+}

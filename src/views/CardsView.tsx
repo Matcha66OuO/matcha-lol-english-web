@@ -9,6 +9,7 @@ import { WordExample } from "../components/QuestionCard";
 import { BANK_LABEL, CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, TIERS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
 import { TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
 import { deckOverview, type DeckCard, masteryOf, reviewSchedule } from "../engine/srsEngine";
+import { recallPrompt, recallRating } from "../engine/recall";
 import { stopSpeech } from "../engine/speech";
 import type { Accent, Cefr, Difficulty, Progress, Rating, StudyItem, Topic } from "../types";
 
@@ -45,6 +46,7 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
               <div className="flashcard-term" lang="zh-Hant">{answer}</div>
               {item.exampleEn && <p lang="en">{item.exampleEn}</p>}
               {(item.exampleZh || item.tip) && <p>{item.exampleZh || item.tip}</p>}
+              {item.collocation && <p>常用搭配｜{item.collocation}</p>}
               <span className="flip-hint"><ArrowLeftRight size={15} />翻回正面</span>
             </div>
           </motion.div>
@@ -70,28 +72,79 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
   );
 }
 
+type RecallResult = { card: DeckCard; input: string; answer: string; rating: 4 | 1 };
+
+export function RecallCard({ item, submit }: { item: DeckCard; submit: (result: RecallResult) => void }) {
+  const prompt = recallPrompt(item)!;
+  return <form className="recall" autoComplete="off" onSubmit={event => {
+    event.preventDefault();
+    const input = event.currentTarget.elements.namedItem("response") as HTMLInputElement;
+    if (!input.value.trim()) return;
+    submit({ card: item, input: input.value.trim(), answer: prompt.answer, rating: recallRating(input.value, prompt.answer) });
+  }}>
+    <strong>{item.zh}</strong>
+    <p lang="en">{prompt.masked}</p>
+    <label htmlFor="recall-input">首字母 {prompt.answer[0]} · 共 {prompt.answer.length} 個字母，請填入句中的詞形</label>
+    <div className="recall-entry">
+      <input id="recall-input" name="response" lang="en" required pattern=".*\S.*" placeholder="輸入英文單字"
+        autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" />
+      <Action type="submit">核對</Action>
+    </div>
+  </form>;
+}
+
 function Deck(props: CardProps) {
   const { progress, at, onReview } = props;
   const [difficulty, setDifficulty] = useState<Difficulty>("auto");
   const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
-  const { deck, scheduled } = useMemo(() => deckOverview(progress, difficulty, at), [progress, difficulty, at]);
+  const [recall, setRecall] = useState(false);
+  const [result, setResult] = useState<RecallResult | null>(null);
+  const { deck, scheduled } = useMemo(() => {
+    const overview = deckOverview(progress, difficulty, at);
+    return recall ? { deck: overview.deck.filter(card => recallPrompt(card)), scheduled: 0 } : overview;
+  }, [progress, difficulty, at, recall]);
+  function reset() {
+    stopSpeech();
+    setResult(null);
+    setReviewed(new Set());
+  }
   const item = deck.find((entry) => !reviewed.has(entry.id)) ?? deck[0];
   return (
     <section className="panel deck-panel">
+      <div className="segmented panel recall-switch" role="group" aria-label="複習模式">
+        {["翻卡複習", "語境拼字"].map((label, index) => <button key={label} type="button"
+          aria-pressed={recall === Boolean(index)} onClick={() => {
+            if (recall !== Boolean(index)) { reset(); setRecall(Boolean(index)); }
+          }}>{label}</button>)}
+      </div>
       <div className="deck-toolbar">
         <div><strong>{deck.length}</strong><span>張待學習</span>{scheduled > 0 && <span className="deck-scheduled"> · {scheduled} 張已排程</span>}</div>
         <SelectField label="複習範圍" value={difficulty} onChange={(event) => {
           // The deck item changes with the range; the old card's audio
           // must not keep playing over the new card's front.
-          stopSpeech();
+          reset();
           setDifficulty(event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty);
-          setReviewed(new Set());
         }}>
           <option value="auto">依目前段位</option>
           {TIERS.map((tier) => <option key={tier} value={tier}>{TIER_LABEL[tier]} · {TIER_TOEIC[tier]}</option>)}
         </SelectField>
       </div>
-      {item ? <Flashcard key={item.id} {...props} item={item} onReview={(id, rating) => {
+      {result ? <div className="recall">
+        <strong role="status">{result.rating === 4 ? "答對了" : "再練一次"} · {result.answer}</strong>
+        {result.rating === 1 && <p>你的答案｜{result.input}</p>}
+        <p>{result.card.term} · {result.card.zh}</p>
+        <p lang="en">{result.card.exampleEn}</p>
+        {result.card.exampleZh && <p>{result.card.exampleZh}</p>}
+        {result.card.collocation && <p>常用搭配｜{result.card.collocation}</p>}
+        <AudioControls text={result.answer} accent={progress.accent} onAccent={props.onAccent} />
+        <Action autoFocus onClick={() => { stopSpeech(); setResult(null); }}>下一張</Action>
+      </div> : recall ? item ? <RecallCard key={item.id} item={item} submit={response => {
+        setResult(response);
+        setReviewed(previous => new Set(previous).add(item.id));
+        onReview(item.id, response.rating);
+      }} /> : <div className="empty-panel"><h2>目前沒有可拼字的例句</h2>
+        <p>請切換複習範圍，或在自訂牌組加入含有目標單字的英文例句。</p></div>
+      : item ? <Flashcard key={item.id} {...props} item={item} onReview={(id, rating) => {
         setReviewed((previous) => new Set(previous).add(id));
         onReview(id, rating);
       }} /> : (
