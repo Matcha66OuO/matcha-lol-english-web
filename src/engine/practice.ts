@@ -1,12 +1,13 @@
-import { WORDS, GRAMMAR_ITEMS, READING7_ITEMS, PART2_ITEMS, LISTENING34_ITEMS } from "../data/wordBank";
-import { makeQuestion } from "./adaptiveEngine";
+import { PARAPHRASE_ITEMS, WORD_SKILL_ITEMS, WORDS, GRAMMAR_ITEMS, READING7_ITEMS, PART2_ITEMS, LISTENING34_ITEMS } from "../data/wordBank";
+import { makeQuestion, weaknessLabels } from "./adaptiveEngine";
 import type { Challenge, CustomCard } from "../types";
 
 const reading = READING7_ITEMS.filter(item => (item.passage?.questionCount ?? 1) === 1);
 const audio = LISTENING34_ITEMS.filter(item => (item.passage?.questionCount ?? 1) === 1);
 function random<T>(pool: T[]) { return pool[Math.floor(Math.random()*pool.length)]; }
 export type Exercise = Challenge & { card?: CustomCard };
-export function draw(source: number, cards: CustomCard[], muted: boolean, previous?: string): Exercise | null {
+export function draw(source: number, cards: CustomCard[], muted: boolean, previous?: string, weaknessLabel?:string): Exercise | null {
+  if (source === 6) return makeQuestion(random(PARAPHRASE_ITEMS),"paraphrase");
   if (source === 5) {
     if (!cards.length) return null;
     const others = cards.filter(c => c.word !== previous);
@@ -23,7 +24,9 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, previo
   if (kind === 4) return audio.length && Math.random()<.5 ? makeQuestion(random(audio),"part34") : makeQuestion(random(PART2_ITEMS),"part2");
   if (kind === 3) return makeQuestion(random(reading),"reading7");
   if (kind === 2) {
-    const item = random(GRAMMAR_ITEMS);
+    if (!weaknessLabel && Math.random()<.25) return makeQuestion(random(WORD_SKILL_ITEMS),"wordSkill");
+    const pool = weaknessLabel ? GRAMMAR_ITEMS.filter(g=>weaknessLabels(g).includes(weaknessLabel)) : GRAMMAR_ITEMS;
+    const item = random(pool.length ? pool : GRAMMAR_ITEMS);
     return makeQuestion(item, item.part === 6 ? "cloze" : "grammar");
   }
   return makeQuestion(random(WORDS),"enZh");

@@ -20,6 +20,7 @@ import { playSound } from "../engine/sound";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
+  drill?: import("../engine/profile").Drill;
   casual: boolean; onMode: (practice: boolean) => void; onMute: () => void;
   onDuelSettings: (length: 5 | 7, opponent: string) => void;
   progress: Progress; at: number; onQueue: (queue: Queue) => void;

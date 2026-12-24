@@ -40,7 +40,7 @@ function upgradedFields() {
 
 export function initialProgress(at = Date.now()): Progress {
   return enqueue({
-    ...upgradedFields(),
+    ...upgradedFields(), claimed: [],
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
@@ -381,6 +381,9 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const history = Array.isArray(value.history) ? value.history.filter((entry) =>
     answer(entry) && typeof entry.revenge === "boolean" &&
     integer(entry.delta, -100, 100) && integer(entry.at, 0, MAX_TIMESTAMP)).slice(0, 30) : [];
+  for (const entry of history) {
+    if (!integer(entry.responseMs, 0, MAX_RESPONSE_MS)) delete entry.responseMs;
+  }
   // Same prune-don't-invalidate rule for placement records and the live
   // match: one answer referencing a retired/future item (or a grammar
   // category this build renamed) must not quarantine the whole profile.
@@ -493,6 +496,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     },
     chestPity: Math.min(CHEST_PITY_LIMIT, count(value.chestPity)),
     achievements: cleanAchievements,
+    claimed: Object.keys(cleanAchievements).filter(id => !Array.isArray(value.claimed) || value.claimed.includes(id)),
   };
   // The reveal marker rides along untouched at legitimate sizes (a
   // newer build's extra marker fields survive), but past the unknown-
@@ -589,7 +593,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
   if (record(repaired.matchRun))
     repaired.matchRun = { ...pick(repaired.matchRun, ["length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid"]),
       answers: answersOnly(repaired.matchRun.answers, ["id", "mode", "correct", "delta", "responseMs", "cat"]) };
-  repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at"]);
+  repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at", "responseMs"]);
   if (Array.isArray(repaired.placements))
     repaired.placements = repaired.placements.map((entry) => record(entry)
       ? { ...pick(entry, ["date", "mmr"]), rank: rankOnly(entry.rank),
@@ -614,7 +618,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",
   "recent", "mixedIndex", "history", "placements", "active", "duelStats",
-  "coins", "inventory", "equipped", "achievements", "chestPity",
+  "coins", "inventory", "equipped", "achievements", "claimed", "chestPity",
   // App's pending-reveal marker (pre-match snapshot + deferred
   // achievements, or the revealed tombstone): known, so the unknown-
   // field budget cannot prune it and drop the mask (or re-mask a

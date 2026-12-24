@@ -215,7 +215,10 @@ export const ACHIEVEMENT_GROUPS = {
     ["promo-comeback","BO3 先敗再連勝兩場"],["boss-win","擊敗 AI Boss"],
     ["gatekeeper","擊敗金色證書守門員"],["final-990","擊敗 990 終極魔王"],
   ],
-  隱藏彩蛋: [["perfect-duel","完美零封"],["close-win","極限壓線王"],["night-duel","深夜刷題黨"]],
+  隱藏彩蛋: [
+    ["lightning","閃電作答 · 1.5 秒內答對"],["owl","夜貓子 · 凌晨 0 至 4 點練習"],
+    ["deck-10","自訂牌組達人 · 建立 10 張卡"],["stars-20","摘星手 · 收藏 20 題"],
+    ["perfect-duel","完美零封"],["close-win","極限壓線王"],["night-duel","深夜刷題黨"]],
 } as const;
 export const ACHIEVEMENTS = Object.values(ACHIEVEMENT_GROUPS).flat();
 export function unlockedCollectibles(progress: Progress) {

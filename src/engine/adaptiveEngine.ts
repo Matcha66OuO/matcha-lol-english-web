@@ -1418,6 +1418,7 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   const beforeFinal = completedDuel ? duelScores({ ...progress, matchRun: { ...progress.matchRun, answers: answers.slice(0, -1), firstWinBonus: 0 } }) : null;
   const achievements = { ...(progress.achievements ?? {}) };
   const unlock = (id: string, condition: boolean) => { if (condition && !achievements[id]) achievements[id] = at; };
+  unlock("lightning", correct && responseMs <= 1500);
   unlock("fast-answer", correct && responseMs <= 2000);
   unlock("correct-100", progress.wins + Number(correct) >= 100);
   unlock("correct-500", progress.wins + Number(correct) >= 500);
@@ -1465,7 +1466,7 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
     wins: progress.wins + Number(correct), played: progress.played + 1,
     timedCount: progress.timedCount + 1, totalResponseMs: progress.totalResponseMs + responseMs,
     matchRun: duelProgress.matchRun,
-    history: [{ id: item.id, mode: question.mode, revenge: progress.queue.mode === "revenge", correct, delta: 0, at }, ...progress.history].slice(0, 30),
+    history: [{ responseMs, id: item.id, mode: question.mode, revenge: progress.queue.mode === "revenge", correct, delta: 0, at }, ...progress.history].slice(0, 30),
     round: { ...round, feedback: { picked, delta: 0, bonusStreak: bonus ? streak : 0,
       protected: false, shieldUsed: false, promotion: "", timedOut, responseMs } },
   };
@@ -1576,6 +1577,10 @@ export function settleDuel(p: Progress): Progress {
 
 export function milestones(before: Progress, next: Progress, at: number): Progress {
   const achievements = { ...next.achievements };
+  if (next.customCards.length >= 10) achievements["deck-10"] ??= at;
+  if (next.bookmarks.length >= 20) achievements["stars-20"] ??= at;
+  if ((next.played > before.played || next.daily > before.daily) && new Date(at).getHours() < 4)
+    achievements.owl ??= at;
   if (Object.keys(before.mistakes).length && !Object.keys(next.mistakes).length)
     achievements["clear-book"] ??= at;
   if (GRAMMAR_CATEGORIES.every(cat => {

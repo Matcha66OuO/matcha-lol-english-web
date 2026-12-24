@@ -6,18 +6,20 @@ import { requiresListening } from "../engine/adaptiveEngine";
 import { stopSpeech } from "../engine/speech";
 import type { Accent, Progress } from "../types";
 
-const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡"];
-export function Practice({ casual, progress: p, onMute, onStar, onAccent }: {
-  casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
+const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
+export function Practice({ drill, casual, progress: p, onMute, onStar, onAccent }: {
+  drill?: import("../engine/profile").Drill; casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
 }) {
-  const [source, select] = useState(0);
+  const [source, select] = useState(drill?.source ?? 0);
+  const [cat, setCat] = useState(drill?.weaknessLabel);
   const [q, setQuestion] = useState<Exercise|null>(null);
   const [picked, pick] = useState<number|null>(null);
   const [score, update] = useState({ right:0, wrong:0, streak:0 });
-  function next(type: number) {
+  function next(type: number, reset=false) {
     select(type);
+    if (reset) setCat(undefined);
     pick(null);
-    setQuestion(draw(type,p.customCards,p.muted,q?.card?.word));
+    setQuestion(draw(type,p.customCards,p.muted,q?.card?.word, reset ? undefined : cat));
   }
   const [lastMuted, setLastMuted] = useState(p.muted);
   if (!casual) return null;
@@ -38,7 +40,8 @@ export function Practice({ casual, progress: p, onMute, onStar, onAccent }: {
   return <div className="focused-layout practice">
     <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={48}/>
       <strong>{p.playerName}</strong><span>答對 {score.right}　答錯 {score.wrong}　連對 {score.streak}</span></section>
-    <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i); }}>{label}</button>)}</div>
+    <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>
+    {cat && <span className="mode-tag">專練 · {cat}</span>}
     {source===4 && p.muted && <button className="quiet-pill" onClick={() => { onMute(); pick(null); }}>靜音中，暫用單字題 · 開啟聽力</button>}
     {!q ? <section className="panel empty-panel">還沒有單字卡，請到「單字卡 → 我的自訂牌組」匯入。</section>
       : q.card ? <section className="question-card panel framed">

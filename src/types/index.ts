@@ -78,7 +78,7 @@ export type Challenge = { id: string; mode: QuestionMode; options: string[]; ans
 export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
 export type PlacementRun = { probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
 export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[] };
-export type Match = PlacementAnswer & { revenge: boolean; delta: number; at: number };
+export type Match = PlacementAnswer & { responseMs?: number; revenge: boolean; delta: number; at: number };
 export type RankedFeedback = {
   picked: number; delta: number; bonusStreak: number; protected: boolean; shieldUsed: boolean;
   promotion: string; timedOut: boolean; responseMs: number;
@@ -154,5 +154,6 @@ export type Progress = {
   inventory?: Inventory;
   equipped?: Equipped;
   achievements?: AchievementState;
+  claimed?: string[];
   chestPity?: number;
 };

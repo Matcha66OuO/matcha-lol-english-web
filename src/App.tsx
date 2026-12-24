@@ -1,3 +1,4 @@
+import { claimReward, type Drill } from "./engine/profile";
 import { ChartNoAxesCombined, Crosshair, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -314,6 +315,8 @@ export default function App() {
   });
   const MATCH_LENGTH = matchLength(progress);
   const current = useRef(progress);
+  const [page, setPage] = useState(0);
+  const [drill, setDrill] = useState<Drill>();
   const [casual, setCasual] = useState(false);
   const practicing = useRef(false);
   function switchBattle(practice: boolean) {
@@ -782,6 +785,7 @@ export default function App() {
     if (tab !== "ranked") {
       practicing.current = false;
       setCasual(false);
+      setDrill(undefined);
       setSummaryDismissed(true);
     }
     // Leaving the ranked tab freezes the duel clock exactly like
@@ -1144,6 +1148,7 @@ export default function App() {
   // stayed blocked (and the snapshot stayed up) long after the reveal
   // was due unless the player went back to ranked. No timer while the
   // round clock is paused or missing -- those never elapse on their own.
+  const balance = duelReveal ? duelReveal.snapshot?.coins : progress.coins ?? 0;
   const duelRevealKey = duelReveal?.key ?? null;
   useEffect(() => {
     if (!duelRevealKey) {
@@ -1168,6 +1173,10 @@ export default function App() {
             </button>
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
+              <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST}
+                aria-label={`知識代幣 ${balance ?? "結算中"}，前往寶箱收藏`}
+                onClick={() => { navigate("profile"); if (current.current.tab==="profile") setPage(1); }}>
+                <span aria-hidden="true">🪙</span>{balance ?? "—"}</button>
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
                 title={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"}
                 onClick={() => commit((old) => ({ ...old, sound: !old.sound }))}>
@@ -1199,7 +1208,7 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {progress.tab === "ranked" && <RankedView casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
+            {progress.tab === "ranked" && <RankedView drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
                 const updated = { ...old, duelLength, preferredOpponent };
                 if (!old.matchRun.answers.length && !formalMatchActive(old))
@@ -1230,15 +1239,23 @@ export default function App() {
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
                 onReview={(id, rating) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now())); }} />}
-              {progress.tab === "profile" && <ProfileView onName={playerName => commit(old => ({ ...old, playerName }))} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
+              {progress.tab === "profile" && <ProfileView page={page} setPage={setPage} onName={playerName => commit(old => ({ ...old, playerName }))} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
                 onRevenge={(label) => jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: label })}
-                onGrammar={(cat) => cat === "Part 6 句子插入"
-                  ? jumpToQueue({ ...DEFAULT_QUEUE, mode: "cloze", grammarCat: cat })
-                  // The diagnosis aggregates Part 5 + Part 6 errors, so the
-                  // drill must too: grammar mode preferred Part 5 and the
-                  // Part 6 half of the weakness never got trained.
-                  : jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: `文法：${cat}` })}
+                onClaim={id => {
+                  if (!duelRevealBlocked()) commit(old => claimReward(old,id));
+                }}
+                onDrill={(source,cat) => {
+                  if (duelRevealBlocked()) return;
+                  stopSpeech();
+                  setDrill(cat ? {source, weaknessLabel: `文法：${cat}`} : {source});
+                  practicing.current = true;
+                  setCasual(true);
+                  setSummaryDismissed(true);
+                  commit(old => pauseRankedClock({...old,tab:"ranked"},Date.now()));
+                  scrollPageToTop();
+                  main.current?.focus({preventScroll:true});
+                }}
                 onImport={(imported) => {
                   // Wholesale state replacement: narration from the replaced
                   // save must not play over the imported round.
@@ -1311,6 +1328,10 @@ export default function App() {
                   const odds = chestOdds(old);
                   const prize = chooseChestPrize(old);
                   if (!prize) return null;
+                  if (unlockedCollectibles(old).some(item => item.id === prize.id)) {
+                    showToast(`重複收藏 · 已全額退回 ${CHEST_COST} 代幣，餘額不變`);
+                    return null;
+                  }
                   const epic = prize.rarity === "史詩" || prize.rarity === "傳說";
                   // Once no epic-or-better collectible remains, pity can no
                   // longer trigger; reset it instead of leaving a permanent
@@ -1320,7 +1341,6 @@ export default function App() {
                     chestPity: epic || epicLeftAfter === 0 ? 0
                       : Math.min(CHEST_PITY_LIMIT, (old.chestPity ?? 0) + 1),
                     inventory: [...new Set([...(old.inventory ?? []), prize.id])] });
-                  showToast(`${odds.pityReady ? "保底觸發！" : ""}寶箱獲得【${prize.rarity}】：${prize.name}`);
                   if (old.sound) void playSound("chest");
                   return prize;
                 }}

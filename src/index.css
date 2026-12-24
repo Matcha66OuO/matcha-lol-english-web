@@ -1200,3 +1200,60 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
   .training-column:has(.listening-player,.reading-passage) .rank-strip{display:none}
   .listening-player{gap:4px}
 }
+
+/* Player wallet and scouting report */
+.coin-bank,.reward,.claim-count{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ab8446;border-radius:99px;color:#ffe4a0;background:linear-gradient(145deg,#382914,#151209);font:700 14px var(--mono);padding:0 11px;min-height:36px}
+.coin-bank[data-ready=true]{box-shadow:0 0 14px #ffba3233,inset 0 1px #ffecab66;border-color:#e6b959}
+.coin-bank:active,.loot-card button:active,.drill-row button:active{transform:scale(.97)}
+@media(max-width:520px){.header-tools{gap:5px}.coin-bank{font-size:12px;padding:0 8px;gap:3px}.header-status:not(.status-off){display:none}}
+@media(max-width:360px){.brand small{letter-spacing:.04em}.brand strong{letter-spacing:.05em}}
+.radar-panel{background:radial-gradient(ellipse at center,#12333760,transparent 65%),linear-gradient(140deg,#111e29,#060b13);border-color:#a683455c}
+.hex{width:min(100%,430px);overflow:visible}
+.hex .radar-grid:first-child{stroke:#d8ae62;stroke-width:1.2}
+.hex .radar-label{fill:#f4deb1;font-size:13px}
+.hex .radar-label tspan:last-child:not(:first-child){fill:#afbed1}
+.hex .radar-dot{fill:#ffdc88;stroke:#412b10;filter:drop-shadow(0 0 4px #ffbd4a)}
+.drill-row,.loot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #c5a56536}
+.drill-row small,.loot strong{display:block;margin-top:5px}
+.drill-row small,.feat small,.loot-card span{color:#afbed1;font-size:12px}
+.drill-row button,.loot-card button,.feat button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:6px 10px;border-radius:6px;color:#fce0a1;background:linear-gradient(#352918,#17140f);border:1px solid #b78a45;font-size:13px;font-weight:700;flex-shrink:0}
+.breakdown summary{cursor:pointer;color:#e9cb8a;font-weight:650}
+.breakdown[open] summary{margin-bottom:15px}
+.segmented.sources{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sources button:nth-child(6){grid-column:span 2}
+
+/* Vault */
+[data-rarity="普通"]{--metal:#b8c9db}
+[data-rarity="稀有"]{--metal:#58bcff}
+[data-rarity="史詩"]{--metal:#cc90ff}
+[data-rarity="傳說"]{--metal:#ffc34b}
+.vault-total,.spotlight{display:grid;gap:12px;margin:12px 0;padding:15px;border:1px solid #b38b4e88;border-radius:10px;background:linear-gradient(125deg,#43331b77,#101827 60%,#34291a55);color:#f4d692}
+.vault-total>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+.vault-total span,.loot-card small,.loot{color:var(--metal)}
+progress{display:block;width:100%;min-width:0;height:7px;border:none;border-radius:9px;overflow:hidden;background:#030812;accent-color:#ebbb62}
+progress::-webkit-progress-bar{background:#030812}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb81);border-radius:9px}
+.loot-card,.feat{align-content:start;grid-template-rows:auto;gap:8px;background:linear-gradient(150deg,#182133,#080e19);font-size:14px}
+.loot-card,.loot{border:1px solid var(--metal);background:linear-gradient(135deg,color-mix(in srgb,var(--metal) 16%,#080e18),#080e18 60%);box-shadow:inset 0 1px #fff3,inset 0 0 18px color-mix(in srgb,var(--metal) 10%,transparent),0 3px 14px #0004}
+.loot-card{display:flex;flex-direction:column;align-items:center;text-align:center}
+.loot-card button{margin-top:auto;width:100%}
+.loot-card button[aria-pressed=true]{color:#80ebcf;border-color:#3fad95;background:#0a292a}
+.collection-grid .loot-card.locked{opacity:1;border-color:color-mix(in srgb,var(--metal) 48%,#101725)}
+.loot-card.locked button{display:none}
+.loot-card .mystery{display:grid;place-items:center;width:52px;height:60px;color:var(--metal);font:700 26px var(--display);background:linear-gradient(150deg,#030711,#1c2638);clip-path:polygon(50% 0,98% 22%,90% 76%,50% 100%,10% 76%,2% 22%)}
+.loot{position:relative;isolation:isolate;margin:12px 0;padding:14px;border-radius:10px;overflow:hidden}
+.loot>span{font-size:32px;animation:chest-shake .32s ease-in-out}
+.loot>div{flex:1;animation:loot-enter .32s .45s both}
+.loot button{width:44px;height:44px}
+.loot:before{content:"";position:absolute;inset:-80%;z-index:-1;background:radial-gradient(circle,var(--metal),transparent 55%);opacity:0;animation:loot-flash .48s .3s ease-out}
+@keyframes chest-shake{20%,60%{transform:rotate(-13deg)}40%,80%{transform:rotate(13deg)}}
+@keyframes loot-flash{0%{opacity:0;transform:scale(.1)}30%{opacity:.85}100%{opacity:0;transform:scale(1)}}
+@keyframes loot-enter{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.loot>span,.loot>div,.loot:before{animation:none}}
+.claim-count{min-height:19px;min-width:19px;padding:0 4px;margin-left:4px;font-size:11px;background:#ffd476;color:#201506}
+.spotlight h3{margin:0;font-size:16px}
+.feat{display:flex;flex-direction:column;color:#efe4cd}
+.feat progress{margin-top:auto}
+.reward{align-self:flex-start;font-size:11px;padding:3px 7px;min-height:26px}
+.feat.ready{border-color:#efbc5a;box-shadow:inset 0 0 22px #f6b52d21}
+.feat.ready button{background:linear-gradient(#ffe8a4,#d7a344);color:#251605;box-shadow:0 0 14px #dba63833}

@@ -42,7 +42,26 @@ try {
     assert.equal(requiresListening(enqueue(muted).round.question), false);
     assert.equal(requiresListening(startPlacement(muted).question), false);
   }
+  const { radarStats, weakDrills, claimReward, rewardFor } = await server.ssrLoadModule("/src/engine/profile.ts");
+  const bank = await server.ssrLoadModule("/src/data/wordBank.ts");
+  const samples = [bank.WORDS, bank.GRAMMAR_ITEMS, bank.WORD_SKILL_ITEMS, bank.PART2_ITEMS,
+    bank.LISTENING34_ITEMS, bank.READING7_ITEMS, bank.PARAPHRASE_ITEMS].map(pool=>pool[0]);
+  const report = initialProgress();
+  assert.ok(radarStats(report).every(a=>a.total===0));
+  samples.forEach(({id},i)=>{report.items[id]={total:1,wins:Number(i!==1 && i!==6),run:0};});
+  report.grammarCats[samples[1].zh]={wins:0,total:1};
+  const axes=radarStats(report);
+  assert.deepEqual(axes.map(a=>a.total),[1,2,2,1,1,0]);
+  assert.deepEqual(axes.map(a=>a.score),[100,50,100,100,0,0]);
+  const drills=weakDrills(report,axes);
+  assert.deepEqual(drills.map(d=>d.source),[2,6]);
+  for (const {source,cat} of drills) {
+    const question=draw(source,[],false,undefined,cat && `文法：${cat}`);
+    if (source===2) assert.equal(bank.ITEM_BY_ID.get(question.id).zh,samples[1].zh);
+    else assert.equal(question.mode,"paraphrase");
+  }
   const old = initialProgress();
+  delete old.claimed;
   delete old.playerName;
   delete old.customCards;
   delete old.muted;
@@ -58,6 +77,15 @@ try {
   assert.equal(restored.preferredOpponent, "");
   assert.equal(restored.achievements["correct-100"], 1234);
   assert.equal(restored.duelStats.matches, 0);
+  assert.deepEqual(restored.claimed,["correct-100"]);
+  assert.equal(claimReward(restored,"correct-100"),restored);
+  assert.equal(claimReward(restored,"lightning"),restored);
+  const earned=milestones(restored,{...restored,customCards:Array.from({length:10},(_,i)=>({word:"tea"+i,meaning:"茶"}))},12345);
+  assert.equal(earned.coins,restored.coins);
+  assert.equal(earned.achievements["deck-10"],12345);
+  const claimed=reload(claimReward(reload(earned),"deck-10"));
+  assert.equal(claimed.coins,restored.coins+rewardFor("deck-10"));
+  assert.equal(claimReward(claimed,"deck-10"),claimed);
 
   const rank = { step: 11, lp: 50, zeroLosses: 0, promo: null };
   function play(length, correct) {
@@ -80,6 +108,9 @@ try {
   }
   for (const length of [5, 7]) {
     const victory = play(length, true);
+    assert.ok(victory.achievements.lightning);
+    assert.equal(radarStats(victory)[5].total,length);
+    assert.equal(victory.history[0].responseMs,350);
     const defeat = play(length, false);
     // Keep the loss fixture deterministic even if all AI rolls missed.
     for (let i = 0; duelScores(defeat).ai === 0; i++) defeat.matchRun.nonce = String(i);
