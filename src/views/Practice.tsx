@@ -37,8 +37,8 @@ export function Practice({ drill, casual, progress: p, onMute, onStar, onAccent 
     const ok = q.options[i] === q.answer;
     update({right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
   }
-  return <div className="focused-layout practice">
-    <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={48}/>
+  return <div className="focused-layout practice" data-compact={[3, 4, 6].includes(source) || undefined}>
+    <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={32}/>
       <strong>{p.playerName}</strong><span>答對 {score.right}　答錯 {score.wrong}　連對 {score.streak}</span></section>
     <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>
     {cat && <span className="mode-tag">專練 · {cat}</span>}

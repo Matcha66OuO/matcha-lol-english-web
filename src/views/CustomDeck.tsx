@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { previewCards, wordKey } from "../engine/customCards";
 import { fitsBackup } from "../engine/storage";
 import type { CustomCard, Progress } from "../types";
@@ -6,6 +6,8 @@ import type { CustomCard, Progress } from "../types";
 const blank = { word: "", meaning: "", example: "" };
 export function CustomDeck({ progress, save }: { progress: Progress; save: (cards: CustomCard[]) => void }) {
   const cards = progress.customCards;
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState("");
   const [text, setText] = useState("");
   const [draft, setDraft] = useState(blank);
   const [editing, setEditing] = useState(-1);
@@ -38,16 +40,20 @@ export function CustomDeck({ progress, save }: { progress: Progress; save: (card
     <section className="panel deck-tools">
       <h2>匯入單字卡</h2>
       <small>每行一張，用逗號或 Tab 分隔。例句可省略。單字不分大小寫，重複時保留原卡。</small>
-      <textarea aria-label="貼上單字卡" rows={4} placeholder="deadline, 截止日期, We met the deadline." value={text} onChange={e => setText(e.target.value)} />
-      <input aria-label="選擇匯入檔案" type="file" accept=".csv,.tsv,.txt" onChange={async e => {
+      <textarea aria-label="貼上單字卡" rows={4} placeholder="deadline, 截止日期, We met the deadline." value={text} onChange={e => { setText(e.target.value); setFileName(""); }} />
+      <button type="button" className="deck-file-button" onClick={() => fileInput.current?.click()}>
+        選擇檔案 (.csv / .tsv / .txt)
+      </button>
+      <small role="status">{fileName ? <>已選擇檔案：<bdi>{fileName}</bdi></> : "尚未選擇檔案"}</small>
+      <input hidden ref={fileInput} type="file" accept=".csv,.tsv,.txt" onChange={async e => {
         const file = e.target.files?.[0];
         e.target.value = "";
-        if (file) try { setText(await file.text()); } catch { report("檔案無法讀取，請改用貼上文字。"); }
+        if (file) try { setText(await file.text()); setFileName(file.name); } catch { report("檔案無法讀取，請改用貼上文字。"); }
       }}/>
       {text && <><b>新增 {preview.added.length}　重複 {preview.duplicates}　格式錯誤 {preview.errors}</b>
         {preview.added.slice(0,3).map(c => <small key={c.word}>{c.word} · {c.meaning}</small>)}
         <button className="export-card" disabled={!preview.added.length} onClick={() => {
-          if (change([...cards,...preview.added])) setText("");
+          if (change([...cards,...preview.added])) { setText(""); setFileName(""); }
         }}>確認匯入</button></>}
     </section>
     <form id="card-editor" className="panel deck-tools" onSubmit={e => {
