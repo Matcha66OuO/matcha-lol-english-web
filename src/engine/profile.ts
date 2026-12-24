@@ -1,7 +1,8 @@
 import { ITEM_BY_ID } from "../data/wordBank";
-import type { Progress } from "../types";
+import type { Progress, Earnings } from "../types";
 import { rankTimeLimit } from "./adaptiveEngine";
-import { ACHIEVEMENTS } from "./duel";
+import { predictedScore } from "./study";
+import { ACHIEVEMENTS, unlockedCollectibles } from "./duel";
 
 export type Drill = { source:number; weaknessLabel?:string; ids?:string[] };
 export function radarStats(p:Progress) {
@@ -74,4 +75,21 @@ export function achievementProgress(p:Progress,id:string) {
   const done=Object.hasOwn(p.achievements ?? {},id);
   value=done ? goal : Math.min(goal,value);
   return {value,goal,done,ratio:value/goal};
+}
+
+export function earningsBetween(before: Progress, after: Progress, prior?: Earnings): Earnings {
+  const owned = new Set(unlockedCollectibles(before).map(item => item.id));
+  return {
+    coins: (prior?.coins ?? 0) + (after.coins ?? 0) - (before.coins ?? 0),
+    score: (prior?.score ?? 0) + predictedScore(after.abilities).total - predictedScore(before.abilities).total,
+    unlocks: [...new Set([...(prior?.unlocks ?? []),
+      ...ACHIEVEMENTS.filter(([id]) => after.achievements?.[id] && !before.achievements?.[id]).map(([id]) => id),
+      ...unlockedCollectibles(after).filter(item => !owned.has(item.id)).map(item => item.id)])],
+  };
+}
+
+export function closestAchievement(p: Progress) {
+  return ACHIEVEMENTS.map(([id,name]) => ({id,name,...achievementProgress(p,id)}))
+    .filter(a => !a.done && a.goal > 1 && a.value < a.goal)
+    .sort((a,b) => b.ratio-a.ratio || (a.goal-a.value)-(b.goal-b.value))[0];
 }

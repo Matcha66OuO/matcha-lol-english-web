@@ -1,3 +1,4 @@
+import { earningsBetween } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
 import { JourneyActions } from "./components/journeyActions";
@@ -606,14 +607,21 @@ export default function App() {
     // browsable behind the snapshot mask instead.
     const now = Date.now();
     const settled = duelRevealState(updated, now) ? updated : settleDuel(updated);
-    if (updated.matchRun.pendingLp && !settled.matchRun.pendingLp) {
-      setPreSettlement({ match: settled.matchRun, rank: updated.rank });
-    }
     if (settled.rank.step > updated.rank.step && !quietAchievements) {
       setPromotion(true);
       if (settled.sound) void playSound("rankUp");
     }
-    const enriched = quietAchievements ? settled : milestones(before, settled, now);
+    let enriched = quietAchievements ? settled : milestones(before, settled, now);
+    const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
+    const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
+    // A deferred reveal can coincide with an unrelated action. Only count
+    // the rank settlement itself in that case, never a claim or chest spend.
+    if (!quietAchievements && (answered || (justSettled && updated.matchRun.earnings))) {
+      const earnings = earningsBetween(answered ? before : updated, enriched,
+        before.matchRun.answers.length ? before.matchRun.earnings : undefined);
+      enriched = { ...enriched, matchRun: { ...enriched.matchRun, earnings } };
+    }
+    if (justSettled) setPreSettlement({ match: enriched.matchRun, rank: updated.rank });
     const forced = rankedLockedTab(enriched, enriched.tab);
     let next = forced ? { ...enriched, tab: forced } : enriched;
     // A match-winning answer can unlock several achievements at once;
@@ -1338,9 +1346,9 @@ export default function App() {
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
             {progress.tab === "ranked" && <RankedView onPracticeAnswer={(q, ok, combo) => {
-              const before = current.current.coins ?? 0;
+              const before = current.current;
               const after = commit(old => scorePractice(old, q, ok, Date.now(), combo));
-              return (after.coins ?? 0) - before;
+              return earningsBetween(before, after);
             }} drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
                 const updated = { ...old, duelLength, preferredOpponent };

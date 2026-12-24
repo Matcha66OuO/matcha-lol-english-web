@@ -1,3 +1,6 @@
+import { RewardRoad } from "../components/RewardRoad";
+import { rankRewards } from "../engine/rankRewards";
+import { RankCrest } from "../components/RankCrest";
 import { AccountCard } from "../components/AccountCard";
 import { JourneySettings } from "../components/Journey";
 import { fitWords } from "../components/fitWords";
@@ -384,7 +387,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
     : progress;
   const unlocked = useMemo(() => duelNeutralMask ? [] : unlockedCollectibles(duelView),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [duelNeutralMask, duelView.inventory, duelView.achievements, duelView.duelStats]);
+    [duelNeutralMask, duelView.rank, duelView.placements, duelView.peakStep, duelView.inventory, duelView.achievements, duelView.duelStats]);
   const unlockedIds = useMemo(() => new Set(unlocked.map((item) => item.id)), [unlocked]);
   // Equipped display follows the same mask: a legacy/imported save can
   // arrive wearing a skin this match unlocked, and the showcase card,
@@ -504,6 +507,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
       </p>}
       <div className="profile-layout">
         {page === 0 && <>
+        <RewardRoad p={duelView}/>
         <section className="panel framed showcase-card" aria-label="玩家戰績名片">
           <SectionTitle title="玩家戰績名片" icon={<Trophy size={19} />}>
             <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>
@@ -660,8 +664,10 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
           <p className="panel-note" role="status">{{all:"全部收藏",avatar:"頭像造型",frame:"頭像框",badge:"徽章",title:"稱號",cardSkin:"題卡皮膚",theme:"背景主題",victory:"勝利特效",soundPack:"音效包"}[collectionKind]}{ownedOnly && "（已擁有）"}：顯示 {shownCollectibles.length} / {visibleCollectibles.length} 件（圖鑑共 {COLLECTIBLES.length} 件）</p>
           <div className="collection-grid">{shownCollectibles.map((item) => {
             const has = unlockedIds.has(item.id);
+            const badge = rankRewards.find(r=>r.id===item.id);
             const equipped = item.kind === "badge" ? displayEquipped?.badges?.includes(item.id) : displayEquipped?.[item.kind] === item.id;
             return <article key={item.id} data-rarity={item.rarity} className={`collectible loot-card ${has ? "" : "locked"}`}>
+              {has && badge && <RankCrest tier={badge.tier.id} className="reward-crest"/>}
               {has && item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
               {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} locked={!has} label={has ? item.name : "未解鎖頭像造型"} />}
               {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} locked={!has} label={has ? item.name : "未解鎖頭像框"} />}

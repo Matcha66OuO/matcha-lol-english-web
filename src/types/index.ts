@@ -99,7 +99,8 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 // nonce/mock are optional for old saves: nonce seeds the AI's per-match
 // rolls, mock snapshots whether this match was a 990 mock at completion so
 // toggling the mode afterwards cannot relabel the summary.
-export type MatchRun = { length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
+export type Earnings = { coins: number; score: number; unlocks: string[] };
+export type MatchRun = { earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
 export type Equipped = { title: string; frame: string; badges: string[];
@@ -162,6 +163,7 @@ export type Progress = {
   active: PlacementRun | null;
   duelStats?: DuelStats;
   coins?: number;
+  peakStep?: number;
   inventory?: Inventory;
   equipped?: Equipped;
   achievements?: AchievementState;

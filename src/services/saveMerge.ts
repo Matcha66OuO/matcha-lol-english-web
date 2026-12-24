@@ -1,3 +1,4 @@
+import { peakStep } from "../engine/rankRewards";
 import { dayNumber } from "../engine/activity";
 import type { Progress, Counts, Srs } from "../types";
 
@@ -27,6 +28,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   if (!cloud || !Object.keys(cloud).length) return structuredClone(local);
   const [a, b] = (meta.cloudUpdatedAt ?? 0) > (meta.localUpdatedAt ?? 0) ? [cloud, local] : [local, cloud];
   const p = structuredClone(a);
+  p.peakStep = Math.max(peakStep(a), peakStep(b));
   for (const k of [
     "coins",
     "played",

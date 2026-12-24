@@ -1,10 +1,11 @@
+import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { RankStage } from "./RankDisplay";
 import { AvatarSkin } from "./AvatarSkin";
 import { achievementProgress } from "../engine/profile";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { ACHIEVEMENTS, CHEST_COST, chestPool, duelPoints } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
-import { Coins, Crosshair, Flame, Shield, X } from "lucide-react";
+import { Crosshair, Flame, Shield, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { SaveExpression, Transcript } from "./StudyTools";
@@ -100,7 +101,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
       <dialog ref={dialog} className="match-dialog" aria-labelledby="match-summary-title"
         onCancel={(event) => { event.preventDefault(); onClose(); }}>
         <motion.section className="match-summary panel framed"
-          initial={{ opacity: 0, scale: .96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}>
+          initial={skip ? false : { opacity: 0, scale: .96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }}>
           <button type="button" className="icon-button match-close" aria-label="關閉結算並查看本題解析" onClick={onClose}><X size={19} /></button>
           <header className="match-header">
             <Shield size={35} />
@@ -118,7 +119,8 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   const claim = ACHIEVEMENTS.some(([id]) => !progress.claimed?.includes(id) && achievementProgress(progress, id).done);
   const openable = Math.min(pool.length, Math.floor(coins / CHEST_COST));
   const chest = openable > 0;
-  const progressCoins = openable === pool.length ? CHEST_COST : coins % CHEST_COST;
+  const credited = progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map(a => a.id).join("|"));
+  const earned = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
   let streak = 0;
   let bonus = 0;
   for (const [index, a] of match.answers.entries()) {
@@ -141,9 +143,9 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
             <h2 id="match-summary-title">{victory ? "VICTORY" : draw ? "DRAW" : "DEFEAT"}</h2>
             <strong>{victory ? "勝 利" : draw ? "平 手" : "惜 敗"} · 賽後結算</strong>
             <div className="versus">
-              <div><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={86}/><span>玩家 · {progress.playerName}</span></div>
+              <div><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={60}/><span>玩家 · {progress.playerName}</span></div>
               <b><em className="vs-seal">VS</em>{duel.player} : {duel.ai}</b>
-              <div><OpponentAvatar opponent={duel.opponent} size={86}/><span>AI · {duel.opponent.name}</span></div>
+              <div><OpponentAvatar opponent={duel.opponent} size={60}/><span>AI · {duel.opponent.name}</span></div>
             </div>
           </header>
           <div className="result-accuracy"><b>正確率 {Math.round(wins / match.answers.length * 100)}%</b>
@@ -160,10 +162,6 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
           {duelMockMode(progress) && isMockBlueprintMatch(match.answers) &&
             <p className="match-average">{mockPaceLabel(match.answers)}</p>}
           <div className="match-rewards">
-            {/* Only claim the coin reward when this match is the one that was
-                actually awarded (a pre-V2 completed match never was). */}
-            {progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map((entry) => entry.id).join("|")) &&
-              <span className="training-chip" data-active="true"><Coins size={15} />知識代幣 +{duelReward(duel.player, duel.ai)}</span>}
             {bonus > 0 && <span className="training-chip">🔥 連擊加成 +{bonus} 對戰分</span>}
 
             {progress.round?.feedback?.protected && <span className="training-chip"><Shield size={15} />
@@ -173,11 +171,8 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               <span className="training-chip" data-active="true"><Shield size={15} />保級護盾已啟動</span>
             </>}
           </div>
-          <section className="result-vault">
-            <div className="result-row"><b>📦 寶箱進度</b><strong>{pool.length ? `可開 ${openable} 箱` : "已集滿"}</strong></div>
-            <progress aria-label="下一箱進度" max={CHEST_COST} value={progressCoins} />
-            <div className="result-row"><span>持有 🪙 {coins}</span><span>{!pool.length ? "收藏完成" : openable === pool.length ? "剩餘收藏皆可開啟" : `下一箱 ${progressCoins} / ${CHEST_COST}`}</span></div>
-          </section>
+          <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
+          <RewardRoad p={progress}/>
           <details className="recap"><summary>回顧本場答題與段位進度</summary>
             <dl className="match-details">
               <div><dt>本場答對類別</dt><dd>{strongest ?? "本場尚未答對"}</dd></div>
