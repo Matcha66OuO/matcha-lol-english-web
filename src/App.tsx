@@ -1,3 +1,4 @@
+import { BattleLobby } from "./views/BattleLobby";
 import { claimWeekly } from "./engine/weekly";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
@@ -64,7 +65,7 @@ function isIosSafari() {
   return ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\//.test(ua);
 }
 const tabs = [
-  { id: "ranked", label: "排位", icon: Swords },
+  { id: "ranked", label: "對戰", icon: Swords },
   { id: "placement", label: "定級", icon: Crosshair },
   { id: "cards", label: "單字卡", icon: Layers },
   { id: "profile", label: "戰績", icon: ChartNoAxesCombined },
@@ -81,6 +82,10 @@ function formalMatchActive(progress: Progress) {
   return progress.matchRun.answers.length < matchLength(progress)
     && (!!progress.round || progress.matchRun.answers.length > 0)
     && (progress.timedMode || duelMockMode(progress));
+}
+function hasPartialRun(progress: Progress) {
+  const count = progress.matchRun.answers.length;
+  return count > 0 && count < matchLength(progress);
 }
 // Placement likewise locks until the result is revealed (active cleared):
 // browsing the vault or playing ranked between probes -- including after
@@ -332,6 +337,10 @@ export default function App() {
   const [progress, setProgress] = useState(() => {
     const loaded = loadProgress();
     const forced = rankedLockedTab(loaded, loaded.tab);
+    if (!placementInProgress(loaded) && (duelRevealState(loaded, Date.now()) || loaded.matchRun.pendingLp ||
+        hasPartialRun(loaded))) {
+      return { ...loaded, tab: "ranked" as const };
+    }
     return forced ? { ...loaded, tab: forced } : loaded;
   });
   const MATCH_LENGTH = matchLength(progress);
@@ -340,10 +349,18 @@ export default function App() {
   const [page, setPage] = useState(0);
   const [drill, setDrill] = useState<Drill>();
   const [casual, setCasual] = useState(false);
+  const [battleScreen, setBattleScreen] = useState<"auto" | "lobby" | "match">("auto");
   const practicing = useRef(false);
+  const inLobby = useRef(false);
   function switchBattle(practice: boolean) {
+    if (practice && (formalMatchActive(current.current) || setVerdictPending(current.current) ||
+        duelRevealBlocked() || current.current.matchRun.pendingLp)) {
+      showToast("請先完成目前的對戰與結算");
+      return;
+    }
     stopSpeech();
-    if (practice !== practicing.current) void playSound("battle");
+    setBattleScreen("match");
+    if (battleScreen !== "match" || practice !== practicing.current) void playSound("battle");
     practicing.current = practice;
     setCasual(practice);
     commit(old => practice ? pauseRankedClock(old, Date.now()) : resumeRankedClock(old, Date.now()));
@@ -353,6 +370,28 @@ export default function App() {
     commit(old => ({ ...old, muted: !old.muted }));
   }
   const [at, setAt] = useState(Date.now);
+  const duelReveal = duelRevealState(progress, at);
+  const locked = formalMatchActive(progress) || setVerdictPending(progress) ||
+    !!duelReveal || !!progress.matchRun.pendingLp;
+  const unfinished = hasPartialRun(progress);
+  // Remember a restored match through its final answer and reveal, until
+  // the player explicitly leaves. Never persist the lobby in the save.
+  const resumeMatch = progress.tab === "ranked" && (locked || (unfinished && battleScreen === "auto"));
+  useEffect(() => {
+    if (resumeMatch) setBattleScreen("match");
+  }, [resumeMatch]);
+  const lobby = progress.tab === "ranked" && battleScreen !== "match" && !resumeMatch && !casual && !drill;
+
+  function returnToLobby() {
+    stopSpeech();
+    practicing.current = false;
+    setCasual(false);
+    setDrill(undefined);
+    setBattleScreen("lobby");
+    setSummaryDismissed(true);
+    scrollPageToTop();
+    main.current?.focus({ preventScroll: true });
+  }
   const persisted = useRef(true);
   const [saved, setSaved] = useState(true);
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -388,7 +427,8 @@ export default function App() {
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const requestedTab = new URLSearchParams(window.location.search).get("tab");
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get("tab");
     // A restored save (or ?tab= deep link) must not land on profile/cards
     // while a passage set's verdict is still deferred: those screens show
     // history, weakness, mistakes and achievements that disclose Q1.
@@ -398,6 +438,7 @@ export default function App() {
       setProgress(current.current);
     } else if (requestedTab === "ranked" || requestedTab === "placement" || requestedTab === "cards" || requestedTab === "profile") {
       if (!rankedLockedTab(current.current, requestedTab)) {
+        if (requestedTab === "ranked" && params.get("mode") === "ranked") setBattleScreen("match");
         current.current = { ...current.current, tab: requestedTab };
         setProgress(current.current);
       } else {
@@ -428,6 +469,11 @@ export default function App() {
         const landed = forced ? { ...incoming, tab: forced } : incoming;
         current.current = landed;
         setProgress(landed);
+        if (formalMatchActive(landed) || setVerdictPending(landed) || landed.matchRun.pendingLp || duelRevealState(landed, Date.now())) {
+          practicing.current = false;
+          setCasual(false);
+          setDrill(undefined);
+        }
         setSoundMuted(!landed.sound);
         const landedReveal = duelRevealState(landed, Date.now());
         setSoundPack(landedReveal
@@ -552,8 +598,9 @@ export default function App() {
   }
 
   useEffect(() => {
+    inLobby.current = lobby;
     if (!progress.onboarded) return;
-    if (practicing.current) {
+    if (lobby || practicing.current) {
       commit(old => pauseRankedClock(old, Date.now()));
       return;
     }
@@ -564,7 +611,7 @@ export default function App() {
     setProgress(next);
     persisted.current = saveProgress(next);
     setSaved(persisted.current);
-  }, [progress.onboarded, progress.round, progress.tab, progress.timedMode, progress.mockMode, casual]);
+  }, [progress.onboarded, progress.round, progress.tab, progress.timedMode, progress.mockMode, casual, lobby]);
 
   useEffect(() => connect({
     read: () => {
@@ -778,7 +825,7 @@ export default function App() {
         pauseSpeech();
         commit((old) => pauseRankedClock(old, Date.now()));
       } else {
-        commit((old) => practicing.current ? old : resumeRankedClock(old, Date.now()));
+        commit((old) => practicing.current || inLobby.current ? old : resumeRankedClock(old, Date.now()));
         resumeSpeech();
         setAt(Date.now());
       }
@@ -797,7 +844,7 @@ export default function App() {
     // pageshow is harmless.
     function onPageShow() {
       if (document.hidden) return;
-      commit((old) => practicing.current ? old : resumeRankedClock(old, Date.now()));
+      commit((old) => practicing.current || inLobby.current ? old : resumeRankedClock(old, Date.now()));
       resumeSpeech();
       setAt(Date.now());
     }
@@ -812,9 +859,9 @@ export default function App() {
   // this page is visible.
   const pausedAt = progress.round?.pausedAt ?? null;
   useEffect(() => {
-    if (pausedAt != null && !document.hidden) commit((old) => practicing.current ? old : resumeRankedClock(old, Date.now()));
+    if (pausedAt != null && !document.hidden) commit((old) => practicing.current || inLobby.current ? old : resumeRankedClock(old, Date.now()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pausedAt]);
+  }, [pausedAt, lobby]);
 
   const calendarDay = localDay(at);
   useEffect(() => {
@@ -869,6 +916,7 @@ export default function App() {
     // Leaving ranked closes any open summary for good: returning used
     // to re-pop it (and replay its sound on remount) unasked.
     if (tab !== "ranked") {
+      setBattleScreen("auto");
       practicing.current = false;
       setCasual(false);
       setDrill(undefined);
@@ -1174,38 +1222,6 @@ export default function App() {
     scrollToQuestion();
   }
 
-  function jumpToQueue(filters: Queue) {
-    // A weakness/grammar drill jump starts a fresh match; mid-set that
-    // abandons the companion and unmasks the deferred verdict. Profile
-    // is normally unreachable mid-set, but import/sync could land there.
-    if (setVerdictPending(current.current)) {
-      showToast("題組還沒完成，先答完下一題再開始專練");
-      return;
-    }
-    // Weakness/grammar/revenge jumps are the profile-side bypass of the
-    // reveal gate: abandoning the completed match here unmasked its
-    // credited duelStats/coins on the next profile visit.
-    if (duelRevealBlocked()) {
-      showToast("本場 1v1 結算還沒揭曉，先回排位等對手作答揭曉再開始專練");
-      return;
-    }
-    if (formalMatchActive(current.current) || placementInProgress(current.current)) {
-      showToast("正式場次進行中，先完成目前場次再開始專練");
-      return;
-    }
-    stopSpeech();
-    setInstallBreakReady(false);
-    void playSound("battle");
-    // Weakness/grammar drills are not 990 mocks; entering one ends mock
-    // mode so its summary and time limits are not labelled as a mock.
-    // A drill jump starts a fresh match: mixing drill questions into an
-    // in-progress duel settled it after a few questions and leaked the
-    // drill queue into the next match.
-    commit((old) => enqueue({ ...old, mockMode: false,
-      matchRun: { answers: [], firstWinBonus: 0 } }, filters));
-    navigate("ranked");
-  }
-
   function pickPlacement(index: number) {
     const before = current.current;
     const next = commit((old) => scorePlacement(old, index, Date.now()));
@@ -1228,8 +1244,6 @@ export default function App() {
     }
   }
 
-  // Mask state for this render; handlers re-derive with a fresh clock.
-  const duelReveal = duelRevealState(progress, at);
   // Shell theme/card skin and the ranked avatar/frame/title render the
   // masked equipped state while pending (see maskedEquipped); handlers
   // keep working on the real save in current.current.
@@ -1322,7 +1336,7 @@ export default function App() {
         }}/>}
         <header className="top-bar">
           <div className="top-inner">
-            <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到排位" onClick={() => navigate("ranked")}>
+            <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到對戰" onClick={() => navigate("ranked")}>
               <img src={iconPath} alt="" width="48" height="48" />
               <span><strong lang="en">MATCHA</strong><small>英文排位訓練機</small></span>
             </button>
@@ -1357,7 +1371,7 @@ export default function App() {
               <div>
                 <strong>安裝到主畫面，離線也能練</strong>
                 <p>{canInstall ? "進度保存在此裝置，斷網也能繼續排位與複習。"
-                  : "iPhone 先在戰績頁匯出存檔碼，再用 Safari 分享按鈕加入主畫面，安裝後匯入進度。"}</p>
+                  : "iPhone 先在戰績頁右上角「設定」匯出存檔碼，再用 Safari 分享按鈕加入主畫面，安裝後匯入進度。"}</p>
               </div>
               {canInstall && <button type="button" className="install-banner-action" onClick={() => void installApp()}>
                 <Download size={17} />安裝</button>}
@@ -1366,7 +1380,12 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {progress.tab === "ranked" && <RankedView onPracticeAnswer={(q, ok, combo) => {
+            {lobby && <BattleLobby progress={progress} at={at}
+              onName={playerName => commit(old => ({ ...old, playerName }))}
+              onMode={practice => { switchBattle(practice); scrollPageToTop(); }} />}
+            {progress.tab === "ranked" && !lobby && <>
+              {!locked && (casual || !unfinished) && <button className="quiet-pill lobby-back" onClick={returnToLobby}>← 返回大廳</button>}
+              <RankedView onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
               const after = commit(old => scorePractice(old, q, ok, Date.now(), combo));
               return earningsBetween(before, after);
@@ -1379,13 +1398,14 @@ export default function App() {
                 return updated;
               });
             }} onQueue={queue} onAccent={setAccent} onStar={star}
-              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} onMockMode={toggleMockMode} onListeningPlay={noteListeningPlay} onListeningPlayFailed={refundListeningPlay} onDuelReveal={revealDuel} />}
+              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} onMockMode={toggleMockMode} onListeningPlay={noteListeningPlay} onListeningPlayFailed={refundListeningPlay} onDuelReveal={revealDuel} />
+            </>}
             {/* Keyed by tab + chunk generation: switching tabs or retrying
                 clears a failed chunk instead of pinning the fallback. */}
             <ErrorBoundary key={`${progress.tab}:${chunkGeneration}`} label="這個分頁載入失敗"
               onRetry={() => setChunkGeneration((generation) => generation + 1)}>
             <Suspense fallback={<p className="loading-view" role="status">讀取中…</p>}>
-              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => { void playSound("battle"); navigate("ranked"); }} onStart={() => {
+              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => { setBattleScreen("match"); void playSound("battle"); navigate("ranked"); }} onStart={() => {
                 if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
                   showToast("正式場次進行中，先完成這場再定級");
                   return;
@@ -1402,16 +1422,24 @@ export default function App() {
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
                 onReview={(id, rating, recall) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now(), recall)); }} />}
-              {progress.tab === "profile" && <ProfileView page={page} setPage={setPage} onName={playerName => commit(old => ({ ...old, playerName }))} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
+              {progress.tab === "profile" && <ProfileView onPlacement={() => navigate("placement")} page={page} setPage={setPage} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
-                onRevenge={(label) => jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: label })}
                 onClaim={id => {
                   if (duelRevealBlocked()) return;
                   const before = current.current;
                   if (commit(old => claimReward(old, id)) !== before) void playSound("achievement");
                 }}
                 onDrill={(source,cat,ids) => {
-                  if (duelRevealBlocked()) return;
+                  if (setVerdictPending(current.current)) {
+                    showToast("題組還沒完成，先答完下一題再開始專練");
+                    return;
+                  }
+                  if (formalMatchActive(current.current) || placementInProgress(current.current) ||
+                      duelRevealBlocked() || current.current.matchRun.pendingLp) {
+                    showToast("請先完成目前的對戰與結算");
+                    return;
+                  }
+                  setBattleScreen("match");
                   stopSpeech();
                   void playSound("battle");
                   setDrill(ids ? {source, ids} : cat ? {source, weaknessLabel: `文法：${cat}`} : {source});

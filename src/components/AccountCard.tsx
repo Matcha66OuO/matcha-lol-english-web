@@ -166,7 +166,7 @@ export function AccountCard() {
   const configured = isCloudConfigured();
   return (
     <section className="panel profile-section cloud-card">
-      <SectionTitle title="帳號與雲端同步" icon={<Cloud size={19} />} />
+      <SectionTitle title="帳號與隱私" icon={<Cloud size={19} />} />
       <div className="cloud-crest">
         <span>{user ? <ShieldCheck /> : <CloudOff />}</span>
         <div>

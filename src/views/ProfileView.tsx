@@ -1,3 +1,4 @@
+import { openModal } from "../components/modal";
 import { RewardRoad } from "../components/RewardRoad";
 import { rankItems } from "../engine/rankRewards";
 import { RankCrest } from "../components/RankCrest";
@@ -5,17 +6,16 @@ import { AccountCard } from "../components/AccountCard";
 import { JourneySettings } from "../components/Journey";
 import { fitWords } from "../components/fitWords";
 import { ChestCeremony } from "../components/ChestCeremony";
-import { Showcase } from "../components/Showcase";
-import { Activity, ArrowRight, BookOpen, Check, CircleHelp, CloudOff, Copy, Crosshair, Download, Flame, History, Save, ShieldAlert, ShieldCheck, Target, Trash2, TrendingUp, Trophy, Upload, X } from "lucide-react";
+import { Activity, ArrowRight, Check, CloudOff, Copy, Crosshair, Download, Flame, History, Save, Settings, ShieldAlert, ShieldCheck, Target, Trash2, TrendingUp, Trophy, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BackupButtons, BackupDialog } from "../components/BackupDialog";
 import type { BackupMode } from "../components/BackupDialog";
-import { DailyRing, RankShowcase, TrainingBadges } from "../components/RankDisplay";
+import { DailyRing, TrainingBadges } from "../components/RankDisplay";
 import { SkillRadar } from "../components/SkillRadar";
 import { HexRadar } from "../components/HexRadar";
 import { tierFor, exclusiveFor, achievementProgress, rewardFor, radarStats, weakDrills } from "../engine/profile";
 import { Action, Meter, SectionTitle, SelectField } from "../components/ui";
-import { accuracyLabel, averageResponseLabel, dateLabel } from "../components/presentation";
+import { accuracyLabel, dateLabel } from "../components/presentation";
 import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wordBank";
 import { dailyCount } from "../engine/activity";
 import { mistakeMode } from "../engine/practice";
@@ -111,6 +111,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
   duelMasked?: boolean;
   onImport: (progress: Progress) => void;
 }) {
+  const slotPanel = useRef<HTMLDivElement>(null);
   const [confirm, setConfirm] = useState<{ slot: SaveSlotId; action: "restore" | "clear" } | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -188,7 +189,9 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
           // 16px: iOS Safari zooms the page when a smaller field is
           // focused/selected, and stays zoomed after the copy.
           area.style.fontSize = "16px";
-          document.body.append(area);
+          // The body outside a modal is inert, so select inside the active dialog.
+          if (!slotPanel.current) return;
+          slotPanel.current.append(area);
           area.select();
           const copied = document.execCommand("copy");
           area.remove();
@@ -238,7 +241,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
       : `無法清除${SLOT_LABEL[info.slot]}，請重新整理後再試。`);
     refresh();
   }
-  return <div>
+  return <div ref={slotPanel}>
     {existing.map((info) => <div key={info.slot}>
       <p className="panel-note" role="status">
         <ShieldAlert size={14} /> 發現{SLOT_LABEL[info.slot]}：
@@ -293,16 +296,30 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ onName, progress, at, saved, duelReveal = null, onGoal, onRevenge, page, setPage, onDrill, onClaim, onImport, onReset, onEquip, onOpenChest }: {
-  onName: (name:string) => void; progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
-  onGoal: (goal: DailyGoal) => void; onRevenge: (label?: string) => void;
+export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, onDrill, onClaim, onImport, onReset, onEquip, onOpenChest }: {
+  onPlacement?: () => void;
+  progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
+  onGoal: (goal: DailyGoal) => void;
   page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
   onImport: (progress: Progress) => void; onReset: () => void;
 }) {
 
-  const [draft, rename] = useState<string|null>(null);
+  const [radar, setRadar] = useState(false);
+  const [settings, setSettings] = useState(false);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!settings) return;
+    const trigger = settingsButton.current;
+    const close = openModal(dialog.current);
+    return () => {
+      close();
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [settings]);
+
   const [backup, setBackup] = useState<BackupMode | null>(null);
   const [notice, setNotice] = useState("");
   // An unrevealed settlement landing (sync/import) while the export
@@ -355,7 +372,6 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
   const [lastPrizeId, setLastPrizeId] = useState("");
   // Mounting every collectible (80 cards, dozens of avatar SVGs) at once
   // is the heaviest phone paint in the app; reveal in pages instead.
-  const rank = rankView(progress.rank);
   const mmrRank = rankView(rankFromMmr(progress.mmr));
   const count = dailyCount(progress, at);
   const [skill, filterSkill] = useState("all");
@@ -390,8 +406,8 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
     [duelNeutralMask, duelView.rank, duelView.placements, duelView.peakStep, duelView.inventory, duelView.achievements, duelView.duelStats]);
   const unlockedIds = useMemo(() => new Set(unlocked.map((item) => item.id)), [unlocked]);
   // Equipped display follows the same mask: a legacy/imported save can
-  // arrive wearing a skin this match unlocked, and the showcase card,
-  // badge line, collection sort order and "裝備中" button would announce
+  // arrive wearing a skin this match unlocked, and the
+  // collection sort order and "裝備中" button would announce
   // it. Snapshot-owned slots keep rendering; anything else falls back
   // to defaults (neutral mask: unlocked is empty, so all defaults).
   // The saved equipped state is untouched and returns at the reveal.
@@ -452,8 +468,6 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
         || a.index - b.index)
       .map(({ item }) => item);
   }, [collectionKind, ownedOnly, unlockedIds, displayEquipped, freshPrizeId]);
-  const collectibleName = useMemo(() => new Map(COLLECTIBLES.map((item) => [item.id, item.name])), []);
-  const equippedTitle = collectibleName.get(displayEquipped?.title ?? "") ?? "初出茅廬";
 
   // Tier/topic accuracy in one pass over answered items instead of
   // rescanning the whole item record for every row on each render.
@@ -497,9 +511,13 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
   const prize = COLLECTIBLES.find(item=>item.id===freshPrizeId);
   return (
     <>
-      <div className="segmented panel triple profile-tabs">
-        {["戰績","寶箱收藏","成就"].map((label,i) => <button key={label} aria-pressed={page === i}
-          onClick={() => { setPage(i); }}>{i===0 && <TrendingUp size={16}/>}{label}{i===2 && !duelNeutralMask && pending>0 && <b className="claim-count">{pending}</b>}</button>)}
+      <div className="profile-toolbar">
+        <div className="segmented panel triple profile-tabs">
+          {["戰績","寶箱收藏","成就"].map((label,i) => <button key={label} aria-pressed={page === i}
+            onClick={() => { setPage(i); }}>{i===0 && <TrendingUp size={16}/>}{label}{i===2 && !duelNeutralMask && pending>0 && <b className="claim-count">{pending}</b>}</button>)}
+        </div>
+        <button ref={settingsButton} className="panel settings-trigger" aria-haspopup="dialog"
+          onClick={() => setSettings(true)}><Settings size={17}/>設定</button>
       </div>
       {duelReveal && <p className="panel-note" role="status">
         本場 1v1 結算尚未揭曉：{duelSnapshot
@@ -509,46 +527,44 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
       </p>}
       <div className="profile-layout">
         {page === 0 && <>
-        <RewardRoad p={duelView}/>
-        <section className="panel framed showcase-card" aria-label="玩家戰績名片">
-          <SectionTitle title="玩家戰績名片" icon={<Trophy size={19} />}>
-            <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>
+        <section className="panel profile-section core-stats">
+          <SectionTitle title="核心數據" icon={<TrendingUp size={18}/>}>
+            {onPlacement && <button className="quiet-pill" disabled={!!duelReveal} onClick={onPlacement}>重新定級 <ArrowRight size={14}/></button>}
           </SectionTitle>
-          {draft !== null && <form className="deck-actions" onSubmit={e => {
-            e.preventDefault();
-            if (!draft.trim() || [...draft.trim()].length > 16) return;
-            onName(draft.trim()); rename(null);
-          }}>
-            <input autoFocus aria-label="玩家名稱" value={draft} onChange={e => rename(e.target.value)}/>
-            <button disabled={!draft.trim() || [...draft.trim()].length > 16}>儲存</button>
-            <button type="button" onClick={() => rename(null)}>取消</button>
-            <small>{[...draft.trim()].length}/16</small>
-          </form>}
-          {duelNeutralMask ? <p>對戰結算揭曉後顯示名片</p> :
-            <Showcase playerName={progress.playerName} rank={rank} avatar={displayEquipped?.avatar} frame={displayEquipped?.frame}
-              title={equippedTitle} badges={(displayEquipped?.badges ?? []).map(id => collectibleName.get(id)).filter(Boolean).join("|")}
-              wins={duelView.duelStats?.wins ?? 0} matches={duelView.duelStats?.matches ?? 0}
-              average={progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"}
-              completion={Math.round(100 * unlocked.length / COLLECTIBLES.length)} />}
-        </section>
-        <section className="panel profile-section">
-          <SectionTitle title="五科能力分析" icon={<Activity size={18}/>}/>
-          <SkillRadar progress={progress} at={at}/>
+          <div className="profile-stats">
+            <article className="stat-card"><span><Target size={15}/>排位正確率</span>
+              <strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong>
+              <small>答對 {progress.wins} / {progress.played} 題</small></article>
+            <article className="stat-card"><span><Trophy size={15}/>TOEIC 預估</span>
+              <strong>{mmrRank.info.toeic}</strong>
+              <small>MMR {progress.mmr} · CEFR {mmrRank.info.cefr}</small></article>
+            <article className="stat-card"><span><Activity size={15}/>平均作答速度</span>
+              <strong>{progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"} 秒</strong>
+              <small>目標 ≤ 20 秒／題</small></article>
+            <article className="stat-card"><span><Flame size={15}/>目前連對</span>
+              <strong>{progress.streak}</strong><small>最高 {progress.best} 連對</small></article>
+          </div>
+          <p className="panel-note">{progress.mmr >= GOLD_MMR ? "已達金色目標 860+" : `距金色 860+ 差 ${GOLD_MMR - progress.mmr} MMR`}</p>
         </section>
         <section className="panel profile-section radar-panel">
-          <SectionTitle title="能力雷達" icon={<Activity size={18}/>}/>
-          <HexRadar axes={axes}/>
-          <p className="panel-note">五項能力依答對比例計算。速度取最近最多 30 題，按各題模擬時限剩餘比例評分，滿分 100。</p>
+          <SectionTitle title="能力分析" icon={<Activity size={18}/>}/>
+          <div className="segmented" role="group" aria-label="能力分析圖表">
+            <button aria-pressed={!radar} onClick={() => setRadar(false)}>五科數值</button>
+            <button aria-pressed={radar} onClick={() => setRadar(true)}>能力雷達</button>
+          </div>
+          {radar ? <>
+            <HexRadar axes={axes}/>
+            <p className="panel-note">五項能力依答對比例計算。速度取最近最多 30 題，按各題模擬時限剩餘比例評分，滿分 100。</p>
+          </> : <SkillRadar progress={progress} at={at}/>}
         </section>
-        <section className="panel profile-section">
-          <SectionTitle title="弱點診斷與專練" icon={<Crosshair size={18}/>}/>
+        <section className="panel profile-section breakdown">
+          <SectionTitle title="弱點診斷與錯題專練" icon={<Crosshair size={18}/>}/>
           {weaknesses.length ? weaknesses.map(w=><div key={w.source} className="drill-row">
             <div><strong>{w.label}</strong><small>{w.total<5 ? "初步觀察 · ":""}{w.total} 題中錯 {w.total-w.wins} 題</small></div>
             <button disabled={!!duelReveal} onClick={()=>onDrill(w.source,w.cat)}>一般對戰專練 <ArrowRight size={15}/></button>
           </div>) : <p className="panel-note">{axes.some(a=>a.total) ? "目前沒有答錯的項目，繼續保持！":"完成排位或定級題目後，這裡會推薦專練項目。"}</p>}
-        </section>
-          <section className="panel profile-section">
-            <SectionTitle title="錯題筆記" icon={<CircleHelp size={18} />}><span className="small-count">{mistakes.length} 題</span></SectionTitle>
+          <details className="mistake-notes">
+            <summary>錯題筆記 <span className="small-count">{mistakes.length} 題</span></summary>
             {mistakes.length ? <>
               <p className="panel-note">連續答對同一題兩次，即可移出筆記。</p>
               <div className="skill-filters">{["all", ...abilities].map(key =>
@@ -562,11 +578,27 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
                   return <li key={id}><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.zh} · {progress.mistakes[id]}/2</span></li>;
                 })}
               </ul>
-              <Action onClick={() => onRevenge()}><Flame size={17} />錯題復仇<ArrowRight size={16} /></Action>
+              <Action disabled={!!duelReveal} onClick={() => onDrill(0, undefined, mistakes)}><Flame size={17} />錯題復仇<ArrowRight size={16} /></Action>
             </> : <p className="panel-note">目前沒有錯題。答錯的題目會自動收錄在這裡。</p>}
-          </section>
+          </details>
+        </section>
         <details className="panel profile-section breakdown">
-          <summary>查看詳細分級與主題數據</summary>
+          <summary>詳細紀錄與分析</summary>
+          <TrainingBadges progress={progress} at={at} />
+          <p className="panel-note">已精通 {mastered} 題 · {BANK_LABEL}</p>
+          <section className="panel profile-section">
+            <SectionTitle title="近期答題紀錄" icon={<History size={18} />} />
+            {progress.history.length ? <ul className="history-list">{progress.history.map((match, index) => {
+              const item = ITEM_BY_ID.get(match.id)!;
+              return <li key={`${match.at}-${index}`} className={match.correct ? "win" : "loss"}>
+                <span className="history-mark">{match.correct ? <Check size={17} /> : <X size={17} />}</span>
+                <span className="history-word"><strong ref={fitWords} lang="en">{item.term}</strong><small>{MODE_LABEL[match.mode]}{match.revenge ? " · 復仇" : ""}</small></span>
+                <time dateTime={new Date(match.at).toISOString()}>{dateLabel(match.at)}</time>
+                <strong className="mono">{signedLp(match.delta)}</strong>
+              </li>;
+            })}</ul> : <p className="panel-note">完成第一題排位練習後，對局紀錄會顯示在這裡。</p>}
+          </section>
+
           <section className="panel profile-section">
             <SectionTitle title="分級正確率" icon={<Trophy size={17} />} />
             {TIERS.map((tier, index) => <AccuracyRow key={tier} label={TIER_LABEL[tier]} counts={tierCounts[index]} />)}
@@ -576,53 +608,9 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
             {TOPICS.map((topic, index) => <AccuracyRow key={topic} label={topic} counts={topicCounts[index]} />)}
           </section>
         </details>
-        <div className="profile-top">
-          <RankShowcase rank={rank} detail />
-          <section className="panel framed profile-estimates">
-            <SectionTitle title="實力評估" icon={<Trophy size={19} />} />
-            <div className="estimate-grid">
-              <div><span>隱藏積分 MMR</span><strong>{progress.mmr}</strong><small>400–2800</small></div>
-              <div><span>CEFR 練習分級</span><strong>{mmrRank.info.cefr}</strong></div>
-              <div><span>TOEIC 預估</span><strong>{mmrRank.info.toeic}</strong><small>{progress.mmr >= GOLD_MMR ? "已達金色目標 860+" : `距金色 860+ 差 ${GOLD_MMR - progress.mmr} MMR`}</small></div>
-            </div>
-          </section>
-        </div>
-
-        <section className="panel profile-section profile-training">
-          <SectionTitle title="作答速度" icon={<Activity size={18} />} />
-          <p>{averageResponseLabel(progress.totalResponseMs, progress.timedCount)}</p>
-          <TrainingBadges progress={progress} at={at} />
-        </section>
-
-        <JourneySettings p={progress}/>
-        <div className="profile-stats">
-          <article className="panel stat-card"><Target size={18} /><span>排位正確率</span><strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong><small>答對 {progress.wins} / {progress.played} 題</small></article>
-          <article className="panel stat-card"><Flame size={18} /><span>目前連對</span><strong>{progress.streak}</strong><small>最高 {progress.best} 連對</small></article>
-          <article className="panel stat-card"><BookOpen size={18} /><span>已精通</span><strong>{mastered}</strong><small>{BANK_LABEL}</small></article>
-          <article className="panel stat-card daily-stat"><div><Target size={18} /><span>每日目標</span></div><DailyRing count={count} goal={progress.goal} />
-            <SelectField label="每日目標題數" value={progress.goal} onChange={(event) => onGoal(Number(event.target.value) as DailyGoal)}>
-              {[10, 15, 20, 30].map((value) => <option key={value} value={value}>{value} 題／張</option>)}
-            </SelectField>
-          </article>
-        </div>
-
-
-
-        <section className="panel profile-section">
-          <SectionTitle title="近期答題紀錄" icon={<History size={18} />} />
-          {progress.history.length ? <ul className="history-list">{progress.history.map((match, index) => {
-            const item = ITEM_BY_ID.get(match.id)!;
-            return <li key={`${match.at}-${index}`} className={match.correct ? "win" : "loss"}>
-              <span className="history-mark">{match.correct ? <Check size={17} /> : <X size={17} />}</span>
-              <span className="history-word"><strong ref={fitWords} lang="en">{item.term}</strong><small>{MODE_LABEL[match.mode]}{match.revenge ? " · 復仇" : ""}</small></span>
-              <time dateTime={new Date(match.at).toISOString()}>{dateLabel(match.at)}</time>
-              <strong className="mono">{signedLp(match.delta)}</strong>
-            </li>;
-          })}</ul> : <p className="panel-note">完成第一題排位練習後，對局紀錄會顯示在這裡。</p>}
-        </section>
-
         </>}
-        {page === 1 && (
+        {page === 1 && <>
+        <RewardRoad p={duelView}/>
         <section className="panel profile-section">
           <SectionTitle title="收集圖鑑" icon={<Trophy size={18} />}>{!duelNeutralMask &&
             <span className="small-count">{Math.round(unlocked.length / COLLECTIBLES.length * 100)}%</span>}</SectionTitle>
@@ -688,7 +676,7 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
           {!visibleCollectibles.length && <p className="panel-note">這個分類還沒有已擁有的收藏。</p>}
           </>}
         </section>
-        )}
+        </>}
         {page === 2 && (
         <section className="panel profile-section">
           <SectionTitle title="成就牆" icon={<Flame size={18} />} />
@@ -706,61 +694,78 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
             </>}
         </section>
         )}
-        {page === 0 && (
-        <AccountCard />)}
-        {page === 0 && (
-        <section className="panel profile-section backup-panel">
-          <SectionTitle title="進度與備份" icon={<Save size={18} />} />
-          <p className={`save-state ${saved ? "" : "save-failed"}`}>{saved ? <ShieldCheck size={17} /> : <CloudOff size={17} />}{saved ? "已自動儲存至此裝置" : "無法寫入本機儲存，請匯出存檔碼"}</p>
-          {notice && <p className="panel-note" role="status">{notice}</p>}
-          <BackupButtons onChoose={(mode) => {
-            // The export code encodes the credited duelStats/coins, so
-            // exporting (or reading the code in the dialog) before the
-            // reveal discloses the result; import/reset stay available.
-            if (mode === "export" && duelReveal) {
-              setNotice("本場 1v1 結算還沒揭曉，先回排位揭曉後再匯出存檔碼。");
-              return;
-            }
-            setNotice(""); setBackup(mode);
-          }} />
-          <SaveSlotPanel progress={progress} at={at} duelMasked={!!duelReveal} onImport={onImport} />
-          <div className="install-row">
-            {standalone ? <p className="panel-note">已以 App 模式開啟（進度存在此裝置）。離線能否開啟取決於離線包是否完整，可用下方「下載離線包」確認。</p>
-              : canInstall ? <Action onClick={() => { const prompt = installPrompt(); if (!prompt) { setCanInstall(false); return; } void prompt.prompt().then(() => prompt.userChoice).catch(() => undefined).finally(() => { delete (window as Window & { __matchaInstallPrompt?: InstallPrompt }).__matchaInstallPrompt; setCanInstall(false); window.dispatchEvent(new Event("matcha-install-ready")); }); }}>
-                  安裝到主畫面，離線也能玩</Action>
-              : <p className="panel-note">想離線玩：iPhone 先匯出存檔碼，再用 Safari 分享按鈕 →「加入主畫面」，安裝後在 App 內匯入（iOS 主畫面 App 與 Safari 進度分開）；Android 用 Chrome 選單 →「安裝應用程式」。題庫會在首次開啟時自動快取供離線使用；下方按鈕可補齊背景圖等剩餘離線檔案。</p>}
-          </div>
-          <Action onClick={() => {
-            if (!("serviceWorker" in navigator)) { setNotice("此瀏覽器不支援離線包。"); return; }
-            offlineDownloadPending.current = true;
-            setNotice("離線包下載中，完成後會顯示結果。");
-            // serviceWorker.ready never rejects and may never resolve
-            // (registration failed / unsupported origin), and a worker
-            // terminated mid-download never replies: without a timeout
-            // the button sat on "下載中" forever with no next step. A
-            // late status message still replaces this notice.
-            window.clearTimeout(offlineDownloadTimer.current);
-            offlineDownloadTimer.current = window.setTimeout(() => {
-              setNotice("離線包下載尚未回報結果，可能仍在下載或離線功能未啟用；請保持連線，稍後再按一次確認。");
-            }, 90000);
-            void navigator.serviceWorker.ready.then((registration) => {
-              const worker = registration.active ?? registration.waiting ?? registration.installing ?? navigator.serviceWorker.controller;
-              if (!worker) {
-                offlineDownloadPending.current = false;
-                window.clearTimeout(offlineDownloadTimer.current);
-                setNotice("離線功能尚未啟用，請重新整理後再試。");
+      </div>
+
+      {settings && <dialog ref={dialog} className="panel profile-settings" aria-modal="true" aria-labelledby="settings-title"
+        onCancel={() => setSettings(false)}
+        onClick={event => { if (event.target === event.currentTarget) setSettings(false); }}>
+        <header>
+          <h2 id="settings-title"><Settings size={19}/>設定</h2>
+          <button aria-label="關閉設定" onClick={() => setSettings(false)}><X size={21}/></button>
+        </header>
+        <div className="settings-body">
+          <JourneySettings p={progress}>
+            <SectionTitle title="學習偏好與目標" icon={<Target size={18}/>}/>
+            <div className="goal-row">
+              <SelectField label="每日目標題數" value={progress.goal} onChange={(event) => onGoal(Number(event.target.value) as DailyGoal)}>
+                {[10, 15, 20, 30].map((value) => <option key={value} value={value}>{value} 題／張</option>)}
+              </SelectField>
+              <DailyRing count={count} goal={progress.goal} />
+            </div>
+          </JourneySettings>
+          <AccountCard />
+          <section className="panel profile-section backup-panel">
+            <SectionTitle title="進度與備份" icon={<Save size={18} />} />
+            <p className={`save-state ${saved ? "" : "save-failed"}`}>{saved ? <ShieldCheck size={17} /> : <CloudOff size={17} />}{saved ? "已自動儲存至此裝置" : "無法寫入本機儲存，請匯出存檔碼"}</p>
+            <BackupButtons onChoose={(mode) => {
+              // The export code encodes the credited duelStats/coins, so
+              // exporting (or reading the code in the dialog) before the
+              // reveal discloses the result; import/reset stay available.
+              if (mode === "export" && duelReveal) {
+                setNotice("本場 1v1 結算還沒揭曉，先回排位揭曉後再匯出存檔碼。");
                 return;
               }
-              worker.postMessage({ type: "CACHE_DEFERRED_FORCE" });
-            }).catch(() => {
-              offlineDownloadPending.current = false;
+              setNotice(""); setBackup(mode);
+            }} />
+            <SaveSlotPanel progress={progress} at={at} duelMasked={!!duelReveal} onImport={onImport} />
+            <div className="install-row">
+              {standalone ? <p className="panel-note">已以 App 模式開啟（進度存在此裝置）。離線能否開啟取決於離線包是否完整，可用下方「下載離線包」確認。</p>
+                : canInstall ? <Action onClick={() => { const prompt = installPrompt(); if (!prompt) { setCanInstall(false); return; } void prompt.prompt().then(() => prompt.userChoice).catch(() => undefined).finally(() => { delete (window as Window & { __matchaInstallPrompt?: InstallPrompt }).__matchaInstallPrompt; setCanInstall(false); window.dispatchEvent(new Event("matcha-install-ready")); }); }}>
+                    安裝到主畫面，離線也能玩</Action>
+                : <p className="panel-note">想離線玩：iPhone 先匯出存檔碼，再用 Safari 分享按鈕 →「加入主畫面」，安裝後在 App 內匯入（iOS 主畫面 App 與 Safari 進度分開）；Android 用 Chrome 選單 →「安裝應用程式」。題庫會在首次開啟時自動快取供離線使用；下方按鈕可補齊背景圖等剩餘離線檔案。</p>}
+            </div>
+            <Action onClick={() => {
+              if (!("serviceWorker" in navigator)) { setNotice("此瀏覽器不支援離線包。"); return; }
+              offlineDownloadPending.current = true;
+              setNotice("離線包下載中，完成後會顯示結果。");
+              // serviceWorker.ready never rejects and may never resolve
+              // (registration failed / unsupported origin), and a worker
+              // terminated mid-download never replies: without a timeout
+              // the button sat on "下載中" forever with no next step. A
+              // late status message still replaces this notice.
               window.clearTimeout(offlineDownloadTimer.current);
-              setNotice("離線包下載失敗，請保持連線後再試。");
-            });
-          }}>下載離線包（省流量模式也適用）</Action>
-        </section>
-        )}
-      </div>
+              offlineDownloadTimer.current = window.setTimeout(() => {
+                setNotice("離線包下載尚未回報結果，可能仍在下載或離線功能未啟用；請保持連線，稍後再按一次確認。");
+              }, 90000);
+              void navigator.serviceWorker.ready.then((registration) => {
+                const worker = registration.active ?? registration.waiting ?? registration.installing ?? navigator.serviceWorker.controller;
+                if (!worker) {
+                  offlineDownloadPending.current = false;
+                  window.clearTimeout(offlineDownloadTimer.current);
+                  setNotice("離線功能尚未啟用，請重新整理後再試。");
+                  return;
+                }
+                worker.postMessage({ type: "CACHE_DEFERRED_FORCE" });
+              }).catch(() => {
+                offlineDownloadPending.current = false;
+                window.clearTimeout(offlineDownloadTimer.current);
+                setNotice("離線包下載失敗，請保持連線後再試。");
+              });
+            }}>下載離線包（省流量模式也適用）</Action>
+          </section>
+        </div>
+        {notice && <p className="panel-note settings-notice" role="status">{notice}</p>}
+      </dialog>}
 
       {/* Render guard, not only the choose-time check above: a sync
           landing an unrevealed settlement while the export dialog is

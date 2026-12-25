@@ -162,7 +162,7 @@ export function ReportButton({question}: {question: Challenge}) {
         <div className="journey-options issue-list">{issues.map(type =>
           <button key={type} aria-pressed={issue === type} onClick={() => select(type)}>{type}</button>)}</div>
         <textarea aria-label="補充說明（選填）" maxLength={500} placeholder="補充說明（選填）" value={note} onChange={e => edit(e.target.value)}/>
-        <small>回報會儲存在本機，可從戰績匯出。</small>
+        <small>回報會儲存在本機，可從「戰績 → 設定」匯出。</small>
         <Action disabled={!issue} className="action-primary report-submit" onClick={() => {
           actions.report({id:question.id,mode:question.mode,issue,note:note.trim(),timestamp:Date.now()});
           toggle(false); select(""); edit("");
@@ -172,7 +172,7 @@ export function ReportButton({question}: {question: Challenge}) {
   </>;
 }
 
-export function JourneySettings({p}: {p: Progress}) {
+export function JourneySettings({p, children}: {p: Progress; children: ReactNode}) {
   const actions = useContext(JourneyActions)!;
   function download() {
     const url = URL.createObjectURL(new Blob([exportReports(p)],{type:"application/json"}));
@@ -182,6 +182,7 @@ export function JourneySettings({p}: {p: Progress}) {
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   return <section className="panel profile-section journey-stack">
+    {children}
     <SelectField label="多益目標分數" value={p.targetScore} onChange={e=>actions.target(Number(e.target.value))}>
       {scores.map(n=><option key={n} value={n}>{n} 分</option>)}
     </SelectField>

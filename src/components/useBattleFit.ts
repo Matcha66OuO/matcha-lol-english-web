@@ -18,8 +18,7 @@ export function useBattleFit(questionId: string, unanswered: boolean) {
       if (window.innerWidth > 640) return;
       const limit = dock.getBoundingClientRect().top - 12;
       const fits = () => answers.getBoundingClientRect().bottom + window.scrollY <= limit;
-      const short = [...answers.querySelectorAll(".answer-text")].every(node => node.textContent.length < 36);
-      for (const layout of ["rank", "queue", "dense", ...(short ? ["split"] : [])]) {
+      for (const layout of ["rank", "queue", "dense"]) {
         if (fits()) return;
         card.dataset.fit = layout;
       }

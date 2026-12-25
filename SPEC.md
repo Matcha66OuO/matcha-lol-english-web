@@ -121,7 +121,7 @@ It must feel like a **real Riot / League of Legends client × modern mobile espo
 - **即時回饋**：達成瞬間在畫面頂部滑出黑金成就 Toast 通知（含音效），並在成就牆紀錄解鎖日期與領取獎勵按鈕。
 
 ### 4. 玩家戰績名片（Showcase Card）
-- 整合於「戰績」頁頂部：顯示目前牌位徽章、已裝備的頭像框與稱號、精選 3 枚展示徽章、勝率／平均秒數／圖鑑完成度，版面適合直接手機截圖或一鍵匯出分享圖。
+- 「對戰」大廳頂部的名片可改名，並顯示目前牌位徽章、已裝備的頭像框與稱號、精選 3 枚展示徽章、勝率／平均秒數／圖鑑完成度，版面適合直接手機截圖或一鍵匯出分享圖。
 
 ### 5. 資料相容與工程約束（給所有 AI 協作者）
 - **存檔向後相容**：繼續使用 `localStorage`（key `matcha_lol_english_web_v1`），新增欄位（`duelStats`、`coins`、`inventory`、`equipped`、`achievements`）皆採 optional + default merge，絕不破壞舊版存檔。
