@@ -2,7 +2,7 @@ import { ITEM_BY_ID } from "../data/wordBank";
 import type { Progress, Earnings } from "../types";
 import { rankTimeLimit } from "./adaptiveEngine";
 import { predictedScore } from "./study";
-import { ACHIEVEMENTS, unlockedCollectibles } from "./duel";
+import { tracks, ACHIEVEMENT_GROUPS, COLLECTIBLES, ACHIEVEMENTS, unlockedCollectibles } from "./duel";
 
 export type Drill = { source:number; weaknessLabel?:string; ids?:string[] };
 export function radarStats(p:Progress) {
@@ -43,9 +43,27 @@ export function weakDrills(p:Progress, axes:ReturnType<typeof radarStats>) {
     .sort((a,b) => a.wins/a.total-b.wins/b.total || b.total-a.total).slice(0,2);
 }
 
+const tiers = ["青銅", "白銀", "黃金", "鑽石"] as const;
+const trackTiers = new Map<string, typeof tiers[number]>();
+for (const group of Object.values(ACHIEVEMENT_GROUPS)) {
+  group.forEach(([id], index) => {
+    if (Object.hasOwn(tracks, id.split("-")[0]))
+      trackTiers.set(id, id === "weak-20" || id === "spell-100" ? "鑽石" : tiers[index]);
+  });
+}
 export function rewardFor(id:string) {
+  const tier = trackTiers.get(id);
+  if (tier) return {青銅:25,白銀:50,黃金:75,鑽石:100}[tier];
   return ["diamond","final-990","correct-1000","grammar-80"].includes(id) ? 100 :
     /^(matches|wins|correct|streak|daily)-/.test(id) ? 50 : 25;
+}
+export function tierFor(id: string) {
+  return trackTiers.get(id) ?? (rewardFor(id) === 100 ? "鑽石" : rewardFor(id) === 50 ? "黃金" : "青銅");
+}
+const labels = {frame:"頭像框", title:"稱號", badge:"徽章", avatar:"頭像", cardSkin:"題卡", victory:"特效", theme:"主題", soundPack:"音效"};
+export function exclusiveFor(id: string) {
+  return COLLECTIBLES.filter(item => item.achievement === id || item.id.endsWith("-rank-"+id))
+    .map(item => "專屬"+labels[item.kind]+"「"+item.name+"」");
 }
 export function claimReward(p:Progress,id:string):Progress {
   if (!ACHIEVEMENTS.some(([key]) => key===id) || !Object.hasOwn(p.achievements ?? {},id) ||
@@ -56,6 +74,7 @@ export function achievementProgress(p:Progress,id:string) {
   const [kind,n] = id.split("-");
   const counters:Record<string,number> = {correct:p.wins, matches:p.duelStats?.matches ?? 0,
     wins:p.duelStats?.wins ?? 0, streak:p.best, daily:p.dailyStreak, deck:p.customCards.length, stars:p.bookmarks.length};
+  for (const [key,field] of Object.entries(tracks)) counters[key] = p[field];
   const ranks:Record<string,number> = {gold:12, platinum:16, diamond:24};
   let value=0, goal=1;
   if (kind in counters && Number(n)) { value=counters[kind]; goal=Number(n); }

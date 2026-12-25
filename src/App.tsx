@@ -1,4 +1,4 @@
-import { earningsBetween } from "./engine/profile";
+import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
 import { JourneyActions } from "./components/journeyActions";
@@ -6,7 +6,7 @@ import { Guide } from "./components/Journey";
 import { addReport, bonus, checkIn, claimDaily } from "./engine/daily";
 import { localDay } from "./engine/activity";
 import { claimReward, type Drill } from "./engine/profile";
-import { ChartNoAxesCombined, Crosshair, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
+import { Medal, ChartNoAxesCombined, Crosshair, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -309,6 +309,19 @@ function scrollToQuestion() {
   });
 }
 
+function AchievementBanner({ names }: { names: string[] }) {
+  const awards = ACHIEVEMENTS.filter(([, name]) => names.includes(name));
+  const coins = awards.reduce((sum, [id]) => sum + rewardFor(id), 0);
+  const exclusive = awards.flatMap(([id]) => exclusiveFor(id));
+  return <div className="achievement-toast unlock-banner" role="status">
+    <Medal size={34} aria-hidden="true"/>
+    <div><small>{awards.length ? "成就解鎖" : "弱點攻克"}{names.includes("✦ 已攻克弱點！") && awards.length > 0 && " · 已攻克弱點"}</small>
+      <strong>{awards[0]?.[1] ?? "已攻克弱點！"}{awards.length > 1 && ` 等 ${awards.length} 項`}</strong>
+      <span>{coins ? `🪙 +${coins} 待領取` : "下次複習 · 7 天後"}{exclusive.length > 0 && " · "+exclusive[0]}</span>
+    </div>
+  </div>;
+}
+
 export default function App() {
   // Apply the tab lock before the first paint, not only in the mount
   // effect below: a save landing on cards/profile mid-set or mid-formal
@@ -350,7 +363,7 @@ export default function App() {
   // by inserting above the final question's feedback on the last pick.
   const [installBreakReady, setInstallBreakReady] = useState(
     () => progress.matchRun.answers.length >= MATCH_LENGTH);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<string | string[]>("");
   const [canInstall, setCanInstall] = useState(() => !!deferredInstallPrompt());
   const [installDismissedAt, setInstallDismissedAt] = useState(installBannerDismissedAt);
   const [standalone, setStandalone] = useState(() =>
@@ -361,7 +374,7 @@ export default function App() {
   const chestOpenedAt = useRef(0);
   const pendingAchievementNames = useRef<string[]>([]);
   const pendingPromotion = useRef(false);
-  function showToast(text: string) {
+  function showToast(text: string | string[]) {
     setToast(text);
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(""), 4000);
@@ -625,7 +638,7 @@ export default function App() {
     const forced = rankedLockedTab(enriched, enriched.tab);
     let next = forced ? { ...enriched, tab: forced } : enriched;
     // A match-winning answer can unlock several achievements at once;
-    // naming only the first hid the rest. showToast also clears the
+    // aggregate their coin value in one banner. showToast also clears the
     // previous timer so an earlier toast cannot cut this one short.
     // Import/reset replace the whole save: achievements already present in
     // the imported save are not newly unlocked here, and diffing them
@@ -690,7 +703,7 @@ export default function App() {
       const nextMarker = revealMarker(next);
       if (nextMarker && (!nextMarker.revealed || next.matchRun.answers.length < matchLength(next)))
         next = withoutRevealMarker(next);
-      if (names.length) { showToast(`成就解鎖：${names.join("、")}`); if (next.sound) void playSound("achievement"); }
+      if (names.length) { showToast(names); if (next.sound) void playSound("achievement"); }
     }
     if (next.equipped?.soundPack !== before.equipped?.soundPack) setSoundPack(next.equipped?.soundPack);
     // The reveal restores the real equipped pack masked at mount/adopt;
@@ -885,7 +898,7 @@ export default function App() {
     commit(old => {
       if (old.bookmarks.includes(id)) return { ...old, bookmarks: old.bookmarks.filter(value => value !== id) };
       const schedule = old.weakPoints[id] ? {} : reviewWeakPoint(old, id, false, Date.now());
-      return { ...old, ...schedule, bookmarks: [...old.bookmarks, id] };
+      return { ...old, ...schedule, lastStudyId: old.lastStudyId, bookmarks: [...old.bookmarks, id] };
     });
   }
 
@@ -1380,7 +1393,7 @@ export default function App() {
                 scrollPageToTop();
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
-                onReview={(id, rating) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now())); }} />}
+                onReview={(id, rating, recall) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now(), recall)); }} />}
               {progress.tab === "profile" && <ProfileView page={page} setPage={setPage} onName={playerName => commit(old => ({ ...old, playerName }))} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
                 onRevenge={(label) => jumpToQueue({ ...DEFAULT_QUEUE, mode: "revenge", weaknessLabel: label })}
@@ -1507,7 +1520,7 @@ export default function App() {
           </motion.div>
         </main>
 
-        {toast && <div className="achievement-toast" role="status">{toast}</div>}
+        {Array.isArray(toast) ? <AchievementBanner names={toast}/> : toast && <div className="achievement-toast" role="status">{toast}</div>}
         <div className="bottom-dock">
           <nav className="bottom-nav backdrop-blur-xl" aria-label="主要導覽">
             {tabs.map(({ id, label, icon: Icon }) => (

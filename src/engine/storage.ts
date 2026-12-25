@@ -15,7 +15,7 @@ import { isVocabChoiceSet } from "../data/vocabChoices";
 import { peakStep } from "./rankRewards";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
 import { ACCENTS } from "./speech";
-import { ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
+import { learningRewards, ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
 
 export const STORAGE_KEY = "matcha_lol_english_web_v1";
 const MAX_DATA_SIZE = 2_000_000;
@@ -47,7 +47,8 @@ export function initialProgress(at = Date.now()): Progress {
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0,
-    abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0,
+    abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0, masteredIds: [], lastStudyId: "",
+    doubleSets: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
     day: localDay(at), daily: 0, goal: 10, accent: "US", sound: true, tab: "ranked",
     queue: { ...DEFAULT_QUEUE }, round: null, recent: [], mixedIndex: 0,
@@ -274,6 +275,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
   // Boss record the player earned.
   const count = (input: unknown) => typeof input === "number" && Number.isFinite(input)
     ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(input))) : 0;
+  const studyId = (id: unknown): id is string => typeof id === "string"
+    && ((id.startsWith("custom:") && id.length <= 256) || itemId(id));
   const duelWins = count(duel.wins), duelLosses = count(duel.losses), duelDraws = count(duel.draws);
   const equipped = record(value.equipped) ? value.equipped : {};
   const queue = record(value.queue) ? { ...value.queue } : value.queue;
@@ -479,10 +482,20 @@ function sanitizeOptional(value: Record<string, unknown>) {
       && member(issues, r.issue) && typeof r.note === "string" && integer(r.timestamp, 0, MAX_TIMESTAMP)
         ? [{ id: r.id, mode: r.mode, issue: r.issue, note: r.note.slice(0,500), timestamp: r.timestamp }] : []) : [],
     abilities: seedAbilities(mmr, record(value.abilities) ? value.abilities : {}),
+    doubleSets: count(value.doubleSets),
+    talkCorrect: count(value.talkCorrect),
+    recallCorrect: count(value.recallCorrect),
+    duelStreak: count(value.duelStreak),
+    bestDuelStreak: Math.max(count(value.bestDuelStreak), count(value.duelStreak)),
+    rankClimbs: count(value.rankClimbs),
+    lastStudyId: studyId(value.lastStudyId) ? value.lastStudyId : "",
+    masteredIds: Array.isArray(value.masteredIds)
+      ? [...new Set(value.masteredIds.filter(studyId))]
+      : Object.entries(record(value.weakPoints) ? value.weakPoints : {}).filter(([id,v]) => studyId(id) && record(v) && v.box === 3).map(([id]) => id),
     masteredWeakPoints: count(value.masteredWeakPoints),
     weakPoints: record(value.weakPoints)
       ? Object.fromEntries(Object.entries(value.weakPoints).flatMap(([id, entry]) =>
-        ((id.startsWith("custom:") && id.length <= 256) || itemId(id)) && record(entry) && integer(entry.box, 0, 3) && integer(entry.due)
+        studyId(id) && record(entry) && integer(entry.box, 0, 3) && integer(entry.due)
           ? [[id, { box: entry.box, due: entry.due }]] : []))
       : Object.fromEntries([...Object.keys(mistakes), ...bookmarks].map(id => [id, { box: 0, due: 0 }])),
     mmr,
@@ -656,7 +669,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "playerName", "muted", "customCards",
   "version", "peakStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
-  "abilities", "weakPoints", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
+  "abilities", "weakPoints", "doubleSets", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",
@@ -842,8 +855,9 @@ export function parseProgress(raw: string | null, markSeen = true): Progress | n
     // Freeze the duel opponent at load for saves written before opponent
     // locking: otherwise duelScores derives it from live rank/MMR and the
     // already-answered questions rescore whenever the player promotes.
-    const locked = value.matchRun.opponentId ? value
-      : { ...value, matchRun: { ...value.matchRun, opponentId: opponentFor(value).id } };
+    const rewarded = learningRewards(value, Date.now());
+    const locked = value.matchRun.opponentId ? rewarded
+      : { ...rewarded, matchRun: { ...value.matchRun, opponentId: opponentFor(value).id } };
     // Legacy stranded set: an unanswered multi-question Q1 drawn into a
     // match slot where the whole set no longer fits (e.g. question 7)
     // can be safely redrawn -- no verdict exists yet to leak, and the

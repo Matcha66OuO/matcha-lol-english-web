@@ -13,7 +13,7 @@ import type { BackupMode } from "../components/BackupDialog";
 import { DailyRing, RankShowcase, TrainingBadges } from "../components/RankDisplay";
 import { SkillRadar } from "../components/SkillRadar";
 import { HexRadar } from "../components/HexRadar";
-import { achievementProgress, rewardFor, radarStats, weakDrills } from "../engine/profile";
+import { tierFor, exclusiveFor, achievementProgress, rewardFor, radarStats, weakDrills } from "../engine/profile";
 import { Action, Meter, SectionTitle, SelectField } from "../components/ui";
 import { accuracyLabel, averageResponseLabel, dateLabel } from "../components/presentation";
 import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wordBank";
@@ -471,14 +471,16 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
     .sort((a,b)=>b.ratio-a.ratio || a.goal-a.value-(b.goal-b.value)).slice(0,2);
   function achievementCard({id,name,done,ratio,value,goal}:typeof rewards[number]) {
     const claimed = progress.claimed?.includes(id);
-    return <article key={id} className={`collectible feat ${done && !claimed ? "ready":""}`}>
+    return <article key={id} data-tier={tierFor(id)} className={`collectible feat ${done && !claimed ? "ready":""}`}>
+      <b className="feat-tier">◆ {tierFor(id)}</b>
       <strong>{name}</strong>
       {id==="close-win" && <small>以 10 分內的差距贏得對戰</small>}
       {id==="night-duel" && <small>凌晨 0 至 3 點完成對戰</small>}
       {id==="perfect-duel" && <small>整場答對並獲勝</small>}
       {id==="grammar-80" && <small>各考點至少 5 題，正確率達 80%</small>}
-      <small>{value} / {goal} {done && " · "+new Date(duelView.achievements![id]).toLocaleDateString("zh-TW")}</small>
+      <small>目前進度 {value} / {goal} {done && " · "+new Date(duelView.achievements![id]).toLocaleDateString("zh-TW")}</small>
       <progress value={ratio} max={1} aria-label={name}/>
+      {exclusiveFor(id).map(label => <small className="exclusive" key={label}>{label}</small>)}
       {done && !claimed ? <button disabled={!!duelReveal} onClick={()=>onClaim(id)}>領取 +{rewardFor(id)} 金幣</button>
         : <span className="reward">{claimed ? "已領取" : "獎勵"} · 🪙 {rewardFor(id)}</span>}
     </article>;
@@ -665,16 +667,16 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
           <div className="collection-grid">{shownCollectibles.map((item) => {
             const has = unlockedIds.has(item.id);
             const reward = rankItems.find(r=>r.id===item.id);
-            const preview = has || !!reward;
+            const preview = has || !!reward || !!item.achievement;
             const equipped = item.kind === "badge" ? displayEquipped?.badges?.includes(item.id) : displayEquipped?.[item.kind] === item.id;
             return <article key={item.id} data-rarity={item.rarity} className={`collectible loot-card ${has ? "" : "locked"}`}>
               {reward?.kind==="badge" && <RankCrest tier={reward.tier.id} className="reward-crest"/>}
               {preview && item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
               {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} locked={!preview} label={preview ? item.name : "未解鎖頭像造型"} />}
-              {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} locked={!has} label={has ? item.name : "未解鎖頭像框"} />}
+              {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} locked={!preview} label={preview ? item.name : "未解鎖頭像框"} />}
               {!preview && item.kind!=="avatar" && item.kind!=="frame" && <span className="mystery">?</span>}
               <strong>{preview ? item.name : "？？？"}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
-              <span>{reward && !has && "未解鎖 · "}{item.condition}</span>
+              <span>{preview && !has && "未解鎖 · "}{item.condition}</span>
               <button type="button" aria-pressed={!!equipped} disabled={!has} onClick={() => onEquip(item.id, item.kind)}>
                 {equipped ? item.kind === "badge" ? "裝備中（點擊卸下）" : "裝備中"
                   : item.kind === "badge" && (displayEquipped?.badges?.length ?? 0) >= 3 ? "裝備（取代最舊徽章）" : "裝備"}</button>

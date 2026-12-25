@@ -121,6 +121,14 @@ export type Progress = {
   weakPoints: Record<string, { due: number; box: number }>;
   practiceTurns?: number;
   practicePaid?: Record<string, number>;
+  doubleSets: number;
+  talkCorrect: number;
+  recallCorrect: number;
+  duelStreak: number;
+  bestDuelStreak: number;
+  rankClimbs: number;
+  masteredIds: string[];
+  lastStudyId: string;
   masteredWeakPoints: number;
   playerName: string;
   customCards: CustomCard[];

@@ -113,24 +113,30 @@ export function duelScores(progress: Progress) {
 
 // limited items are rank, achievement or Boss rewards (SPEC V2 §2): the coin
 // chest must never hand them out, or beating the 990 boss becomes optional.
-export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; test: (p: Progress) => boolean };
+export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; achievement?: string; test: (p: Progress) => boolean };
+const achievementItem = (achievement: string) => ({
+  achievement, test: (p: Progress) => Object.hasOwn(p.achievements ?? {}, achievement),
+});
 const wins = (p: Progress) => p.duelStats?.wins ?? 0;
 export const COLLECTIBLES: Collectible[] = [
   ...rankItems,
+  { id:"frame-mastery",limited:true,kind:"frame",name:"破曉之冠",rarity:"傳說",condition:"攻克 20 個弱點",...achievementItem("weak-20") },
+  { id:"badge-reader",limited:true,kind:"badge",name:"雙卷秘印",rarity:"史詩",condition:"完成 5 組雙篇閱讀",...achievementItem("double-5") },
+  { id:"title-scribe",limited:true,kind:"title",name:"符文書寫者",rarity:"史詩",condition:"語境拼字答對 25 次",...achievementItem("spell-25") },
   { id:"title-rookie",kind:"title",name:"初出茅廬",rarity:"普通",condition:"初始擁有",test:()=>true },
-  { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單題 2 秒內答對",test:p=>!!p.achievements?.["fast-answer"] },
-  { id:"title-comeback",limited:true,kind:"title",name:"決勝翻盤王",rarity:"史詩",condition:"決勝加倍題逆轉勝",test:p=>!!p.achievements?.["final-comeback"] },
-  { id:"title-990",limited:true,kind:"title",name:"990 挑戰者",rarity:"傳說",condition:"擊敗 990 終極魔王",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
-  { id:"title-night",limited:true,kind:"title",name:"深夜刷題鬼",rarity:"稀有",condition:"午夜完成一場對戰",test:p=>!!p.achievements?.["night-duel"] },
-  { id:"badge-first",limited:true,kind:"badge",name:"首勝徽章",rarity:"普通",condition:"首次 1v1 獲勝",test:p=>wins(p)>=1 },
-  { id:"badge-streak",limited:true,kind:"badge",name:"五連對徽章",rarity:"稀有",condition:"單場 5 連對",test:p=>!!p.achievements?.["five-streak"] },
-  { id:"badge-gold",limited:true,kind:"badge",name:"金色守門徽章",rarity:"史詩",condition:"擊敗金色證書守門員",test:p=>!!p.duelStats?.bossWins.includes("gatekeeper") },
-  { id:"badge-perfect",limited:true,kind:"badge",name:"完美零封徽章",rarity:"傳說",condition:"全場答對並獲勝",test:p=>!!p.achievements?.["perfect-duel"] },
+  { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單題 2 秒內答對",...achievementItem("fast-answer") },
+  { id:"title-comeback",limited:true,kind:"title",name:"決勝翻盤王",rarity:"史詩",condition:"決勝加倍題逆轉勝",...achievementItem("final-comeback") },
+  { id:"title-990",limited:true,kind:"title",name:"990 挑戰者",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
+  { id:"title-night",limited:true,kind:"title",name:"深夜刷題鬼",rarity:"稀有",condition:"午夜完成一場對戰",...achievementItem("night-duel") },
+  { id:"badge-first",limited:true,kind:"badge",name:"首勝徽章",rarity:"普通",condition:"首次 1v1 獲勝",achievement:"first-duel-win",test:p=>wins(p)>=1 },
+  { id:"badge-streak",limited:true,kind:"badge",name:"五連對徽章",rarity:"稀有",condition:"單場 5 連對",...achievementItem("five-streak") },
+  { id:"badge-gold",limited:true,kind:"badge",name:"金色守門徽章",rarity:"史詩",condition:"擊敗金色證書守門員",achievement:"gatekeeper",test:p=>!!p.duelStats?.bossWins.includes("gatekeeper") },
+  { id:"badge-perfect",limited:true,kind:"badge",name:"完美零封徽章",rarity:"傳說",condition:"全場答對並獲勝",...achievementItem("perfect-duel") },
   { id:"frame-blackgold",kind:"frame",name:"黑金框",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"frame-cyan",limited:true,kind:"frame",name:"青能框",rarity:"稀有",condition:"累計 3 勝",test:p=>wins(p)>=3 },
-  { id:"frame-emerald",limited:true,kind:"frame",name:"翡翠框",rarity:"史詩",condition:"累計 10 勝",test:p=>wins(p)>=10 },
-  { id:"frame-crimson",limited:true,kind:"frame",name:"緋紅框",rarity:"史詩",condition:"決勝逆轉勝",test:p=>!!p.achievements?.["final-comeback"] },
-  { id:"frame-star",limited:true,kind:"frame",name:"星穹框",rarity:"傳說",condition:"擊敗 990 終極魔王",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
+  { id:"frame-emerald",limited:true,kind:"frame",name:"翡翠框",rarity:"史詩",condition:"累計 10 勝",achievement:"wins-10",test:p=>wins(p)>=10 },
+  { id:"frame-crimson",limited:true,kind:"frame",name:"緋紅框",rarity:"史詩",condition:"決勝逆轉勝",...achievementItem("final-comeback") },
+  { id:"frame-star",limited:true,kind:"frame",name:"星穹框",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
   { id:"title-commuter",kind:"title",name:"通勤刷題客",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
   { id:"title-deadline",kind:"title",name:"期限守護者",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"title-inbox",kind:"title",name:"收件匣清道夫",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
@@ -143,8 +149,8 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"frame-violet",kind:"frame",name:"紫晶框",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"frame-amber",kind:"frame",name:"琥珀框",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"frame-pearl",kind:"frame",name:"珍珠框",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
-  { id:"title-streak7",limited:true,kind:"title",name:"七日不缺席",rarity:"稀有",condition:"連續練習 7 天",test:p=>!!p.achievements?.["daily-7"] },
-  { id:"badge-1000",limited:true,kind:"badge",name:"千題斬徽章",rarity:"傳說",condition:"累計答對 1000 題",test:p=>!!p.achievements?.["correct-1000"] },
+  { id:"title-streak7",limited:true,kind:"title",name:"七日不缺席",rarity:"稀有",condition:"連續練習 7 天",...achievementItem("daily-7") },
+  { id:"badge-1000",limited:true,kind:"badge",name:"千題斬徽章",rarity:"傳說",condition:"累計答對 1000 題",...achievementItem("correct-1000") },
   // --- Original skins (avatar first): chest drops unless limited ---
   { id:"avatar-matcha",kind:"avatar",name:"抹茶咖啡師貓",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"avatar-fox",kind:"avatar",name:"霓虹小狐",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
@@ -154,10 +160,10 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"avatar-bat",kind:"avatar",name:"聽力夜蝠",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-knight",kind:"avatar",name:"文法騎士",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-wizard",kind:"avatar",name:"字彙法師",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
-  { id:"avatar-mooncat",limited:true,kind:"avatar",name:"深夜月貓",rarity:"稀有",condition:"午夜完成一場對戰",test:p=>!!p.achievements?.["night-duel"] },
-  { id:"avatar-phoenix",limited:true,kind:"avatar",name:"連勝鳳凰",rarity:"史詩",condition:"最高 10 連勝",test:p=>!!p.achievements?.["streak-10"] },
-  { id:"avatar-lion",limited:true,kind:"avatar",name:"金色守門獅",rarity:"史詩",condition:"擊敗金色證書守門員",test:p=>!!p.duelStats?.bossWins.includes("gatekeeper") },
-  { id:"avatar-dragon",limited:true,kind:"avatar",name:"990 緋龍",rarity:"傳說",condition:"擊敗 990 終極魔王",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
+  { id:"avatar-mooncat",limited:true,kind:"avatar",name:"深夜月貓",rarity:"稀有",condition:"午夜完成一場對戰",...achievementItem("night-duel") },
+  { id:"avatar-phoenix",limited:true,kind:"avatar",name:"連勝鳳凰",rarity:"史詩",condition:"最高 10 連勝",...achievementItem("streak-10") },
+  { id:"avatar-lion",limited:true,kind:"avatar",name:"金色守門獅",rarity:"史詩",condition:"擊敗金色證書守門員",achievement:"gatekeeper",test:p=>!!p.duelStats?.bossWins.includes("gatekeeper") },
+  { id:"avatar-dragon",limited:true,kind:"avatar",name:"990 緋龍",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
   { id:"avatar-frog",kind:"avatar",name:"期限青蛙",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-penguin",kind:"avatar",name:"出差企鵝",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-tiger",kind:"avatar",name:"簡報老虎",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
@@ -166,7 +172,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"card-neon",kind:"cardSkin",name:"霓虹題卡",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"card-parchment",kind:"cardSkin",name:"羊皮紙題卡",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"card-sakura",kind:"cardSkin",name:"櫻花題卡",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
-  { id:"card-galaxy",limited:true,kind:"cardSkin",name:"星穹題卡",rarity:"傳說",condition:"累計答對 1000 題",test:p=>!!p.achievements?.["correct-1000"] },
+  { id:"card-galaxy",limited:true,kind:"cardSkin",name:"星穹題卡",rarity:"傳說",condition:"累計答對 1000 題",...achievementItem("correct-1000") },
   { id:"theme-obsidian",kind:"theme",name:"黑曜競技場",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"theme-matcha",kind:"theme",name:"抹茶咖啡館",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"theme-library",kind:"theme",name:"午夜圖書館",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
@@ -174,7 +180,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"victory-confetti",kind:"victory",name:"金箔彩帶",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"victory-fireworks",kind:"victory",name:"港灣煙火",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"victory-petals",kind:"victory",name:"櫻花雨",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
-  { id:"victory-lightning",limited:true,kind:"victory",name:"決勝雷光",rarity:"史詩",condition:"決勝加倍題逆轉勝",test:p=>!!p.achievements?.["final-comeback"] },
+  { id:"victory-lightning",limited:true,kind:"victory",name:"決勝雷光",rarity:"史詩",condition:"決勝加倍題逆轉勝",...achievementItem("final-comeback") },
   { id:"sound-classic",kind:"soundPack",name:"經典合成音",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"sound-arcade",kind:"soundPack",name:"街機音效包",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"sound-piano",kind:"soundPack",name:"鋼琴音效包",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
@@ -202,11 +208,29 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"victory-aurora",kind:"victory",name:"極光瀑布",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
 ];
 export const ACHIEVEMENT_GROUPS = {
-  短期爽感: [
+  弱點攻克: [
+    ["weak-1","攻克 1 個弱點"], ["weak-5","攻克 5 個弱點"], ["weak-20","攻克 20 個弱點"],
+  ],
+  "Part 7 雙篇閱讀": [
+    ["double-1","完成 1 組雙篇閱讀"], ["double-5","完成 5 組雙篇閱讀"], ["double-10","完成 10 組雙篇閱讀"],
+  ],
+  "Part 4 獨白聽力": [
+    ["talk-1","答對 1 題獨白聽力"], ["talk-10","答對 10 題獨白聽力"], ["talk-30","答對 30 題獨白聽力"],
+  ],
+  語境拼字: [
+    ["spell-5","語境拼字答對 5 次"], ["spell-25","語境拼字答對 25 次"], ["spell-100","語境拼字答對 100 次"],
+  ],
+  對戰連勝: [
+    ["duels-2","對戰 2 連勝"], ["duels-3","對戰 3 連勝"], ["duels-5","對戰 5 連勝"],
+  ],
+  排位攀升: [
+    ["climb-1","累計晉升 1 小階"], ["climb-5","累計晉升 5 小階"], ["climb-10","累計晉升 10 小階"],
+  ],
+  對戰初試: [
     ["first-duel-win","首次 1v1 獲勝"],["fast-answer","單題 2 秒內秒答"],["five-streak","單場 5 連對"],
     ["final-comeback","最後一題加倍逆轉勝"],
   ],
-  中期累積: [
+  累積戰績: [
     ["clear-book","清空錯題本"],["grammar-80","文法考點全數達標 80%"],["correct-100","累計答對 100 題"],
     ["correct-500","累計答對 500 題"],["correct-1000","累計答對 1000 題"],["streak-10","最高 10 連勝"],
     ["daily-7","連續練習 7 天"],["matches-10","完成 10 場 1v1"],["matches-50","完成 50 場 1v1"],
@@ -223,6 +247,27 @@ export const ACHIEVEMENT_GROUPS = {
     ["perfect-duel","完美零封"],["close-win","極限壓線王"],["night-duel","深夜刷題黨"]],
 } as const;
 export const ACHIEVEMENTS = Object.values(ACHIEVEMENT_GROUPS).flat();
+export const tracks = {
+  weak: "masteredWeakPoints",
+  double: "doubleSets",
+  talk: "talkCorrect",
+  spell: "recallCorrect",
+  duels: "bestDuelStreak",
+  climb: "rankClimbs",
+} as const;
+export function learningRewards(p: Progress, at: number): Progress {
+  let next = p;
+  for (const [id] of ACHIEVEMENTS) {
+    const [track, goal] = id.split("-");
+    if (!Object.hasOwn(tracks, track) || Object.hasOwn(next.achievements ?? {}, id)) continue;
+    if (p[tracks[track as keyof typeof tracks]] >= Number(goal))
+      next = { ...next, achievements: { ...next.achievements, [id]: at } };
+  }
+  if (next === p) return p;
+  const prizes = COLLECTIBLES.filter(item => item.achievement && !p.achievements?.[item.achievement]
+    && next.achievements?.[item.achievement] && item.test(next));
+  return prizes.length ? { ...next, inventory: [...new Set([...(p.inventory ?? []), ...prizes.map(item => item.id)])] } : next;
+}
 export function unlockedCollectibles(progress: Progress) {
   const owned = new Set(progress.inventory ?? []);
   return COLLECTIBLES.filter((item) => owned.has(item.id) || item.test(progress));

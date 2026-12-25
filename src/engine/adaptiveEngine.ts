@@ -4,7 +4,7 @@ import { vocabChoices } from "../data/vocabChoices";
 import { reviewWeakPoint } from "./srsEngine";
 import type { Ability, Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
 import { comboCount, newActivity } from "./activity";
-import { COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
+import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
@@ -17,7 +17,9 @@ export const PLACEMENT_MODES = [
   "enZh", "cloze", "part2", "reading7", "paraphrase",
 ] as const;
 export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2", "part34", "reading7", "wordSkill"] as const;
-export const MIXED_MODES = ["enZh", "grammar", "zhEn", "wordSkill", "paraphrase", "part34", "reading7", "paraphrase", "part2", "cloze"] as const;
+// Three slots per skill except reading, where two starts also serve ordered companions.
+export const MIXED_MODES = ["enZh", "grammar", "part34", "reading7", "paraphrase",
+  "zhEn", "wordSkill", "part2", "reading7", "paraphrase", "enZh", "cloze", "part34", "paraphrase"] as const;
 // 990 mock blueprint: one fixed slot per match position, so every 7-question
 // mock contains Part 2 and Part 3/4 listening, Part 7 reading, grammar
 // (Part 5 + Part 6 cloze), vocabulary and a word-skill drill. The slot is
@@ -178,7 +180,7 @@ export function abilityFor(mode: QuestionMode): Ability {
   return isSentence(mode) ? "grammar" : "vocab";
 }
 
-const SKILL_K = 42;
+const SKILL_K = 135;
 function successProbability(theta: number, difficulty: number) {
   return .25 + .73 / (1 + Math.exp((difficulty - theta) / 185));
 }
@@ -668,7 +670,12 @@ export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode,
   const due = (item: StudyItem) => p.weakPoints[item.id]?.due <= now
     || (item.passage?.groupId && groups?.has(item.passage.groupId));
   const available = pool.filter(item => !p.weakPoints[item.id] && !due(item));
+  // The ranked exclusion window already spaces repetitions. Allow a short
+  // retrieval trial before the calendar deadline in fast sessions.
   const review = roll < .15 ? pool.filter(due) : [];
+  if (roll < .15 && !review.length) {
+    for (const item of pool) if (p.weakPoints[item.id]?.box === 0 && p.lastStudyId && p.lastStudyId !== item.id) review.push(item);
+  }
   const target = roll >= .15 && roll < .25 && !beginner && form > -2 && form < 3 ? Math.min(6, current + 1) : current;
   const band = (level: number) => available.filter(item => item.tier === level);
   let candidates = review.length ? review : band(target);
@@ -1292,11 +1299,21 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
   } : progress.grammarCats;
   const key = abilityFor(question.mode);
   const previousRating = progress.abilities[key].rating;
-  const next = elo(previousRating, source, correct, SKILL_K);
+  // A cold start or an immediate retry carries less independent evidence.
+  const factor = !progress.lastStudyId || progress.lastStudyId === id ? 42 : SKILL_K;
+  const next = elo(previousRating, source, correct, factor);
   // An easy correct answer (or a hard miss) can round to zero on the integer scale.
   const rating = next === previousRating ? clamp(next + (correct ? 1 : -1), MMR_MIN, MMR_MAX) : next;
+  const passage = source.passage;
+  const doubleEnd = passage?.passage2 && passage.questionIndex === passage.questionCount
+    && passage.groupId && ITEM_BY_ID.get(progress.lastStudyId)?.passage?.groupId === passage.groupId
+    && progress.lastStudyId !== source.id;
+  const talk = passage?.kind === "listening" && /^(Announcement|Speaker):/.test(passage.passage ?? "");
   return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats,
-    abilities: { ...progress.abilities, [key]: estimate(rating) }, ...reviewWeakPoint(progress, id, correct, at) };
+    abilities: { ...progress.abilities, [key]: estimate(rating) },
+    doubleSets: progress.doubleSets + Number(!!doubleEnd),
+    talkCorrect: progress.talkCorrect + Number(correct && talk),
+    ...reviewWeakPoint(progress, id, correct, at, question.tag === "review") };
 }
 
 export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number, combo = 0): Progress {
@@ -1310,10 +1327,10 @@ export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, co
     }
   }
   const activity = newActivity(p, at, q.tag === "review", combo);
-  if (!q.card) return { ...p, ...activity, ...itemAfterAnswer(p, q, correct, at) };
+  if (!q.card) return learningRewards({ ...p, ...activity, ...itemAfterAnswer(p, q, correct, at) }, at);
   // Personal cards have no calibrated difficulty. Assume an even match.
-  const vocab = estimate(clamp(p.abilities.vocab.rating + (correct ? SKILL_K : -SKILL_K) / 2, MMR_MIN, MMR_MAX));
-  return { ...p, ...activity, abilities: { ...p.abilities, vocab }, ...reviewWeakPoint(p, "custom:" + q.id, correct, at) };
+  const vocab = estimate(clamp(p.abilities.vocab.rating + (correct ? 21 : -21), MMR_MIN, MMR_MAX));
+  return learningRewards({ ...p, ...activity, abilities: { ...p.abilities, vocab }, ...reviewWeakPoint(p, "custom:" + q.id, correct, at) }, at);
 }
 
 // Listening limits must fit the advertised two-play budget at real TTS
@@ -1566,8 +1583,9 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
     ...COLLECTIBLES.filter((item) => item.test(withDuel)).map((item) => item.id)])];
   const coins = (progress.coins ?? 0) + (awardDuel && duel ? duelReward(duel.player, duel.ai) : 0);
 
-  return {
-    ...progress, ...activity, ...itemAfterAnswer(progress, question, correct, at),
+  const duelStreak = awardDuel ? (duelWin ? progress.duelStreak + 1 : 0) : progress.duelStreak;
+  return learningRewards({
+    ...progress, duelStreak, bestDuelStreak: Math.max(progress.bestDuelStreak, duelStreak), ...activity, ...itemAfterAnswer(progress, question, correct, at),
     duelStats, achievements, inventory, coins,
     // Blueprint slots do not consume the general mixed rotation, so leaving
     // the mock resumes mixed exactly where it left off.
@@ -1580,7 +1598,7 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
     history: [{ responseMs, id: item.id, mode: question.mode, revenge: progress.queue.mode === "revenge", correct, delta: 0, at }, ...progress.history].slice(0, 30),
     round: { ...round, feedback: { picked, delta: 0, bonusStreak: bonus ? streak : 0,
       protected: false, shieldUsed: false, promotion: "", timedOut, responseMs } },
-  };
+  }, at);
 }
 
 export function scorePlacement(progress: Progress, picked: number, at: number): Progress {
@@ -1606,16 +1624,15 @@ export function advancePlacement(progress: Progress, at: number): Progress {
   if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { startedAt: at, probe, answers, picked: null, question: placementQuestion(probe, answers, progress) } };
   const mmr = estimateAbility(answers);
   const rank = rankFromMmr(mmr);
-  // The probe selects questions. Only the awarded MMR anchors skill estimates.
+  // Refit the same IRT model to each skill at the difficulties actually served.
   const calibrated = seedAbilities(mmr);
+  const unanimous = answers.every(a => a.correct === answers[0].correct);
   for (const key of abilities) {
     const evidence = answers.filter(a => abilityFor(a.mode) === key);
     if (!evidence.length) continue;
-    // One answer moves at most 50 points. Extra muted-mode questions
-    // cannot push the offset beyond ±100, well under a rank band.
-    const balance = evidence.reduce((sum, a) => sum + (a.correct ? 1 : -1), 0);
-    const offset = Math.round(100 * balance / Math.max(2, evidence.length));
-    calibrated[key] = estimate(clamp(mmr + offset, MMR_MIN, MMR_MAX));
+    // One equivalent observation from the shared estimate stabilizes sparse skills.
+    const n = evidence.length;
+    calibrated[key] = estimate(unanimous ? mmr : Math.round((mmr + n * estimateAbility(evidence)) / (n + 1)));
   }
   return enqueue({
     ...progress, peakStep: Math.max(peakStep(progress), rank.step), abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
@@ -1694,7 +1711,7 @@ export function settleDuel(p: Progress): Progress {
     achievements["promo-comeback"] ??= p.history[0]?.at ?? Date.now();
   const promotion = changed.rank.step > rank.step ? rankName(rankView(changed.rank)) : "";
   const delta = changed.applied;
-  return { ...p, peakStep: Math.max(peakStep(p), changed.rank.step), achievements, rank: changed.rank,
+  return learningRewards({ ...p, rankClimbs: p.rankClimbs + Math.max(0, changed.rank.step - rank.step), peakStep: Math.max(peakStep(p), changed.rank.step), achievements, rank: changed.rank,
     pendingDailyLp: changed.rank.step === MAX_RANK_STEP && changed.rank.lp === 100 ? 0
       : p.pendingDailyLp + (first ? 15 : 0) - used,
     firstWinDay: first ? p.day : p.firstWinDay,
@@ -1704,10 +1721,11 @@ export function settleDuel(p: Progress): Progress {
     history: p.history.map((h, i) => i === 0 ? { ...h, delta } : h),
     round: p.round?.feedback ? { ...p.round, feedback: { ...p.round.feedback, delta, promotion,
       protected: changed.protected, shieldUsed: changed.shieldUsed } } : p.round,
-  };
+  }, p.history[0]?.at ?? Date.now());
 }
 
 export function milestones(before: Progress, next: Progress, at: number): Progress {
+  next = learningRewards(next, at);
   const achievements = { ...next.achievements };
   if (next.customCards.length >= 10) achievements["deck-10"] ??= at;
   if (next.bookmarks.length >= 20) achievements["stars-20"] ??= at;

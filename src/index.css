@@ -1384,3 +1384,47 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .recall label { color: var(--slate); font-size: 13px; }
 .recall-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .recall-entry input { min-width: 0; padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #c89b3c88; background: var(--control-base, #081622); color: var(--ivory); scroll-margin-block: 180px 100px; }
+
+.feat[data-tier] {
+  --metal:#e3a078;
+  border-top:2px solid var(--metal);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--metal) 13%,transparent),transparent 55%),#091526;
+  min-width:0;
+}
+.feat[data-tier="白銀"]{--metal:#c3daed}
+.feat[data-tier="黃金"]{--metal:#ffd174}
+.feat[data-tier="鑽石"]{--metal:#70f0ea}
+.feat .feat-tier,.feat .exclusive{color:var(--metal);font-size:12px;line-height:1.5}
+.feat .feat-tier{letter-spacing:.16em}
+.feat progress{accent-color:var(--metal);width:100%;height:7px}
+.feat progress::-webkit-progress-value{background:linear-gradient(90deg,#997044,var(--metal))}
+.achievement-toast.unlock-banner{
+  width:min(354px,calc(100vw - 28px));display:flex;gap:14px;align-items:center;
+  text-align:left;overflow:hidden;padding:10px 16px;pointer-events:none;
+  background:radial-gradient(circle at 10% 50%,#154053,transparent 28%),linear-gradient(115deg,#071522,#12253a 68%,#071420);
+  border:1px solid #edc571;box-shadow:inset 0 0 0 3px #07121e,inset 0 0 0 4px #b5935066,0 6px 24px #0009,0 0 16px #efbc5444;
+}
+.achievement-toast.unlock-banner{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+.unlock-banner svg{color:#ffdc86;filter:drop-shadow(0 0 6px #efb44599);flex:none}
+.unlock-banner strong,.unlock-banner span,.unlock-banner small{display:block;line-height:1.5}
+.unlock-banner small{color:#80ede4;letter-spacing:.18em;font-size:11px}
+.unlock-banner strong{color:#fff0c4;font-size:16px}
+.unlock-banner span{color:#f4ce82;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+  .unlock-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff5c952,transparent 62%);animation:award-shine 1.3s ease-out both}
+  @keyframes award-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+}
+.avatar-frame[data-frame="frame-mastery"]{--rim-glow:#38e9d9a8}
+@media(min-width:351px) and (max-width:520px){
+  .collection-grid:has(.feat){grid-template-columns:minmax(0,1fr)}
+  .collection-grid .feat{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    gap:6px 10px;padding:12px 14px;
+  }
+  .feat .feat-tier{grid-column:2;grid-row:1;letter-spacing:.07em}
+  .feat strong{grid-column:1;grid-row:1}
+  .feat small,.feat progress{grid-column:1/-1}
+  .feat .reward{grid-column:2;grid-row:2;font-size:12px;justify-self:end}
+  .feat:has(.reward) small:first-of-type{grid-column:1}
+  .feat button{grid-column:1/-1}
+}

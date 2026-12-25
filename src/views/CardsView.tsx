@@ -18,7 +18,7 @@ const ratings: { value: Rating; label: string; tone: string }[] = [
   { value: 4, label: "認識", tone: "cyan" }, { value: 5, label: "秒答", tone: "green" },
 ];
 const masteryOptions = ["未學", "學習中", "易錯", "已攻克", "已精通", "已收藏"];
-type CardProps = { onCards: (cards: Progress["customCards"]) => void; progress: Progress; at: number; onAccent: (accent: Accent) => void; onStar: (id: string) => void; onReview: (id: string, rating: Rating) => void };
+type CardProps = { onCards: (cards: Progress["customCards"]) => void; progress: Progress; at: number; onAccent: (accent: Accent) => void; onStar: (id: string) => void; onReview: (id: string, rating: Rating, recall?: boolean) => void };
 
 function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps & { item: DeckCard }) {
   const [flipped, setFlipped] = useState(false);
@@ -141,7 +141,7 @@ function Deck(props: CardProps) {
       </div> : recall ? item ? <RecallCard key={item.id} item={item} submit={response => {
         setResult(response);
         setReviewed(previous => new Set(previous).add(item.id));
-        onReview(item.id, response.rating);
+        onReview(item.id, response.rating, true);
       }} /> : <div className="empty-panel"><h2>目前沒有可拼字的例句</h2>
         <p>請切換複習範圍，或在自訂牌組加入含有目標單字的英文例句。</p></div>
       : item ? <Flashcard key={item.id} {...props} item={item} onReview={(id, rating) => {

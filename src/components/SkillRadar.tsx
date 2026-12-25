@@ -17,7 +17,7 @@ export function SkillRadar({ progress, at }: { progress: Progress; at: number })
         <output>{toeic}</output>
       </div>;
     })}
-    <p className="panel-note">答錯後 10 分鐘可複習，到期答對一次即可攻克。</p>
+    <p className="panel-note">答錯的題會列入弱點，之後隔題答對或到期答對即可攻克。</p>
     <footer>待複習弱點 <b>{queued}</b>{due > 0 && <small>（現在到期 {due}）</small>}　已攻克弱點 <b>{progress.masteredWeakPoints}</b></footer>
   </div>;
 }

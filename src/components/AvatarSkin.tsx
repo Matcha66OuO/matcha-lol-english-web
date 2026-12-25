@@ -47,6 +47,7 @@ const SKINS: Record<string, { bg: string; face: string; accent: string; kind: st
 };
 
 const rims: Record<string, [string,string,string]> = {
+  "frame-mastery": ["#1cd6cc","#fff3ad","M30 10 35 2 44 7 50 0 56 7 65 2 70 10 50 15Z"],
   "frame-blackgold": ["#d5a344","#fff0ae","M40 6 50 1 60 6 50 12Z"],
   "frame-silver": ["#9caecb","#ffffff","M27 10 47 3 50 8 53 3 73 10 54 9 50 14 46 9Z"],
   "frame-cyan": ["#00cec8","#acffff","M39 7 45 2H55L61 7 55 10H45Z"],

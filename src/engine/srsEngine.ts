@@ -1,3 +1,4 @@
+import { learningRewards } from "./duel";
 import { WORDS, savedLegacyItems } from "../data/wordBank";
 import type { Difficulty, Progress, Rating, Srs, StudyItem } from "../types";
 import { newActivity } from "./activity";
@@ -19,7 +20,9 @@ export function reviewSchedule(old: Srs | undefined, quality: Rating, now: numbe
   };
 }
 
-export function reviewCard(progress: Progress, id: string, quality: Rating, now: number): Progress {
+export function reviewCard(progress: Progress, id: string, quality: Rating, now: number, recall = false): Progress {
+  if (recall) progress = learningRewards({ ...progress, ...reviewWeakPoint(progress, id, quality === 4, now, true),
+    recallCorrect: progress.recallCorrect + Number(quality === 4) }, now);
   if (id.startsWith("custom:")) {
     return {
       ...progress, ...newActivity(progress, now, true),
@@ -85,12 +88,16 @@ export function getDeck(progress: Progress, filter: Difficulty, now: number) {
 
 // Question reviews coexist with the independent self-graded flashcard schedule.
 const delays = [600_000, DAY_MS, 3 * DAY_MS, 7 * DAY_MS];
-export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: number) {
+export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: number, review = false) {
   const old = p.weakPoints[id];
-  if (correct && (!old || now < old.due)) return {};
+  const spaced = review || (!!p.lastStudyId && p.lastStudyId !== id);
+  if (correct && (!old || (now < old.due && (old.box === 3 || !spaced)))) return { lastStudyId: id };
+  const earned = correct && old?.box !== 3 && !p.masteredIds.includes(id);
   const box = correct ? 3 : 0;
   return {
     weakPoints: { ...p.weakPoints, [id]: { box, due: now + delays[box] } },
-    masteredWeakPoints: p.masteredWeakPoints + Number(box === 3 && old?.box !== 3),
+    lastStudyId: id,
+    masteredIds: earned ? [...p.masteredIds, id] : p.masteredIds,
+    masteredWeakPoints: p.masteredWeakPoints + Number(earned),
   };
 }

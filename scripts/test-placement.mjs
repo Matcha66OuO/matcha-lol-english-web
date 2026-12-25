@@ -93,6 +93,24 @@ try {
   assert.equal(scored.abilities.reading.rating, 1000);
   console.log("Migration, independent Elo, adaptive mix and due-only SRS passed.");
 
+  // Independently integrate the skill likelihood, including item difficulty.
+  // The old ±100 rule cannot distinguish equally accurate answers at different levels.
+  function skillEstimate(rows, overall) {
+    let total = 0, weighted = 0;
+    for (let theta=-200; theta<=3300; theta+=10) {
+      let weight = Math.exp(-.5*((theta-1500)/1100)**2);
+      for (const row of rows) {
+        const difficulty = engine.itemMmr(ITEM_BY_ID.get(row.id));
+        const probability = .25+.73/(1+Math.exp((difficulty-theta)/185));
+        weight *= row.correct ? probability : 1-probability;
+      }
+      total += weight;
+      weighted += weight*theta;
+    }
+    const estimate = Math.max(400,Math.min(2800,Math.round(weighted/total)));
+    return Math.round((overall + rows.length*estimate)/(1+rows.length));
+  }
+
   function run(pattern, muted = false, escape = false) {
     let p = { ...initialProgress(), muted };
     p.active = engine.startPlacement(p);
@@ -124,11 +142,9 @@ try {
     const wins = p.placements[0].answers.filter(a => a.correct).length;
     for (const [key, skill] of Object.entries(p.abilities)) {
       const evidence = p.placements[0].answers.filter(a => engine.abilityFor(a.mode) === key);
-      const correct = evidence.filter(a => a.correct).length;
-      assert.ok(Math.abs(skill.rating - p.mmr) <= 100);
-      if (correct * 2 === evidence.length) assert.equal(skill.rating, p.mmr);
-      else if (correct * 2 > evidence.length) assert.ok(skill.rating > p.mmr || p.mmr === 2800);
-      else if (p.mmr > 400) assert.ok(skill.rating < p.mmr);
+      assert.ok(skill.rating >= 400 && skill.rating <= 2800);
+      if (wins > 0 && wins < 15) assert.equal(skill.rating, skillEstimate(evidence,p.mmr));
+      assert.deepEqual(reload(p).abilities[key], skill);
       if (!wins) assert.equal(skill.rating, 400);
       if (wins === 15 && evidence.length) assert.equal(skill.rating, 2800);
     }

@@ -34,12 +34,17 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     "played",
     "wins",
     "best",
+    "doubleSets", "talkCorrect", "recallCorrect", "bestDuelStreak", "rankClimbs",
     "masteredWeakPoints",
     "longestStreak",
     "timedCount",
     "totalResponseMs",
   ] as const)
     p[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
+  p.masteredIds = union(a.masteredIds, b.masteredIds);
+  p.masteredWeakPoints = Math.max(p.masteredWeakPoints, p.masteredIds.length);
+  p.duelStreak = a.duelStreak ?? 0;
+  p.lastStudyId = a.lastStudyId ?? "";
   p.practiceTurns = Math.max(a.practiceTurns ?? 0, b.practiceTurns ?? 0);
   p.practicePaid = combine(a.practicePaid ?? {}, b.practicePaid ?? {}, Math.max);
   p.onboarded = a.onboarded || b.onboarded;
