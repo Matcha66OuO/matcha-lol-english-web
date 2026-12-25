@@ -12,7 +12,9 @@ export function weekKey(at: number) {
 }
 
 export function snapshot(p: Progress, at: number): Weekly {
-  return { key: weekKey(at), wins: p.wins, played: p.played, mastered: p.masteredWeakPoints,
+  // Older ranked-only baselines are valid because casual totals start at zero.
+  return { key: weekKey(at), wins: p.wins + (p.casualWins ?? 0), played: p.played + (p.casualPlayed ?? 0),
+    mastered: p.masteredWeakPoints,
     matches: p.duelStats?.matches ?? 0, recall: p.recallCorrect,
     score: predictedScore(p.abilities).total, step: p.rank.step, claimed: [], chest: false };
 }

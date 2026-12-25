@@ -40,6 +40,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   p.peakStep = Math.max(peakStep(a), peakStep(b));
   for (const k of [
     "coins",
+    "casualPlayed",
+    "casualWins",
     "played",
     "wins",
     "best",

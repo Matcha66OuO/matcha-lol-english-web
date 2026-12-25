@@ -123,7 +123,7 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
             </Action></div>
           </article>
           <small role="status" className={reward ? "journey-reward" : undefined}>
-            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 答題數僅計排位"}
+            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 排位與一般對戰皆計入"}
           </small>
         </div>
       </div>

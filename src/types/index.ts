@@ -120,6 +120,8 @@ export type Progress = {
   reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
   weakPoints: Record<string, { due: number; box: number }>;
+  casualPlayed: number;
+  casualWins: number;
   practiceTurns?: number;
   practicePaid?: Record<string, number>;
   doubleSets: number;

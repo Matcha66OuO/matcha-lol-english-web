@@ -1327,6 +1327,8 @@ export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, co
     }
   }
   const activity = newActivity(p, at, q.tag === "review", combo);
+  // The repeat cooldown limits coin rewards only. Count every accepted answer.
+  p = { ...p, casualPlayed: (p.casualPlayed ?? 0) + 1, casualWins: (p.casualWins ?? 0) + Number(correct) };
   if (!q.card) return learningRewards({ ...p, ...activity, ...itemAfterAnswer(p, q, correct, at) }, at);
   // Personal cards have no calibrated difficulty. Assume an even match.
   const vocab = estimate(clamp(p.abilities.vocab.rating + (correct ? 21 : -21), MMR_MIN, MMR_MAX));

@@ -47,7 +47,7 @@ export function initialProgress(at = Date.now()): Progress {
     onboarded: false, targetScore: 700, reports: [], quests: emptyQuests(localDay(at)),
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
-    streak: 0, best: 0, momentum: 0, wins: 0, played: 0,
+    streak: 0, best: 0, momentum: 0, wins: 0, played: 0, casualWins: 0, casualPlayed: 0,
     abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0, masteredIds: [], lastStudyId: "",
     doubleSets: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
@@ -470,6 +470,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const clampCount = (input: unknown, max = Number.MAX_SAFE_INTEGER) =>
     Math.min(max, count(input));
   const played = clampCount(value.played);
+  const casualPlayed = clampCount(value.casualPlayed);
   const streak = clampCount(value.streak);
   const timedCount = clampCount(value.timedCount, played);
   const mmr = typeof value.mmr === "number" && Number.isFinite(value.mmr)
@@ -520,6 +521,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     momentum,
     played,
     wins: clampCount(value.wins, played),
+    casualPlayed,
+    casualWins: clampCount(value.casualWins, casualPlayed),
     daily: clampCount(value.daily),
     dailyStreak: clampCount(value.dailyStreak),
     demotionShield: clampCount(value.demotionShield),
@@ -682,7 +685,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
-  "version", "peakStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
+  "version", "peakStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
   "abilities", "weakPoints", "doubleSets", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",

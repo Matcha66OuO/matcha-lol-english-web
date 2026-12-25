@@ -33,11 +33,35 @@ try {
   assert.equal(weekKey(sunday),"2026-W53");
   assert.equal(weekKey(monday),"2027-W01");
   const fresh = initialProgress(sunday);
-  const { scoreRanked } = await load("engine/adaptiveEngine");
+  const { scoreRanked, scorePractice } = await load("engine/adaptiveEngine");
   const { reviewCard } = await load("engine/srsEngine");
   const question = fresh.round.question;
   const first = scoreRanked(fresh,question.options.indexOf(question.answer),monday);
   assert.equal(weeklyStatus(first,monday).goals[0].paths[0].value,1);
+  const totals = (p,at=monday) => {
+    const week = weeklyStatus(p,at);
+    return [week.played,week.goals[0].paths[0].value];
+  };
+  assert.deepEqual(totals(first),[1,1]);
+  const practice = {...question,practiceTurn:0};
+  const casual = scorePractice(fresh,practice,true,monday);
+  assert.deepEqual(totals(casual),[1,1]);
+  assert.equal(scorePractice(casual,practice,true,monday+1),casual);
+  const repeat = scorePractice(casual,{...practice,practiceTurn:1},false,monday+2);
+  assert.deepEqual(totals(repeat),[2,1]);
+  assert.deepEqual([repeat.played,repeat.wins],[0,0]);
+  assert.deepEqual(totals(repeat,monday+7*86400000),[0,0]);
+  assert.equal(weeklyStatus(repeat,sunday).active,false);
+  let mixed = {...first,masteredWeakPoints:first.weekly.mastered+5,recallCorrect:first.weekly.recall+15};
+  for (let i=0;i<48;i++)
+    mixed = scorePractice(mixed,{...question,practiceTurn:mixed.practiceTurns??0},true,monday+i);
+  assert.deepEqual(totals(mixed),[49,49]);
+  assert.equal(weeklyStatus(mixed,monday).chestReady,false);
+  mixed = scorePractice(mixed,{...question,card:{},id:"example"},true,monday+48);
+  assert.deepEqual(totals(mixed),[50,50]);
+  assert.equal(weeklyStatus(mixed,monday).goals[0].ready,true);
+  assert.equal(weeklyStatus(mixed,monday).chestReady,true);
+  assert.deepEqual([mixed.played,mixed.wins],[1,1]);
   const review = reviewCard(fresh,"v:airport",4,monday,true);
   assert.equal(weeklyStatus(review,monday).goals[2].paths[1].value,1);
   const seed = { ...fresh, weekly:undefined, wins:80, played:120, masteredWeakPoints:6,
@@ -76,6 +100,21 @@ try {
   }
   assert.equal(status(paid).ready,false);
   const reload = p => parseProgress(JSON.stringify(p),false);
+  const legacy = {...partial,casualPlayed:undefined,casualWins:undefined};
+  for (const save of [legacy,{...legacy,weekly:undefined}]) {
+    const loaded = reload(save);
+    assert.deepEqual([loaded.casualPlayed,loaded.casualWins],[0,0]);
+  }
+  assert.deepEqual(totals(reload(legacy),sunday),[64,50]);
+  assert.deepEqual(totals(scorePractice(reload(legacy),practice,true,sunday),sunday),[65,51]);
+  const repaired = reload({...legacy,casualPlayed:3.8,casualWins:9});
+  assert.deepEqual([repaired.casualPlayed,repaired.casualWins],[3,3]);
+  const roundTrip = await decodeSaveCode(await encodeSaveCode(repeat));
+  assert.deepEqual(totals(roundTrip),[2,1]);
+  const other = {...casual,casualWins:2,casualPlayed:2};
+  const more = {...repeat,casualPlayed:3};
+  for (const merged of [mergeSaves(other,more),mergeSaves(more,other)])
+    assert.deepEqual(totals(merged),[3,2]);
   const saved = reload(paid);
   assert.deepEqual(saved.weekly,paid.weekly);
   const imported = await decodeSaveCode(await encodeSaveCode(paid));
