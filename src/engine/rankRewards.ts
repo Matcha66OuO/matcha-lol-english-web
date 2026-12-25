@@ -1,16 +1,37 @@
 import type { Progress } from "../types";
 import { PROMOTION_STEPS, RANKS } from "./rankSystem";
 
+const cosmetics: Record<string, [avatar: string, theme?: string]> = {
+  bronze: ["蒸汽熊仔"],
+  silver: ["月影雪兔"],
+  gold: ["旭日隼", "日暮沙海"],
+  platinum: ["潮汐水母", "深海遺跡"],
+  emerald: ["森靈樹蛙"],
+  diamond: ["冰晶雪狼", "冰晶群峰"],
+  master: ["星環祭司", "雙星軌道"],
+  grandmaster: ["烈焰鬼武者"],
+  challenger: ["天翼獅皇", "雲端王城"],
+};
+
 export const rankRewards = RANKS.map((tier, i) => {
   const step = i < 7 ? i * 4 : i + 21;
   const target = tier.zh + (step < 28 ? " IV" : "");
-  return {
-    step, target, tier, id: "badge-rank-" + tier.id, kind: "badge" as const,
-    name: tier.zh + "戰徽", limited: true, condition: "達到" + target,
+  const [avatar, theme] = cosmetics[tier.id] ?? [];
+  const common = {
+    step, target, tier, limited: true, condition: "達到" + target,
     rarity: i < 2 ? "普通" : i < 4 ? "稀有" : i < 7 ? "史詩" : "傳說",
     test: (p: Progress) => peakStep(p) >= step,
   };
+  const badge = {...common, id: "badge-rank-" + tier.id, kind: "badge" as const, name: tier.zh + "戰徽"};
+  const items = [
+    badge,
+    ...(avatar ? [{...common, id: "avatar-rank-" + tier.id, kind: "avatar" as const, name: avatar}] : []),
+    ...(theme ? [{...common, id: "theme-rank-" + tier.id, kind: "theme" as const, name: theme}] : []),
+  ];
+  return {...badge, items};
 });
+
+export const rankItems = rankRewards.flatMap(r => r.items);
 
 // Older saves retain placement ranks and a few permanent rank milestones.
 export function peakStep(p: Progress): number {

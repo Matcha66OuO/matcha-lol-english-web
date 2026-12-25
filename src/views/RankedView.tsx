@@ -52,7 +52,7 @@ export function RankedView(props: RankedProps) {
     {!setVerdictPending(progress) && <DailyEntry p={progress} at={props.at}/>}
     {!setVerdictPending(progress) && <ScoreEstimate p={progress}/>}
     {casual && <Practice {...props} />}
-    {!casual && !setVerdictPending(progress) && <RewardRoad p={progress}/>}
+    {!casual && !setVerdictPending(progress) && <RewardRoad compact p={progress}/>}
     {!casual && <Duel {...props} />}
   </>;
 }

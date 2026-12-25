@@ -2,6 +2,15 @@ import { memo, useId } from "react";
 import { COLLECTIBLES } from "../engine/duel";
 
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
+  "avatar-rank-challenger": { bg: "#521591", face: "#fff5ce", accent: "#ffab16", kind: "challenger" },
+  "avatar-rank-grandmaster": { bg: "#490f28", face: "#ffd08a", accent: "#f82834", kind: "grandmaster" },
+  "avatar-rank-master": { bg: "#37115f", face: "#ffeeff", accent: "#a650ec", kind: "master" },
+  "avatar-rank-diamond": { bg: "#282478", face: "#eafaff", accent: "#54c8ff", kind: "diamond" },
+  "avatar-rank-emerald": { bg: "#073e39", face: "#ecffbb", accent: "#2bb45d", kind: "emerald" },
+  "avatar-rank-platinum": { bg: "#142763", face: "#cffffc", accent: "#23dbcd", kind: "platinum" },
+  "avatar-rank-gold": { bg: "#842b18", face: "#fff4bf", accent: "#ef8c18", kind: "gold" },
+  "avatar-rank-silver": { bg: "#293657", face: "#f3fcff", accent: "#7cc8fa", kind: "silver" },
+  "avatar-rank-bronze": { bg: "#582619", face: "#ffe3ae", accent: "#da7338", kind: "bronze" },
   "avatar-matcha": { bg: "#14532d", face: "#bbf7d0", accent: "#22c55e", kind: "cat" },
   "avatar-fox": { bg: "#7c2d12", face: "#ffedd5", accent: "#f97316", kind: "fox" },
   "avatar-owl": { bg: "#1e3a5f", face: "#dbeafe", accent: "#38bdf8", kind: "owl" },
@@ -62,6 +71,97 @@ function illustration(kind:string, enamel:string, light:string) {
   const line = (d:string, stroke=ink, width=2) => <path d={d} fill="none" stroke={stroke} strokeWidth={width}/>;
   const disc = (x:number,y:number,r:number,fill:string) => <circle cx={x} cy={y} r={r} fill={fill}/>;
   switch(kind) {
+    case "bronze": return <>
+      {shape("M12 94Q18 66 48 66T88 94","#633524")}
+      {[27,73].map(x=><g key={x}>{disc(x,34,12,enamel)}{disc(x,34,6,"#733a29")}</g>)}
+      {shape("M21 51Q21 28 50 28T79 51Q85 77 50 77T21 51Z",enamel)}
+      {shape("M21 44Q21 19 45 19H55Q79 19 79 44Z","#743c28")}
+      {line("M22 38H78",gold,5)}
+      {[37,63].map(x=><g key={x}>{disc(x,35,12,gold)}{disc(x,35,9,"#236079")}{line(`M${x-5} 35l6-6`,ice,3)}{eye(x,54,4)}</g>)}
+      {disc(50,64,10,light)}{shape("M44 60Q50 57 56 60L50 66Z",ink)}
+      {line("M22 73Q50 90 78 73","#df4532",7)}
+    </>
+    case "silver": return <>
+      {disc(72,27,17,white)}
+      {shape("M14 96Q20 61 61 66L90 88 64 84 72 96Z","#315cad")}
+      {shape("M30 43Q8 4 29 12Q40 16 44 39L55 36Q66 2 82 15Q89 25 69 43C95 88 5 88 30 43Z",light)}
+      {line("M26 20 36 37M74 20 63 36",pink,5)}
+      {eye(37,54,4)}{eye(62,54,4)}{line("M44 62Q50 68 55 61")}
+      {shape("M52 33Q42 43 59 42Q46 54 42 40Z",gold)}
+      {shape("M17 68Q56 85 89 57L76 76 88 83 56 79 37 89Z",enamel)}{star(48,79)}
+    </>
+    case "gold": return <>
+      {disc(50,38,29,gold)}
+      {shape("M42 70 9 34 16 62 9 58 23 82 49 93 77 81 91 54 83 61 90 31 54 69Z",enamel)}
+      {shape("M24 61 30 30 19 19 42 24 57 13 54 23Q81 25 77 58L84 63 53 86 22 69 34 66Z",light)}
+      {shape("M25 35 51 45 81 30 71 53 56 60 38 56Z","#6f3222")}
+      {eye(39,48,5)}{eye(64,46,5)}
+      {shape("M41 57Q56 45 65 59L51 74 52 63Z",gold)}
+      {line("M32 31 51 38 70 28",gold,4)}{star(51,32)}
+    </>
+    case "platinum": return <>
+      {[23,36,50,64,77].map((x,i)=><g key={x}>
+        {line(`M${x} 48q-15 15 0 23t-4 ${i%2?12:19}`,ink,8)}
+        {line(`M${x} 48q-15 15 0 23t-4 ${i%2?12:19}`,i%2?pink:ice,5)}
+      </g>)}
+      {shape("M15 51C15 6 81 0 85 50Q85 63 69 57Q51 72 35 57Q14 65 15 51Z",enamel)}
+      {line("M26 37Q29 26 43 24",white,4)}
+      {eye(38,46,4)}{eye(62,46,4)}{line("M45 51Q50 56 55 51")}
+      {shape("M43 17 50 10 57 17 50 29Z",pink)}{star(77,25)}{disc(15,68,3,ice)}{disc(82,74,5,light)}
+    </>
+    case "emerald": return <>
+      {shape("M8 86Q32 62 14 39Q40 42 50 72Q70 35 91 41L70 73 91 80 47 94Z",enamel)}
+      {shape("M21 51C9 16 44 20 49 37C61 13 87 25 78 51Q95 77 48 78T21 51Z","#86df58")}
+      {[33,66].map(x=><g key={x}>{disc(x,42,12,white)}{eye(x,42,8)}</g>)}
+      {shape("M24 59Q47 68 76 56Q54 87 24 59Z",light)}
+      {shape("M50 34Q20 30 22 12Q43 12 50 34Q55 13 76 16Q74 31 50 34Z",enamel)}
+      {disc(50,27,7,gold)}{star(50,27,.5)}{line("M30 83 49 88 69 80",gold,3)}
+    </>
+    case "diamond": return <>
+      {shape("M32 86 8 61 24 65 11 21 41 39 50 10 59 39 89 21 76 65 92 61 68 86 50 94Z",enamel)}
+      {shape("M23 46 25 16 43 34 59 32 76 16 77 45 85 59 73 58 79 71 50 85 20 68 27 60 14 58Z",light)}
+      {shape("M24 40 47 49 50 64 32 56ZM76 40 53 49 50 64 68 56Z","#314a93")}
+      {line("M33 47 42 51M67 47 58 51",ice,4)}
+      {shape("M40 64 50 56 60 64 50 75Z",ink)}
+      {shape("M40 32 50 19 60 32 50 48Z",ice)}{line("M50 23V40",white)}
+      {star(18,68)}{star(84,37,.7)}
+    </>
+    case "master": return <>
+      {disc(50,46,34,"#532594")}
+      <ellipse cx="50" cy="44" rx="45" ry="14" transform="rotate(-32 50 44)" fill="none" stroke={gold} strokeWidth="3"/>
+      {shape("M11 91 30 65 19 58Q26 23 50 12Q77 25 81 58L70 65 89 91 51 84Z",enamel)}
+      {shape("M29 55Q32 38 50 31Q68 40 71 56L50 75Z",ink)}
+      {line("M36 51 44 55M64 51 56 55",ice,4)}
+      {line("M22 67 50 84 78 67M26 43 50 24 74 43",gold,3)}
+      {shape("M42 25 50 9 58 25 50 39Z",pink)}
+      {disc(50,79,8,gold)}{disc(50,79,5,"#7734b0")}{star(16,30)}{star(78,18,.8)}{star(50,79,.6)}
+    </>
+    case "grandmaster": return <>
+      {shape("M13 90Q4 70 21 45L19 62 48 11 72 53 87 31Q82 58 91 68L84 92Z",gold)}
+      {shape("M17 85 26 40Q50 4 74 40L83 85 50 93Z",enamel)}
+      {shape("M50 35Q25 34 13 11Q13 43 36 48L50 54 64 48Q87 43 87 11Q75 34 50 35Z",gold)}
+      {shape("M20 46 50 54 80 46 69 75 50 87 31 75Z","#40152c")}
+      {line("M32 55 43 59M68 55 57 59","#ff9c38",4)}
+      {shape("M32 65 44 72 56 72 68 65 63 79 50 83 37 79Z",enamel)}
+      {shape("M39 77 34 63 46 76ZM61 77 66 63 54 76Z",white)}
+      {shape("M41 32 50 13 59 32 50 49Z","#f33432")}{star(50,32)}
+    </>
+    case "challenger": return <>
+      {disc(50,47,36,gold)}{disc(50,47,32,"#523291")}
+      {[0,1].map(i=><g key={i} transform={i?"translate(100) scale(-1 1)":undefined}>
+        {shape("M33 83Q6 74 8 32L25 49 14 19 42 48Z",white)}
+        {line("M14 49 26 61M15 61 29 73",gold,3)}
+      </g>)}
+      {shape("M50 16 66 27 81 26 76 43 85 58 74 60 80 76 64 75 50 93 36 75 20 76 26 60 15 58 24 43 19 26 34 27Z",enamel)}
+      {shape("M29 38 50 29 71 38 68 62 50 78 32 62Z",light)}
+      {shape("M28 43 46 49 42 58 33 54ZM72 43 54 49 58 58 67 54Z","#46206d")}
+      {line("M35 49 42 52M65 49 58 52",ice,3)}
+      {disc(44,64,8,white)}{disc(56,64,8,white)}{shape("M43 58H57L50 65Z",ink)}
+      {shape("M33 36 24 13 41 24 50 7 59 24 76 13 67 36 50 43Z",gold)}
+      {shape("M43 29 50 16 57 29 50 40Z","#8c43ef")}{star(50,28,.7)}{star(19,40)}{star(81,40)}
+      {shape("M40 79 50 73 60 79 50 91Z",ice)}{star(50,81,.7)}
+    </>
+
     case "cat": return <>
       {line("M12 68H88M18 75H82","#ae7742",6)}
       {shape("M22 49 23 20 40 30Q51 26 57 29L73 18 72 47Q75 64 48 65T22 49Z",white)}
@@ -306,6 +406,15 @@ function illustration(kind:string, enamel:string, light:string) {
 // Each stage has its own horizon, backlit silhouette and fine light strokes.
 type Stage = [sky:string, glow:string, silhouette:string, lights:string]
 const stages: Record<string, Stage> = {
+  challenger: ["#130c42","#c57bff","M0 56L50 79 100 49V100H0Z","M7 74L21 82M80 79L96 68"],
+  grandmaster: ["#35092c","#ff6631","M0 30L20 72 100 54V100H0Z","M7 74L21 82M80 79L96 68"],
+  master: ["#170c42","#e660db","M0 70L28 80 100 56V100H0Z","M7 74L21 82M80 79L96 68"],
+  diamond: ["#201358","#618bff","M0 23L20 71 73 64 100 29V100H0Z","M7 74L21 82M80 79L96 68"],
+  emerald: ["#0a324d","#8bf394","M0 0L18 34 0 29ZM100 14L85 42 100 38Z","M7 74L21 82M80 79L96 68"],
+  platinum: ["#012741","#009aa7","M0 65L21 80 89 73 100 50V100H0Z","M7 74L21 82M80 79L96 68"],
+  gold: ["#8c2436","#ffc541","M0 44Q28 81 100 48V100H0Z","M7 74L21 82M80 79L96 68"],
+  silver: ["#141f54","#94cbff","M0 42L25 67 65 43 100 67V100H0Z","M7 74L21 82M80 79L96 68"],
+  bronze: ["#362036","#ffba57","M0 64H10V34H18V61H28V45H40V80H100V100H0Z","M7 74L21 82M80 79L96 68"],
   cat:["#653235","#ffcf76","M0 0H100V9H0ZM0 17H28V56H0M74 0H100V60H74ZM0 72H100V100H0","M0 32H26M5 29V21H13V29M17 29V24H22V29M83 5V21M76 27L83 19 91 27ZM0 74H100M0 88H100"],
   fox:["#391875","#ff5498","M0 72V29H12V45H20V36H32V59H68V37H75V14H87V43H95V23H100V100H0","M3 35H9M3 41H9M79 20V36M84 20V36M90 50V63M0 70H100M0 77H100M0 89H100M50 65L0 96M50 65L25 100M50 65L86 100M50 65L100 84"],
   owl:["#211843","#ca89ed","M0 100V0H100V100H78V41A28 28 0 0 0 22 41V100Z","M17 94V41A33 33 0 0 1 83 41V94M0 29H16M0 51H16M84 29H100M84 51H100M6 17V26M11 14V26M89 36V48M94 33V48M0 77H100"],

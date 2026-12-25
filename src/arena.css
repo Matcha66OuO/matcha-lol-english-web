@@ -506,3 +506,37 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .listening-reveal summary {cursor:pointer;color:#9fe9ec;padding:6px 0}
 .listening-reveal p[lang=en] {font-size:15px;color:#e0eaf2;line-height:1.6;margin:6px 0}
 .feedback-panel,.usage-note,.mistake-list {min-width:0;overflow-wrap:anywhere}
+
+/* Rank scenes share their artwork with collection and reward previews. */
+:is(.app-shell,.swatch)[data-theme^="theme-rank-"] {
+  --deep:#080e20;
+  --ground:var(--deep);
+  --rim:color-mix(in srgb,var(--light) 54%,transparent);
+  --bar:linear-gradient(115deg,var(--lit),var(--deep));
+  --motif:var(--landscape) center/100% 100% no-repeat,
+    radial-gradient(circle,#fff9 .7px,transparent 1px) 0 0/37px 31px;
+  --sky:linear-gradient(var(--deep),var(--horizon) 59%,var(--lit));
+}
+.app-shell[data-theme^="theme-rank-"]:not([data-theme="theme-obsidian"])::before {
+  background:linear-gradient(#060b1d77,#060b1dbb),var(--scene);
+}
+:is(.app-shell,.swatch)[data-theme="theme-rank-gold"] {
+  --lit:#492235; --light:#ffda91; --horizon:#f77f46;
+  --landscape:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><circle cx='66' cy='45' r='21' fill='%23ffe59a'/><path fill='%23b64133' d='M0 65L26 33 51 68 76 48 100 70V100H0Z'/><path fill='%23ffae58' d='M0 65L26 33 17 64ZM52 68L76 48 67 71Z'/><path fill='%23661f33' d='M0 61Q25 54 52 70T100 68V100H0Z'/><path fill='%2326102a' d='M0 89Q67 59 100 79V100H0Z'/></svg>");
+}
+:is(.app-shell,.swatch)[data-theme="theme-rank-platinum"] {
+  --lit:#103e4a; --light:#80ffec; --horizon:#16adbb;
+  --landscape:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='%23affffa' opacity='.32' d='M45 0H62L17 86H0ZM73 0H80L42 84H29Z'/><path fill='%230e5266' d='M9 89V35H51V79H44V56A14 14 0 0 0 16 56V89ZM70 83V51H81V83Z'/><path stroke='%2386fafa' stroke-width='3' d='M5 35H55M66 51H85'/><path fill='%23072039' d='M0 66Q53 94 100 62V100H0Z'/><g fill='none' stroke='%2397fafa'><circle cx='64' cy='32' r='5'/><circle cx='77' cy='19' r='3'/></g></svg>");
+}
+:is(.app-shell,.swatch)[data-theme="theme-rank-diamond"] {
+  --lit:#242e63; --light:#a5eaff; --horizon:#8299ff;
+  --landscape:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='%2357eeff' opacity='.55' d='M0 12Q44 51 100 3V16Q42 65 0 19Z'/><path fill='%23383999' d='M0 79L26 37 39 57 61 19 100 77V100H0Z'/><path fill='%23c9ffff' d='M0 79L26 37 22 62ZM29 79L61 19 54 56 46 51ZM61 19L84 53 68 41Z'/><path fill='%23101948' d='M0 51L43 83 100 54V100H0Z'/><path fill='%235fbaf9' d='M10 100L43 83 90 100Z'/></svg>");
+}
+:is(.app-shell,.swatch)[data-theme="theme-rank-master"] {
+  --lit:#42205e; --light:#f2bfff; --horizon:#932cb9;
+  --landscape:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><circle cx='22' cy='23' r='10' fill='%23ffc2d1'/><circle cx='58' cy='49' r='28' fill='%23facbff'/><circle cx='63' cy='54' r='26' fill='%23381368'/><g transform='rotate(-25 58 49)' fill='none' stroke='%23ffe891'><ellipse cx='58' cy='49' rx='51' ry='10' stroke-width='3'/><ellipse cx='58' cy='49' rx='60' ry='15'/></g><path fill='%23160836' d='M0 66L26 83 38 78 68 90 100 69V100H0Z'/></svg>");
+}
+:is(.app-shell,.swatch)[data-theme="theme-rank-challenger"] {
+  --lit:#3e2355; --light:#ffe89e; --horizon:#f6977e;
+  --landscape:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><g fill='none' stroke='%23ffe391'><circle cx='50' cy='44' r='33' stroke-width='2'/><circle cx='50' cy='44' r='38' stroke-dasharray='2 4'/></g><path fill='%23fff2bd' d='M20 73V42L26 27 32 42V52H39V30L50 6 61 30V52H68V42L74 27 80 42V73Z'/><path fill='%236c397b' d='M26 27L32 42V59H45V35L50 6 61 30V58H74V27L80 42V73H26Z'/><path fill='%23ffd367' d='M46 74V55L51 47 56 55V74ZM47 33L51 23 55 33 51 41Z'/><path fill='%23ffcfbb' d='M0 55Q14 45 23 65Q38 60 51 76Q63 63 74 70Q86 50 100 58V100H0Z'/><path fill='%23482764' d='M0 64Q12 62 20 78Q44 73 54 90Q70 76 83 80Q89 66 100 67V100H0Z'/></svg>");
+}

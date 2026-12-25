@@ -1,5 +1,5 @@
 import { RewardRoad } from "../components/RewardRoad";
-import { rankRewards } from "../engine/rankRewards";
+import { rankItems } from "../engine/rankRewards";
 import { RankCrest } from "../components/RankCrest";
 import { AccountCard } from "../components/AccountCard";
 import { JourneySettings } from "../components/Journey";
@@ -664,16 +664,17 @@ export function ProfileView({ onName, progress, at, saved, duelReveal = null, on
           <p className="panel-note" role="status">{{all:"全部收藏",avatar:"頭像造型",frame:"頭像框",badge:"徽章",title:"稱號",cardSkin:"題卡皮膚",theme:"背景主題",victory:"勝利特效",soundPack:"音效包"}[collectionKind]}{ownedOnly && "（已擁有）"}：顯示 {shownCollectibles.length} / {visibleCollectibles.length} 件（圖鑑共 {COLLECTIBLES.length} 件）</p>
           <div className="collection-grid">{shownCollectibles.map((item) => {
             const has = unlockedIds.has(item.id);
-            const badge = rankRewards.find(r=>r.id===item.id);
+            const reward = rankItems.find(r=>r.id===item.id);
+            const preview = has || !!reward;
             const equipped = item.kind === "badge" ? displayEquipped?.badges?.includes(item.id) : displayEquipped?.[item.kind] === item.id;
             return <article key={item.id} data-rarity={item.rarity} className={`collectible loot-card ${has ? "" : "locked"}`}>
-              {has && badge && <RankCrest tier={badge.tier.id} className="reward-crest"/>}
-              {has && item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
-              {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} locked={!has} label={has ? item.name : "未解鎖頭像造型"} />}
+              {reward?.kind==="badge" && <RankCrest tier={reward.tier.id} className="reward-crest"/>}
+              {preview && item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
+              {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} locked={!preview} label={preview ? item.name : "未解鎖頭像造型"} />}
               {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} locked={!has} label={has ? item.name : "未解鎖頭像框"} />}
-              {!has && item.kind!=="avatar" && item.kind!=="frame" && <span className="mystery">?</span>}
-              <strong>{has ? item.name : "？？？"}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
-              <span>{item.condition}</span>
+              {!preview && item.kind!=="avatar" && item.kind!=="frame" && <span className="mystery">?</span>}
+              <strong>{preview ? item.name : "？？？"}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
+              <span>{reward && !has && "未解鎖 · "}{item.condition}</span>
               <button type="button" aria-pressed={!!equipped} disabled={!has} onClick={() => onEquip(item.id, item.kind)}>
                 {equipped ? item.kind === "badge" ? "裝備中（點擊卸下）" : "裝備中"
                   : item.kind === "badge" && (displayEquipped?.badges?.length ?? 0) >= 3 ? "裝備（取代最舊徽章）" : "裝備"}</button>

@@ -6,30 +6,54 @@ import { ACHIEVEMENTS, CHEST_COST, chestPool, COLLECTIBLES } from "../engine/due
 import { closestAchievement } from "../engine/profile";
 import { predictedScore } from "../engine/study";
 import { RankCrest } from "./RankCrest";
+import { AvatarSkin } from "./AvatarSkin";
 import "./rewards.css";
 
-export function RewardRoad({p}:{p:Progress}) {
+type Prize = typeof rankRewards[number]["items"][number];
+const labels = {avatar:"頭像", theme:"背景", badge:"徽章"};
+
+function Thumbnail({item, size=48}:{item:Prize; size?:number}) {
+  return <span className="road-art" style={{width:size,height:size}} aria-hidden="true">
+    {item.kind==="avatar" ? <AvatarSkin id={item.id} size={size}/> :
+      item.kind==="theme" ? <span className="swatch" data-theme={item.id}/> :
+      <RankCrest tier={item.tier.id} className="reward-crest"/>}
+  </span>;
+}
+
+export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const next = nextReward(p);
   const series = next && p.rank.promo?.targetStep === next.reward.step ? p.rank.promo : null;
   const item = next?.reward ?? rankRewards.at(-1)!;
+  const coins = p.coins ?? 0;
+  const pool = compact ? chestPool(p).length : 0;
+  const boxes = Math.min(pool, Math.floor(coins/CHEST_COST));
+  const chest = !pool ? "寶箱已集滿" : boxes ? `可開 ${boxes} 箱` : `寶箱還差 ${CHEST_COST-coins} 金幣`;
+  const progress = series ? {value:series.wins,max:2} : next ?? {value:1,max:1};
+  const lead = item.items.find(i=>i.kind==="avatar") ?? item;
   return <>
-    <button type="button" className="reward-road" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog">
-      <RankCrest tier={item.tier.id} className="reward-crest"/>
-      <span><small>下一階獎勵預告 <b>獎勵之路 ›</b></small>
-        <strong data-grade={item.rarity}>{item.name} · {item.rarity}</strong>
-        {series ? <progress aria-label="晉級賽勝場" value={series.wins} max={2}/>
-          : <progress aria-label="段位 LP 進度" value={next?.value ?? 1} max={next?.max ?? 1}/>}
-        {next ? `${item.target} · ${next.requirement}` : "全套戰徽已解鎖"}</span>
+    <button type="button" className={compact ? "reward-road compact" : "reward-road"} data-grade={item.rarity}
+      onClick={() => dialog.current?.showModal()} aria-haspopup="dialog" title="查看獎勵之路">
+      {compact && <Thumbnail item={lead} size={38}/>}
+      <span>
+        <small><strong>{next ? "下一階 " + item.target : "全獎勵已解鎖"} · {compact ? lead.name : item.rarity}</strong>
+          <b>{compact ? chest : "獎勵之路"} ›</b>
+        </small>
+        {!compact && <span className="road-prizes">{item.items.map(i=><span key={i.id}>
+          <Thumbnail item={i} size={56}/>{i.name}<small>{labels[i.kind]}</small>
+        </span>)}</span>}
+        {next && <small>{next.requirement}{!compact && <span>{progress.value}/{progress.max} {series ? "勝" : "LP"}</span>}</small>}
+        <progress aria-label={series ? "晉級賽勝場" : "段位 LP 進度"} value={progress.value} max={progress.max}/>
+      </span>
     </button>
     <dialog ref={dialog} className="road-dialog" aria-label="獎勵之路">
       <header><strong>獎勵之路</strong><button type="button" onClick={()=>dialog.current?.close()}>關閉</button></header>
-      <p>達到段位自動解鎖，掉段永久保留。<br/>可在「寶箱收藏 → 徽章」裝備。</p>
-      {rankRewards.map(r => <div key={r.id} data-grade={r.rarity}>
-        <RankCrest tier={r.tier.id} className="reward-crest"/>
-        <span>{r.name} · {r.rarity}<small>{r.condition}</small></span>
-        <b>{r.test(p) || p.inventory?.includes(r.id) ? "✓ 已取得" : r === item ? "下一階" : "未取得"}</b>
-      </div>)}
+      <p>達到段位自動解鎖，掉段永久保留。<br/>可在「寶箱收藏」裝備。</p>
+      {rankRewards.map(t => t.items.map(r => <div key={r.id} data-grade={r.rarity}>
+        <Thumbnail item={r} size={44}/>
+        <span>{r.name} · {r.rarity}<small>{labels[r.kind]} · {r.condition}</small></span>
+        <b>{r.test(p) || p.inventory?.includes(r.id) ? "✓ 已取得" : t === item ? "下一階" : "未取得"}</b>
+      </div>))}
     </dialog>
   </>;
 }
