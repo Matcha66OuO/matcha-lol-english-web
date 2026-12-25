@@ -115,6 +115,7 @@ export type Ability = "vocab" | "grammar" | "reading" | "listening" | "paraphras
 export type Progress = {
   onboarded: boolean; targetScore: number;
   currentStreak: number; longestStreak: number; lastActiveDate: string; streakShield: boolean;
+  weekly?: Weekly;
   quests: { date: string; bestCombo: number; reviews: number; claimed: number[] };
   reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
@@ -180,3 +181,16 @@ export type Progress = {
   chestPity?: number;
 };
 export type IssueReport = { id: string; mode: QuestionMode; issue: string; note: string; timestamp: number };
+
+export type Weekly = {
+  key: string;
+  wins: number;
+  played: number;
+  mastered: number;
+  matches: number;
+  recall: number;
+  score: number;
+  step: number;
+  claimed: number[];
+  chest: boolean;
+};

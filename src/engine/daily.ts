@@ -1,3 +1,4 @@
+import { startWeek } from "./weekly";
 import type { Progress, IssueReport } from "../types";
 import { dailyCount, dayNumber, emptyQuests, localDay } from "./activity";
 
@@ -6,6 +7,7 @@ export const issues = ["答案有誤", "解析不清楚", "音檔或文字異常
 export const bonus = 70;
 
 export function checkIn(p: Progress, at = Date.now()): Progress {
+  p = startWeek(p, at);
   const today = localDay(at);
   const gap = p.lastActiveDate ? dayNumber(today) - dayNumber(p.lastActiveDate) : Infinity;
   // Keep the latest check-in as a high-water mark across clock rollbacks.

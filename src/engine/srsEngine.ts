@@ -21,18 +21,20 @@ export function reviewSchedule(old: Srs | undefined, quality: Rating, now: numbe
 }
 
 export function reviewCard(progress: Progress, id: string, quality: Rating, now: number, recall = false): Progress {
+  // Capture the weekly baseline before recall or mastery counters advance.
+  const activity = newActivity(progress, now, true);
   if (recall) progress = learningRewards({ ...progress, ...reviewWeakPoint(progress, id, quality === 4, now, true),
     recallCorrect: progress.recallCorrect + Number(quality === 4) }, now);
   if (id.startsWith("custom:")) {
     return {
-      ...progress, ...newActivity(progress, now, true),
+      ...progress, ...activity,
       customCards: progress.customCards.map(card => customId(card.word) === id
         ? { ...card, srs: reviewSchedule(card.srs, quality, now) } : card),
     };
   }
   const item = progress.items[id] ?? { wins: 0, total: 0, run: 0 };
   return {
-    ...progress, ...newActivity(progress, now, true),
+    ...progress, ...activity,
     items: { ...progress.items, [id]: { ...item, srs: reviewSchedule(item.srs, quality, now) } },
   };
 }

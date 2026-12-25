@@ -1,3 +1,4 @@
+import { snapshot, startWeek, weekKey } from "./weekly";
 // Deferred-sanitize invariant: this module statically imports the whole
 // bank, and its only entry path is App, which main.tsx loads via dynamic
 // import behind the Boot shell. load/parse/save therefore cannot execute
@@ -41,7 +42,7 @@ function upgradedFields() {
 }
 
 export function initialProgress(at = Date.now()): Progress {
-  return enqueue({
+  return startWeek(enqueue({
     ...upgradedFields(), claimed: [],
     onboarded: false, targetScore: 700, reports: [], quests: emptyQuests(localDay(at)),
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
@@ -53,7 +54,20 @@ export function initialProgress(at = Date.now()): Progress {
     day: localDay(at), daily: 0, goal: 10, accent: "US", sound: true, tab: "ranked",
     queue: { ...DEFAULT_QUEUE }, round: null, recent: [], mixedIndex: 0,
     history: [], placements: [], active: null,
-  });
+  }), at);
+}
+
+function sanitizeWeek(p: Progress, raw: unknown) {
+  const fallback = snapshot(p, Date.now());
+  if (!record(raw) || typeof raw.key !== "string" || !/^[1-9]\d{3}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(raw.key)
+    || raw.key > weekKey(new Date(Number(raw.key.slice(0,4)), 11, 28).getTime())) return fallback;
+  const result = { ...fallback, key: raw.key, chest: raw.chest === true,
+    claimed: [0,1,2].filter(id => Array.isArray(raw.claimed) && raw.claimed.includes(id)) };
+  for (const key of ["wins","played","mastered","matches","recall"] as const)
+    if (integer(raw[key])) result[key] = raw[key];
+  if (integer(raw.score, 0, 990)) result.score = raw.score;
+  if (integer(raw.step, 0, MAX_RANK_STEP)) result.step = raw.step;
+  return result;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -667,7 +681,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 
 const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
-  "playerName", "muted", "customCards",
+  "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played",
   "abilities", "weakPoints", "doubleSets", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
@@ -845,6 +859,7 @@ export function parseProgress(raw: string | null, markSeen = true): Progress | n
       active: merged.active !== null && !placementRun(merged.active) ? null : merged.active,
     } : merged;
     if (!validProgress(value)) return null;
+    value.weekly = sanitizeWeek(value, value.weekly);
     value.peakStep = peakStep(value);
     value.onboarded ||= Boolean(value.played || value.daily || value.dailyStreak || value.lastPlayedDay || value.history.length ||
       value.placements.length || value.active || value.duelStats?.matches || value.matchRun.answers.length ||
@@ -897,7 +912,7 @@ export function loadProgress() {
       // overwrite the main key until it can (unquarantinedRaw).
       unquarantinedRaw = quarantineSave(raw) ? null : raw;
     }
-    return parsed ?? initialProgress();
+    return parsed ? startWeek(parsed) : initialProgress();
   } catch {
     return initialProgress();
   }

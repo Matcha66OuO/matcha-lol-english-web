@@ -1,3 +1,4 @@
+import { claimWeekly } from "./engine/weekly";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
@@ -821,7 +822,7 @@ export default function App() {
       if (document.hidden) return;
       const before = current.current;
       const next = commit(old => checkIn(old));
-      if (next !== before && next.currentStreak % 7 === 0) {
+      if (next.lastActiveDate !== before.lastActiveDate && next.currentStreak % 7 === 0) {
         showToast(`連續登入獎勵 · ${bonus} 金幣與護盾`);
         void playSound("achievement");
       }
@@ -1266,6 +1267,13 @@ export default function App() {
           commit(old => addReport(old, report));
           showToast("已加入題目回報紀錄");
           void playSound("spark");
+        },
+        claimWeekly: (key, id) => {
+          const before = current.current;
+          const next = commit(old => claimWeekly(old, key, id));
+          const amount = (next.coins ?? 0) - (before.coins ?? 0);
+          if (amount > 0) void playSound("achievement");
+          return amount;
         },
         claim: date => {
           const before = current.current;

@@ -1,0 +1,56 @@
+import type { Progress, Weekly } from "../types";
+import { predictedScore } from "./predictedScore";
+
+// Project the local calendar date onto UTC so DST cannot shorten a week.
+export function weekKey(at: number) {
+  const local = new Date(at);
+  const thursday = new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()));
+  thursday.setUTCDate(thursday.getUTCDate() + 3 - (thursday.getUTCDay() + 6) % 7);
+  const year = thursday.getUTCFullYear();
+  const week = 1 + Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / 604800000);
+  return year + "-W" + String(week).padStart(2, "0");
+}
+
+export function snapshot(p: Progress, at: number): Weekly {
+  return { key: weekKey(at), wins: p.wins, played: p.played, mastered: p.masteredWeakPoints,
+    matches: p.duelStats?.matches ?? 0, recall: p.recallCorrect,
+    score: predictedScore(p.abilities).total, step: p.rank.step, claimed: [], chest: false };
+}
+
+export function startWeek(p: Progress, at = Date.now()): Progress {
+  return p.weekly && p.weekly.key >= weekKey(at) ? p : { ...p, weekly: snapshot(p, at) };
+}
+
+export function weeklyStatus(p: Progress, at = Date.now()) {
+  const now = snapshot(p, at);
+  const base = p.weekly && p.weekly.key >= now.key ? p.weekly : now;
+  const active = base.key === now.key;
+  const delta = (key: "wins" | "played" | "mastered" | "matches" | "recall") => Math.max(0, now[key] - base[key]);
+  const goals = [
+    { gold: 60, paths: [{ title: "本週累計答對", value: delta("wins"), goal: 50, unit: "題" }] },
+    { gold: 80, paths: [{ title: "本週攻克弱點", value: delta("mastered"), goal: 5, unit: "個" }] },
+    { gold: 60, paths: [{ title: "完成排位", value: delta("matches"), goal: 3, unit: "場" },
+      { title: "語境拼字答對", value: delta("recall"), goal: 15, unit: "題" }] },
+  ].map((task, id) => {
+    const claimed = base.claimed.includes(id);
+    const complete = claimed || task.paths.some(path => path.value >= path.goal);
+    return { ...task, id, claimed, complete, ready: active && complete && !claimed };
+  });
+  const chestReady = active && !base.chest && goals.every(g => g.complete);
+  return { goals, chestReady, chest: base.chest, key: base.key, active,
+    ready: chestReady || goals.some(g => g.ready), days: 7 - (new Date(at).getDay() + 6) % 7,
+    score: now.score - base.score, step: now.step - base.step, played: delta("played"), mastered: delta("mastered") };
+}
+
+export const chestGold = 150;
+export function claimWeekly(p: Progress, key: string, id: number | "chest", at = Date.now()): Progress {
+  const current = startWeek(p, at);
+  const w = current.weekly!;
+  if (w.key !== key) return current;
+  const status = weeklyStatus(current, at);
+  if (id === "chest") return status.chestReady
+    ? { ...current, coins: (p.coins ?? 0) + chestGold, weekly: { ...w, chest: true } } : current;
+  const goal = status.goals[id];
+  if (!goal?.ready) return current;
+  return { ...current, coins: (p.coins ?? 0) + goal.gold, weekly: { ...w, claimed: [...w.claimed, id] } };
+}

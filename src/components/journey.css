@@ -63,3 +63,29 @@ dialog.journey {padding-inline:clamp(12px, 10vw - 24px, 20px)}
 .journey-task[data-claimed=true] b {color:var(--cyan)}
 .journey-stack .journey-reward {text-align:center;color:var(--pale-gold);font-weight:700;background:linear-gradient(90deg,transparent,#c89b3c33,transparent)}
 .journey textarea:focus {outline:1px solid var(--cyan);box-shadow:0 0 12px #0ac8b92b}
+
+.quest-tabs {display:flex;margin:14px 0;padding:3px;border:1px solid var(--line);border-radius:9px;background:#020b17a6}
+.quest-tabs button {flex:1;color:var(--slate);min-height:42px;font-weight:800;border-radius:6px}
+.quest-tabs button[aria-selected=true] {color:var(--pale-gold);background:linear-gradient(#c89b3c33,#76522120);box-shadow:inset 0 0 0 1px var(--bronze)}
+.quest-tabs i {display:inline-block;vertical-align:top;margin:3px;width:7px;height:7px;border-radius:50%;background:#ff655c;box-shadow:0 0 8px #ff655c}
+.journey-stack.weekly {gap:10px}
+.week-summary {background:linear-gradient(120deg,#0ac8b924,#07132699)}
+.week-summary div {grid-column:1/-1;color:var(--cyan);line-height:1.7}
+.week-goal {align-items:center;font-size:13px;padding:11px 9px}
+.week-goal .meter {margin-top:6px}
+.week-goal div+div {margin-top:10px}
+.weekly .action {font-size:13px;padding:7px;min-height:42px}
+.week-chest {display:grid;grid-template-columns:32% 1fr;align-items:center;gap:10px;padding:12px;color:var(--pale-gold);border:1px solid var(--bronze);border-radius:9px;background:radial-gradient(circle at 16% 50%,#ddaa4444,transparent 43%),#060f1e}
+.week-chest .action {margin-top:6px;width:100%}
+.week-chest[data-glow=true] {box-shadow:inset 0 0 22px #f8c14c35,0 0 12px #f8c14c40;border-color:var(--pale-gold)}
+.week-chest[data-glow=true] svg {filter:drop-shadow(0 0 10px #f9c55888)}
+@media (prefers-reduced-motion:no-preference) {
+  .week-chest[data-glow=true] svg {animation:week-shine 1.6s ease-in-out infinite alternate}
+  .weekly .journey-reward {animation:week-shine .5s ease-out}
+}
+@keyframes week-shine {to {transform:translateY(-3px);filter:drop-shadow(0 0 12px #ffda78)}}
+.week-chest[data-open=true] .opening-light {opacity:1}
+@media (prefers-reduced-motion:no-preference) {
+  .week-chest[data-open=true] .chest-lid {animation:lid-lift .52s ease-out both}
+  .week-chest[data-open=true] .opening-light {animation:beam .55s ease-out both}
+}

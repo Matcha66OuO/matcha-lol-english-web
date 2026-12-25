@@ -1,3 +1,5 @@
+import { weeklyStatus, chestGold } from "../engine/weekly";
+import { HexChest } from "./HexChest";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, Radar, ShieldCheck, Swords, X } from "lucide-react";
@@ -71,14 +73,61 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
   }, [reward]);
   const tasks = dailyQuests(p,at);
   const ready = tasks.some(t => t.ready);
+  const week = weeklyStatus(p, at);
+  const [weekly, setWeekly] = useState(false);
+  const change = (n: number, unit: string) => n ? (n > 0 ? "+" : "") + n + " " + unit : "持平";
   const day = (p.currentStreak-1)%7+1;
   return <>
-    <button className="journey-entry panel" onClick={() => toggle(true)}>
+    <button className="journey-entry panel" onClick={() => { setWeekly(week.ready && !ready); toggle(true); }}>
       <Flame size={17}/>連續登入 {p.currentStreak} 天
       <span/>每日任務 {tasks.filter(t => t.ready || t.claimed).length}/3
-      {ready && <i aria-label="有獎勵可領取"/>}<ChevronRight size={16}/>
+      {(ready || week.ready) && <i aria-label="有獎勵可領取"/>}<ChevronRight size={16}/>
     </button>
-    {open && <Sheet title="每日任務" close={() => { toggle(false); setReward(0); }}>
+    {open && <Sheet title="任務獎勵" close={() => { toggle(false); setReward(0); }}>
+      <div className="quest-tabs" role="tablist" aria-label="任務週期">
+        {["每日任務","每週挑戰"].map((label,i) => <button key={label} role="tab" id={"quest-tab-"+i}
+          aria-controls={"quests-"+i} aria-selected={Number(weekly)===i} tabIndex={Number(weekly)===i ? 0 : -1}
+          onClick={() => {setWeekly(Boolean(i)); setReward(0);}}
+          onKeyDown={e => {
+            if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+            e.preventDefault();
+            const next = e.key==="Home" ? 0 : e.key==="End" ? 1 : 1-i;
+            const tab = e.currentTarget.parentElement!.children[next] as HTMLButtonElement;
+            tab.click();
+            tab.focus();
+          }}>{label}{(i ? week.ready : ready) && <i aria-label="有獎勵可領取"/>}</button>)}
+      </div>
+      <div hidden={!weekly} role="tabpanel" id="quests-1" aria-labelledby="quest-tab-1">
+        <div className="journey-stack weekly">
+          <article className="journey-task week-summary">
+            <strong>本週進步回顧</strong><b>{week.active ? "本週剩 "+week.days+" 天" : "請確認裝置日期"}</b>
+            <div>本週預測分 {change(week.score,"分")} · 排位 {change(week.step,"階")}
+              <small>本週答題 {week.played} 題 · 攻克 {week.mastered} 個弱點</small></div>
+          </article>
+          {week.goals.map(g => <article className="journey-task week-goal" key={g.id} data-claimed={g.claimed}>
+            <div>{g.paths.map((path,i) => <div key={path.title}>
+              <strong>{i ? "或 " : ""}{path.title} {Math.min(path.goal,path.value)}/{path.goal} {path.unit}</strong>
+              <Meter label={path.title} value={Math.min(100,100*path.value/path.goal)}/>
+            </div>)}</div>
+            <Action disabled={!g.ready} aria-label={g.paths.map(path=>path.title).join("或")+"，"+(g.claimed ? "已領取" : "領取 "+g.gold+" 金幣")} className={g.ready ? "action-primary journey-ready" : ""}
+              onClick={() => setReward(actions.claimWeekly(week.key,g.id))}>
+              {g.claimed ? "已領取" : (g.ready ? "領取 " : "")+"+"+g.gold+" 金幣"}
+            </Action>
+          </article>)}
+          <article className="week-chest" data-open={reward===chestGold} data-glow={week.chestReady || reward===chestGold}>
+            <HexChest/><div><strong>每週獎勵寶箱</strong>
+            <small>完成三項挑戰 · 額外 +{chestGold} 金幣</small>
+            <Action disabled={!week.chestReady} className={week.chestReady ? "action-primary" : ""}
+              onClick={() => setReward(actions.claimWeekly(week.key,"chest"))}>
+              {week.chest ? "寶箱已領取" : week.chestReady ? "開啟寶箱" : "已完成 "+week.goals.filter(g=>g.complete).length+"/3"}
+            </Action></div>
+          </article>
+          <small role="status" className={reward ? "journey-reward" : undefined}>
+            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 答題數僅計排位"}
+          </small>
+        </div>
+      </div>
+      <div hidden={weekly} role="tabpanel" id="quests-0" aria-labelledby="quest-tab-0">
       <div className="journey-stack">
         <article className="journey-tile"><Flame/><div><strong>連續登入 {p.currentStreak} 天 · 最長 {p.longestStreak} 天</strong>
           <small><ShieldCheck size={15}/> 護盾 {Number(p.streakShield)}/1 · 漏登一天自動抵銷</small></div></article>
@@ -94,6 +143,7 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
           <Gift size={18}/>{ready ? "一鍵領取" : tasks.every(t=>t.claimed) ? "今日獎勵已領完" : "完成任務後領取"}
         </Action>
         <small role="status" className={reward ? "journey-reward" : undefined}>{reward ? `任務完成 · 獲得 ${reward} 金幣` : "任務於本機時間午夜重置"}</small>
+      </div>
       </div>
     </Sheet>}
   </>;

@@ -1,3 +1,4 @@
+import { startWeek } from "./weekly";
 import type { Progress } from "../types";
 
 export function localDay(timestamp: number) {
@@ -19,20 +20,21 @@ export function dailyCount(progress: Progress, at = Date.now()) {
 }
 
 export function newActivity(progress: Progress, at: number, review = false, combo = 0) {
+  const weekly = startWeek(progress, at).weekly;
   const day = localDay(at);
   const yesterday = new Date(at);
   yesterday.setDate(yesterday.getDate() - 1);
   const dailyStreak = progress.lastPlayedDay === day ? progress.dailyStreak
     : progress.lastPlayedDay === localDay(yesterday.getTime()) ? progress.dailyStreak + 1 : 1;
   if (progress.lastActiveDate && dayNumber(day) < dayNumber(progress.lastActiveDate)) {
-    return { quests: progress.quests, day: progress.day, daily: progress.daily, dailyStreak: progress.dailyStreak, lastPlayedDay: progress.lastPlayedDay };
+    return { weekly, quests: progress.quests, day: progress.day, daily: progress.daily, dailyStreak: progress.dailyStreak, lastPlayedDay: progress.lastPlayedDay };
   }
   const previous = progress.quests;
   const base = previous.date === day ? previous : emptyQuests(day);
   const quests = {
     ...base, reviews: base.reviews + Number(review), bestCombo: Math.max(base.bestCombo, combo),
   };
-  return { quests, day, daily: dailyCount(progress, at) + 1, dailyStreak, lastPlayedDay: day };
+  return { weekly, quests, day, daily: dailyCount(progress, at) + 1, dailyStreak, lastPlayedDay: day };
 }
 
 export function comboCount(answers: readonly { correct: boolean }[]) {
