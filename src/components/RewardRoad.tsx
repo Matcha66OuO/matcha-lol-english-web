@@ -4,7 +4,7 @@ import type { Earnings, Progress } from "../types";
 import { rankRewards, nextReward } from "../engine/rankRewards";
 import { ACHIEVEMENTS, CHEST_COST, chestPool, COLLECTIBLES } from "../engine/duel";
 import { closestAchievement } from "../engine/profile";
-import { predictedScore } from "../engine/study";
+import { scoreRange } from "../engine/study";
 import { RankCrest } from "./RankCrest";
 import { AvatarSkin } from "./AvatarSkin";
 import "./rewards.css";
@@ -61,6 +61,7 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
 export function MatchRewards({p, earned, skip=false, showDelta=true}:{p:Progress; earned:Earnings; skip?:boolean; showDelta?:boolean}) {
   const reduce = useReducedMotion();
   const near = closestAchievement(p);
+  const score = scoreRange(p);
   const coins = p.coins ?? 0;
   const pool = chestPool(p).length;
   const boxes = Math.min(pool,Math.floor(coins/CHEST_COST));
@@ -71,7 +72,7 @@ export function MatchRewards({p, earned, skip=false, showDelta=true}:{p:Progress
   const names = earned.unlocks.map(id => COLLECTIBLES.find(i=>i.id===id)?.name ??
     ACHIEVEMENTS.find(([key])=>key===id)?.[1]).filter(Boolean);
   return <section className="earnings" role="status">
-    <div><strong>金幣 +{earned.coins}</strong><b>TOEIC 預估 {predictedScore(p.abilities).total}{showDelta && `（${earned.score>=0?"+":""}${earned.score}）`}</b></div>
+    <div><strong>金幣 +{earned.coins}</strong><b>預測多益 {score.label}{score.needed ? "" : score.preliminary ? "（初估）" : showDelta && `（本場 ${earned.score>=0?"+":""}${earned.score}）`}</b></div>
     <small>寶箱 · 持有 {coins} 金幣 {boxes>0 && ` · 可開 ${boxes} 箱`}
       {boxes < pool ? ` · 再 ${CHEST_COST-end} 枚開下一箱` : pool ? " · 足夠開完" : " · 已集滿"}</small>
     <div className="coin-track" role="progressbar" aria-label="下一箱進度" aria-valuenow={end} aria-valuemax={CHEST_COST}>

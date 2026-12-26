@@ -164,8 +164,6 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 }
 
 @media(max-width:640px) {
-  .training-column:has([data-fit]) > [aria-label="目前排位"] { order:2 }
-  .training-column:has([data-fit]:not([data-fit=rank])) .queue-panel { order:1 }
   .question-card[data-fit=dense] {
     .sentence-prompt,.passage-question { font-size:16px; line-height:1.26 }
     .answer-text { font-size:14px; line-height:1.2 }
@@ -240,8 +238,7 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .mini-duel .duel-center { min-height:34px; grid-template-rows:auto }
 .training-column :is(.answer-list,.answer-option,.feedback-panel,.question-card,.feedback-panel button) { scroll-margin-top:60px }
 @media(max-width:640px) {
-  .app-shell:has(.duel-bar) .top-bar { position:sticky; top:0; z-index:21 }
-  .training-column :is(.answer-list,.answer-option,.feedback-panel,.question-card,.feedback-panel button) { scroll-margin-top:calc(110px + env(safe-area-inset-top)) }
+  .training-column :is(.answer-list,.answer-option,.feedback-panel,.question-card,.feedback-panel button) { scroll-margin-top:calc(60px + env(safe-area-inset-top)) }
 }
 @media(prefers-reduced-motion:reduce) {
   .combat-flash { display:none }
@@ -571,3 +568,40 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .lobby-modes svg:last-of-type { width:16px }
 .lobby-modes strong { font-size:clamp(16px,4.7vw,20px); letter-spacing:.05em }
 .lobby-modes small { grid-column:1/-1; color:#d0dcec; font-size:12px }
+
+.score-estimate small { flex-basis:100%; color:#b2c3d8 }
+.score-estimate .score-early { margin-inline-start:8px; padding:2px 8px; border:1px solid #c8a05b88; border-radius:99px; color:#ffe1a0; font-size:11px }
+.review-step { display:flex; align-items:center; gap:8px; margin:8px 0 0; color:#a4e6e7; font-size:13px }
+.review-step span { display:inline-flex; gap:4px }
+.review-step i { width:9px; height:9px; border:1px solid #6cc9c4; border-radius:50% }
+.review-step i[data-on] { background:#6cf0db }
+.review-step[data-mastered] { color:#ffe1a0 }
+
+/* Battle screen: one slim bar, the score, then the question. The tab bar is
+   not rendered here, so nothing may reserve space for it. */
+.app-shell[data-battle] { padding-bottom:max(16px,env(safe-area-inset-bottom)) }
+.battle-bar { display:flex; align-items:center; gap:8px; margin:10px 0; min-width:0 }
+.battle-bar strong { flex:1; min-width:0; color:var(--pale-gold); font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.battle-bar .quiet-pill { display:inline-flex; align-items:center; gap:5px; min-height:44px }
+.training-column > .queue-panel[data-open=true] { order:-1 }
+@media(max-width:719px) {
+  /* A solid footer in place of the tab bar. It spans the panel, so text
+     scrolls behind an edge instead of around a floating button. */
+  .feedback-panel .next-action {
+    position:sticky; bottom:max(8px,env(safe-area-inset-bottom)); z-index:3;
+    box-shadow:0 0 0 8px var(--control-base,#080f1e),0 -14px 18px 4px var(--control-base,#080f1e);
+  }
+  .app-shell:not([data-battle]) .feedback-panel .next-action { bottom:calc(88px + env(safe-area-inset-bottom)) }
+}
+@media(max-width:640px) {
+  .app-shell[data-battle] { padding-top:env(safe-area-inset-top) }
+  .app-shell[data-battle] .top-bar { display:none }
+  .mini-duel.panel { padding-top:max(5px,env(safe-area-inset-top)) }
+  .app-shell[data-battle] .ranked-aside { display:none }
+  .app-shell[data-battle] .question-card .reading-passage { max-height:clamp(96px,100dvh - 560px,240px) }
+  .question-card[data-fit=passage] .level-tag { display:none }
+  .battle-bar { margin:4px 0 6px }
+  .practice .segmented.sources { display:flex; overflow-x:auto; scrollbar-width:none }
+  .practice .sources button { flex:none; padding-inline:12px; min-height:44px }
+  .practice .practice-bar .avatar-skin { flex:none }
+}

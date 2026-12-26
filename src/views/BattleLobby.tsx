@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronRight, Crosshair, Swords, Trophy } from "lucide-react";
 import { DailyEntry } from "../components/Journey";
 import { RewardRoad } from "../components/RewardRoad";
+import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
 import { SectionTitle } from "../components/ui";
 import { COLLECTIBLES, unlockedCollectibles } from "../engine/duel";
@@ -56,6 +57,7 @@ export function BattleLobby({ progress, at, onName, onMode }: {
           <small>自由專練 · 不扣分</small>
         </button>
       </div>
+      <ScoreEstimate p={progress} />
       <DailyEntry p={progress} at={at} />
     </div>
   );

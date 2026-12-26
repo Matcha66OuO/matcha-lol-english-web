@@ -1,5 +1,5 @@
 import { optionMeaning } from "../engine/study";
-import { SaveExpression, Transcript } from "./StudyTools";
+import { ReviewStep, SaveExpression, Transcript } from "./StudyTools";
 import { ReportButton } from "../components/Journey";
 import { fitWords } from "./fitWords";
 import { useBattleFit } from "./useBattleFit";
@@ -101,10 +101,10 @@ function ReadingPair({ first, second }: { first: string; second: string }) {
   </div>;
 }
 
-export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", nextDisabled = false, timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
+export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
   standalone?: boolean; deferStudy?: boolean; onMute?: () => void; question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
   onAccent: (accent: Accent) => void; onStar: () => void; onPick: (option: number) => void;
-  onNext: () => void; nextLabel?: string; nextDisabled?: boolean; timedFrom?: number | null; mockMode?: boolean;
+  onNext: () => void; nextLabel?: string; timedFrom?: number | null; mockMode?: boolean;
   // Timed play is a formal condition (tabs lock, filters lock), so its
   // listening runs exam rules too -- two plays, no transcript peek, no
   // slow speed, masked Part 2 options. Keying those rules off mockMode
@@ -417,14 +417,14 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
       if (picked === null && event.key.length === 1 && index >= 0 && index < question.options.length) {
         event.preventDefault();
         pick(index);
-      } else if (picked !== null && !nextDisabled && event.key === "Enter") {
+      } else if (picked !== null && event.key === "Enter") {
         event.preventDefault();
         onNext();
       }
     }
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [onNext, pick, picked, nextDisabled, question.options.length]);
+  }, [onNext, pick, picked, question.options.length]);
 
   useEffect(() => {
     if (picked === null || (!scrollFeedback.current && !feedback?.timedOut)) return;
@@ -562,6 +562,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
               {feedback && !companionPending && <span className="lp-badge">{lpPending ? "賽後結算 LP" : feedback.protected
                 ? <><Shield size={14} />{feedback.shieldUsed ? "保級護盾已使用" : "掉段保護"}</> : signedLp(feedback.delta)}</span>}
             </div>
+            {!companionPending && <ReviewStep id={question.id} correct={correct}/>}
             {companionPending
               ? <p className="feedback-answer">題組還有下一題，完整{mode === "part34" ? "逐字稿" : "短文重點"}與解析會在最後一題後顯示，避免先洩題。</p>
               : listening || mode === "part34"
@@ -598,7 +599,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
                   <p key={option}><strong lang="en">{option}</strong>　{reason}</p>)}
               </details>)}
             {studyReady && <SaveExpression item={item}/>}
-            <Action className="action-primary next-action" disabled={nextDisabled} onClick={onNext}>{nextLabel}<ArrowRight size={18} /></Action>
+            <Action className="action-primary next-action" onClick={onNext}>{nextLabel}<ArrowRight size={18} /></Action>
           </motion.div>
         )}
       </div>

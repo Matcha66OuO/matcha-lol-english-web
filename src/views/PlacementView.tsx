@@ -1,6 +1,7 @@
 import { ArrowRight, Crosshair, Gauge, RotateCcw, ScanLine, Swords, Target } from "lucide-react";
 import { motion } from "framer-motion";
 import { QuestionCard } from "../components/QuestionCard";
+import { ScoreEstimate } from "../components/StudyTools";
 import { RankShowcase } from "../components/RankDisplay";
 import { HexRadar } from "../components/HexRadar";
 import { Action, Meter, SectionTitle } from "../components/ui";
@@ -57,8 +58,8 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
             <SectionTitle title="定級能力分析" icon={<Gauge size={19} />} />
             <div className="estimate-grid">
               <div><span>CEFR 練習分級</span><strong>{rankView(result.rank).info.cefr}</strong></div>
-              <div><span>TOEIC 預估</span><strong>{rankView(result.rank).info.toeic}</strong></div>
             </div>
+            <ScoreEstimate p={progress} />
             <HexRadar axes={placementAxes(result.answers)} />
             <div className="results-actions">
               <Action className="action-primary" onClick={onRanked}>開始排位爬分<ArrowRight size={17} /></Action>

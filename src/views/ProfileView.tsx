@@ -20,11 +20,12 @@ import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wor
 import { dailyCount } from "../engine/activity";
 import { mistakeMode } from "../engine/practice";
 import { abilities, abilityLabels, abilityFor, aggregate, matchLength, MODE_LABEL, percentage, setVerdictPending } from "../engine/adaptiveEngine";
-import { GOLD_MMR, rankFromMmr, rankView, signedLp, TIER_LABEL } from "../engine/rankSystem";
+import { scoreRange, targetGap } from "../engine/predictedScore";
+import { signedLp, TIER_LABEL } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
 import type { SaveSlotId, SaveSlotInfo } from "../engine/storage";
-import { type Collectible, ACHIEVEMENTS, ACHIEVEMENT_GROUPS, aiTurn, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, duelMockMode, duelScores, unlockedCollectibles } from "../engine/duel";
+import { type Collectible, ACHIEVEMENTS, ACHIEVEMENT_GROUPS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, duelMockMode, unlockedCollectibles } from "../engine/duel";
 import type { Counts, DailyGoal, Progress } from "../types";
 import { AvatarSkin } from "../components/AvatarSkin";
 
@@ -48,7 +49,7 @@ function slotSizeLabel(bytes: number) {
 // slot, after which the current save is revealed/fresh and the slot
 // export handed out the credited duelStats/coins code. An unparseable
 // slot cannot be judged here; it stays gated by the current mask only.
-function slotRevealPending(slot: SaveSlotId, now: number) {
+function slotRevealPending(slot: SaveSlotId) {
   const progress = parseSaveSlot(slot);
   if (!progress) return false;
   const raw = (progress as Progress & {
@@ -74,19 +75,8 @@ function slotRevealPending(slot: SaveSlotId, now: number) {
       hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
     return `${base}#${(hash >>> 0).toString(16).padStart(8, "0")}`;
   })();
-  const round = progress.round;
-  let elapsed = false;
-  if (round?.feedback && round.startedAt != null) {
-    const opponent = duelScores(progress).opponent;
-    const nonce = progress.matchRun.nonce ?? "";
-    const aiStreak = answers.slice(0, MATCH_LENGTH - 1)
-      .reduce((streak, answer, answerIndex) =>
-        aiTurn(opponent, answer, answerIndex, streak + 1, nonce, duelMockMode(progress)).correct
-          ? streak + 1 : 0, 0);
-    const responseMs = aiTurn(opponent, round.question, MATCH_LENGTH - 1,
-      aiStreak + 1, nonce, duelMockMode(progress)).responseMs;
-    elapsed = Math.max(0, (round.pausedAt ?? now) - round.startedAt) >= responseMs;
-  }
+  // Same rule as App: a scored final question has revealed the AI's turn.
+  const elapsed = !!progress.round?.feedback;
   if (marker?.key === key) return !marker.revealed && !elapsed;
   if (marker && !marker.revealed && setVerdictPending(progress)) return true;
   const engineKey = progress.matchRun.nonce ?? answers.map((entry) => entry.id).join("|");
@@ -123,7 +113,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
   // one. Progress identity changes on every commit, so re-read the
   // slots then; sameAsCurrent also tracks the main save this way.
   const infos = useMemo(() => [saveSlotInfo("quarantine"), saveSlotInfo("backup")]
-    .map((info) => ({ ...info, revealPending: info.exists && slotRevealPending(info.slot, at) })),
+    .map((info) => ({ ...info, revealPending: info.exists && slotRevealPending(info.slot) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress, refreshTick, at]);
   useEffect(() => {
@@ -149,7 +139,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
     // Recheck at click time, not only the render-time disabled state: a
     // sync/import landing between render and tap can replace the slot
     // (or the current save) with an unrevealed settlement.
-    if (duelMasked || slotRevealPending(info.slot, Date.now())) {
+    if (duelMasked || slotRevealPending(info.slot)) {
       setMessage(`${SLOT_LABEL[info.slot]}裡有未揭曉的 1v1 結算，先還原並回排位揭曉後再匯出。`);
       refresh();
       return;
@@ -372,7 +362,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   const [lastPrizeId, setLastPrizeId] = useState("");
   // Mounting every collectible (80 cards, dozens of avatar SVGs) at once
   // is the heaviest phone paint in the app; reveal in pages instead.
-  const mmrRank = rankView(rankFromMmr(progress.mmr));
+  const score = scoreRange(progress);
   const count = dailyCount(progress, at);
   const [skill, filterSkill] = useState("all");
   const mistakes = Object.keys(progress.mistakes);
@@ -535,16 +525,15 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             <article className="stat-card"><span><Target size={15}/>排位正確率</span>
               <strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong>
               <small>答對 {progress.wins} / {progress.played} 題</small></article>
-            <article className="stat-card"><span><Trophy size={15}/>TOEIC 預估</span>
-              <strong>{mmrRank.info.toeic}</strong>
-              <small>MMR {progress.mmr} · CEFR {mmrRank.info.cefr}</small></article>
+            <article className="stat-card"><span><Trophy size={15}/>預測多益{!score.needed && score.preliminary && "（初估）"}</span>
+              <strong>{score.label}</strong>
+              <small>{targetGap(progress)}</small></article>
             <article className="stat-card"><span><Activity size={15}/>平均作答速度</span>
               <strong>{progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"} 秒</strong>
               <small>目標 ≤ 20 秒／題</small></article>
             <article className="stat-card"><span><Flame size={15}/>目前連對</span>
               <strong>{progress.streak}</strong><small>最高 {progress.best} 連對</small></article>
           </div>
-          <p className="panel-note">{progress.mmr >= GOLD_MMR ? "已達金色目標 860+" : `距金色 860+ 差 ${GOLD_MMR - progress.mmr} MMR`}</p>
         </section>
         <section className="panel profile-section radar-panel">
           <SectionTitle title="能力分析" icon={<Activity size={18}/>}/>

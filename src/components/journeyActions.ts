@@ -1,8 +1,9 @@
 import { createContext } from "react";
-import type { CustomCard, IssueReport } from "../types";
+import type { CustomCard, IssueReport, Progress } from "../types";
 
 export const JourneyActions = createContext<{
   cards: CustomCard[];
+  weakPoints: Progress["weakPoints"];
   addCard: (card: CustomCard) => void;
   report: (r: IssueReport) => void;
   claimWeekly: (key: string, id: number | "chest") => number;

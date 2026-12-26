@@ -751,9 +751,6 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
 .usage-note{overflow-wrap:anywhere}
 .weakness-tags{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:719px){
-  /* 88px clears the bottom nav (67px) + dock padding (14px/safe-area):
-     at 76px the sticky next button slid under the nav on 390px phones. */
-  .feedback-panel .next-action{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 10px 26px #0009}
   .weakness-detail{align-items:flex-start}
   .weakness-detail .training-chip{flex:0 0 auto}
 }
@@ -825,7 +822,6 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
 /* Long rule/weakness chips must wrap inside the card on narrow phones
    instead of being clipped by the global overflow-x guard. */
 .listening-tools .training-chip,.queue-training .training-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
-.next-action:disabled{opacity:.55;cursor:wait}
 
 /* Landscape notch / home-indicator: centred dialogs and the achievement
    toast sized against the full viewport can slide under the safe-area
@@ -1129,9 +1125,8 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
 }
 
 /* Battle and collection navigation */
-.battle-switch,.practice-bar,.deck-actions{display:flex;align-items:center;gap:10px;min-width:0}
-.battle-switch,.profile-tabs{margin:12px 0;max-width:640px}
-.battle-switch .segmented{flex:1}
+.practice-bar,.deck-actions{display:flex;align-items:center;gap:10px;min-width:0}
+.profile-tabs{margin:12px 0;max-width:640px}
 .segmented.triple,.segmented.sources{grid-template-columns:repeat(3,minmax(0,1fr))}
 .segmented button{min-height:39px;letter-spacing:.045em}
 .segmented button[aria-pressed=true]{background:linear-gradient(115deg,#59412288,#302819aa),linear-gradient(0deg,#daaa501a,transparent);border-color:#ceaa636b;box-shadow:inset 0 -2px #dfb862,inset 0 1px #ffebbd26;color:#ffe3a3}
@@ -1160,14 +1155,14 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
 .practice .answer-option{overflow-wrap:anywhere}
 .reading-passage{max-height:180px;overflow:auto}
 @media(min-width:1024px){
-  .battle-switch,.profile-tabs{margin:9px 0}
+  .profile-tabs{margin:9px 0}
   .player-card{max-width:min(690px,calc((100dvh - 370px)*1.71))}
   .ranked-layout .answer-list,.practice .answer-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .training-column:has(.queue-panel[data-open=false])>.training-badges{display:none}
   .ranked-layout .reading-passage{max-height:105px}
 }
 @media(max-width:640px){
-  .battle-switch,.profile-tabs{margin:7px 0}
+  .profile-tabs{margin:7px 0}
   .segmented button{min-height:36px;font-size:12px;gap:3px}
   .quiet-pill{padding-inline:10px;font-size:12px}
   .practice-bar{padding:7px;gap:6px}
@@ -1181,7 +1176,6 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
   .practice .question-prompt.passage-prompt,.training-column .question-prompt.passage-prompt{max-height:140px;overflow:auto}
   .question-options{padding-block:8px 12px}
   .reading-passage{max-height:125px}
-  .training-column:has(.listening-player,.reading-passage) .rank-strip{display:none}
   .listening-player{gap:4px}
 }
 

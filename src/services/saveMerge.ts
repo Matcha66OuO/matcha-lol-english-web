@@ -33,7 +33,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   else if (left && right && left.key === right.key) {
     const weekly = { ...(right.played < left.played ? right : left),
       claimed: union(left.claimed, right.claimed), chest: left.chest || right.chest };
-    for (const key of ["wins", "played", "mastered", "matches", "recall"] as const)
+    for (const key of ["wins", "played", "mastered", "steps", "matches", "recall"] as const)
       weekly[key] = Math.min(left[key], right[key]);
     p.weekly = weekly;
   }
@@ -46,7 +46,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     "wins",
     "best",
     "doubleSets", "talkCorrect", "recallCorrect", "bestDuelStreak", "rankClimbs",
-    "masteredWeakPoints",
+    "masteredWeakPoints", "weakSteps",
     "longestStreak",
     "timedCount",
     "totalResponseMs",

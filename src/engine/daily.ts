@@ -1,24 +1,43 @@
 import { startWeek } from "./weekly";
 import type { Progress, IssueReport } from "../types";
-import { dailyCount, dayNumber, emptyQuests, localDay } from "./activity";
+import { dailyCount, dayNumber, emptyQuests, latestDay, localDay } from "./activity";
 
 export const scores = [550, 700, 860, 990];
 export const issues = ["答案有誤", "解析不清楚", "音檔或文字異常", "難度標示不準"];
 export const bonus = 70;
 
-export function checkIn(p: Progress, at = Date.now()): Progress {
+// The shortest round. Fewer answers than this do not make a study day.
+export const STREAK_ANSWERS = 5;
+
+// Opening the app only rolls the calendar over: new quests and a new week.
+export function openDay(p: Progress, at = Date.now()): Progress {
   p = startWeek(p, at);
   const today = localDay(at);
-  const gap = p.lastActiveDate ? dayNumber(today) - dayNumber(p.lastActiveDate) : Infinity;
-  // Keep the latest check-in as a high-water mark across clock rollbacks.
-  if (gap <= 0) return p;
-  const protectedDay = gap === 2 && p.streakShield;
-  const currentStreak = gap === 1 || protectedDay ? p.currentStreak + 1 : 1;
+  return dayNumber(today) < latestDay(p) || p.quests.date === today ? p : { ...p, quests: emptyQuests(today) };
+}
+
+const daysSince = (p: Progress, at: number) =>
+  p.lastActiveDate ? dayNumber(localDay(at)) - dayNumber(p.lastActiveDate) : Infinity;
+
+export function streakStatus(p: Progress, at = Date.now()) {
+  const gap = daysSince(p, at);
+  const done = gap <= 0;
+  // The shield is spent when today's round is finished, not on opening.
+  const shielded = gap === 2 && p.streakShield;
+  return { days: gap <= 1 || shielded ? p.currentStreak : 0, done, shielded,
+    left: done ? 0 : Math.max(0, STREAK_ANSWERS - dailyCount(p, at)) };
+}
+
+// lastActiveDate is the last credited study day. Saves from before V2.13
+// credited it on opening; those days stay counted.
+export function creditStreak(p: Progress, at = Date.now()): Progress {
+  const { days, done, shielded, left } = streakStatus(p, at);
+  if (done || left) return p;
+  const currentStreak = days + 1;
   const milestone = currentStreak % 7 === 0;
   return { ...p, currentStreak, longestStreak: Math.max(p.longestStreak, currentStreak),
-    lastActiveDate: today, streakShield: milestone || (p.streakShield && !protectedDay),
-    coins: (p.coins ?? 0) + (milestone ? bonus : 0),
-    quests: p.quests.date === today ? p.quests : emptyQuests(today) };
+    lastActiveDate: localDay(at), streakShield: milestone || (p.streakShield && !shielded),
+    coins: (p.coins ?? 0) + (milestone ? bonus : 0) };
 }
 
 export function dailyQuests(p: Progress, at = Date.now()) {
@@ -30,11 +49,11 @@ export function dailyQuests(p: Progress, at = Date.now()) {
     { title: "對戰連對", value: q.bestCombo, goal: 3, gold: 20 },
     { title: "複習單字卡或弱點", value: q.reviews, goal: 3 + seed % 3, gold: 15 },
   ].map((task, id) => ({ ...task, id, claimed: q.claimed.includes(id),
-    ready: today === p.lastActiveDate && task.value >= task.goal && !q.claimed.includes(id) }));
+    ready: today === p.quests.date && dayNumber(today) >= latestDay(p) && task.value >= task.goal && !q.claimed.includes(id) }));
 }
 
 export function claimDaily(p: Progress, date: string, at = Date.now()) {
-  const current = checkIn(p, at);
+  const current = openDay(p, at);
   if (date !== localDay(at)) return current;
   const ready = dailyQuests(current, at).filter(task => task.ready);
   if (!ready.length) return current;

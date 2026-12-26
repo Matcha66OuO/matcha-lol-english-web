@@ -1,7 +1,9 @@
 import { Flame, Shield, Target, Trophy } from "lucide-react";
 import type { CSSProperties } from "react";
 import { dailyCount, localDay } from "../engine/activity";
-import { rankFromMmr, rankName, rankView } from "../engine/rankSystem";
+import { scoreRange, targetGap } from "../engine/predictedScore";
+import { streakStatus } from "../engine/daily";
+import { rankName, rankView } from "../engine/rankSystem";
 import type { Progress, RankView } from "../types";
 import { RankCrest } from "./RankCrest";
 import { Meter, SectionTitle } from "./ui";
@@ -17,11 +19,8 @@ export function RankStage({ rank, className = "" }: { rank: RankView; className?
 
 export function RankStrip({ progress, masked = false }: { progress: Progress; masked?: boolean }) {
   const rank = rankView(progress.rank);
-  const estimate = rankView(rankFromMmr(progress.mmr));
+  const score = scoreRange(progress);
   const promo = progress.rank.promo;
-  const target = progress.targetScore === 860
-    ? (estimate.group >= 5 ? "達金色目標" : "金色目標 860+")
-    : progress.targetScore === 990 ? "滿分目標 990" : `目標 ${progress.targetScore}+`;
   return (
     <section className={`rank-strip panel framed${masked ? " companion-masked" : ""}`} aria-label="目前排位">
       <div className="strip-crest"><RankStage rank={rank} /></div>
@@ -38,7 +37,7 @@ export function RankStrip({ progress, masked = false }: { progress: Progress; ma
             return <span key={index} aria-hidden="true" data-outcome={mark}>{mark}</span>;
           })}
         </div>}
-        <div className="strip-toeic"><span>TOEIC 預估 {estimate.info.toeic}</span><span>{target}</span></div>
+        <div className="strip-toeic"><span>預測多益 {score.label}{!score.needed && score.preliminary && "（初估）"}</span><span>{targetGap(progress)}</span></div>
       </div>
       <div className={`streak-stat ${progress.streak >= 3 ? "on-fire" : ""}`}>
         <div><Flame size={18} /><strong>{progress.streak}</strong></div>
@@ -50,11 +49,8 @@ export function RankStrip({ progress, masked = false }: { progress: Progress; ma
 
 export function TrainingBadges({ progress, at, masked = false }: { progress: Progress; at: number; masked?: boolean }) {
   const wonToday = progress.firstWinDay === localDay(at);
-  const yesterday = new Date(at);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const streak = [localDay(at), localDay(yesterday.getTime())].includes(progress.lastPlayedDay) ? progress.dailyStreak : 0;
   return <div className={`training-badges${masked ? " companion-masked" : ""}`} aria-label="每日訓練狀態">
-    <span className="training-chip"><Flame size={15} />連續訓練 {streak} 天</span>
+    <span className="training-chip"><Flame size={15} />連續學習 {streakStatus(progress, at).days} 天</span>
     <span className="training-chip" data-active={progress.demotionShield > 0}><Shield size={15} />
       {progress.demotionShield ? "保級護盾已啟動" : "保級護盾未啟動"}</span>
     <span className="training-chip" data-active={wonToday}><Trophy size={15} />{wonToday ? "每日首勝已達成" : "每日首勝待達成"}</span>
@@ -70,7 +66,7 @@ export function RankShowcase({ rank, title = "目前段位", detail }: { rank: R
         <RankStage rank={rank} />
         <div className="showcase-rank">{rankName(rank)}</div>
         <div lang="en" className="showcase-english">{rank.info.en}{rank.division && ` ${rank.division}`}</div>
-        <div className="showcase-toeic">{rank.info.cefr} · TOEIC {rank.info.toeic}{rank.group >= 5 && " · 金色區間"}</div>
+        <div className="showcase-toeic">練習分級 {rank.info.cefr}</div>
         <div className="showcase-meter">
           <div><span>聯盟積分</span><span><strong>{rank.lp}</strong> / 100 LP</span></div>
           <Meter value={rank.lp} label="聯盟積分" />

@@ -82,9 +82,7 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
     <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={32}/>
       <strong>{p.playerName}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
     <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>
-    {remaining ? <strong className="mode-tag">錯題特訓 · 尚有 {remaining.length + Number(picked === null)} 題</strong>
-      : source !== 5 && <small className="practice-pay" role="status">
-        {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +8 · 連對 3 題起每題再 +2 · 每 7 題 +9（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}
+    {remaining && <strong className="mode-tag">錯題特訓 · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label="一般對戰結算">
       <h2>一般對戰結算 · 本輪 {turns%7 || 7} 題</h2>
       <MatchRewards p={p} earned={earned}/><RewardRoad p={p}/>
@@ -103,6 +101,8 @@ export function Practice({ onPracticeAnswer, drill, casual, progress: p, onMute,
         </div></section>
       : <QuestionCard companionCorrect={companionCorrect} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
+    {!remaining && source !== 5 && <small className="practice-pay" role="status">
+        {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +8 · 連對 3 題起每題再 +2 · 每 7 題 +9（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}
     <small>本輪 {turns % 7 || (complete ? 7 : 0)}/7 · 一般對戰不計入段位與勝負</small>
   </div>;
 }

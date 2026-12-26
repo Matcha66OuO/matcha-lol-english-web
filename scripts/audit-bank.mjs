@@ -1474,8 +1474,9 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
       !pwaAppSource.includes("install-banner") ||
       !pwaAppSource.includes("iosInstall"))
     errors.push("PWA: engaged non-standalone players need a snoozable install banner with iOS guidance");
-  if (!rankedSource.includes("nextDisabled") || !questionSource.includes("nextDisabled"))
-    errors.push("duel timing: next button must wait for the AI reveal");
+  // V2.13: answering reveals the AI turn at once, so nothing may gate "next".
+  if (rankedSource.includes("nextDisabled") || questionSource.includes("nextDisabled"))
+    errors.push("duel timing: the next button must never wait for the AI");
   const storageSource = readFileSync(new URL("../src/engine/storage.ts", import.meta.url), "utf8");
   if (!storageSource.includes("_quarantine") || !storageSource.includes("Preserve unknown collectible IDs"))
     errors.push("storage: unreadable saves must be quarantined and unknown collectibles preserved");
@@ -1666,8 +1667,9 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   // In-progress mockValid requires the blueprint queue in saved data.
   if (!storageB2.includes("delete matchRun.mockValid"))
     errors.push("990: saved mockValid must be dropped when the queue is off-blueprint mid-match");
-  // Sticky next button clears the bottom nav on narrow phones.
-  if (!cssB2.includes("bottom:calc(88px + env(safe-area-inset-bottom))"))
+  // Sticky next button clears the bottom nav wherever the nav is rendered.
+  if (!readFileSync(new URL("../src/arena.css", import.meta.url), "utf8")
+    .includes(".app-shell:not([data-battle]) .feedback-panel .next-action { bottom:calc(88px + env(safe-area-inset-bottom)) }"))
     errors.push("mobile: sticky next button must clear the bottom nav at 390px");
 }
 // --- Boot/offline/save-safety guards ---
@@ -2154,8 +2156,8 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
         !src.includes("responseMs") || !src.includes('opponentId ?? ""'))
       errors.push(`Reveal: ${name} settlement-signature key fragments required`);
   if (!appJ.includes("quietAchievements ? []") ||
-      !appJ.includes("finalAiRemainingMs(progress, Date.now())"))
-    errors.push("Reveal: quiet import must not flush deferred achievements; mask wake timer required");
+      !appJ.includes("return !!progress.round?.feedback;"))
+    errors.push("Reveal: quiet import must not flush deferred achievements; a scored final question must reveal at once");
   // 204/206 poison responses and redundant-worker cache resurrection.
   if (!workerJ2.includes("response.status === 204 || response.status === 206") ||
       !workerJ2.includes("emptyOrPartial") || !workerJ2.includes("status !== 204"))
