@@ -58,7 +58,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
   }
   if (remaining && !q && !remaining.length) return <section className="panel empty-panel">
     <h2>錯題特訓完成</h2><p>答對 {score.right} 題 · 答錯 {score.wrong} 題</p>
-    <button className="training-chip" onClick={() => next(0,true)}>回一般對戰</button></section>;
+    <button className="training-chip" onClick={() => next(0,true)}>回自由練習</button></section>;
   if (remaining && q && p.muted && requiresListening(q)) return <button className="quiet-pill" onClick={onMute}>開啟聽力，繼續錯題特訓</button>;
   if ((!q && source !== 5) || (q && p.muted && requiresListening(q))) {
     next(source);
@@ -86,7 +86,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
     {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>
-      {drill?.campaign && !remaining?.length ? <p>答對的題目會隔更久再考你，答錯的今天稍後再見。接著打一場對戰，完成今日戰役。</p>
+      {drill?.campaign && !remaining?.length ? <p>答對的題目會隔更久再考你，答錯的會再排進來。接著打一場對戰，完成今日戰役。</p>
         : <><MatchRewards p={p} earned={earned}/><RewardRoad p={p} compact/></>}
       <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>
         <button className="action action-primary" onClick={()=>drill?.campaign && !remaining?.length && onCampaignNext ? onCampaignNext() : next(source)}>{remaining?.length!==0 ? "繼續練習" : drill?.campaign ? "進入主戰" : "完成特訓"}</button></footer>
@@ -105,6 +105,6 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
     {!remaining && source !== 5 && <small className="practice-pay" role="status">
         {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +4 · 連對 3 題起每題再 +1 · 每 7 題 +5（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}
-    <small>本輪 {turns % 7 || (complete ? 7 : 0)}/7 · 自由練習不影響段位</small>
+    {!drill?.campaign && <small>本輪 {turns % 7 || (complete ? 7 : 0)}/7 · 自由練習不影響段位</small>}
   </div>;
 }

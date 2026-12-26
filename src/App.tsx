@@ -1428,6 +1428,14 @@ export default function App() {
                   const before = current.current;
                   if (commit(old => claimReward(old, id)) !== before) void playSound("achievement");
                 }}
+                onClaimAll={() => {
+                  if (duelRevealBlocked()) return;
+                  const before = current.current.coins ?? 0;
+                  const after = commit(old => (Object.keys(old.achievements ?? {})).reduce(claimReward, old)).coins ?? 0;
+                  if (after === before) return;
+                  void playSound("achievement");
+                  showToast(`已領取全部獎勵 · +${after - before} 金幣`);
+                }}
                 onDrill={(source,cat,ids) => {
                   if (setVerdictPending(current.current)) {
                     showToast("題組還沒完成，先答完下一題再開始專練");

@@ -49,8 +49,6 @@ export function roadStep(p: Progress): number {
 
 export function advanceRoad(p: Progress, peak: number): number | undefined {
   if (p.roadStep === undefined) return undefined;
-  // Climbing past the old peak settles the whole backlog.
-  if (peak > peakStep(p)) return peak;
   return rankRewards.find(r => r.step > p.roadStep! && r.step <= peak)?.step ?? peak;
 }
 

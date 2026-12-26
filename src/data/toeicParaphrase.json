@@ -9145,8 +9145,8 @@
       "change"
     ],
     "note": "purchase 是購買；sell 是賣出，方向相反。",
-    "cefr": "A2",
-    "tier": 1,
+    "cefr": "B1",
+    "tier": 2,
     "topic": "旅遊交通"
   },
   {
@@ -9271,33 +9271,33 @@
   },
   {
     "id": "pp_609",
-    "term": "assist",
-    "prompt": "A guide will assist you at the entrance.",
-    "answer": "help",
+    "term": "quiet",
+    "prompt": "The reading room is quiet in the morning.",
+    "answer": "not noisy",
     "distractors": [
-      "pay",
-      "follow",
-      "count"
+      "not open",
+      "not clean",
+      "not large"
     ],
-    "note": "assist 是協助；follow 是跟隨，不表示幫忙。",
-    "cefr": "A2",
-    "tier": 1,
-    "topic": "旅遊交通"
-  },
-  {
-    "id": "pp_610",
-    "term": "reply",
-    "prompt": "We will send a reply by Friday.",
-    "answer": "an answer",
-    "distractors": [
-      "a bill",
-      "a gift",
-      "a question"
-    ],
-    "note": "reply 是回覆；question 是提問，方向相反。",
+    "note": "quiet 是安靜，沒有吵鬧聲；not open 是沒有開放。",
     "cefr": "A2",
     "tier": 1,
     "topic": "日常溝通"
+  },
+  {
+    "id": "pp_610",
+    "term": "answer the phone",
+    "prompt": "Please answer the phone when I am out.",
+    "answer": "pick up calls",
+    "distractors": [
+      "turn off the phone",
+      "buy a phone",
+      "call customers"
+    ],
+    "note": "answer the phone 是接電話；call customers 是打給客戶，方向相反。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
   },
   {
     "id": "pp_611",
@@ -9391,15 +9391,15 @@
   },
   {
     "id": "pp_617",
-    "term": "reduce",
-    "prompt": "The café will reduce its prices next week.",
-    "answer": "lower",
+    "term": "mend",
+    "prompt": "The shop can mend your shoes in one hour.",
+    "answer": "fix",
     "distractors": [
-      "raise",
-      "print",
-      "hide"
+      "clean",
+      "sell",
+      "deliver"
     ],
-    "note": "reduce 是降低；raise 是提高，意思相反。",
+    "note": "mend 是把壞掉的東西修好；clean 只是清潔。",
     "cefr": "B1",
     "tier": 2,
     "topic": "行銷營運"
@@ -9422,7 +9422,7 @@
   {
     "id": "pp_619",
     "term": "nearly",
-    "prompt": "Nearly all seats on the flight are taken.",
+    "prompt": "The flight is nearly full this evening.",
     "answer": "almost",
     "distractors": [
       "exactly",
@@ -9436,15 +9436,15 @@
   },
   {
     "id": "pp_620",
-    "term": "in charge of",
-    "prompt": "Ms. Wong is in charge of the front desk.",
-    "answer": "responsible for",
+    "term": "lead",
+    "prompt": "Ms. Wong will lead the front desk team.",
+    "answer": "manage",
     "distractors": [
-      "located near",
-      "trained by",
-      "new to"
+      "join",
+      "replace",
+      "visit"
     ],
-    "note": "in charge of 是負責管理；trained by 是受某人訓練。",
+    "note": "lead a team 是帶領並管理團隊；join 只是加入成為成員。",
     "cefr": "B1",
     "tier": 2,
     "topic": "人資管理"
@@ -9466,15 +9466,15 @@
   },
   {
     "id": "pp_622",
-    "term": "make sure",
-    "prompt": "Make sure the door is locked at night.",
-    "answer": "check that",
+    "term": "rarely",
+    "prompt": "The front door is rarely locked during the day.",
+    "answer": "not often",
     "distractors": [
-      "pretend that",
-      "forget that",
-      "hope that"
+      "always",
+      "almost always",
+      "never again"
     ],
-    "note": "make sure 是確認做到；hope that 只是希望，沒有確認。",
+    "note": "rarely 是很少；always 是總是，意思相反。",
     "cefr": "B1",
     "tier": 2,
     "topic": "職場辦公"
@@ -9512,7 +9512,7 @@
   {
     "id": "pp_625",
     "term": "at least",
-    "prompt": "Bring at least two copies of your résumé.",
+    "prompt": "You should bring at least two copies of your résumé.",
     "answer": "no fewer than",
     "distractors": [
       "no more than",

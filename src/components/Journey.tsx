@@ -39,9 +39,9 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>隔天 → 3 天後再考，三天都答對才算牢記</b>}</div>
       </article>)}
       {step < 2 ? <Action className="action-primary" onClick={() => move(step+1)}>下一步 <ArrowRight size={17}/></Action> : <>
-        <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>一般對戰可自由練習，段位不變。</small></div></article>
+        <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>也可以先自由練習，段位不變。</small></div></article>
         <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>15 題自適應定級戰 <ArrowRight size={17}/></Action>
-        <Action onClick={() => finish(score,goal,"practice")}>直接開始一般對戰</Action>
+        <Action onClick={() => finish(score,goal,"practice")}>先自由練習</Action>
       </>}
       {step > 0 && <button onClick={() => move(step-1)}>上一步</button>}
     </motion.div>
@@ -113,7 +113,7 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
             </Action></div>
           </article>
           <small role="status" className={reward ? "journey-reward" : undefined}>
-            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 排位與一般對戰皆計入"}
+            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 排位與自由練習皆計入"}
           </small>
         </div>
       </div>

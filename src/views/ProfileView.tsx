@@ -286,11 +286,11 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, onDrill, onClaim, onImport, onReset, onEquip, onExchange, onOpenChest }: {
+export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onExchange, onOpenChest }: {
   onPlacement?: () => void;
   progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void;
-  page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void;
+  page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
   onExchange: (id: string) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
@@ -454,6 +454,8 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
       .sort((a, b) => Number(b.item.id === freshPrizeId) - Number(a.item.id === freshPrizeId)
         || Number(equippedIds.has(b.item.id)) - Number(equippedIds.has(a.item.id))
         || Number(unlockedIds.has(b.item.id)) - Number(unlockedIds.has(a.item.id))
+        // Locked items the player can buy come before those only play unlocks.
+        || Number(!!a.item.limited) - Number(!!b.item.limited)
         // Rarity next: a fresh legendary drop must not sit behind a page
         // of commons in the paged grid, and locked legendaries are the
         // chase targets players scan for first.
@@ -553,7 +555,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           <SectionTitle title="弱點診斷與錯題專練" icon={<Crosshair size={18}/>}/>
           {weaknesses.length ? weaknesses.map(w=><div key={w.source} className="drill-row">
             <div><strong>{w.label}</strong><small>{w.total<5 ? "初步觀察 · ":""}{w.total} 題中錯 {w.total-w.wins} 題</small></div>
-            <button disabled={!!duelReveal} onClick={()=>onDrill(w.source,w.cat)}>一般對戰專練 <ArrowRight size={15}/></button>
+            <button disabled={!!duelReveal} onClick={()=>onDrill(w.source,w.cat)}>專練 <ArrowRight size={15}/></button>
           </div>) : <p className="panel-note">{axes.some(a=>a.total) ? "目前沒有答錯的項目，繼續保持！":"完成排位或定級題目後，這裡會推薦專練項目。"}</p>}
           <details className="mistake-notes">
             <summary>錯題筆記 <span className="small-count">{mistakes.length} 題</span></summary>
@@ -654,10 +656,10 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
               {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} label={item.name} />}
               {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} label={item.name} />}
               <strong>{item.name}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
-              <span>{!has && "未解鎖 · "}{item.condition}</span>
-              {cost !== null ? <button type="button" disabled={(duelView.coins ?? 0) < cost}
+              <span>{!has && "未解鎖 · "}{cost !== null ? "寶箱或兌換取得" : item.condition}</span>
+              {cost !== null ? <button type="button" className="exchange" disabled={(duelView.coins ?? 0) < cost}
                 onClick={() => wanted === item.id ? (setWanted(""), onExchange(item.id)) : setWanted(item.id)}>
-                {(duelView.coins ?? 0) < cost ? `兌換需 ${cost} 金幣` : wanted === item.id ? `確定花 ${cost} 金幣？` : `兌換 · ${cost} 金幣`}</button>
+                {(duelView.coins ?? 0) < cost ? `兌換需 ${cost} 金幣` : wanted === item.id ? `確定 −${cost}？` : `兌換 · ${cost} 金幣`}</button>
               : <button type="button" aria-pressed={!!equipped} disabled={!has} onClick={() => onEquip(item.id, item.kind)}>
                 {equipped ? item.kind === "badge" ? "裝備中（點擊卸下）" : "裝備中"
                   : item.kind === "badge" && (displayEquipped?.badges?.length ?? 0) >= 3 ? "裝備（取代最舊徽章）" : has ? "裝備" : "未解鎖"}</button>}
@@ -677,6 +679,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             ? <p className="panel-note" role="status">1v1 結算揭曉中，成就會在揭曉後公布。</p>
             : <>
               {pending > 0 && <div className="spotlight"><h3>🎁 待領獎勵 · {pending}</h3>
+                {pending > 1 && <Action className="action-primary" onClick={onClaimAll}>全部領取 · +{claimable.reduce((sum, r) => sum + rewardFor(r.id), 0)} 金幣</Action>}
                 <div className="collection-grid">{claimable.map(achievementCard)}</div></div>}
               {!!near.length && <div className="spotlight"><h3>即將解鎖</h3>
                 <div className="collection-grid">{near.map(achievementCard)}</div></div>}

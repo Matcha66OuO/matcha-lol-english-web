@@ -15139,7 +15139,7 @@
       "in",
       "of"
     ],
-    "note": "星期幾前用 on。",
+    "note": "星期幾前面用 on；at 接時刻，in 接月份或年份。",
     "cefr": "A2",
     "tier": 1,
     "cat": "連接詞介系詞",
@@ -15207,7 +15207,7 @@
       "so",
       "if"
     ],
-    "note": "在兩樣中選一樣用 or。",
+    "note": "在兩樣東西中選一樣用 or；but 用來連接相反的意思。",
     "cefr": "A2",
     "tier": 1,
     "cat": "連接詞介系詞",
@@ -15352,15 +15352,15 @@
   },
   {
     "id": "g904",
-    "term": "working",
-    "prompt": "She enjoys _____ with customers.",
-    "answer": "working",
+    "term": "talking",
+    "prompt": "She enjoys _____ to customers.",
+    "answer": "talking",
     "distractors": [
-      "work",
-      "to work",
-      "worked"
+      "talk",
+      "to talk",
+      "talked"
     ],
-    "note": "enjoy 後面接動名詞 working。",
+    "note": "enjoy 後面固定接動名詞 talking，不接 to 加動詞。",
     "cefr": "A2",
     "tier": 1,
     "cat": "動名詞不定詞",
@@ -15369,15 +15369,15 @@
   },
   {
     "id": "g905",
-    "term": "to change",
+    "term": "to move",
     "prompt": "I need _____ my flight to Friday.",
-    "answer": "to change",
+    "answer": "to move",
     "distractors": [
-      "change",
-      "changing",
-      "changed"
+      "move",
+      "moving",
+      "moved"
     ],
-    "note": "人當主詞的 need 後面接 to 加原形動詞。",
+    "note": "人當主詞的 need 後面接 to 加原形動詞，表示需要改到週五。",
     "cefr": "A2",
     "tier": 1,
     "cat": "動名詞不定詞",

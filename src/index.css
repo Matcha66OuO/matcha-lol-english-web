@@ -1254,7 +1254,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .loot-card button{margin-top:auto;width:100%}
 .loot-card button[aria-pressed=true]{color:#80ebcf;border-color:#3fad95;background:#0a292a}
 .collection-grid .loot-card.locked{opacity:1;border-color:color-mix(in srgb,var(--metal) 48%,var(--control-fill, #101725))}
-.loot-card.locked button{display:none}
+.loot-card.locked button:not(.exchange){display:none}
 .loot-card .mystery{display:grid;place-items:center;width:52px;height:60px;color:var(--metal);font:700 26px var(--display);background:linear-gradient(150deg,var(--control-base, #030711),var(--control-hover, #1c2638));clip-path:polygon(50% 0,98% 22%,90% 76%,50% 100%,10% 76%,2% 22%)}
 .claim-count{min-height:19px;min-width:19px;padding:0 4px;margin-left:4px;font-size:11px;background:#ffd476;color:#201506}
 .spotlight h3{margin:0;font-size:16px}

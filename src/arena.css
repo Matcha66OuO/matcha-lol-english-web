@@ -580,6 +580,7 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .tester-field input { min-height:46px; padding:0 12px; color:var(--ivory); font-size:16px; border:1px solid var(--control-edge,#53678272); border-radius:7px; background:var(--control-glass,#071326ae) }
 .match-learning { display:grid; justify-items:center; gap:3px; margin:0; color:#c5d3e4; font-size:13px; text-align:center }
 .match-learning strong { display:flex; align-items:center; gap:5px; color:#83efde; font-size:15px }
+.rank-pending { display:grid; place-items:center; min-height:104px; padding:11px 18px }
 .odds-detail summary { min-height:40px; line-height:40px; color:#a9bdd3; font-size:13px; cursor:pointer }
 
 .score-estimate small { flex-basis:100%; color:#b2c3d8 }

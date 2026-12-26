@@ -69,7 +69,10 @@ export function MatchRewards({p, earned, skip=false, showDelta=true}:{p:Progress
   const old = Math.max(0,coins-earned.coins);
   const end = fill(coins);
   const frames = end < fill(old) ? [fill(old),CHEST_COST,0,end] : [fill(old),end];
-  const loot = earned.unlocks.flatMap(id => COLLECTIBLES.find(i=>i.id===id) ?? []);
+  // Lead with the ones that have something to show.
+  const pictured = (kind: string) => Number(kind==="avatar" || kind==="theme");
+  const loot = earned.unlocks.flatMap(id => COLLECTIBLES.find(i=>i.id===id) ?? [])
+    .sort((a,b) => pictured(b.kind)-pictured(a.kind));
   const awards = earned.unlocks.flatMap(id => ACHIEVEMENTS.find(([key])=>key===id)?.[1] ?? []);
   return <section className="earnings" role="status">
     <div><strong>金幣 +{earned.coins}</strong><b>預測多益 {score.label}{score.needed ? "" : score.preliminary ? "（初估）" : showDelta && `（本場 ${earned.score>=0?"+":""}${earned.score}）`}</b></div>

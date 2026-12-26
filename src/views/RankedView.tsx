@@ -243,7 +243,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
               labels, readable by screen readers (and barely blurred
               large streak numerals) before the companion was answered. */}
           {companionPending
-            ? <section className="panel framed rank-pending" aria-label="目前排位" style={{ minHeight: 104, display: "grid", placeItems: "center", padding: "11px 18px" }}>
+            ? <section className="panel framed rank-pending" aria-label="目前排位">
                 <span className="training-chip"><Shield size={15} />題組完成後公布段位與連勝</span>
               </section>
             : <RankStrip progress={progress} />}

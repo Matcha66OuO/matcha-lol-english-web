@@ -10588,7 +10588,7 @@
       "to",
       "from"
     ],
-    "note": "用信用卡付款說 pay by credit card。",
+    "note": "用信用卡付款說 pay by credit card，by 表示付款方式。",
     "cefr": "A2",
     "tier": 1,
     "topic": "財務金融"
@@ -10684,7 +10684,7 @@
       "teach",
       "taught"
     ],
-    "note": "雇用的是人，用 teacher。",
+    "note": "僱用的對象是人，用 teacher；teaching 指教學這件事。",
     "cefr": "A2",
     "tier": 1,
     "topic": "人資管理"
@@ -10700,7 +10700,7 @@
       "map",
       "key"
     ],
-    "note": "點餐前看的是菜單；map 是地圖。",
+    "note": "點湯之前服務生拿來的是菜單 menu；map 是地圖。",
     "cefr": "A2",
     "tier": 1,
     "topic": "旅遊交通"
@@ -10716,7 +10716,7 @@
       "apple",
       "office"
     ],
-    "note": "下大雨要帶雨傘。",
+    "note": "下大雨時出門要帶雨傘 umbrella；office 是辦公室，不能帶著走。",
     "cefr": "A2",
     "tier": 1,
     "topic": "日常溝通"
@@ -10732,7 +10732,7 @@
       "invoice",
       "camera"
     ],
-    "note": "到十樓要搭電梯。",
+    "note": "辦公室在十樓，上樓要搭電梯 elevator；airplane 是飛機。",
     "cefr": "A2",
     "tier": 1,
     "topic": "職場辦公"
@@ -10764,7 +10764,7 @@
       "address",
       "weekend"
     ],
-    "note": "今天滿三十歲，所以是生日。",
+    "note": "turns thirty 是滿三十歲，所以蛋糕是為生日 birthday 買的。",
     "cefr": "A2",
     "tier": 1,
     "topic": "日常溝通"
@@ -10780,7 +10780,7 @@
       "mirror",
       "shelf"
     ],
-    "note": "原價八十只付六十，是因為有折扣。",
+    "note": "原價八十只付六十，是因為有折扣 discount；delivery 是送貨。",
     "cefr": "A2",
     "tier": 1,
     "topic": "行銷營運"
@@ -10796,7 +10796,7 @@
       "kitchen",
       "price"
     ],
-    "note": "下雨就待在室內，所以要看天氣。",
+    "note": "後面說下雨就待在室內，所以野餐要看天氣 weather 決定。",
     "cefr": "A2",
     "tier": 1,
     "topic": "日常溝通"
@@ -10892,7 +10892,7 @@
       "their",
       "themselves"
     ],
-    "note": "動詞 carry 後面用受格 them。",
+    "note": "動詞 carry 後面用受格 them；their 是所有格，後面要接名詞。",
     "cefr": "A2",
     "tier": 1,
     "topic": "職場辦公"
@@ -10940,7 +10940,7 @@
       "wear",
       "pour"
     ],
-    "note": "補上職缺說 fill a position。",
+    "note": "補上職缺說 fill a position；solve 用在解決問題。",
     "cefr": "B1",
     "tier": 2,
     "topic": "人資管理"
@@ -10956,7 +10956,7 @@
       "line",
       "mind"
     ],
-    "note": "保持聯絡是 keep in touch。",
+    "note": "保持聯絡的固定說法是 keep in touch，touch 前不加冠詞。",
     "cefr": "B1",
     "tier": 2,
     "topic": "日常溝通"
@@ -10972,7 +10972,7 @@
       "contract",
       "journey"
     ],
-    "note": "存放多餘庫存的地方是倉庫。",
+    "note": "stock 是庫存，存放多餘庫存的地方是倉庫 warehouse。",
     "cefr": "B1",
     "tier": 2,
     "topic": "行銷營運"
@@ -10988,7 +10988,7 @@
       "advertised",
       "advertises"
     ],
-    "note": "the 後面接名詞，指徵才廣告。",
+    "note": "the 後面接名詞 advertisement，指徵才廣告；advertise 是動詞。",
     "cefr": "B1",
     "tier": 2,
     "topic": "人資管理"
