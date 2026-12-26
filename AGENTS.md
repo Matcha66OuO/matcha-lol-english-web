@@ -71,7 +71,7 @@ npm run check     # 提交前必跑：建置、lint、題庫檢查、全部測�
 ## Code Review Rules
 
 ### 存檔與分數
-- 改到 `src/engine/storage.ts`、`src/services/saveMerge.ts` 或存檔欄位時，確認 V2.14 以前的存檔讀進來後，段位、金幣、收藏、複習進度都不會消失或突然跳動。
+- 改到 `src/engine/storage.ts`、`src/services/saveMerge.ts` 或存檔欄位時，確認之前每個上線版本的存檔讀進來後，段位、金幣、收藏、複習進度都不會消失或突然跳動。
 - 預測分只能有一個來源（`src/engine/predictedScore.ts`），各頁顯示要一致。
 
 ### 難度與獎勵
