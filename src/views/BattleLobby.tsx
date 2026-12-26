@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check, ChevronRight, Crosshair, MessageCircle, Repeat2, Sparkles, Swords, Trophy } from "lucide-react";
+import { useContext, useState } from "react";
+import { Check, ChevronRight, Crosshair, Gift, MessageCircle, Repeat2, Swords, Trophy } from "lucide-react";
 import { DailyEntry } from "../components/Journey";
 import { RankCrest } from "../components/RankCrest";
 import { RewardRoad } from "../components/RewardRoad";
@@ -7,6 +7,8 @@ import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
 import { TesterFeedback } from "../components/TesterFeedback";
 import { Action, Meter } from "../components/ui";
+import { JourneyActions } from "../components/journeyActions";
+import { dailyChest } from "../engine/gifts";
 import { campaign, CAMPAIGN_GOLD, dueTomorrow } from "../engine/campaign";
 import { COLLECTIBLES, unlockedCollectibles } from "../engine/duel";
 import { rankName, rankView } from "../engine/rankSystem";
@@ -31,11 +33,13 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
   const unlocked = unlockedCollectibles(progress);
   const rank = rankView(progress.rank);
   const today = campaign(progress, at);
+  const gift = dailyChest(progress, at);
+  const actions = useContext(JourneyActions);
   // Placement comes first, but a returning player with a record is never sent back to it.
   const fresh = !progress.placements.length && progress.played < 15;
   const partial = progress.matchRun.answers.length > 0 && progress.matchRun.answers.length < (progress.matchRun.length ?? 7);
   const tomorrow = today.step === "done" ? dueTomorrow(progress, at) : 0;
-  const [label, start] = fresh ? ["開始定級 · 15 題", onPlacement] as const
+  const [label, start] = fresh ? ["開始定級 · 10 題", onPlacement] as const
     : today.step === "review" ? [`開始熱身複習 · ${today.goal - today.reviews} 題`, onReview] as const
     : [today.step === "battle" ? (partial ? "繼續今天的對戰" : "開始主戰 · 1v1 對戰") : "再打一場", () => onMode(false)] as const;
   return (
@@ -56,10 +60,11 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
             <small>{today.goal ? `${today.reviews} / ${today.goal} 題` : "今天沒有到期"}</small></li>
           <li data-done={today.battled || undefined} data-now={today.step === "battle" || undefined}>
             {today.battled ? <Check /> : <Swords />}<strong>主戰</strong><small>一場對戰</small></li>
-          <li data-done={today.credited || undefined}>
-            {today.credited ? <Check /> : <Sparkles />}<strong>獎勵</strong><small>+{CAMPAIGN_GOLD} 金幣</small></li>
+          <li data-done={gift.opened || undefined} data-now={gift.ready || undefined}>
+            {gift.opened ? <Check /> : <Gift />}<strong>每日寶箱</strong><small>{gift.opened ? "已開啟" : gift.ready ? "可以開了" : `＋${CAMPAIGN_GOLD} 金幣`}</small></li>
         </ol>}
-        <Action className="action-primary today-start" onClick={start}>{label}<ChevronRight size={18} /></Action>
+        {gift.ready && !fresh && <Action className="action-primary today-chest" onClick={() => actions?.openGift("daily")}><Gift size={20} />開啟每日寶箱</Action>}
+        <Action className={gift.ready && !fresh ? "today-start" : "action-primary today-start"} onClick={start}>{label}<ChevronRight size={18} /></Action>
         {today.step === "done" && !fresh && <p className="today-note">今日戰役完成{tomorrow ? `，明天有 ${Math.min(tomorrow, 5)} 題等你複習` : ""}。</p>}
       </section>
       <DailyEntry p={progress} at={at} />

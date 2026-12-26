@@ -1,3 +1,4 @@
+import { SETS, setOwned } from "../engine/sets";
 import { openModal } from "../components/modal";
 import { RewardRoad } from "../components/RewardRoad";
 import { rankItems } from "../engine/rankRewards";
@@ -635,16 +636,33 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           {prize && !duelReveal && <ChestCeremony key={dropInfo.sequence} item={prize} guaranteed={dropInfo.guaranteed} duplicate={dropInfo.duplicate} progress={duelView}
             onClose={() => setLastPrizeId("")} onEquip={() => onEquip(prize.id, prize.kind)}
             again={pool.length && (duelView.coins ?? 0) >= CHEST_COST ? openChest : undefined} />}
+          <details className="odds-detail" open><summary>收藏套組 · 集滿送專屬特效框</summary><div className="set-list">
+            {SETS.map(set => {
+              const owned = setOwned(duelView, set);
+              const done = owned === set.items.length;
+              return <article key={set.id} className="set-card" data-done={done || undefined}>
+                <div><strong>{set.name} {owned}/{set.items.length}</strong><small>{done ? "已解鎖" : "集滿解鎖"}：{COLLECTIBLES.find(item => item.id === set.frame)?.name}</small></div>
+                <AvatarSkin id={displayEquipped?.avatar} frame={set.frame} size={62} label={`${set.name}特效框預覽`} />
+                <div className="set-items">{set.items.map(id => {
+                  const item = COLLECTIBLES.find(entry => entry.id === id)!;
+                  return <span key={id} title={item.name} data-missing={!duelView.inventory?.includes(id) || undefined}>
+                    {item.kind === "avatar" ? <AvatarSkin id={id} size={42} label={item.name} />
+                      : item.kind === "theme" ? <span className="swatch" data-theme={id} role="img" aria-label={item.name} />
+                      : <span className="set-glyph" role="img" aria-label={item.name}>{item.kind === "soundPack" ? "♫" : "✦"}</span>}</span>;
+                })}</div>
+              </article>;
+            })}
+          </div></details>
           <div className="collection-filters" role="group" aria-label="收藏分類">
-            {([["all", "全部"], ["avatar", "頭像造型"], ["cardSkin", "題卡皮膚"], ["theme", "背景主題"],
-              ["victory", "勝利特效"], ["soundPack", "音效包"], ["title", "稱號"], ["badge", "徽章"], ["frame", "頭像框"]] as const)
+            {([["all", "全部"], ["avatar", "頭像造型"], ["frame", "特效框"], ["cardSkin", "題卡皮膚"], ["theme", "背景主題"],
+              ["victory", "勝利特效"], ["soundPack", "音效包"], ["title", "稱號"], ["badge", "徽章"]] as const)
               .map(([kind, label]) => <button key={kind} type="button" className="training-chip"
                 data-active={collectionKind === kind || undefined} aria-pressed={collectionKind === kind}
                 onClick={() => { setCollectionKind(kind); setCollectionLimit(16); }}>{label}</button>)}
             <button type="button" className="training-chip" data-active={ownedOnly || undefined}
               aria-pressed={ownedOnly} onClick={() => { setOwnedOnly(!ownedOnly); setCollectionLimit(16); }}>只看已擁有</button>
           </div>
-          <p className="panel-note" role="status">{{all:"全部收藏",avatar:"頭像造型",frame:"頭像框",badge:"徽章",title:"稱號",cardSkin:"題卡皮膚",theme:"背景主題",victory:"勝利特效",soundPack:"音效包"}[collectionKind]}{ownedOnly && "（已擁有）"}：顯示 {shownCollectibles.length} / {visibleCollectibles.length} 件（圖鑑共 {COLLECTIBLES.length} 件）</p>
+          <p className="panel-note" role="status">{{all:"全部收藏",avatar:"頭像造型",frame:"特效框",badge:"徽章",title:"稱號",cardSkin:"題卡皮膚",theme:"背景主題",victory:"勝利特效",soundPack:"音效包"}[collectionKind]}{ownedOnly && "（已擁有）"}：顯示 {shownCollectibles.length} / {visibleCollectibles.length} 件（圖鑑共 {COLLECTIBLES.length} 件）</p>
           <div className="collection-grid">{shownCollectibles.map((item) => {
             const has = unlockedIds.has(item.id);
             const reward = rankItems.find(r=>r.id===item.id);
@@ -655,7 +673,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
               {item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
               {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} label={item.name} />}
               {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} label={item.name} />}
-              <strong>{item.name}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
+              <strong>{item.name}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "特效框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
               <span>{!has && "未解鎖 · "}{cost !== null ? "寶箱或兌換取得" : item.condition}</span>
               {cost !== null ? <button type="button" className="exchange" disabled={(duelView.coins ?? 0) < cost}
                 onClick={() => wanted === item.id ? (setWanted(""), onExchange(item.id)) : setWanted(item.id)}>

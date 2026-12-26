@@ -21,6 +21,8 @@ export type PassageItem = Explanation & {
   // Optional so older data/saves stay valid: questions sharing a groupId
   // form one TOEIC-style passage set, asked in questionIndex order.
   groupId?: string; questionIndex?: number; questionCount?: number;
+  // Full exam-length set. Served only once the estimate reaches gold level.
+  long?: boolean;
 };
 export type VocabRow = [word: string, ipa: string, pos: string, zh: string, cefr: Cefr, topic: Topic, src: string, tier: Tier];
 export type StudyItem = Explanation & {
@@ -80,7 +82,8 @@ export type Srs = { due: number; ease: number; interval: number; reps: number; r
 export type ItemProgress = Counts & { run: number; srs?: Srs };
 export type Challenge = { practiceTurn?: number; tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
 export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
-export type PlacementRun = { startedAt?: number; probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
+// prior: the level the player picked before starting; absent = not sure.
+export type PlacementRun = { prior?: number; startedAt?: number; probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
 // answered (optional in old saves): lifetime answers when this run finished.
 export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[]; answered?: number };
 export type Match = PlacementAnswer & { responseMs?: number; revenge: boolean; delta: number; at: number };

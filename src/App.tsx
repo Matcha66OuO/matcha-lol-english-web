@@ -1,5 +1,8 @@
 import { BattleLobby } from "./views/BattleLobby";
-import { claimWeekly } from "./engine/weekly";
+import { claimWeekly, weekKey } from "./engine/weekly";
+import { openDailyChest } from "./engine/gifts";
+import { newSets } from "./engine/sets";
+import { ChestCeremony } from "./components/ChestCeremony";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
@@ -27,7 +30,7 @@ import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
 import { ITEM_BY_ID } from "./data/wordBank";
 import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
-import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles } from "./engine/duel";
+import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles, type Collectible } from "./engine/duel";
 
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
@@ -404,6 +407,7 @@ export default function App() {
   const [installBreakReady, setInstallBreakReady] = useState(
     () => progress.matchRun.answers.length >= MATCH_LENGTH);
   const [toast, setToast] = useState<string | string[]>("");
+  const [gift, setGift] = useState<{ item?: Collectible; coins: number; title: string } | null>(null);
   const [canInstall, setCanInstall] = useState(() => !!deferredInstallPrompt());
   const [installDismissedAt, setInstallDismissedAt] = useState(installBannerDismissedAt);
   const [standalone, setStandalone] = useState(() =>
@@ -763,7 +767,9 @@ export default function App() {
       if (reward && !announced && next.sound) void playSound("achievement");
     }
     if (!quietAchievements && !announced && campaign(next, now).credited && !campaign(before, now).credited)
-      showToast(`今日戰役完成 · +${CAMPAIGN_GOLD} 金幣`);
+      showToast(`今日戰役完成 · +${CAMPAIGN_GOLD} 金幣，還有一個每日寶箱`);
+    const sets = quietAchievements ? [] : newSets(before, next);
+    if (sets.length) showToast(`集滿「${sets.map(set => set.name).join("、")}」，解鎖專屬特效框！`);
     if (next.equipped?.soundPack !== before.equipped?.soundPack) setSoundPack(next.equipped?.soundPack);
     // The reveal restores the real equipped pack masked at mount/adopt;
     // the equipped field itself never changed, so the diff above misses it.
@@ -1267,6 +1273,52 @@ export default function App() {
       commit(old => ({ ...old }));
   }, [duelRevealKey, progress]);
 
+  const equip = (id: string, kind: Collectible["kind"]) => commit((old) => {
+    const item = COLLECTIBLES.find((entry) => entry.id === id);
+    if (!item || item.kind !== kind || !unlockedCollectibles(old).some((entry) => entry.id === id)) return old;
+    // While the settlement is unrevealed only snapshot-owned
+    // items may be equipped; wearing a just-unlocked boss
+    // skin would announce the result. A neutral (legacy)
+    // mask has no snapshot, so equipping waits for reveal.
+    const pending = duelRevealState(old);
+    if (pending && !(pending.snapshot && unlockedCollectibles({
+      ...old, duelStats: pending.snapshot.duelStats,
+      achievements: pending.snapshot.achievements,
+      inventory: pending.snapshot.inventory,
+    }).some((entry) => entry.id === id))) return old;
+    const badges = old.equipped?.badges ?? [];
+    const next = { ...old, equipped: {
+      title: old.equipped?.title ?? "title-rookie",
+      frame: old.equipped?.frame ?? "frame-blackgold",
+      avatar: old.equipped?.avatar ?? "avatar-matcha",
+      cardSkin: old.equipped?.cardSkin ?? "card-classic",
+      theme: old.equipped?.theme ?? "theme-obsidian",
+      victory: old.equipped?.victory ?? "victory-confetti",
+      soundPack: old.equipped?.soundPack ?? "sound-classic",
+      badges: kind === "badge"
+        ? badges.includes(id) ? badges.filter((badge) => badge !== id) : [...badges, id].slice(-3)
+        : badges,
+      ...(kind !== "badge" ? { [kind]: id } : {}),
+    } };
+    if (kind === "soundPack") setSoundPack(id);
+    void playSound("equip");
+    if (kind === "theme") showToast(`已套用背景：${item.name}`);
+    return next;
+  });
+  // Free chests. The prize is whatever the save gained, so a stale or repeated
+  // tap (another tab already opened it) shows nothing.
+  function openGift(kind: "daily" | "weekly") {
+    if (duelRevealBlocked()) return;
+    const before = current.current;
+    const next = commit(old => kind === "daily" ? openDailyChest(old) : claimWeekly(old, weekKey(Date.now()), "chest"));
+    const item = COLLECTIBLES.find(entry => next.inventory?.includes(entry.id) && !before.inventory?.includes(entry.id));
+    const coins = (next.coins ?? 0) - (before.coins ?? 0);
+    if (!item && coins <= 0) return;
+    if (next.sound) void playSound("shake");
+    track("chest_opened");
+    setGift({ item, coins, title: kind === "daily" ? "每日寶箱" : "每週寶箱" });
+  }
+
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <JourneyActions value={{
@@ -1288,6 +1340,7 @@ export default function App() {
           if (amount > 0) void playSound("achievement");
           return amount;
         },
+        openGift,
         claim: date => {
           const before = current.current;
           const next = commit(old => claimDaily(old, date));
@@ -1320,17 +1373,6 @@ export default function App() {
               navigate("ranked");
               return;
             }
-            if (current.current.active) return;
-            let active;
-            try {
-              active = startPlacement(current.current);
-            } catch {
-              // Keep the placement lobby available for a retry.
-              showToast("暫時無法開始定級戰，請稍後再試");
-              return;
-            }
-            commit(old => ({ ...old, active }));
-            void playSound("battle");
           }
         }}/>}
         <header className="top-bar">
@@ -1404,7 +1446,7 @@ export default function App() {
             <ErrorBoundary key={`${progress.tab}:${chunkGeneration}`} label="這個分頁載入失敗"
               onRetry={() => setChunkGeneration((generation) => generation + 1)}>
             <Suspense fallback={<p className="loading-view" role="status">讀取中…</p>}>
-              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => { setBattleScreen("match"); void playSound("battle"); navigate("ranked"); }} onStart={() => {
+              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => { setBattleScreen("match"); void playSound("battle"); navigate("ranked"); }} onStart={prior => {
                 if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
                   showToast("正式場次進行中，先完成這場再定級");
                   return;
@@ -1416,7 +1458,7 @@ export default function App() {
                   return;
                 }
                 void playSound("battle");
-                commit((old) => ({ ...old, active: startPlacement(old) }));
+                commit((old) => ({ ...old, active: startPlacement(old, prior) }));
                 scrollPageToTop();
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
@@ -1484,38 +1526,7 @@ export default function App() {
                   else if (duelRevealState(imported))
                     showToast("匯入的存檔有未揭曉的 1v1 結算，戰績先顯示賽前快照，回排位揭曉後更新");
                 }}
-                onEquip={(id, kind) => commit((old) => {
-                  const item = COLLECTIBLES.find((entry) => entry.id === id);
-                  if (!item || item.kind !== kind || !unlockedCollectibles(old).some((entry) => entry.id === id)) return old;
-                  // While the settlement is unrevealed only snapshot-owned
-                  // items may be equipped; wearing a just-unlocked boss
-                  // skin would announce the result. A neutral (legacy)
-                  // mask has no snapshot, so equipping waits for reveal.
-                  const pending = duelRevealState(old);
-                  if (pending && !(pending.snapshot && unlockedCollectibles({
-                    ...old, duelStats: pending.snapshot.duelStats,
-                    achievements: pending.snapshot.achievements,
-                    inventory: pending.snapshot.inventory,
-                  }).some((entry) => entry.id === id))) return old;
-                  const badges = old.equipped?.badges ?? [];
-                  const next = { ...old, equipped: {
-                    title: old.equipped?.title ?? "title-rookie",
-                    frame: old.equipped?.frame ?? "frame-blackgold",
-                    avatar: old.equipped?.avatar ?? "avatar-matcha",
-                    cardSkin: old.equipped?.cardSkin ?? "card-classic",
-                    theme: old.equipped?.theme ?? "theme-obsidian",
-                    victory: old.equipped?.victory ?? "victory-confetti",
-                    soundPack: old.equipped?.soundPack ?? "sound-classic",
-                    badges: kind === "badge"
-                      ? badges.includes(id) ? badges.filter((badge) => badge !== id) : [...badges, id].slice(-3)
-                      : badges,
-                    ...(kind !== "badge" ? { [kind]: id } : {}),
-                  } };
-                  if (kind === "soundPack") setSoundPack(id);
-                  void playSound("equip");
-                  if (kind === "theme") showToast(`已套用背景：${item.name}`);
-                  return next;
-                })}
+                onEquip={equip}
                 onOpenChest={() => {
                   // Spending coins that include the unrevealed reward
                   // (or rolling against a pool the settlement changed)
@@ -1584,6 +1595,8 @@ export default function App() {
           </nav>
         </div>}
 
+        {gift && !promotion && <ChestCeremony title={gift.title} item={gift.item} coins={gift.coins} progress={progress} closeLabel="收下"
+          onEquip={gift.item && (() => equip(gift.item!.id, gift.item!.kind))} onClose={() => setGift(null)} />}
         {promotion && <RankUpOverlay rank={rankView(progress.rank)} onClose={() => {
           setPromotion(false);
           requestAnimationFrame(() => {

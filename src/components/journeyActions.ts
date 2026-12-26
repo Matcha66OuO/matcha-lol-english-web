@@ -8,6 +8,8 @@ export const JourneyActions = createContext<{
   report: (r: IssueReport) => void;
   claimWeekly: (key: string, id: number | "chest") => number;
   claim: (date: string) => number;
+  // Free chests: App opens them and plays the ceremony over any screen.
+  openGift: (kind: "daily" | "weekly") => void;
   replay: () => void;
   target: (score: number) => void;
 } | null>(null);

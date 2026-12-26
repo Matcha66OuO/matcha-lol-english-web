@@ -5,16 +5,19 @@ import { reviewWeakPoint } from "./srsEngine";
 import type { Ability, Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
 import { comboCount, newActivity } from "./activity";
 import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
+import { predictedScore } from "./predictedScore";
 import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
   mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配",
   part2: "聽力 Part 2", part34: "情境聽力 Part 3/4", reading7: "短文閱讀 Part 7", paraphrase: "同義替換", wordSkill: "單字文法專練", revenge: "錯題復仇",
 };
+// Ten questions, vocabulary first: short items open the run, listening and
+// reading wait until the probe has found the player's level. The first
+// matches after placement keep correcting the estimate (see SETTLING).
 export const PLACEMENT_MODES = [
-  "enZh", "grammar", "part2", "reading7", "paraphrase",
-  "zhEn", "wordSkill", "part34", "reading7", "paraphrase",
-  "enZh", "cloze", "part2", "reading7", "paraphrase",
+  "enZh", "grammar", "enZh", "part2", "paraphrase",
+  "reading7", "wordSkill", "part34", "reading7", "cloze",
 ] as const;
 export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase", "part2", "part34", "reading7", "wordSkill"] as const;
 // Three slots per skill except reading, where two starts also serve ordered companions.
@@ -46,6 +49,8 @@ export function mockBlueprintMode(progress: Progress): QuestionMode {
 }
 export const DEFAULT_QUEUE: Queue = { difficulty: "auto", mode: "mixed", topic: "all" };
 export const PLACEMENT_LENGTH = PLACEMENT_MODES.length;
+// Runs recorded before V2.15 had 15 questions.
+export const MAX_PLACEMENT_LENGTH = 15;
 export const MATCH_LENGTH = 7;
 export function matchLength(p: Progress) {
   return p.matchRun.length ?? MATCH_LENGTH;
@@ -90,6 +95,10 @@ const TIER_RATINGS: Record<Tier, [min: number, max: number]> = {
   1: [450, 870], 2: [940, 1170], 3: [1210, 1460], 4: [1500, 1960],
   5: [2020, 2430], 6: [2490, 2780],
 };
+// Exam-length sets are written at real test level, where someone scoring 860
+// answers about nine in ten correctly. They are long, not trick questions, so
+// they sit near the level that unlocks them instead of a band above it.
+const LONG_RATINGS: Partial<Record<Tier, [min: number, max: number]>> = { 5: [1760, 2020], 6: [2060, 2400] };
 function contentDifficulty(item: StudyItem) {
   const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
   const similarity = (answer: string, options: readonly string[]) => {
@@ -138,13 +147,14 @@ const itemRatings = (() => {
     // one scale: passage length alone put every listening and reading item
     // above same-level words, so the same skill earned a higher rating there.
     const format = item.passage?.kind ?? (item.part2 ? "part2" : item.part ? `part${item.part}`
-      : item.wordSkill ? "wordSkill" : item.paraphrase ? "paraphrase" : "word");
+      : item.wordSkill ? "wordSkill" : item.paraphrase ? "paraphrase" : "word")
+      + (item.passage?.long ? "-long" : "");
     const key = `${item.tier}:${item.tier === 3 ? item.cefr : ""}:${format}`;
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
   for (const [key, group] of groups) {
     const tier = Number(key[0]) as Tier;
-    let [min, max] = TIER_RATINGS[tier];
+    let [min, max] = key.endsWith("-long") ? LONG_RATINGS[tier]! : TIER_RATINGS[tier];
     if (key.startsWith("3:B1")) max = 1320;
     if (key.startsWith("3:B2")) min = 1330;
     const ranked = [...group].sort((a, b) =>
@@ -183,6 +193,71 @@ export function abilityFor(mode: QuestionMode): Ability {
 }
 
 const SKILL_K = 135;
+
+// --- How fast the estimate moves -----------------------------------------
+// A settled player moves by SKILL_K per answer in one skill. That alone took
+// about 15 matches to recover from a wrong start, so two things speed it up:
+// the first answers after placement count more and spill into other skills,
+// and so does any run of results the current estimate cannot explain.
+export const SETTLING = 28;
+const SURPRISE = 1.25;
+
+function answersSincePlacement(p: Progress) {
+  const placement = p.placements[0];
+  if (!placement) return p.played + p.casualPlayed;
+  return p.played + p.casualPlayed - (placement.answered ?? 0);
+}
+
+// Ranked answers under the current placement, newest first.
+function rankedForm(p: Progress) {
+  const since = p.placements[0]?.date ?? 0;
+  return p.history.filter(entry => entry.at >= since);
+}
+
+// Standardised gap between recent results and what the estimate predicts.
+export function surprise(p: Progress) {
+  const recent = rankedForm(p).slice(0, 9);
+  if (recent.length < 4) return 0;
+  let gap = 0, variance = .4;
+  for (const { id, mode, correct } of recent) {
+    const item = ITEM_BY_ID.get(id);
+    if (!item) continue;
+    const chance = successProbability(p.abilities[abilityFor(mode)].rating, itemMmr(item));
+    gap += Number(correct) - chance;
+    variance += chance * (1 - chance);
+  }
+  return gap / Math.sqrt(variance);
+}
+
+// Consecutive misses (negative) or hits (positive), carried across matches.
+export function recentRun(p: Progress) {
+  const recent = rankedForm(p);
+  if (!recent.length) return 0;
+  const first = recent[0].correct;
+  const end = recent.findIndex(entry => entry.correct !== first);
+  return (first ? 1 : -1) * (end < 0 ? recent.length : end);
+}
+
+// How much easier than the player's own rating the next question should be.
+// At 155 below, about three in four answers are right.
+export function cushion(skill: number, form: number) {
+  const base = skill < 660 ? 170 : skill < 920 ? 130 : 155;
+  if (form <= -3) return base + 280;
+  if (form === -2) return base + 150;
+  return form >= 3 && skill >= 920 ? base - 90 : base;
+}
+
+// Exam-length sets start once the estimate is at gold level.
+export const LONG_SCORE = 850;
+export function longUnlocked(p: Progress) {
+  return predictedScore(p.abilities).total >= LONG_SCORE;
+}
+// At most one long set in about three matches.
+const LONG_GAP = 18;
+function longTurn(p: Progress) {
+  return longUnlocked(p) && !p.history.slice(0, LONG_GAP).some(entry => ITEM_BY_ID.get(entry.id)?.passage?.long)
+    && !p.recent.some(id => ITEM_BY_ID.get(id)?.passage?.long);
+}
 function successProbability(theta: number, difficulty: number) {
   return .25 + .73 / (1 + Math.exp((difficulty - theta) / 185));
 }
@@ -686,7 +761,7 @@ function fewest(band: StudyItem[], p: Progress) {
 export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode, form: number, now = Date.now(), roll = Math.random()) {
   const skill = p.abilities[abilityFor(mode)].rating;
   const beginner = skill < 920;
-  const rating = Math.max(450, skill - (beginner ? 100 : 155) + (form <= -2 ? -120 : form >= 3 && !beginner ? 90 : 0));
+  const rating = Math.max(450, skill - cushion(skill, form));
   const current = rankView(rankFromMmr(rating)).group;
   const groups = mode === "reading7" || mode === "part34" ? reviewGroups(p, now) : null;
   const due = (item: StudyItem) => p.weakPoints[item.id]?.due <= now
@@ -747,9 +822,11 @@ function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: 
   if (!others.length) return null;
   const part = preferredPart(mode);
   const scores = progress ? weaknessScores(progress) : new Map<string, number>();
-  const last = progress?.matchRun.answers ?? [];
-  const form = last.length >= 2 && last.slice(-2).every(a => !a.correct) ? -2
-    : last.length >= 3 && last.slice(-3).every(a => a.correct) ? 3 : 0;
+  // Misses carry over from the last match, so a losing streak eases off at
+  // once. Hits only count inside this one: every match opens gently.
+  const run = progress ? recentRun(progress) : 0;
+  const played = progress?.matchRun.answers.length ?? 0;
+  const form = run <= -2 ? run : Math.min(run, played);
   const selection = progress && adaptive ? adaptivePool(others, progress, mode, form) : null;
   return nearest(selection?.candidates ?? others, (item) =>
     (queue.difficulty === "auto" ? Math.abs(itemMmr(item) - (selection?.rating ?? mmr)) : 0) + (part && item.part !== part ? 190 : 0)
@@ -840,7 +917,9 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
     // unrelated question unmasked the score/LP/streak and disclosed the
     // deferred Q1 verdict before Q2 was ever answered.
     const predecessors = [previous[1] ? ITEM_BY_ID.get(previous[1]) : undefined, lastAnsweredItem];
-    if (groupId && (previousItem.passage!.questionIndex ?? 1) > 1 && !answered.has(previousItem.id)
+    // A set that ended the last match is finished, although the fresh match
+    // has no answers yet: serving its last question again asked it twice.
+    if (groupId && (previousItem.passage!.questionIndex ?? 1) > 1 && !previousAnswered && progress.history[0]?.id !== previousItem.id
         && predecessors.some((predecessor) => predecessor?.passage?.groupId === groupId
           && (predecessor.passage.questionIndex ?? 1) === (previousItem.passage!.questionIndex ?? 1) - 1)) {
       return makeQuestion(previousItem, previousItem.passage!.kind === "listening" ? "part34" : "reading7");
@@ -904,7 +983,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
     const targetedGroups = new Set(targetedMistakes
       .map((item) => item.passage?.groupId).filter(Boolean));
     const recentSeen = seenKeys(exclusionIds);
-    const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !(item.id in progress.mistakes)
+    const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !item.passage?.long && !(item.id in progress.mistakes)
       // Similar drills must not re-serve what was just seen (same ID, same
       // headword in another bank, its confusable mate, or a set-mate whose
       // reveal leaked it): the 85-point recent penalty was outweighed by
@@ -1048,7 +1127,16 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
         : candidateMode === "part2" ? PART2_ITEMS : candidateMode === "paraphrase" ? PARAPHRASE_ITEMS : candidateMode === "wordSkill" ? WORD_SKILL_ITEMS
         : isSentence(candidateMode) ? GRAMMAR_ITEMS : WORDS;
       const answeredThisMatch = new Set(progress.matchRun.answers.map((answer) => answer.id));
+      if (!blueprint && attempt.difficulty === "auto" && (candidateMode === "part34" || candidateMode === "reading7") && longTurn(progress)) {
+        const long = bank.filter(item => item.passage!.long && (item.passage!.questionIndex ?? 1) === 1
+          && setFits(item) && matchesTopic(item, attempt.topic));
+        const skill = progress.abilities[abilityFor(candidateMode)].rating;
+        const near = long.filter(item => itemMmr(item) <= skill + 60);
+        const [set] = shuffled(fewest(near.length ? near : long, progress));
+        if (set) return makeQuestion(set, candidateMode);
+      }
       const pool = bank.filter((item) =>
+        !item.passage?.long &&
         // One serving per question per match in every queue, not only
         // revenge: a niche filter (tier + topic + grammar point) has a
         // pool smaller than a match, and the recent penalty alone let
@@ -1117,16 +1205,26 @@ export function enqueue(progress: Progress, queue = progress.queue): Progress {
   };
 }
 
-const START_PROBE = 1000;
+const START_PROBE = 650;
 export const PLACEMENT_GOLD = 200;
+// What a player can say about themselves before the first question. It sets
+// where the run starts and how the answers are weighed, never the result:
+// ten answers outweigh a wrong pick.
+export const SELF_LEVELS = [
+  { rating: 560, label: "剛起步", hint: "基本單字還不太熟" },
+  { rating: 950, label: "看得懂簡單英文", hint: "大約多益 400–600" },
+  { rating: 1500, label: "工作上用得到", hint: "大約多益 600–800" },
+  { rating: 2050, label: "相當熟練", hint: "多益 800 以上" },
+] as const;
 
-function estimateAbility(answers: PlacementAnswer[]) {
+function estimateAbility(answers: PlacementAnswer[], prior?: number) {
   // Posterior mean on a grid. Integrate past the playable endpoints
   // to avoid pulling beginner and expert estimates toward the middle.
   const outcomes = answers.map(a => ({ difficulty: itemMmr(ITEM_BY_ID.get(a.id)!), correct: a.correct }));
+  const [center, spread] = prior === undefined ? [1400, 1000] : [prior, 620];
   let mass = 0, moment = 0;
   for (let theta = -200; theta <= 3300; theta += 10) {
-    let weight = Math.exp(-.5 * ((theta - 1500) / 1100) ** 2);
+    let weight = Math.exp(-.5 * ((theta - center) / spread) ** 2);
     for (const { difficulty, correct } of outcomes) {
       const probability = successProbability(theta, difficulty);
       weight *= correct ? probability : 1 - probability;
@@ -1194,7 +1292,7 @@ function placementQuestion(probe: number, answers: PlacementAnswer[], progress?:
     if (probe >= TIER_RATINGS[6][0] && item.tier !== 6) return false;
     if (item.tier < 3) return probe < TIER_RATINGS[3][0];
     if (!advancedProbe(item)) return false;
-    return (mode !== "enZh" && mode !== "zhEn") ||
+    return mode !== "enZh" ||
       ["商務合約", "財務金融", "人資管理", "行銷營運", "職場辦公"].includes(item.topic);
   });
   const distance = (entry: StudyItem) =>
@@ -1220,8 +1318,10 @@ function placementQuestion(probe: number, answers: PlacementAnswer[], progress?:
   return makeQuestion(item, mode);
 }
 
-export function startPlacement(progress?: Progress): PlacementRun {
-  return { startedAt: Date.now(), probe: START_PROBE, answers: [], question: placementQuestion(START_PROBE, [], progress), picked: null };
+export function startPlacement(progress?: Progress, prior?: number): PlacementRun {
+  // Open a little below the stated level, so the first answer feels good.
+  const probe = prior === undefined ? START_PROBE : Math.max(MMR_MIN + 50, prior - 200);
+  return { ...(prior === undefined ? {} : { prior }), startedAt: Date.now(), probe, answers: [], question: placementQuestion(probe, [], progress), picked: null };
 }
 
 // A save can hold a placement run and a ranked round at once (import,
@@ -1302,7 +1402,7 @@ export function placementSkills(answers: PlacementAnswer[]) {
   return answers.reduce(countSkill, emptySkills());
 }
 
-function itemAfterAnswer(progress: Progress, question: Challenge, correct: boolean, at: number) {
+function itemAfterAnswer(progress: Progress, question: Challenge, correct: boolean, at: number, ranked = false) {
   const id = question.id;
   const old = progress.items[id] ?? { wins: 0, total: 0, run: 0 };
   const item: ItemProgress = { ...old, wins: old.wins + Number(correct), total: old.total + 1, run: correct ? old.run + 1 : 0 };
@@ -1336,17 +1436,26 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
   const key = abilityFor(question.mode);
   const previousRating = progress.abilities[key].rating;
   // A cold start or an immediate retry carries less independent evidence.
-  const factor = !progress.lastStudyId || progress.lastStudyId === id ? 42 : SKILL_K;
+  const repeat = !progress.lastStudyId || progress.lastStudyId === id;
+  const drift = ranked ? surprise(progress) : 0;
+  const surprised = Math.abs(drift) >= SURPRISE && (drift > 0) === correct;
+  const settling = progress.placements.length > 0 && !progress.active && answersSincePlacement(progress) < SETTLING;
+  const factor = repeat ? 42 : SKILL_K * (surprised ? 1.9 : settling ? 1.35 : 1);
   const next = elo(previousRating, source, correct, factor);
   // An easy correct answer (or a hard miss) can round to zero on the integer scale.
   const rating = next === previousRating ? clamp(next + (correct ? 1 : -1), MMR_MIN, MMR_MAX) : next;
+  // Skills are related: an unexpected result says something about all of them.
+  const spill = repeat ? 0 : surprised ? .55 : settling ? .25 : 0;
+  const learned = Object.fromEntries(abilities.map(other => [other, other === key ? estimate(rating)
+    : spill ? estimate(clamp(Math.round(progress.abilities[other].rating + (rating - previousRating) * spill), MMR_MIN, MMR_MAX))
+    : progress.abilities[other]])) as Progress["abilities"];
   const passage = source.passage;
   const doubleEnd = passage?.passage2 && passage.questionIndex === passage.questionCount
     && passage.groupId && ITEM_BY_ID.get(progress.lastStudyId)?.passage?.groupId === passage.groupId
     && progress.lastStudyId !== source.id;
   const talk = passage?.kind === "listening" && /^(Announcement|Speaker):/.test(passage.passage ?? "");
   return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats,
-    abilities: { ...progress.abilities, [key]: estimate(rating) },
+    abilities: learned,
     doubleSets: progress.doubleSets + Number(!!doubleEnd),
     talkCorrect: progress.talkCorrect + Number(correct && talk),
     ...reviewWeakPoint(progress, id, correct, at, question.tag === "review") };
@@ -1391,6 +1500,14 @@ function listeningLimit(question: Challenge, floor: number) {
   return Math.max(floor, Math.ceil((words * 2 / 2.5 * 1000 + allowance) / 1000) * 1000);
 }
 
+// A full-length text needs reading time on top of the usual answer time.
+// Later questions of the set go back to a text already read.
+export function longReadingMs(item?: StudyItem) {
+  const passage = item?.passage;
+  if (!passage?.long || passage.kind !== "reading") return 0;
+  return (passage.questionIndex ?? 1) === 1 ? Math.ceil((passage.passage ?? "").split(/\s+/).length * .36) * 1000 : 15_000;
+}
+
 export function rankTimeLimit(question: Challenge, mockMode = false) {
   // 990 pace: short Part 5/vocab items must be decided quickly, while
   // listening keeps time for TTS playback and reading keeps scanning time.
@@ -1408,7 +1525,7 @@ export function rankTimeLimit(question: Challenge, mockMode = false) {
   // exam rules as the mock, so both listening modes need room for two
   // full TTS plays plus answering time, at the relaxed non-mock pace.
   if (question.mode === "part34") return listeningLimit(question, 65_000);
-  if (question.mode === "reading7") return 45_000;
+  if (question.mode === "reading7") return 45_000 + longReadingMs(ITEM_BY_ID.get(question.id));
   const item = ITEM_BY_ID.get(question.id);
   if (item?.zh === "Part 6 句子插入") return 45_000;
   return question.mode === "part2" ? listeningLimit(question, 35_000) : item?.part === 6 ? 25_000 : 20_000;
@@ -1559,7 +1676,7 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   // unmeasurable case: clamping the negative span to 0 credited max
   // speed points and the fast-answer achievement for free.
   const responseMs = round.startedAt == null || round.startedAt > answeredAt
-    ? rankTimeLimit(question, duelMockMode(progress))
+    ? Math.min(MAX_RESPONSE_MS, rankTimeLimit(question, duelMockMode(progress)))
     : clamp(answeredAt - round.startedAt, 0, MAX_RESPONSE_MS);
   const item = ITEM_BY_ID.get(question.id)!;
   const correct = question.options[picked] === question.answer;
@@ -1624,7 +1741,7 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
 
   const duelStreak = awardDuel ? (duelWin ? progress.duelStreak + 1 : 0) : progress.duelStreak;
   return learningRewards({
-    ...progress, duelStreak, bestDuelStreak: Math.max(progress.bestDuelStreak, duelStreak), ...activity, ...itemAfterAnswer(progress, question, correct, at),
+    ...progress, duelStreak, bestDuelStreak: Math.max(progress.bestDuelStreak, duelStreak), ...activity, ...itemAfterAnswer(progress, question, correct, at, true),
     duelStats, achievements, inventory, coins,
     quests: { ...activity.quests, duels: (activity.quests.duels ?? 0) + Number(completedDuel) },
     // Blueprint slots do not consume the general mixed rotation, so leaving
@@ -1647,11 +1764,13 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
   const item = ITEM_BY_ID.get(active.question.id)!;
   const correct = active.question.options[picked] === active.question.answer;
   const answers = [...active.answers, { id: item.id, mode: active.question.mode, correct }];
-  const fast = active.startedAt != null && at >= active.startedAt && at - active.startedAt < rankTimeLimit(active.question) * .45;
-  const hot = correct && answers.at(-2)?.correct;
-  const estimate = estimateAbility(answers);
-  const probe = clamp(correct ? Math.max(active.probe + (hot && fast ? 180 : 60), estimate + (hot && fast ? 80 : 0))
-    : Math.min(active.probe - 120, estimate), MMR_MIN, MMR_MAX);
+  const theta = estimateAbility(answers, active.prior);
+  // Ask slightly below the running estimate: about two in three are right,
+  // which tells almost as much as a coin flip and feels far better. Never
+  // climb more than one band at once, and always step down after a miss.
+  const misses = answers.length - 1 - answers.findLastIndex(entry => entry.correct);
+  const probe = clamp(correct ? clamp(theta - 60, active.probe + 40, active.probe + 380)
+    : Math.min(active.probe - (misses >= 2 ? 260 : 140), theta - 110), MMR_MIN, MMR_MAX);
   return {
     ...progress, ...newActivity(progress, at), ...itemAfterAnswer(progress, active.question, correct, at),
     active: { ...active, picked, answers, probe },
@@ -1660,9 +1779,9 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
 
 export function advancePlacement(progress: Progress, at: number): Progress {
   if (!progress.active || progress.active.picked === null) return progress;
-  const { probe, answers } = progress.active;
-  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { startedAt: at, probe, answers, picked: null, question: placementQuestion(probe, answers, progress) } };
-  const mmr = estimateAbility(answers);
+  const { probe, answers, prior } = progress.active;
+  if (answers.length < PLACEMENT_LENGTH) return { ...progress, active: { ...(prior === undefined ? {} : { prior }), startedAt: at, probe, answers, picked: null, question: placementQuestion(probe, answers, progress) } };
+  const mmr = estimateAbility(answers, prior);
   const rank = rankFromMmr(mmr);
   // Refit the same IRT model to each skill at the difficulties actually served.
   const calibrated = seedAbilities(mmr);
@@ -1670,9 +1789,9 @@ export function advancePlacement(progress: Progress, at: number): Progress {
   for (const key of abilities) {
     const evidence = answers.filter(a => abilityFor(a.mode) === key);
     if (!evidence.length) continue;
-    // One equivalent observation from the shared estimate stabilizes sparse skills.
+    // Two equivalent observations from the shared estimate stabilize sparse skills.
     const n = evidence.length;
-    calibrated[key] = estimate(unanimous ? mmr : Math.round((mmr + n * estimateAbility(evidence)) / (n + 1)));
+    calibrated[key] = estimate(unanimous ? mmr : Math.round((2 * mmr + n * estimateAbility(evidence, mmr)) / (n + 2)));
   }
   return enqueue({
     ...progress, peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
@@ -1732,7 +1851,10 @@ export function settleDuel(p: Progress): Progress {
   const target = rankFromMmr(p.mmr);
   const gap = (target.step - p.rank.step) * 100 + target.lp - p.rank.lp;
   // Recover lagging saves gradually, retaining BO3 and daily rewards.
-  const adjustment = clamp(Math.trunc(gap / 8), -12, 50);
+  // The first matches after placement still belong to it, so the rank may
+  // travel further towards the level the questions are already served at.
+  const settling = p.placements.length > 0 && answersSincePlacement(p) <= SETTLING;
+  const adjustment = settling ? clamp(Math.trunc(gap / 4), -14, 80) : clamp(Math.trunc(gap / 8), -12, 50);
   const base = win ? 14 + adjustment + opponent.tier + (opponent.boss ? 3 : 0) + margin
     : player === ai || (p.rank.lp === 0 && target.step >= p.rank.step) ? 0
     : Math.min(0, -12 - margin + adjustment);

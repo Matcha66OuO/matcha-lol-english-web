@@ -161,16 +161,13 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   function bar(points: number) {
     return <span className="score-track"><i style={{ width: companionPending ? 0 : points / scale * 100 + "%" }} /></span>;
   }
-  // On the final companion's feedback, repay the deferred Q1 verdict
-  // explicitly instead of leaving the player to infer it from the score
-  // jump. Only when Q1 was answered in this same match.
-  const previousAnswer = progress.matchRun.answers.at(-2);
-  const previousItem = previousAnswer ? ITEM_BY_ID.get(previousAnswer.id) : undefined;
-  const companionCorrect = round?.feedback && roundItem?.passage
-    && (roundItem.passage.questionCount ?? 1) > 1
-    && (roundItem.passage.questionIndex ?? 1) === roundItem.passage.questionCount
-    && previousItem?.passage?.groupId === roundItem.passage.groupId
-    ? previousAnswer!.correct : null;
+  // On the set's final feedback, repay the deferred verdicts explicitly
+  // instead of leaving the player to infer them from the score jump. Only
+  // questions answered in this same match are known.
+  const groupId = round?.feedback ? roundItem?.passage?.groupId : undefined;
+  const earlier = groupId ? Object.fromEntries(progress.matchRun.answers
+    .filter(entry => ITEM_BY_ID.get(entry.id)?.passage?.groupId === groupId)
+    .map(entry => [entry.id, entry.correct])) : undefined;
   // Chips show the conditions this match is actually played under, not
   // only the live toggles: an imported/legacy mock snapshot (mockValid
   // with the toggle off) runs 990 timing and exam listening rules while
@@ -227,7 +224,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
               question={round.question} picked={round.feedback?.picked ?? null} feedback={round.feedback} lpPending={!completed || progress.matchRun.pendingLp}
               accent={progress.accent} marked={progress.bookmarks.includes(round.question.id)}
               timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} deferStudy={!completed} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
-              listeningPlays={round.listeningPlays ?? 0} onListeningPlay={onListeningPlay} onListeningPlayFailed={onListeningPlayFailed} companionCorrect={companionCorrect}
+              listeningPlays={round.listeningPlays ?? 0} onListeningPlay={onListeningPlay} onListeningPlayFailed={onListeningPlayFailed} earlier={earlier}
               onAccent={onAccent} onStar={() => onStar(round.question.id)} onPick={(option) => onPick(round.question, option)}
               onNext={onNext} nextLabel={completed ? "查看賽後結算" : "下一題"} />
           ) : (

@@ -10,6 +10,7 @@ import listeningFoundationData from "./toeicListeningFoundation.json";
 import listeningAdvancedData from "./toeicListeningAdvanced.json";
 import readingFoundationData from "./toeicReadingFoundation.json";
 import readingAdvancedData from "./toeicReadingAdvanced.json";
+import longData from "./toeicLong.json";
 import wordSkillData from "./toeicWordSkills.json";
 
 export const TIERS = [1, 2, 3, 4, 5, 6] as const;
@@ -66,7 +67,7 @@ export const PARAPHRASE_ITEMS: StudyItem[] = (paraphraseData as ParaphraseItem[]
 // instead of one ~500 kB monolith; IDs and save data are unaffected.
 const passageData = [
   ...listeningFoundationData, ...listeningAdvancedData,
-  ...readingFoundationData, ...readingAdvancedData,
+  ...readingFoundationData, ...readingAdvancedData, ...longData,
 ] as PassageItem[];
 const passageBaseByGroup = new Map(passageData
   .filter((row) => (row.questionIndex ?? 1) === 1)

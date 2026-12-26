@@ -1936,11 +1936,11 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
       || !questionH.includes("disabled={!available || replayLocked || (formalListening && picked === null && plays >= 2 && !pendingPlay && !playingPlay)}")
       || !questionH.includes("if (replayLocked) return;"))
     errors.push("990: formal set Q1 feedback replay must stay locked until the companion is answered");
-  // Placement probe validation keys off PLACEMENT_MODES (wordSkill
-  // included): rejecting a drawn probe mode dropped the whole run on
+  // Placement validation accepts every question mode, so runs saved by an
+  // older build with other PLACEMENT_MODES survive too: rejecting a drawn probe mode dropped the whole run on
   // reload/sync and unlocked lookup screens mid-placement.
   if (!adaptiveH.includes("export const PLACEMENT_MODES")
-      || !storageH.includes("member(PLACEMENT_MODES, value.question.mode)")
+      || !storageH.includes("member(QUESTION_MODES, value.question.mode)")
       || storageH.includes('value.question.mode === "wordSkill"'))
     errors.push("placement: probe validation must accept every PLACEMENT_MODES mode, wordSkill included");
   // Placement/ranked overlap repair runs on parse and on every commit,
@@ -2506,6 +2506,42 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   if (!read("../src/index.css").includes(".promotion-content{overflow:hidden}"))
     errors.push("CSS: promotion dialog must clip particles at 320px");
 }
+// Exam-length sets (toeicLong.json): ten long readings and ten long talks or
+// conversations, three questions each, unlocked at a predicted 850.
+{
+  const rows = loadBank("toeicLong.json");
+  const audio = JSON.parse(readFileSync(new URL("../src/data/listeningAudioManifest.json", import.meta.url), "utf8"));
+  const wordCount = text => text.split(/\s+/).filter(Boolean).length;
+  const groups = new Map();
+  // Only the first row of a set carries the text.
+  const textOf = row => rows.find(entry => entry.id === row.groupId)?.passage ?? "";
+  let longest = 0;
+  for (const row of rows) {
+    groups.set(row.groupId, [...(groups.get(row.groupId) ?? []), row]);
+    const options = [row.answer, ...row.distractors];
+    if (!row.long || row.cefr !== "C1" || ![5, 6].includes(row.tier)) errors.push(`${row.id}: long rows must be flagged, C1 and tier 5-6`);
+    if (options.length !== 4 || new Set(options.map(o => o.toLowerCase())).size !== 4) errors.push(`${row.id}: long rows need four distinct options`);
+    const quote = row.note.match(/「([^「」]*[A-Za-z][^「」]*)」/)?.[1];
+    if (!quote || !textOf(row).replace(/\s+/g, " ").includes(quote)) errors.push(`${row.id}: the evidence must be quoted from the passage`);
+    for (const text of [row.note, row.passageZh ?? ""])
+      for (const char of text) if (simplifiedOnly.has(char)) errors.push(`${row.id}: simplified character ${char}`);
+    if (options.every(option => option === row.answer || option.length < row.answer.length)) longest++;
+    if (row.kind === "listening" && (!audio[row.id] || !existsSync(new URL(`../public/audio/listening/${row.id}.mp3`, import.meta.url))))
+      errors.push(`${row.id}: long listening needs a recording`);
+  }
+  for (const [id, set] of groups) {
+    const words = wordCount(set[0].passage);
+    const [min, max] = set[0].kind === "listening" ? [120, 190] : [180, 290];
+    if (set.length !== 3 || set.some((row, i) => row.questionIndex !== i + 1 || row.questionCount !== 3 || row.tier !== set[0].tier))
+      errors.push(`${id}: a long set is one passage with questions 1-3`);
+    if (words < min || words > max) errors.push(`${id}: ${words} words, expected ${min}-${max}`);
+  }
+  for (const kind of ["listening", "reading"])
+    if ([...groups.values()].filter(set => set[0].kind === kind).length < 10) errors.push(`long: fewer than 10 ${kind} sets`);
+  if (longest / rows.length > .4) errors.push(`long: the answer is the longest option in ${longest}/${rows.length}`);
+  console.log(`Long sets: ${groups.size}, ${rows.length} questions; answer strictly longest in ${longest}`);
+}
+
 if (errors.length) {
   for (const error of errors) console.error(error);
   console.error(`\nAudit failed with ${errors.length} error(s).`);

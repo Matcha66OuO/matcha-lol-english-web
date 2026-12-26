@@ -1,5 +1,5 @@
 import { ITEM_BY_ID, PARAPHRASE_ITEMS, WORD_SKILL_ITEMS, WORDS, GRAMMAR_ITEMS, READING7_ITEMS, PART2_ITEMS, LISTENING34_ITEMS } from "../data/wordBank";
-import { adaptivePool, tagged, itemMmr, levelWindow, makeQuestion, weaknessLabels } from "./adaptiveEngine";
+import { longUnlocked, adaptivePool, tagged, itemMmr, levelWindow, makeQuestion, weaknessLabels } from "./adaptiveEngine";
 import type { Progress, QuestionMode, Challenge, CustomCard, StudyItem } from "../types";
 
 const reading = READING7_ITEMS.filter(item => (item.passage?.questionIndex ?? 1) === 1);
@@ -11,7 +11,10 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
     const q = { ...makeQuestion(item, mode), practiceTurn: p?.practiceTurns ?? 0 };
     return p ? tagged(q, p) : q;
   }
-  function pick(pool: StudyItem[], mode: QuestionMode) {
+  function pick(bank: StudyItem[], mode: QuestionMode) {
+    // One draw in five goes to a full-length text once they are unlocked.
+    const long = !!p && longUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.long);
+    const pool = bank.filter(item => !!item.passage?.long === long);
     const eligible = pool.filter(item => item.id !== p?.active?.question.id && item.id !== p?.round?.question.id);
     const allowed = eligible.length ? eligible : pool;
     const fresh = allowed.length > 1 ? allowed.filter(item => item.id !== previous) : allowed;

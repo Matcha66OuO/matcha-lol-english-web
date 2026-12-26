@@ -1396,6 +1396,12 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
   @keyframes award-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 }
 .avatar-frame[data-frame="frame-mastery"]{--rim-glow:#38e9d9a8}
+.avatar-frame:is([data-frame="frame-rank-gold"],[data-frame="frame-rank-challenger"],[data-frame="frame-thunder"],[data-frame="frame-set-office"]){--rim-glow:#ffc54799}
+.avatar-frame:is([data-frame="frame-rank-platinum"],[data-frame="frame-rank-diamond"],[data-frame="frame-ghost"],[data-frame="frame-set-ocean"]){--rim-glow:#4bb8ff99}
+.avatar-frame:is([data-frame="frame-rank-emerald"],[data-frame="frame-halo"],[data-frame="frame-set-forest"],[data-frame="frame-set-aurora"]){--rim-glow:#3ee0a099}
+.avatar-frame:is([data-frame="frame-rank-master"],[data-frame="frame-comet"],[data-frame="frame-set-night"]){--rim-glow:#9a7bff99}
+.avatar-frame:is([data-frame="frame-sakura"],[data-frame="frame-neon"]){--rim-glow:#ff77c899}
+.avatar-frame[data-frame="frame-rank-grandmaster"]{--rim-glow:#ff533f99}
 @media(min-width:351px) and (max-width:520px){
   .collection-grid:has(.feat){grid-template-columns:minmax(0,1fr)}
   .collection-grid .feat{
