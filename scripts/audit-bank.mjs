@@ -1645,7 +1645,6 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   const questionB2 = readFileSync(new URL("../src/components/QuestionCard.tsx", import.meta.url), "utf8");
   const mainB2 = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
   const storageB2 = readFileSync(new URL("../src/engine/storage.ts", import.meta.url), "utf8");
-  const cssB2 = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
   // Formal/placement locks cover the whole match, including feedback
   // between questions: vault browsing, placement starts and profile
   // import/reset/drill jumps must not open mid-match.
