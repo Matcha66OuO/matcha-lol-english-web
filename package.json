@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "check": "node scripts/check.mjs",
     "audit": "node scripts/audit-bank.mjs",
     "test:v26": "node scripts/test-v26.mjs"
   },
