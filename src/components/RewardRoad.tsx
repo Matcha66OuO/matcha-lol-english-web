@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Earnings, Progress } from "../types";
 import { rankItems, rankRewards, nextReward } from "../engine/rankRewards";
@@ -10,11 +10,19 @@ import { AvatarSkin } from "./AvatarSkin";
 import "./rewards.css";
 
 type Prize = typeof rankRewards[number]["items"][number];
-const labels = {avatar:"頭像", theme:"背景", badge:"徽章"};
+const labels = {avatar:"頭像", theme:"背景", badge:"徽章", frame:"特效框"};
+
+// What the matches at each rank are mostly made of.
+const served: Record<string, string> = {
+  iron:"生活與職場基本單字、短句", bronze:"常見職場單字、基礎文法", silver:"Part 5 基礎、簡短對話",
+  gold:"Part 5/6 主力、短篇閱讀", platinum:"商務用字、推論題變多", emerald:"同義替換、較難的聽力",
+  diamond:"進階題＋長篇", master:"進階題＋長篇", grandmaster:"高分陷阱題＋長篇", challenger:"990 等級題＋長篇",
+};
 
 function Thumbnail({item, size=48}:{item:Prize; size?:number}) {
   return <span className="road-art" style={{width:size,height:size}} aria-hidden="true">
     {item.kind==="avatar" ? <AvatarSkin id={item.id} size={size}/> :
+      item.kind==="frame" ? <AvatarSkin frame={item.id} size={size*.76}/> :
       item.kind==="theme" ? <span className="swatch" data-theme={item.id}/> :
       <RankCrest tier={item.tier.id} className="reward-crest"/>}
   </span>;
@@ -49,11 +57,13 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
     <dialog ref={dialog} className="road-dialog" aria-label="獎勵之路">
       <header><strong>獎勵之路</strong><button type="button" onClick={()=>dialog.current?.close()}>關閉</button></header>
       <p>達到段位自動解鎖，掉段永久保留。<br/>可在「戰績 → 寶箱收藏」裝備。</p>
-      {rankRewards.map(t => t.items.map(r => <div key={r.id} data-grade={r.rarity}>
+      {rankRewards.map(t => <Fragment key={t.id}><p className="road-tier">{t.tier.zh}<span>多益約 {t.tier.toeic} · {served[t.tier.id]}</span></p>
+      {t.tier.id==="diamond" && <p className="road-long"><b>金色長篇登場</b><br/>預測多益到 850 分，排位開始出現一篇三題的長閱讀和長聽力，大約每三場一組。</p>}
+      {t.items.map(r => <div key={r.id} data-grade={r.rarity}>
         <Thumbnail item={r} size={44}/>
         <span>{r.name} · {r.rarity}<small>{labels[r.kind]} · {r.condition}</small></span>
         <b>{r.test(p) || p.inventory?.includes(r.id) ? "✓ 已取得" : t === item ? "下一階" : "未取得"}</b>
-      </div>))}
+      </div>)}</Fragment>)}
     </dialog>
   </>;
 }

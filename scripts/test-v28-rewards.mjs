@@ -22,7 +22,8 @@ try {
   const badges = p => unlockedCollectibles(p).filter(i=>i.id.startsWith("badge-rank-"));
   assert.equal(new Set(COLLECTIBLES.map(i=>i.id)).size,COLLECTIBLES.length);
   assert.deepEqual(rankRewards.map(r=>r.step),[0,4,8,12,16,20,24,28,29,30]);
-  assert.equal(rankItems.length,24);
+  assert.equal(rankItems.length,31);
+  assert.deepEqual(rankItems.filter(i=>i.kind==="frame").map(i=>i.step),[12,16,20,24,28,29,30]);
   assert.deepEqual(rankItems.filter(i=>i.kind==="theme").map(i=>i.step),[12,16,24,28,30]);
   for (const [i,r] of rankRewards.entries()) {
     assert.equal(badges(at(r.step)).length,i+1);

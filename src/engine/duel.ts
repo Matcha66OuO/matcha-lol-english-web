@@ -1,4 +1,5 @@
 import { rankItems } from "./rankRewards";
+import { setDone } from "./sets";
 import type { MatchAnswer, Progress, Tier } from "../types";
 import { ITEM_BY_ID } from "../data/wordBank";
 
@@ -60,7 +61,13 @@ function duelTimeMs(mode: MatchAnswer["mode"], id?: string, mockMode = false) {
     return item?.part === 6 ? 25000 : 15000;
   }
   if (mode === "part34") return listening(65000);
-  if (mode === "reading7") return 45000;
+  if (mode === "reading7") {
+    // Mirror of longReadingMs in adaptiveEngine.
+    const passage = item?.passage;
+    const extra = !passage?.long ? 0 : (passage.questionIndex ?? 1) > 1 ? 15
+      : Math.ceil((passage.passage ?? "").split(/\s+/).length * .36);
+    return 45000 + extra * 1000;
+  }
   if (item?.zh === "Part 6 句子插入") return 45000;
   return mode === "part2" ? listening(35000) : item?.part === 6 ? 25000 : 20000;
 }
@@ -206,6 +213,18 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"avatar-comet",kind:"avatar",name:"990 彗星貓",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
   { id:"theme-aurora",kind:"theme",name:"極光天幕",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
   { id:"victory-aurora",kind:"victory",name:"極光瀑布",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
+  // --- Animated frames (V2.15) ---
+  { id:"frame-sakura",kind:"frame",name:"櫻吹雪框",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
+  { id:"frame-neon",kind:"frame",name:"霓虹脈衝框",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
+  { id:"frame-thunder",kind:"frame",name:"雷鳴框",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
+  { id:"frame-ghost",kind:"frame",name:"幽藍鬼火框",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
+  { id:"frame-halo",kind:"frame",name:"極光之環框",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
+  { id:"frame-comet",kind:"frame",name:"彗星軌道框",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
+  { id:"frame-set-office",limited:true,kind:"frame",name:"準時下班框",rarity:"史詩",condition:"集滿「辦公室小隊」",test:p=>setDone(p,"frame-set-office") },
+  { id:"frame-set-forest",limited:true,kind:"frame",name:"螢火森林框",rarity:"史詩",condition:"集滿「森林夥伴」",test:p=>setDone(p,"frame-set-forest") },
+  { id:"frame-set-ocean",limited:true,kind:"frame",name:"深海氣泡框",rarity:"史詩",condition:"集滿「深海會議」",test:p=>setDone(p,"frame-set-ocean") },
+  { id:"frame-set-night",limited:true,kind:"frame",name:"月下星屑框",rarity:"史詩",condition:"集滿「深夜自習室」",test:p=>setDone(p,"frame-set-night") },
+  { id:"frame-set-aurora",limited:true,kind:"frame",name:"極光羽翼框",rarity:"傳說",condition:"集滿「極光傳說」",test:p=>setDone(p,"frame-set-aurora") },
 ];
 export const ACHIEVEMENT_GROUPS = {
   弱點攻克: [

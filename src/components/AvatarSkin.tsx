@@ -1,4 +1,4 @@
-import { memo, useId } from "react";
+import { memo, useId, type ReactNode } from "react";
 import { COLLECTIBLES } from "../engine/duel";
 
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
@@ -57,6 +57,24 @@ const rims: Record<string, [string,string,string]> = {
   "frame-crimson": ["#f33a59","#ffcebd","M33 12 41 1 47 8 50 0 53 8 59 1 67 12 50 14Z"],
   "frame-pearl": ["#eeacd6","#fffafa","M45 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0"],
   "frame-star": ["#808aff","#ffe594","M50 0 53 5 60 6 55 10 56 16 50 12 44 16 45 10 40 6 47 5Z"],
+  "frame-rank-gold": ["#ffb930","#fff4bd","M40 6 50 1 60 6 50 12Z"],
+  "frame-rank-platinum": ["#27d3cf","#dcffff","M39 7 45 2H55L61 7 55 10H45Z"],
+  "frame-rank-emerald": ["#25c06c","#d5ffb8","M37 8 46 2H54L63 8 54 11 50 16 46 11Z"],
+  "frame-rank-diamond": ["#6fb4ff","#ffffff","M27 10 47 3 50 8 53 3 73 10 54 9 50 14 46 9Z"],
+  "frame-rank-master": ["#a45cf5","#ffd9ff","M44 8 50 0 56 8 50 15Z"],
+  "frame-rank-grandmaster": ["#ff3b30","#ffd391","M33 12 41 1 47 8 50 0 53 8 59 1 67 12 50 14Z"],
+  "frame-rank-challenger": ["#ffc94a","#ffffff","M30 10 35 2 44 7 50 0 56 7 65 2 70 10 50 15Z"],
+  "frame-sakura": ["#ff9ec7","#fff0f6","M45 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0"],
+  "frame-neon": ["#ff2fd0","#5ff6ff","M39 7 45 2H55L61 7 55 10H45Z"],
+  "frame-thunder": ["#ffd93b","#ffffff","M44 8 50 0 56 8 50 15Z"],
+  "frame-ghost": ["#2f9dff","#cffbff","M33 12 41 1 47 8 50 0 53 8 59 1 67 12 50 14Z"],
+  "frame-halo": ["#4ff0c0","#ffd6ff","M37 8 46 2H54L63 8 54 11 50 16 46 11Z"],
+  "frame-comet": ["#6f7dff","#fff2b0","M50 0 53 5 60 6 55 10 56 16 50 12 44 16 45 10 40 6 47 5Z"],
+  "frame-set-office": ["#f0a94e","#fffbe8","M40 6 50 1 60 6 50 12Z"],
+  "frame-set-forest": ["#5fae3f","#f3ffb0","M37 8 46 2H54L63 8 54 11 50 16 46 11Z"],
+  "frame-set-ocean": ["#1e9be0","#d6f8ff","M45 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0"],
+  "frame-set-night": ["#7d84e8","#fff0b8","M44 8 50 0 56 8 50 15Z"],
+  "frame-set-aurora": ["#38e0b8","#ffe3ff","M30 10 35 2 44 7 50 0 56 7 65 2 70 10 50 15Z"],
 };
 
 const ink = "#10172e", gold = "#ffce57", white = "#fff7de", ice = "#69f8ff", pink = "#ff7996";
@@ -593,6 +611,100 @@ function costume(kind:string, paint:string) {
   }
 }
 
+// Effects drawn around the picture. They only move with transforms and
+// opacity, and stand still when the system asks for reduced motion.
+const STAR = "M0-6 1.6-1.6 6 0 1.6 1.6 0 6-1.6 1.6-6 0-1.6-1.6Z";
+const FLAME = "M0 0C-7-5-6-12-1-19 0-13 5-13 5-6 5-3 3 0 0 0Z";
+const LEAF = "M0 0C1-7 7-10 13-9 12-3 7 2 0 0Z";
+const PETAL = "M0 0C-5-4-4-9 0-11 4-9 5-4 0 0Z";
+const delay = (seconds: number) => ({ animationDelay: `${-seconds}s` });
+
+function Stars({ tone, light, count = 3 }: { tone: string; light: string; count?: number }) {
+  return <g className="fx-orbit">{Array.from({ length: count }, (_, i) => <g key={i} transform={`rotate(${i * 360 / count} 50 50)`}>
+    <path d="M50-6A56 56 0 0 0 15 6" fill="none" stroke={tone} strokeWidth="2.4" strokeLinecap="round" opacity=".7"/>
+    <path transform="translate(50 -6) scale(1.25)" d={STAR} fill={light}/></g>)}</g>;
+}
+function Flames({ tone, light }: { tone: string; light: string }) {
+  return <>{[[4,20,-10],[1,48,-16],[3,78,-20],[96,20,10],[99,48,16],[97,78,20],[16,1,-6],[34,-1,-3],[66,-1,3],[84,1,6]].map(([x, y, turn], i) =>
+    <g key={i} transform={`translate(${x} ${y + 6}) rotate(${turn}) scale(${i % 2 ? 1 : .8})`}><g className="fx-flame" style={delay(i * .23)}>
+      <path d={FLAME} fill={tone}/><path transform="scale(.5)" d={FLAME} fill={light}/></g></g>)}</>;
+}
+function Wings({ tone, light }: { tone: string; light: string }) {
+  return <>{[1, -1].map(side => <g key={side} transform={side < 0 ? "translate(100 0) scale(-1 1)" : undefined}><g className="fx-wing">
+    <path d="M6 70C-8 66-15 52-17 26-11 32-8 33-4 32-8 24-8 17-6 8 0 20 4 28 8 34Z" fill={tone} stroke={ink} strokeWidth="1.4"/>
+    <path d="M6 62C-4 58-9 48-11 38M7 52C1 48-2 40-3 32M8 42C5 38 2 30 0 24" fill="none" stroke={light} strokeWidth="2"/></g></g>)}</>;
+}
+function Dots({ tone, light, rise }: { tone: string; light: string; rise: boolean }) {
+  return <>{[[6,88,3],[24,99,2],[92,92,3.6],[76,100,2.2],[2,58,2.4],[98,52,2]].map(([x, y, r], i) =>
+    <g key={i} className={rise ? "fx-rise" : "fx-twinkle"} style={delay(i * .7)}>
+      <circle cx={x} cy={y} r={r + 1} fill={rise ? "none" : tone} stroke={rise ? light : "none"} strokeWidth="1.4" opacity={rise ? 1 : .55}/>
+      <circle cx={x - (rise ? r / 3 : 0)} cy={y - (rise ? r / 3 : 0)} r={rise ? r / 3 : r * .7} fill={light}/></g>)}</>;
+}
+function Drift({ shape, tone, light }: { shape: string; tone: string; light: string }) {
+  return <>{[[8,6,20],[30,-3,70],[95,10,140],[72,-2,200],[2,46,260],[99,58,320],[90,96,30],[14,97,110]].map(([x, y, turn], i) =>
+    <g key={i} transform={`translate(${x} ${y})`}><g className="fx-drift" style={delay(i * .8)}>
+      <path transform={`rotate(${turn}) scale(${i % 2 ? .8 : 1})`} d={shape} fill={i % 3 ? tone : light} stroke={ink} strokeWidth=".6"/></g></g>)}</>;
+}
+function Vine({ tone, light }: { tone: string; light: string }) {
+  return <>{[[4,4,0],[96,4,90],[96,96,180],[4,96,270]].map(([x, y, turn], i) => <g key={i} transform={`translate(${x} ${y}) rotate(${turn})`}>
+    <path d="M0 34C-5 20-3 4 6-2 14-5 24-3 34 0" fill="none" stroke={tone} strokeWidth="3" strokeLinecap="round"/>
+    <g className="fx-sway" style={delay(i * .6)}>{[[-3,26,200],[-3,14,230],[2,3,280],[14,-3,330],[26,-2,350]].map(([a, b, r], j) =>
+      <path key={j} transform={`translate(${a} ${b}) rotate(${r}) scale(.85)`} d={LEAF} fill={j % 2 ? light : tone} stroke={ink} strokeWidth=".8"/>)}</g></g>)}</>;
+}
+function Ice({ tone, light }: { tone: string; light: string }) {
+  return <>{[0, 90, 180, 270].map((turn, i) => <g key={turn} transform={`rotate(${turn} 50 50)`}>
+    <path d="M2 30-5 16 2 10-6-6 10 2 16-5 30 2 16 8 8 16Z" fill={tone} stroke={ink} strokeWidth="1"/>
+    <path d="M-6-6 8 16M2 10 16 8" stroke={light} strokeWidth="1.5"/>
+    <g className="fx-twinkle" style={delay(i * .8)}><path transform="translate(4 -1) scale(1.05)" d={STAR} fill={light}/></g></g>)}</>;
+}
+function Bolts({ tone, light }: { tone: string; light: string }) {
+  return <>{["M6-4-4 16 4 16-6 38", "M94-4 104 16 96 16 106 38", "M-3 62 7 74 0 78 10 102", "M103 62 93 74 100 78 90 102"].map((path, i) =>
+    <g key={i} className="fx-bolt" style={delay(i * .55)}><path d={path} fill="none" stroke={tone} strokeWidth="5" strokeLinejoin="round"/>
+      <path d={path} fill="none" stroke={light} strokeWidth="2" strokeLinejoin="round"/></g>)}</>;
+}
+function Rays({ tone, light }: { tone: string; light: string }) {
+  return <g className="fx-orbit">{Array.from({ length: 20 }, (_, i) =>
+    <path key={i} transform={`rotate(${i * 18} 50 50)`} d="M46 0 50-18 54 0Z" fill={i % 2 ? tone : light} opacity={i % 2 ? 1 : .8}/>)}
+    <circle cx="50" cy="50" r="54" fill="none" stroke={tone} strokeWidth="3"/></g>;
+}
+function Halo({ tone, light }: { tone: string; light: string }) {
+  return <g className="fx-orbit"><circle cx="50" cy="50" r="59" fill="none" stroke={tone} strokeWidth="7" strokeDasharray="100 22 40 24" opacity=".85"/>
+    <circle cx="50" cy="50" r="55" fill="none" stroke={light} strokeWidth="3" strokeDasharray="60 36 22 55"/></g>;
+}
+function Waves({ tone, light }: { tone: string; light: string }) {
+  return <g className="fx-sway"><path d="M-6 84Q6 74 18 84T42 84 66 84 90 84 106 82V94Q100 105 88 104H12Q-2 104-6 94Z" fill={tone} opacity=".88"/>
+    <path d="M-6 88Q6 79 18 88T42 88 66 88 90 88 106 87" fill="none" stroke={light} strokeWidth="2.6"/>
+    <path d="M-4 18Q-9 8 2 0T26-4M104 18Q109 8 98 0T74-4" fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round"/></g>;
+}
+const CROWN = <path d="M32 3 28-15 40-7 50-20 60-7 72-15 68 3Z" fill={gold} stroke={ink} strokeWidth="1.8" strokeLinejoin="round"/>;
+
+const layers = (behind: ReactNode, front: ReactNode) => ({ behind, front });
+function effects(frame: string, tone: string, light: string) {
+  const color = { tone, light };
+  switch (frame) {
+    case "frame-rank-gold": return layers(<Rays {...color}/>, null);
+    case "frame-rank-platinum": return layers(null, <Waves {...color}/>);
+    case "frame-rank-emerald": return layers(null, <Vine {...color}/>);
+    case "frame-rank-diamond": return layers(null, <Ice {...color}/>);
+    case "frame-rank-master": return layers(<Halo {...color}/>, <Stars {...color}/>);
+    case "frame-rank-grandmaster": return layers(<Flames {...color}/>, <Dots {...color} rise={false}/>);
+    case "frame-rank-challenger": return layers(<><Rays tone="#7a4bd8" light={tone}/><Wings {...color}/></>, CROWN);
+    case "frame-sakura": return layers(null, <Drift shape={PETAL} {...color}/>);
+    case "frame-neon": return layers(null, <g className="fx-bolt" fill="none"><rect x="-3" y="-3" width="106" height="106" rx="19" stroke={light} strokeWidth="2.4" strokeDasharray="42 12"/>
+      <rect x="-6.5" y="-6.5" width="113" height="113" rx="22" stroke={tone} strokeWidth="2" strokeDasharray="20 16"/></g>);
+    case "frame-thunder": return layers(null, <Bolts {...color}/>);
+    case "frame-ghost": return layers(<Flames {...color}/>, null);
+    case "frame-halo": return layers(<Halo {...color}/>, <Dots {...color} rise={false}/>);
+    case "frame-comet": return layers(null, <Stars {...color} count={2}/>);
+    case "frame-set-office": return layers(null, <Drift shape="M-5-6H3L6-3V6H-5Z" {...color}/>);
+    case "frame-set-forest": return layers(null, <><Vine tone={tone} light="#8fd45c"/><Dots tone="#d8ff5e" light={light} rise={false}/></>);
+    case "frame-set-ocean": return layers(null, <><Waves {...color}/><Dots {...color} rise/></>);
+    case "frame-set-night": return layers(<Halo {...color}/>, <><path d="M6-9A15 15 0 1 0 20 9 12 12 0 0 1 6-9Z" fill={light} stroke={ink} strokeWidth="1.2"/><Dots {...color} rise={false}/></>);
+    case "frame-set-aurora": return layers(<><Halo {...color}/><Wings {...color}/></>, <Dots {...color} rise={false}/>);
+    default: return layers(null, null);
+  }
+}
+
 type Props = { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string };
 export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline }: Props) {
   const uid = useId();
@@ -602,6 +714,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const legendary = rarity === "傳說", epic = rarity === "史詩";
   const metal = legendary ? gold : epic ? "#be83ff" : rarity === "稀有" ? "#419cff" : "#abbccb";
   const [tone, light, gem] = rims[frame ?? ""] ?? rims["frame-blackgold"];
+  const { behind, front } = effects(frame ?? "", tone, light);
   const [sky, glow, silhouette, lights] = stages[skin.kind];
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
@@ -616,6 +729,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
         <stop offset=".8" stopColor={legendary?gold:metal}/><stop offset="1" stopColor={legendary?ice:white}/>
       </linearGradient>
     </defs>
+    {behind && <g className="frame-fx">{behind}</g>}
     <g clipPath={fill("crop")}>
       <rect width="100" height="100" fill={fill("sky")}/>
       {atmosphere(skin.kind)}
@@ -644,6 +758,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
       <path d={gem} fill={tone} stroke={ink} strokeWidth="1.6"/>
       <path d="M47 6 50 3 53 6 50 9Z" fill={light}/>
     </g>
+    {front && <g className="frame-fx">{front}</g>}
   </svg>;
   return inline ? art : <span className="avatar-frame" data-frame={frame ?? "frame-blackgold"} style={{ width: size, height: size }}>{art}</span>;
 });

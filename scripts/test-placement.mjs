@@ -101,7 +101,7 @@ try {
   function skillEstimate(rows, overall) {
     let total = 0, weighted = 0;
     for (let theta=-200; theta<=3300; theta+=10) {
-      let weight = Math.exp(-.5*((theta-1500)/1100)**2);
+      let weight = Math.exp(-.5*((theta-overall)/620)**2);
       for (const row of rows) {
         const difficulty = engine.itemMmr(ITEM_BY_ID.get(row.id));
         const probability = .25+.73/(1+Math.exp((difficulty-theta)/185));
@@ -111,7 +111,7 @@ try {
       weighted += weight*theta;
     }
     const estimate = Math.max(400,Math.min(2800,Math.round(weighted/total)));
-    return Math.round((overall + rows.length*estimate)/(1+rows.length));
+    return Math.round((2*overall + rows.length*estimate)/(2+rows.length));
   }
 
   function run(pattern, muted = false, escape = false) {
@@ -126,7 +126,7 @@ try {
       p = parseProgress(JSON.stringify(p), false);
       const q = p.active.question;
       const item = ITEM_BY_ID.get(q.id);
-      if (!i) assert.equal(item.cefr, "B1");
+      if (!i) assert.equal(item.tier, 1);
       modes.push(q.mode);
       tiers.push(item.tier);
       assert.ok(!item.passage?.groupId);
@@ -138,21 +138,21 @@ try {
     }
     assert.deepEqual(modes, engine.PLACEMENT_MODES.map(m => !p.muted ? m
       : m === "part2" ? "grammar" : m === "part34" ? "paraphrase" : m));
-    assert.equal(engine.PLACEMENT_LENGTH, 15);
+    assert.equal(engine.PLACEMENT_LENGTH, 10);
     if (!p.muted) for (const key of engine.abilities)
-      assert.equal(modes.filter(m => engine.abilityFor(m) === key).length, 3);
+      assert.ok(modes.some(m => engine.abilityFor(m) === key));
     assert.ok(Object.values(p.abilities).every(skill => skill.toeic && skill.cefr && Number.isFinite(skill.rating)));
     const wins = p.placements[0].answers.filter(a => a.correct).length;
     for (const [key, skill] of Object.entries(p.abilities)) {
       const evidence = p.placements[0].answers.filter(a => engine.abilityFor(a.mode) === key);
       assert.ok(skill.rating >= 400 && skill.rating <= 2800);
-      if (wins > 0 && wins < 15) assert.equal(skill.rating, skillEstimate(evidence,p.mmr));
+      if (wins > 0 && wins < 10) assert.equal(skill.rating, skillEstimate(evidence,p.mmr));
       assert.deepEqual(reload(p).abilities[key], skill);
       if (!wins) assert.equal(skill.rating, 400);
-      if (wins === 15 && evidence.length) assert.equal(skill.rating, 2800);
+      if (wins === 10 && evidence.length) assert.equal(skill.rating, 2800);
     }
     assert.deepEqual(reload(p).placements, p.placements);
-    if (wins === 15) {
+    if (wins === 10) {
       assert.equal(p.rank.step, 30);
       assert.deepEqual(tiers.slice(-2), [6,6]);
     }
@@ -160,7 +160,7 @@ try {
   }
   console.table([null, "1010101010", "1101101101", "1111111111"].map(pattern => {
     const result = run(pattern);
-    if (!pattern) assert.ok(result.wins <= 7);
+    if (!pattern) assert.ok(result.wins <= 5);
     return result;
   }));
   run("0000000000");
