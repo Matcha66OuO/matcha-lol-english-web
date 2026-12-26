@@ -1,4 +1,5 @@
-import { ArrowRight, Crosshair, Gauge, RotateCcw, ScanLine, Swords, Target } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ChevronRight, Crosshair, Gauge, RotateCcw, ScanLine, Target } from "lucide-react";
 import { motion } from "framer-motion";
 import { QuestionCard } from "../components/QuestionCard";
 import { ScoreEstimate } from "../components/StudyTools";
@@ -6,9 +7,8 @@ import { RankShowcase } from "../components/RankDisplay";
 import { HexRadar } from "../components/HexRadar";
 import { Action, Meter, SectionTitle } from "../components/ui";
 import { spring } from "../components/presentation";
-import { PLACEMENT_LENGTH, percentage } from "../engine/adaptiveEngine";
-import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
-import { ITEM_BY_ID } from "../data/wordBank";
+import { PLACEMENT_LENGTH, percentage, SELF_LEVELS } from "../engine/adaptiveEngine";
+import { rankView } from "../engine/rankSystem";
 import type { Accent, PlacementAnswer, Progress, QuestionMode } from "../types";
 
 function placementAxes(answers: PlacementAnswer[]) {
@@ -24,25 +24,44 @@ function placementAxes(answers: PlacementAnswer[]) {
   });
 }
 
+// The first tap is about the player, not a question. It only picks where the
+// run opens.
+function LevelPicker({ onStart }: { onStart: (prior?: number) => void }) {
+  return <fieldset className="placement-levels">
+    <legend className="sr-only">你現在的英文大概在哪裡？</legend>
+    {SELF_LEVELS.map(level => <button type="button" key={level.rating} onClick={() => onStart(level.rating)}>
+      <span><strong>{level.label}</strong><small>{level.hint}</small></span><ChevronRight size={18} /></button>)}
+    <button type="button" className="placement-skip" onClick={() => onStart()}>不確定，直接開始</button>
+  </fieldset>;
+}
+
+// Encouragement that never tells how hard the current question is.
+function pace(answers: PlacementAnswer[]) {
+  const last = answers.at(-1);
+  if (!last) return "放輕鬆，答錯沒關係";
+  if (answers.length >= PLACEMENT_LENGTH - 2) return "快完成了，再撐一下";
+  return last.correct ? "很好，慢慢往上試" : "沒關係，下一題會簡單一點";
+}
+
 export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onNext, onAccent, onStar }: {
-  progress: Progress; onMute: () => void; onStart: () => void; onRanked: () => void; onPick: (index: number) => void;
+  progress: Progress; onMute: () => void; onStart: (prior?: number) => void; onRanked: () => void; onPick: (index: number) => void;
   onNext: () => void; onAccent: (value: Accent) => void; onStar: (id: string) => void;
 }) {
   const { active } = progress;
   const result = progress.placements[0];
-  const tier = active ? ITEM_BY_ID.get(active.question.id)?.tier : undefined;
+  const [again, setAgain] = useState(false);
   const step = active ? active.answers.length + Number(active.picked === null) : 0;
   return (
     <>
       <div className="view-intro">
         <p className="overline"><Crosshair size={15} /> 自適應能力檢測</p>
         <h1>定級賽</h1>
-        <p>共 {PLACEMENT_LENGTH} 題，依題目難度與答題表現估算起始段位。</p>
+        <p>只有 {PLACEMENT_LENGTH} 題，幫你找到剛好適合的起點。</p>
       </div>
-      {active && tier ? (
+      {active ? (
         <div className="focused-layout">
           <section className="panel framed placement-progress">
-            <div><span><ScanLine size={17} />探測難度 <strong>{TIER_LABEL[tier]} · {TIER_TOEIC[tier]}</strong></span><span className="mono">{step} / {PLACEMENT_LENGTH}</span></div>
+            <div><span><ScanLine size={17} />{pace(active.answers)}</span><span className="mono">{step} / {PLACEMENT_LENGTH}</span></div>
             <Meter value={step / PLACEMENT_LENGTH * 100} label="定級賽進度" className="meter-cyan" />
           </section>
           <QuestionCard onMute={onMute} key={active.question.id} question={active.question} picked={active.picked} accent={progress.accent}
@@ -63,8 +82,10 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
             <HexRadar axes={placementAxes(result.answers)} />
             <div className="results-actions">
               <Action className="action-primary" onClick={onRanked}>開始排位爬分<ArrowRight size={17} /></Action>
-              <Action onClick={onStart}><RotateCcw size={16} />重新定級</Action>
+              <Action aria-expanded={again} onClick={() => setAgain(!again)}><RotateCcw size={16} />重新定級</Action>
             </div>
+            {again && <LevelPicker onStart={prior => { setAgain(false); onStart(prior); }} />}
+            <p className="panel-note">10 題只抓大方向，前 4 場對戰會繼續微調難度和段位。</p>
           </section>
         </motion.div>
       ) : (
@@ -72,9 +93,9 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
           <div className="placement-art" aria-hidden="true" />
           <div className="placement-welcome-content">
             <div className="placement-sigil" aria-hidden="true"><Target size={56} strokeWidth={.9} /><i /></div>
-            <h2>找出你的英語段位</h2>
-            <p>從 B1 開始，依正確率與答題速度調整難度。測驗涵蓋字彙、文法、單字技巧、同義替換、閱讀與聽力。開啟外出靜音時，聽力改為文法與同義替換。</p>
-            <Action className="action-primary" onClick={onStart}><Swords size={18} />開始定級賽<ArrowRight size={18} /></Action>
+            <h2>你現在的英文大概在哪裡？</h2>
+            <p>選一個最像你的，題目會從那附近開始。選錯沒關係，答幾題就會自己調整。</p>
+            <LevelPicker onStart={onStart} />
           </div>
         </section>
       )}

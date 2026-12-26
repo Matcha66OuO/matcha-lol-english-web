@@ -1,13 +1,14 @@
 import { HexChest } from "./HexChest";
 import { useEffect, useRef, useState } from "react";
-import { CHEST_COST, type Collectible } from "../engine/duel";
+import { CHEST_COST, COLLECTIBLES, type Collectible } from "../engine/duel";
+import { SETS, setOwned } from "../engine/sets";
 import { playSound } from "../engine/sfx";
 import type { Progress } from "../types";
 import { AvatarSkin } from "./AvatarSkin";
 import { Action } from "./ui";
 
 const kindLabel: Record<Collectible["kind"], string> = {
-  avatar: "頭像造型", frame: "頭像框", title: "稱號", badge: "徽章",
+  avatar: "頭像造型", frame: "特效框", title: "稱號", badge: "徽章",
   cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包",
 };
 
@@ -30,15 +31,21 @@ function Preview({ item, progress }: { item: Collectible; progress: Progress }) 
   }
 }
 
-export function ChestCeremony({ item, progress, guaranteed, duplicate, onClose, onEquip, again }: {
-  item: Collectible; progress: Progress; guaranteed: boolean; duplicate: boolean; onClose: () => void;
-  onEquip: () => void; again?: () => void;
+// The bought chest, and the free daily and weekly ones, which may hold coins
+// with or without a collectible.
+export function ChestCeremony({ item, coins = 0, title, progress, guaranteed = false, duplicate = false, onClose, onEquip, again, closeLabel = "返回收藏" }: {
+  item?: Collectible; coins?: number; title?: string; progress: Progress; guaranteed?: boolean; duplicate?: boolean; onClose: () => void;
+  onEquip?: () => void; again?: () => void; closeLabel?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, reveal] = useState(false);
   const [ready, enable] = useState(false);
 
-  const equipped = item.kind === "badge" ? progress.equipped?.badges?.includes(item.id) : progress.equipped?.[item.kind] === item.id;
+  const rarity = item?.rarity ?? "稀有";
+  // The save already holds the prize, so a finished set shows as complete.
+  const set = item && SETS.find(entry => (entry.items as readonly string[]).includes(item.id));
+  const owned = set ? setOwned(progress, set) : 0;
+  const equipped = !!item && (item.kind === "badge" ? progress.equipped?.badges?.includes(item.id) : progress.equipped?.[item.kind] === item.id);
   useEffect(() => {
     const node = dialog.current;
     node?.showModal();
@@ -56,18 +63,18 @@ export function ChestCeremony({ item, progress, guaranteed, duplicate, onClose, 
     void playSound("burst");
     const flip = setTimeout(() => void playSound("flip"), 320);
     const sparkle = setTimeout(() => {
-      void playSound("spark", ["普通","稀有","史詩","傳說"].indexOf(item.rarity));
+      void playSound("spark", ["普通","稀有","史詩","傳說"].indexOf(rarity));
     }, 850);
     dialog.current?.focus({ preventScroll: true });
     return () => { clearTimeout(flip); clearTimeout(sparkle); };
-  }, [open, item]);
-  return <dialog className="chest-stage" ref={dialog} aria-label="寶箱獎勵" data-rarity={open ? item.rarity : "稀有"}
+  }, [open, rarity]);
+  return <dialog className="chest-stage" ref={dialog} aria-label="寶箱獎勵" data-rarity={open ? rarity : "稀有"}
     onCancel={event => { event.preventDefault(); onClose(); }}>
     <button className="charging" data-open={open} disabled={open} aria-hidden={open} onClick={() => reveal(true)}>
       <HexChest />
       <span className="embers" aria-hidden="true">{Array.from({length:18}, (_,i) =>
         <i key={i} style={{left: (i * 37 % 96) + "%", animationDelay: -(i * .21) + "s"}}/>)}</span>
-      <span>點擊開啟寶箱</span>
+      <span>{title ? `${title} · ` : ""}點擊開啟寶箱</span>
     </button>
     {open && <div className="drop">
       <div className="rays" aria-hidden="true">{Array.from({length:24},(_,i) =>
@@ -83,14 +90,18 @@ export function ChestCeremony({ item, progress, guaranteed, duplicate, onClose, 
             <path d="M80 76 87 90 80 104 73 90Z" fill="#fff"/>
           </svg>
         </div>
-        <article className="prize">
+        {!item ? <article className="prize"><b>{title}</b><div className="gift-coins"><i aria-hidden="true"/>+{coins}</div><h2>金幣入袋</h2></article>
+        : <article className="prize">
         {duplicate ? <span className="reward">重複收藏 · 🪙 {CHEST_COST} 全額退回</span> : <b>NEW!</b>}<small>{guaranteed && "保底觸發 · "}{item.rarity} · {kindLabel[item.kind]}</small>
         <Preview item={item} progress={progress}/><h2>{item.name}</h2>
-        </article>
+        {coins > 0 && <span className="reward">🪙 +{coins}</span>}
+        {set && !duplicate && <span className="set-done">{owned === set.items.length
+          ? `集滿「${set.name}」，解鎖${COLLECTIBLES.find(entry => entry.id === set.frame)?.name}！` : `「${set.name}」套組 ${owned}/${set.items.length}`}</span>}
+        </article>}
       </div></div>
-      <Action className="action-primary" disabled={equipped} onClick={onEquip}>{equipped ? item.kind === "theme" ? `已套用背景：${item.name} ✓` : "已裝備 ✓" : "立即裝備"}</Action>
+      {item && onEquip && <Action className="action-primary" disabled={equipped} onClick={onEquip}>{equipped ? item.kind === "theme" ? `已套用背景：${item.name} ✓` : "已裝備 ✓" : "立即裝備"}</Action>}
       {again && <Action disabled={!ready} onClick={again}>再開一箱 · 🪙 {CHEST_COST}</Action>}
-      <Action onClick={onClose}>返回收藏</Action>
+      <Action className={item ? undefined : "action-primary"} onClick={onClose}>{closeLabel}</Action>
     </div>}
   </dialog>;
 }

@@ -6,7 +6,7 @@ import { useBattleFit } from "./useBattleFit";
 import { ArrowRight, AudioLines, BookOpen, Check, CircleHelp, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ITEM_BY_ID } from "../data/wordBank";
+import { ITEM_BY_ID, LISTENING34_ITEMS, READING7_ITEMS } from "../data/wordBank";
 import { MODE_LABEL, questionPrompt, rankTimeLimit, weaknessLabels } from "../engine/adaptiveEngine";
 import { signedLp, TIER_TOEIC } from "../engine/rankSystem";
 import type { Accent, Challenge, RankedFeedback, StudyItem } from "../types";
@@ -101,7 +101,19 @@ function ReadingPair({ first, second }: { first: string; second: string }) {
   </div>;
 }
 
-export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, companionCorrect = null }: {
+// Exam-length texts get most of the screen; the page scrolls to the answers.
+function LongPassage({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return <div className="reading-long" data-open={open || undefined}>
+    <div className="reading-passage" lang="en" tabIndex={0}>
+      {text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+    </div>
+    <button type="button" className="quiet-pill" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {open ? "收合文章" : "展開全文"}</button>
+  </div>;
+}
+
+export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, earlier }: {
   standalone?: boolean; deferStudy?: boolean; onMute?: () => void; question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
   onAccent: (accent: Accent) => void; onStar: () => void; onPick: (option: number) => void;
   onNext: () => void; nextLabel?: string; timedFrom?: number | null; mockMode?: boolean;
@@ -112,10 +124,9 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   // still selects the shorter 990 countdown limits.
   examMode?: boolean;
   diagnosedWeaknesses?: readonly string[];
-  // Deferred verdict of the set's first question, supplied only on the
-  // final companion's feedback; null when unknown (set started in an
-  // earlier match) or not applicable.
-  companionCorrect?: boolean | null;
+  // Verdicts of the set's earlier questions by id, read only on the final
+  // question's feedback. An id is missing when it was answered elsewhere.
+  earlier?: Readonly<Record<string, boolean>>;
   // Ranked rounds persist the play count in the save (990 two-play budget
   // must survive tab switches / relaunch); placement keeps local state.
   listeningPlays?: number; onListeningPlay?: () => void;
@@ -125,7 +136,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   onListeningPlayFailed?: (questionId: string) => void;
 }) {
   const item = ITEM_BY_ID.get(question.id)!;
-  const cardRef = useBattleFit(question.id, picked === null);
+  const cardRef = useBattleFit(question.id, picked === null && !ITEM_BY_ID.get(question.id)?.passage?.long);
   const mode = question.mode;
   const listening = mode === "part2" ? item.part2 : undefined;
   const passage = mode === "part34" || mode === "reading7" ? item.passage : undefined;
@@ -145,11 +156,11 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   // stay masked in general play exactly as in formal play.
   const setIncomplete = !standalone && !!passage && (passage.questionCount ?? 1) > 1 &&
     (companionPending || picked === null);
-  // The deferred Q1 explanation is repaid on the final companion so the
-  // anti-leak delay does not cost the learner the first question's why.
-  const companionBase = !standalone && passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
-    ? ITEM_BY_ID.get(passage.groupId ?? "") : undefined;
-  const companionBaseNote = companionBase?.tip;
+  // The deferred explanations are repaid on the set's final question so the
+  // anti-leak delay does not cost the learner the earlier questions' why.
+  const setSoFar = !standalone && passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
+    ? (passage.kind === "listening" ? LISTENING34_ITEMS : READING7_ITEMS).filter(entry =>
+      entry.passage?.groupId === passage.groupId && (entry.passage?.questionIndex ?? 1) < (passage.questionIndex ?? 1)) : [];
   const feedbackRef = useRef<HTMLDivElement>(null);
   const scrollFeedback = useRef(false);
   const [prefix, suffix] = prompt.split("_____");
@@ -449,7 +460,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   }, [picked, feedback?.timedOut]);
 
   return (
-    <motion.section ref={cardRef} className="question-card panel framed" aria-label="目前題目" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+    <motion.section ref={cardRef} className="question-card panel framed" data-long={passage?.long || undefined} aria-label="目前題目" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
       {timedFrom != null && picked === null && <Countdown key={timedFrom} from={timedFrom} duration={rankTimeLimit(question, mockMode)} onTimeout={timeout} />}
       <div className="question-head">
         <div className="question-glyph" aria-hidden="true"><i /><i /><i /><Swords size={89} strokeWidth={0.65} /></div>
@@ -461,6 +472,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             {item.part && <span className="topic-tag tag-extra">Part {item.part}</span>}
             {mode === "paraphrase" && <span className="topic-tag tag-extra">Part 7</span>}
             {passage && picked !== null && !companionPending && <span className="topic-tag">{passage.skill}</span>}
+            {passage?.long && <span className="topic-tag long-tag">金色長篇</span>}
             {passage && (passage.questionCount ?? 1) > 1 && <span className="topic-tag">題組 {passage.questionIndex ?? 1}/{passage.questionCount}</span>}
             {item.wordSkill && !(formalListening && picked === null) && <span className="topic-tag">{item.wordSkill.skill}</span>}
           </div>
@@ -518,6 +530,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
           <div className="question-stem">
             {mode === "reading7" && passage && (passage.passage2
               ? <ReadingPair key={passage.groupId} first={passage.passage ?? ""} second={passage.passage2} />
+              : passage.long ? <LongPassage text={passage.passage ?? ""} />
               : <div className="reading-passage" lang="en">{passage.passage}</div>)}
             <h2 ref={fitWords} className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""} ${item.part === 6 ? "passage-prompt" : ""}`}
               lang={mode === "zhEn" ? "zh-Hant" : "en"}>
@@ -564,9 +577,11 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             </div>
             {!companionPending && <ReviewStep id={question.id} correct={correct}/>}
             {companionPending
-              ? <p className="feedback-answer">題組還有下一題，完整{mode === "part34" ? "逐字稿" : "短文重點"}與解析會在最後一題後顯示，避免先洩題。</p>
+              ? <p className="feedback-answer">題組還有 {(passage!.questionCount ?? 1) - (passage!.questionIndex ?? 1)} 題，完整{mode === "part34" ? "逐字稿" : "短文重點"}與解析會在最後一題後顯示，避免先洩題。</p>
               : listening || mode === "part34"
               ? studyReady && <Transcript item={item}/>
+              : passage?.long
+              ? <details className="listening-reveal"><summary>中文翻譯</summary><p>{passage.passageZh}</p></details>
               : passage
               ? <div className="listening-reveal">{!passage.passage2 && <p lang="en">{passage.passage}</p>}<p>{passage.passageZh}</p></div>
               : <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
@@ -578,10 +593,10 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             {note && !companionPending && <div className="usage-tip"><Lightbulb size={17} /><span>
               <strong>{passage ? "證據與解析" : listening ? "聽力解析" : "為什麼是這個答案"}</strong>
               <span className="usage-note">{note}</span>
-              {companionCorrect !== null && companionBase?.passage && <span className="usage-note">
-                題組第 1 題{companionCorrect ? "答對了" : "答錯了"}，正解「{companionBase.passage.answer}」。
-              </span>}
-              {companionBaseNote && companionBaseNote !== note && <span className="usage-note">題組第 1 題解析：{companionBaseNote}</span>}
+              {setSoFar.map(entry => <span className="usage-note" key={entry.id}>
+                題組第 {entry.passage!.questionIndex ?? 1} 題{entry.id in (earlier ?? {}) ? (earlier![entry.id] ? "答對了" : "答錯了") + "，" : ""}正解「{entry.passage!.answer}」。
+                {entry.tip && entry.tip !== note && <>解析：{entry.tip}</>}
+              </span>)}
               {gloss}
               <span className="weakness-tags">{weaknessLabels(item).map((label) => {
                 const diagnosed = diagnosedWeaknesses.includes(label);
@@ -592,7 +607,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             {!companionPending && !note && gloss}
             {!companionPending && !correct && selected && (optionNote || meaning) &&
               <p className="option-feedback"><strong>你選的「{selected}」</strong>{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
-            {studyReady && !setIncomplete && [companionBase?.passage, passage].map(row =>
+            {studyReady && !setIncomplete && [...setSoFar.map(entry => entry.passage), passage].map(row =>
               row?.optionNotes && (row.passage2 || (row.questionCount ?? 1) > 1) && <details key={row.id} className="reading-explanations">
                 <summary>第 {row.questionIndex} 題各選項解析</summary>
                 {Object.entries(row.optionNotes).map(([option, reason]) =>

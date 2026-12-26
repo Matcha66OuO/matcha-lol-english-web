@@ -8,7 +8,9 @@ import { ACHIEVEMENTS, CHEST_COST, chestPool } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
 import { Check, Crosshair, Flame, Shield, X } from "lucide-react";
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { JourneyActions } from "./journeyActions";
+import { dailyChest } from "../engine/gifts";
 import { SaveExpression, Transcript } from "./StudyTools";
 import { fixedQuestionChoices, questionPrompt, isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
 import { playSound } from "../engine/sfx";
@@ -65,6 +67,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
 }) {
   const [skip, finish] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [at] = useState(Date.now);
+  const actions = useContext(JourneyActions);
   const dialog = useRef<HTMLDialogElement>(null);
   const duel = duelScores(progress); const victory = duel.player > duel.ai; const draw = duel.player === duel.ai;
   useEffect(() => {
@@ -126,6 +129,12 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   const today = campaign(progress, at);
   const tomorrow = dueTomorrow(progress, at);
   const missed = match.answers.length - wins;
+  const gift = dailyChest(progress, at).ready;
+  // The estimate has already moved; say which way before the next match.
+  const share = wins / match.answers.length;
+  const outlook = progress.queue.difficulty !== "auto" || duelMockMode(progress) ? null
+    : share >= .85 ? "這場很穩，下一場會難一點點" : share <= .45 ? "這場偏難，下一場會先給你簡單一點的題目"
+    : "難度剛剛好，下一場照這個節奏";
   return (
     <dialog ref={dialog} className="match-dialog" aria-labelledby="match-summary-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
@@ -168,6 +177,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
           <p className="match-learning">{today.credited && <strong><Check size={16} />今日戰役完成</strong>}
             <span>{missed ? `答錯的 ${missed} 題已排入複習` : "全部答對，沒有新的弱點"}{tomorrow ? ` · 明天有 ${Math.min(tomorrow, CAMPAIGN_REVIEWS)} 題熱身等你` : ""}</span></p>
+          {outlook && <p className="next-level">{outlook}</p>}
           <RewardRoad p={progress} compact/>
           <details className="recap"><summary>回顧本場答題與段位進度</summary>
             <dl className="match-details">
@@ -193,9 +203,10 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
           </details>
         </div>
         <footer className="match-actions">
-          <Action className="action-primary" onClick={onReplay}>⚔️ 再打一場</Action>
-          {!(chest || claim) && <Action onClick={onHome}>回大廳</Action>}
-          {(chest || claim) && <Action className="claim-glow" onClick={() => onReward(chest ? 1 : 2)}>🎁 {chest ? "立即開箱" : "立即領獎"}</Action>}
+          {gift && actions && <Action className="action-primary claim-glow" onClick={() => actions.openGift("daily")}>🎁 開每日寶箱</Action>}
+          <Action className={gift ? undefined : "action-primary"} onClick={onReplay}>⚔️ 再打一場</Action>
+          {!gift && !(chest || claim) && <Action onClick={onHome}>回大廳</Action>}
+          {!gift && (chest || claim) && <Action className="claim-glow" onClick={() => onReward(chest ? 1 : 2)}>🎁 {chest ? "立即開箱" : "立即領獎"}</Action>}
         </footer>
       </section>
     </dialog>

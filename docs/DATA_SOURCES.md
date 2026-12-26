@@ -9,3 +9,7 @@
 wordfreq 的程式碼採 Apache-2.0，資料採 CC BY-SA 4.0，因此這個檔案同樣以
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 釋出。
 原始語料清單見該專案的 README。
+
+## 長聽力錄音（V2.15）
+
+`public/audio/listening/p34_30NNii.mp3`（10 組 30 個檔）由 `scripts/generate-long-audio.py` 以 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（Apache-2.0）產生。腳本文字為自編。

@@ -10,7 +10,7 @@ import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank"
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { issues, scores } from "./daily";
 import { emptyQuests, localDay } from "./activity";
-import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, PLACEMENT_LENGTH, PLACEMENT_MODES, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
+import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { peakStep } from "./rankRewards";
@@ -156,18 +156,17 @@ function rankedRound(value: unknown) {
 
 function placementRun(value: unknown) {
   if (value === null) return true;
-  // The probe modes are exactly PLACEMENT_MODES (wordSkill included):
-  // rejecting wordSkill here silently dropped the whole placement run
-  // on reload/sync whenever the current probe was a word-skill item,
-  // unlocking the vault mid-placement. Keep this keyed to the same
-  // constant placementQuestion draws from so the two cannot drift.
+  // Accept every question mode: a run saved by an older build may be on a
+  // mode the current PLACEMENT_MODES no longer asks, and rejecting it would
+  // silently drop the whole placement on reload.
   if (!record(value) || !integer(value.probe, MMR_MIN, MMR_MAX) || !challenge(value.question) ||
-    !member(PLACEMENT_MODES, value.question.mode) ||
+    !member(QUESTION_MODES, value.question.mode) ||
     !Array.isArray(value.answers) ||
-    !value.answers.every((entry) => answer(entry) && member(PLACEMENT_MODES, entry.mode))) return false;
-  if (value.picked === null) return value.answers.length < PLACEMENT_LENGTH;
+    !value.answers.every((entry) => answer(entry) && member(QUESTION_MODES, entry.mode))) return false;
+  if (value.prior !== undefined && !integer(value.prior, MMR_MIN, MMR_MAX)) return false;
+  if (value.picked === null) return value.answers.length < MAX_PLACEMENT_LENGTH;
   const last = value.answers.at(-1);
-  return integer(value.picked, 0, 3) && value.answers.length <= PLACEMENT_LENGTH && last?.id === value.question.id &&
+  return integer(value.picked, 0, 3) && value.answers.length <= MAX_PLACEMENT_LENGTH && last?.id === value.question.id &&
     last.mode === value.question.mode && last.correct === (value.question.options[value.picked] === value.question.answer);
 }
 
@@ -213,7 +212,7 @@ function validProgress(value: unknown): value is Progress {
     ) &&
     Array.isArray(placements) && placements.length <= 20 && placements.every((result) =>
       record(result) && integer(result.date, 0, MAX_TIMESTAMP) && integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-      Array.isArray(result.answers) && [10, PLACEMENT_LENGTH].includes(result.answers.length) && result.answers.every(answer),
+      Array.isArray(result.answers) && result.answers.length >= PLACEMENT_LENGTH && result.answers.length <= MAX_PLACEMENT_LENGTH && result.answers.every(answer),
     ) && placementRun(value.active);
 }
 
@@ -428,7 +427,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const placements = Array.isArray(value.placements) ? value.placements.filter((result) =>
     record(result) && integer(result.date, 0, MAX_TIMESTAMP) &&
     integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-    Array.isArray(result.answers) && [10, PLACEMENT_LENGTH].includes(result.answers.length) &&
+    Array.isArray(result.answers) && result.answers.length >= PLACEMENT_LENGTH && result.answers.length <= MAX_PLACEMENT_LENGTH &&
     result.answers.every(answer)).slice(0, 20) : [];
   for (const result of placements) {
     if (!integer(result.answered)) delete result.answered;
@@ -502,7 +501,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     lastActiveDate, streakShield: value.streakShield === true,
     quests: { date: dateKey(q.date), reviews: count(q.reviews), bestCombo: count(q.bestCombo),
       ...(q.duels ? { duels: count(q.duels) } : {}),
-      claimed: [0,1,2,3].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
+      claimed: [0,1,2,3,4].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
     reports: Array.isArray(value.reports) ? value.reports.flatMap(r =>
       record(r) && typeof r.id === "string" && r.id.length <= 400 && member(QUESTION_MODES, r.mode)
       && member(issues, r.issue) && typeof r.note === "string" && integer(r.timestamp, 0, MAX_TIMESTAMP)

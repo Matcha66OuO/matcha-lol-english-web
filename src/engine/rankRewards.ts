@@ -1,22 +1,22 @@
 import type { Progress } from "../types";
 import { PROMOTION_STEPS, RANKS } from "./rankSystem";
 
-const cosmetics: Record<string, [avatar: string, theme?: string]> = {
+const cosmetics: Record<string, [avatar: string, theme?: string, frame?: string]> = {
   bronze: ["蒸汽熊仔"],
   silver: ["月影雪兔"],
-  gold: ["旭日隼", "日暮沙海"],
-  platinum: ["潮汐水母", "深海遺跡"],
-  emerald: ["森靈樹蛙"],
-  diamond: ["冰晶雪狼", "冰晶群峰"],
-  master: ["星環祭司", "雙星軌道"],
-  grandmaster: ["烈焰鬼武者"],
-  challenger: ["天翼獅皇", "雲端王城"],
+  gold: ["旭日隼", "日暮沙海", "旭日光輪框"],
+  platinum: ["潮汐水母", "深海遺跡", "潮汐水環框"],
+  emerald: ["森靈樹蛙", undefined, "森靈藤蔓框"],
+  diamond: ["冰晶雪狼", "冰晶群峰", "冰晶稜光框"],
+  master: ["星環祭司", "雙星軌道", "星環軌道框"],
+  grandmaster: ["烈焰鬼武者", undefined, "烈焰戰魂框"],
+  challenger: ["天翼獅皇", "雲端王城", "天翼王冠框"],
 };
 
 export const rankRewards = RANKS.map((tier, i) => {
   const step = i < 7 ? i * 4 : i + 21;
   const target = tier.zh + (step < 28 ? " IV" : "");
-  const [avatar, theme] = cosmetics[tier.id] ?? [];
+  const [avatar, theme, frame] = cosmetics[tier.id] ?? [];
   const common = {
     step, target, tier, limited: true, condition: "達到" + target,
     rarity: i < 2 ? "普通" : i < 4 ? "稀有" : i < 7 ? "史詩" : "傳說",
@@ -27,6 +27,7 @@ export const rankRewards = RANKS.map((tier, i) => {
     badge,
     ...(avatar ? [{...common, id: "avatar-rank-" + tier.id, kind: "avatar" as const, name: avatar}] : []),
     ...(theme ? [{...common, id: "theme-rank-" + tier.id, kind: "theme" as const, name: theme}] : []),
+    ...(frame ? [{...common, id: "frame-rank-" + tier.id, kind: "frame" as const, name: frame}] : []),
   ];
   return {...badge, items};
 });

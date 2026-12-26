@@ -1,5 +1,6 @@
 import type { Progress, Weekly } from "../types";
 import { predictedScore } from "./predictedScore";
+import { weeklyPrize, WEEKLY_FALLBACK } from "./gifts";
 
 // Project the local calendar date onto UTC so DST cannot shorten a week.
 export function weekKey(at: number) {
@@ -50,8 +51,12 @@ export function claimWeekly(p: Progress, key: string, id: number | "chest", at =
   const w = current.weekly!;
   if (w.key !== key) return current;
   const status = weeklyStatus(current, at);
-  if (id === "chest") return status.chestReady
-    ? { ...current, coins: (p.coins ?? 0) + chestGold, weekly: { ...w, chest: true } } : current;
+  if (id === "chest") {
+    if (!status.chestReady) return current;
+    const prize = weeklyPrize(current, key);
+    return { ...current, coins: (p.coins ?? 0) + chestGold + (prize ? 0 : WEEKLY_FALLBACK), weekly: { ...w, chest: true },
+      ...(prize ? { inventory: [...(current.inventory ?? []), prize.id] } : {}) };
+  }
   const goal = status.goals[id];
   if (!goal?.ready) return current;
   return { ...current, coins: (p.coins ?? 0) + goal.gold, weekly: { ...w, claimed: [...w.claimed, id] } };

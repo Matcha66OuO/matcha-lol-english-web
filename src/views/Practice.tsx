@@ -24,7 +24,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
   const [source, select] = useState(drill?.source ?? 0);
   const [cat, setCat] = useState(drill?.weaknessLabel);
   const [q, setQuestion] = useState<Exercise|null>(null);
-  const [companionCorrect, setCompanionCorrect] = useState<boolean|null>(null);
+  const [earlier, setEarlier] = useState<Record<string, boolean>>({});
   const [picked, pick] = useState<number|null>(null);
   const [score, update] = useState({ right:0, wrong:0, streak:0, misses:0 });
   const turns = score.right + score.wrong;
@@ -39,7 +39,9 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
     select(type);
     if (reset) { setCat(undefined); setRemaining(undefined); }
     pick(null);
-    setCompanionCorrect(!reset && q && picked !== null ? q.options[picked] === q.answer : null);
+    // Verdicts are kept only while the same passage set continues.
+    setEarlier(!reset && q && picked !== null && ITEM_BY_ID.get(q.id)?.passage
+      ? { ...earlier, [q.id]: q.options[picked] === q.answer } : {});
 
     if (remaining && !reset) {
       const [id, ...rest] = remaining;
@@ -101,7 +103,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
             <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>
           {picked!==null && <div className="deck-tools"><b>{q.options[picked]===q.answer ? "答對了" : "正解 · "+q.answer}</b>{q.card.example}<button className="export-card" onClick={() => next(source)}>下一題</button></div>}
         </div></section>
-      : <QuestionCard companionCorrect={companionCorrect} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
+      : <QuestionCard earlier={earlier} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
     {!remaining && source !== 5 && <small className="practice-pay" role="status">
         {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +4 · 連對 3 題起每題再 +1 · 每 7 題 +5（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}

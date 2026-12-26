@@ -20,11 +20,22 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 
 改完請跑 `npm run check`，會一次執行建置、lint、題庫檢查和全部測試，要全部通過。
 
-## 獎勵節奏（V2.14）
+## 難度與定級（V2.15）
+
+- 定級 10 題，開始前可選自評程度（只決定起點，不決定結果）；定級後前 28 題會加速校正。
+- 每題依該科能力出題，目標答對率約七成五。連錯 2 題先降難度，連錯 3 題再降更多，跨場也算。
+- 近 9 題結果和預估明顯不合時，能力值會加快移動，並帶動其他科。
+- 預測多益 850 分以上，排位約每 18 題出現一組長閱讀或長聽力（一篇三題，`src/data/toeicLong.json`）。
+- 以上都是用模擬玩家調的；題目難度還沒有用真人作答校準。
+
+## 獎勵節奏
+
+- 每日寶箱：完成今日戰役可開，15% 開出收藏，否則 30／50／100 金幣。每週寶箱：150 金幣加一件稀有以上收藏。
+- 收藏套組（`src/engine/sets.ts`）集滿送專屬特效框。
 
 - 對戰：勝 60、和 40、敗 25 金幣；自由練習每題答對 4 金幣；今日戰役每天 60 金幣。
 - 寶箱 200 金幣；指定兌換：普通 300、稀有 450、史詩 800、傳說 1500。
-- 模擬每天 1 場約 1 個月開 13–31 箱，每天 3 場約 29–51 箱（可開收藏共 53 件，程度較初階者成就解得較快）。
+- 模擬中階玩家並領完所有任務：每天 1 場，30 天約買 33 箱；每天 3 場，30 天內會收齊 59 件寶箱收藏。
 
 ## 試玩回饋
 
@@ -56,6 +67,7 @@ src/engine/adaptiveEngine.ts  出題與排位計分
 src/engine/rankSystem.ts      段位計算
 src/engine/srsEngine.ts       間隔複習
 src/engine/campaign.ts        今日戰役：最多 5 題到期複習＋一場對戰，每天發一次獎勵
+src/engine/gifts.ts           每日、每週寶箱（內容由日期決定，重新整理不會重抽）
 src/engine/rankRewards.ts     段位獎勵；定級跳過的段位獎勵改為每贏一場補發一階
 src/engine/testerReport.ts    試玩回饋檔內容
 src/engine/storage.ts         localStorage 進度讀寫（改資料格式要注意相容舊進度）
@@ -68,6 +80,7 @@ src/data/toeicListeningFoundation.json / toeicListeningAdvanced.json
                               Part 3/4 情境聽力 416 題（基礎 tier 1–3／進階 tier 4–6 分檔；tier 5+／C1 共 102 題；C1 唯一短文 82 篇，中位 53.5 字、平均 50.9 字）
 src/data/toeicReadingFoundation.json / toeicReadingAdvanced.json
                               Part 7 短文閱讀 401 題（同上分檔；多數為一篇多題題組，依 CEFR 與難度 1–6 分級；tier 5+／C1 共 91 題；C1 唯一短文 64 篇，中位 53 字、平均 52.6 字）
+src/data/toeicLong.json       長篇題組 20 組 60 題（長閱讀 208–270 字、長聽力 137–163 字；錄音由 scripts/generate-long-audio.py 以 Kokoro 產生）
 src/data/toeicWordSkills.json 單字文法專練 656 題，依 CEFR 與難度 1–6 分級
 src/data/wordFrequency.json   單字常用程度，決定同級單字的難易順序
 src/data/legacyWordBank.ts    舊題庫（保留給已存進度）

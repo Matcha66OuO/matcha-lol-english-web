@@ -13,9 +13,9 @@ import { TesterFeedback } from "./TesterFeedback";
 import { JourneyActions } from "./journeyActions";
 
 const lessons = [
-  [Radar, "五科自適應引擎", "依各科實力調整題目難度。"],
+  [Radar, "五科自適應引擎", "答對慢慢變難，連錯就先變簡單。"],
   [Layers, "弱點複習（SRS）", "分次複習錯題，加深記憶。"],
-  [Gem, "排位寶箱循環", "打排位賺金幣，開箱收藏頭像。"],
+  [Gem, "排位寶箱循環", "打排位賺金幣，每天、每週還有免費寶箱。"],
 ] as const;
 
 export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal: DailyGoal, route?: "placement" | "practice") => void }) {
@@ -39,8 +39,8 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>隔天 → 3 天後再考，三天都答對才算牢記</b>}</div>
       </article>)}
       {step < 2 ? <Action className="action-primary" onClick={() => move(step+1)}>下一步 <ArrowRight size={17}/></Action> : <>
-        <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>也可以先自由練習，段位不變。</small></div></article>
-        <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>15 題自適應定級戰 <ArrowRight size={17}/></Action>
+        <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打 10 題定級，找到剛好適合你的難度。<br/>也可以先自由練習，段位不變。</small></div></article>
+        <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>10 題定級，答錯也沒關係 <ArrowRight size={17}/></Action>
         <Action onClick={() => finish(score,goal,"practice")}>先自由練習</Action>
       </>}
       {step > 0 && <button onClick={() => move(step-1)}>上一步</button>}
@@ -104,16 +104,16 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
               {g.claimed ? "已領取" : (g.ready ? "領取 " : "")+"+"+g.gold+" 金幣"}
             </Action>
           </article>)}
-          <article className="week-chest" data-open={reward===chestGold} data-glow={week.chestReady || reward===chestGold}>
+          <article className="week-chest" data-glow={week.chestReady}>
             <HexChest/><div><strong>每週獎勵寶箱</strong>
-            <small>完成三項挑戰 · 額外 +{chestGold} 金幣</small>
+            <small>完成三項挑戰 · {chestGold} 金幣＋1 件稀有以上收藏</small>
             <Action disabled={!week.chestReady} className={week.chestReady ? "action-primary" : ""}
-              onClick={() => setReward(actions.claimWeekly(week.key,"chest"))}>
+              onClick={() => actions.openGift("weekly")}>
               {week.chest ? "寶箱已領取" : week.chestReady ? "開啟寶箱" : "已完成 "+week.goals.filter(g=>g.complete).length+"/3"}
             </Action></div>
           </article>
           <small role="status" className={reward ? "journey-reward" : undefined}>
-            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 排位與自由練習皆計入"}
+            {reward ? "挑戰完成！獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 排位與自由練習皆計入"}
           </small>
         </div>
       </div>
