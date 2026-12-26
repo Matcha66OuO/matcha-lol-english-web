@@ -95,7 +95,7 @@ try {
   const {draw} = await server.ssrLoadModule("/src/engine/practice.ts");
   const casual = draw(1, [], false, first.mmr, undefined, undefined, first);
   const credited = reload(scorePractice(first, casual, true, at(0), 3));
-  assert.equal(credited.coins, first.coins + 10);
+  assert.equal(credited.coins, first.coins + 5);
   assert.equal(scorePractice(credited, casual, true, at(0)+1, 3), credited);
   assert.equal(scorePractice(credited, {...casual,practiceTurn:1}, true, at(0)+2, 3).coins, credited.coins);
   for (const evidence of [{played:1}, {history:ranked.history}, {active:startPlacement(first)},

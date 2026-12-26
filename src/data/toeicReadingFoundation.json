@@ -3042,5 +3042,437 @@
       "Saturday morning": "週六班讓孩子獨立製作，家長不能協助。",
       "Tuesday evening": "週二時間雖可行，卻是成人班。"
     }
+  },
+  {
+    "id": "p7_1017",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Kitchen Notice: The office kitchen will be cleaned every Friday at 4 p.m. Please take your food out of the refrigerator before then. Anything left inside will be thrown away.",
+    "question": "What should workers do before 4 p.m. on Friday?",
+    "answer": "Take their food home",
+    "distractors": [
+      "Clean the kitchen floor",
+      "Buy a new refrigerator",
+      "Order lunch online"
+    ],
+    "note": "公告要大家在清理前把食物拿走。打掃由公司安排，不用員工擦地板。",
+    "passageZh": "辦公室廚房每週五下午四點清理，請先把冰箱裡的食物拿走，留下的東西會丟掉。"
+  },
+  {
+    "id": "p7_1018",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Train Information: The 8:15 train to Greenfield will leave from Platform 6 today, not Platform 2. The trip takes forty minutes. Tickets are the same price.",
+    "question": "What is different today?",
+    "answer": "The platform",
+    "distractors": [
+      "The ticket price",
+      "The travel time",
+      "The destination"
+    ],
+    "note": "今天改從六號月台出發。票價寫明不變，目的地仍是 Greenfield。",
+    "passageZh": "八點十五分往 Greenfield 的列車今天改在六號月台發車，車程四十分鐘，票價不變。"
+  },
+  {
+    "id": "p7_1019",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Sale at Bella Shoes! All children's shoes are half price this Saturday and Sunday. Adult shoes are not part of the sale. We open at ten both days.",
+    "question": "What is on sale this weekend?",
+    "answer": "Children's shoes",
+    "distractors": [
+      "Adult shoes",
+      "All shoes in the store",
+      "School bags"
+    ],
+    "note": "只有童鞋半價。成人鞋寫明不參加特價，所以不是全店特價。",
+    "passageZh": "Bella 鞋店本週六日童鞋半價，成人鞋不在特價範圍，兩天都十點開門。"
+  },
+  {
+    "id": "p7_1020",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "目的",
+    "passage": "Hi Tom, I can't come to dinner tonight because I have to work late. Can we meet on Thursday instead? I will pay for the food! See you soon, Lisa",
+    "question": "Why did Lisa write to Tom?",
+    "answer": "To change the day of a dinner",
+    "distractors": [
+      "To ask for help at work",
+      "To thank him for a meal",
+      "To invite him to her office"
+    ],
+    "note": "Lisa 今晚要加班，想把晚餐改到週四。她沒有請 Tom 幫忙工作。",
+    "passageZh": "Lisa 今晚要加班不能吃晚餐，問 Tom 能不能改到週四，並說她請客。"
+  },
+  {
+    "id": "p7_1021",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "細節",
+    "passage": "Welcome to Lake Hotel. Breakfast is in the garden room from 6:30 to 9:30. The swimming pool is on the roof and closes at 8 p.m. For extra towels, please call the front desk.",
+    "question": "Where is the swimming pool?",
+    "answer": "On the roof",
+    "distractors": [
+      "In the garden room",
+      "Next to the front desk",
+      "Outside the hotel"
+    ],
+    "note": "泳池在屋頂。garden room 是吃早餐的地方，櫃檯是打電話要毛巾的對象。",
+    "passageZh": "湖濱飯店早餐在花園廳，六點半到九點半；泳池在屋頂，晚上八點關閉；要毛巾請打櫃檯。"
+  },
+  {
+    "id": "p7_1022",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Job Opening: Sunny Café needs a part-time worker for weekend mornings. You do not need experience because we will teach you. Please bring your résumé to the café before June 10.",
+    "question": "What is true about the job?",
+    "answer": "Training is given",
+    "distractors": [
+      "It is a full-time job",
+      "The work is at night",
+      "Experience is necessary"
+    ],
+    "note": "we will teach you 表示有訓練。工作是兼職、週末早上，也不需要經驗。",
+    "passageZh": "Sunny 咖啡店徵週末早班兼職人員，不需經驗、會教，請在六月十日前帶履歷到店。"
+  },
+  {
+    "id": "p7_1023",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融",
+    "skill": "下一步",
+    "passage": "Dear Mr. Hall, Thank you for your order. Your total is $45. We have not received your payment yet. Please pay by May 5 so that we can send your books. Green Bookstore",
+    "question": "What should Mr. Hall do?",
+    "answer": "Send the money",
+    "distractors": [
+      "Return the books",
+      "Choose a new book",
+      "Visit the bookstore"
+    ],
+    "note": "書店還沒收到款項，要他五月五日前付款。書還沒寄出，所以無法退書。",
+    "passageZh": "書店通知 Hall 先生訂單共四十五美元，尚未收到付款，請在五月五日前付款才能寄書。"
+  },
+  {
+    "id": "p7_1024",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "細節",
+    "passage": "Meeting Room B is not available today because the air conditioner is broken. The sales meeting will be in Room D at the same time, 2 p.m. A worker will repair the machine tomorrow.",
+    "question": "Why was the meeting moved?",
+    "answer": "A machine is broken",
+    "distractors": [
+      "The room is too small",
+      "The time was changed",
+      "A worker is sick"
+    ],
+    "note": "B 會議室的冷氣壞了。時間寫明不變，也沒有人生病。",
+    "passageZh": "B 會議室冷氣壞了今天不能用，業務會議改到 D 會議室，時間仍是下午兩點，明天會有人來修。"
+  },
+  {
+    "id": "p7_1025",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Library Hours: Monday to Friday, 9 a.m. to 8 p.m. Saturday, 10 a.m. to 5 p.m. Closed on Sunday. You can return books at any time in the box by the front door.",
+    "question": "What can people do on Sunday?",
+    "answer": "Return a book",
+    "distractors": [
+      "Read in the library",
+      "Ask the staff for help",
+      "Borrow a magazine"
+    ],
+    "note": "週日休館，但還書箱隨時可用。閱讀、詢問和借閱都要等開館。",
+    "passageZh": "圖書館週一到週五九點到八點，週六十點到五點，週日休館；門口還書箱隨時可以還書。"
+  },
+  {
+    "id": "p7_1026",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Thank you for buying the QuickBoil kettle. Fill it with cold water and press the red button. The light will turn off when the water is ready. Do not put the kettle in water to clean it.",
+    "question": "How do users know the water is ready?",
+    "answer": "The light goes off",
+    "distractors": [
+      "The button turns red",
+      "A bell rings",
+      "The lid opens"
+    ],
+    "note": "水燒好時燈會熄滅。按鈕本來就是紅色，不是燒好的訊號。",
+    "passageZh": "快煮壺使用說明：倒入冷水、按紅色按鈕，水煮好時燈會熄滅，清潔時不要把壺泡進水裡。"
+  },
+  {
+    "id": "p7_1027",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通",
+    "skill": "下一步",
+    "passage": "Airport Notice: Flight 208 to Osaka is late because of heavy snow. The new departure time is 5:40 p.m. Passengers can get a free drink at the Blue Café with their boarding pass.",
+    "question": "What do passengers need to get a free drink?",
+    "answer": "A boarding pass",
+    "distractors": [
+      "A hotel key",
+      "Some cash",
+      "A new ticket"
+    ],
+    "note": "憑登機證可到 Blue Café 領免費飲料。飲料免費，不用付現金。",
+    "passageZh": "往大阪的 208 班機因大雪延誤，新起飛時間是下午五點四十分，旅客可憑登機證在 Blue Café 領免費飲料。"
+  },
+  {
+    "id": "p7_1028",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公",
+    "skill": "目的",
+    "passage": "To all staff: Our new phone system starts on Monday. Your phone number will stay the same, but you will need a new password. Please read the attached guide this week.",
+    "question": "What is the message mainly about?",
+    "answer": "A new phone system",
+    "distractors": [
+      "A change of phone numbers",
+      "A lost password",
+      "A guide for visitors"
+    ],
+    "note": "公告重點是週一啟用新電話系統。電話號碼寫明不變。",
+    "passageZh": "全體員工注意：新電話系統週一啟用，號碼不變但需要新密碼，請本週先看附件說明。"
+  },
+  {
+    "id": "p7_1029",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理",
+    "skill": "細節",
+    "passage": "Hello Emma, Your first day is Monday, March 3. Please come to the third floor at 9 a.m. and ask for Mr. Brown. He will show you your desk. Remember to bring your ID card.",
+    "question": "Who will Emma meet first?",
+    "answer": "Mr. Brown",
+    "distractors": [
+      "Her new clients",
+      "The company owner",
+      "A bank worker"
+    ],
+    "note": "信中請 Emma 到三樓找 Brown 先生。沒有提到客戶或老闆。",
+    "passageZh": "Emma 三月三日週一第一天上班，九點到三樓找 Brown 先生，他會帶她到座位，記得帶身分證件。"
+  },
+  {
+    "id": "p7_1030",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "City Bank will open a new branch on Pine Street on April 1. The first 100 visitors will receive a small gift. The old branch on King Street will stay open as usual.",
+    "question": "What will happen on April 1?",
+    "answer": "A new branch will open",
+    "distractors": [
+      "An old branch will close",
+      "The bank will hire 100 people",
+      "Gifts will be sold"
+    ],
+    "note": "新分行四月一日開幕。舊分行照常營業，禮物是送給前一百名訪客。",
+    "passageZh": "City 銀行四月一日在 Pine 街開新分行，前一百名訪客可得小禮物，King 街舊分行照常營業。"
+  },
+  {
+    "id": "p7_1031",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通",
+    "skill": "推論",
+    "passage": "Lost: a small black bag. I left it on the number 12 bus on Tuesday evening. My glasses are inside. If you find it, please call Peter at 555-0148. Thank you!",
+    "question": "What does Peter want?",
+    "answer": "To get his bag back",
+    "distractors": [
+      "To buy new glasses",
+      "To sell a black bag",
+      "To learn the bus times"
+    ],
+    "note": "Peter 把包包忘在公車上，希望撿到的人打電話給他。他沒有說要買新眼鏡。",
+    "passageZh": "尋物啟事：週二晚上在 12 路公車遺失黑色小包，裡面有眼鏡，拾獲請打電話給 Peter。"
+  },
+  {
+    "id": "p7_1032",
+    "kind": "reading",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "商務合約",
+    "skill": "細節",
+    "passage": "Rental Rules: You may keep the car for up to five days. Please return it with a full tank of gas. If you return the car late, you must pay $30 for each extra day.",
+    "question": "How much does a customer pay for returning the car two days late?",
+    "answer": "$60",
+    "distractors": [
+      "$30",
+      "$90",
+      "$150"
+    ],
+    "note": "每晚一天付三十美元，晚兩天就是六十美元。三十只是一天的費用。",
+    "passageZh": "租車規則：最多可用五天，還車要加滿油，每晚還一天多付三十美元。"
+  },
+  {
+    "id": "p7_1033",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "推論",
+    "passage": "From: Karen Lopez. To: Design Team. The printer near the window has run out of blue ink. I ordered more this morning, and it should arrive tomorrow. Until then, please use the printer in the hallway if you need color pages.",
+    "question": "What can the team probably do tomorrow?",
+    "answer": "Print in color near the window again",
+    "distractors": [
+      "Order more blue ink",
+      "Move the hallway printer",
+      "Meet Karen in the hallway"
+    ],
+    "note": "藍色墨水明天到貨，窗邊的印表機就能再印彩色。墨水 Karen 已經訂了，不用再訂。",
+    "passageZh": "窗邊印表機沒有藍色墨水，Karen 今早已訂購，明天會到；在那之前要印彩色請用走廊的印表機。"
+  },
+  {
+    "id": "p7_1034",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運",
+    "skill": "細節",
+    "passage": "Dear Customer, We are sorry that your blue sweater arrived in the wrong size. You may keep it or send it back for free. In either case, we will mail the correct size to you tomorrow.",
+    "question": "What will the store do?",
+    "answer": "Mail another sweater",
+    "distractors": [
+      "Charge for the return",
+      "Give the money back",
+      "Change the color"
+    ],
+    "note": "店家明天會寄正確尺寸的毛衣。寄回免費，信中也沒有提到退款。",
+    "passageZh": "店家為寄錯毛衣尺寸道歉，客人可留下或免費寄回，店家明天都會補寄正確尺寸。"
+  },
+  {
+    "id": "p7_1035",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通",
+    "skill": "推論",
+    "passage": "Harbor Boat Tours: Tours leave every hour from 10 a.m. to 4 p.m. When it is very windy, boats cannot leave the harbor. Call us on the morning of your tour to check. If we cancel, you will get all of your money back.",
+    "question": "Why should customers call in the morning?",
+    "answer": "To learn if the boats will run",
+    "distractors": [
+      "To choose a seat",
+      "To pay for the ticket",
+      "To ask for a tour guide"
+    ],
+    "note": "風大時船不能開，所以當天早上要打電話確認。電話不是用來付款或選位。",
+    "passageZh": "港口遊船十點到四點每小時一班，風大時不能出航，請當天早上打電話確認；若取消會全額退費。"
+  },
+  {
+    "id": "p7_1036",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理",
+    "skill": "下一步",
+    "passage": "Our spring health talk is on Wednesday at noon. Dr. Reed will speak about sleep. Lunch is free, but the room has only forty seats. Write your name on the list outside the break room by Monday.",
+    "question": "How can workers join the talk?",
+    "answer": "By signing a list",
+    "distractors": [
+      "By calling Dr. Reed",
+      "By paying for lunch",
+      "By emailing the break room"
+    ],
+    "note": "要在週一前到休息室外的名單簽名。午餐免費，不用付錢。",
+    "passageZh": "春季健康講座週三中午舉行，Reed 醫師談睡眠，午餐免費但只有四十個座位，請週一前在休息室外的名單簽名。"
+  },
+  {
+    "id": "p7_1037",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融",
+    "skill": "細節",
+    "passage": "Your electricity bill for July is $72. In June, it was $58. Many homes use more power in summer because of air conditioners. To save money, turn off lights and machines when you go out.",
+    "question": "What does the message say about July?",
+    "answer": "The bill was higher than in June",
+    "distractors": [
+      "The bill was lower than in June",
+      "The air conditioner broke",
+      "The power was turned off"
+    ],
+    "note": "七月七十二美元，六月五十八美元，所以七月較高。文中沒有說冷氣壞掉或停電。",
+    "passageZh": "七月電費七十二美元，六月是五十八美元，夏天因冷氣用電較多，外出時關燈和電器可以省錢。"
+  },
+  {
+    "id": "p7_1038",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公",
+    "skill": "主旨",
+    "passage": "Starting next month, workers may work from home on Tuesdays and Thursdays. Please tell your manager which days you will choose. Everyone must come to the office on Mondays for the team meeting.",
+    "question": "What is the notice about?",
+    "answer": "A new work rule",
+    "distractors": [
+      "A new manager",
+      "A longer meeting",
+      "A company holiday"
+    ],
+    "note": "公告說明下個月起可在家工作的新規定。週二週四仍要工作，不是放假。",
+    "passageZh": "下個月起員工週二和週四可在家工作，請告訴主管要選哪幾天，週一團隊會議仍須到公司。"
+  },
+  {
+    "id": "p7_1039",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通",
+    "skill": "細節",
+    "passage": "Cooking Class: Learn to make fresh pasta with Chef Marco this Saturday. The class is two hours long and costs $35. We give you the food and tools. Please wear comfortable shoes and tie back long hair.",
+    "question": "What should students bring?",
+    "answer": "Nothing special",
+    "distractors": [
+      "Fresh food",
+      "Cooking tools",
+      "A pasta machine"
+    ],
+    "note": "食材和工具都由課程提供，只要求穿舒適的鞋子並把長髮綁起來。",
+    "passageZh": "週六 Marco 主廚教做新鮮義大利麵，課程兩小時、三十五美元，提供食材和工具，請穿舒適的鞋、綁起長髮。"
+  },
+  {
+    "id": "p7_1040",
+    "kind": "reading",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "商務合約",
+    "skill": "下一步",
+    "passage": "Dear Ms. Yamada, Please find two copies of the contract with this letter. Sign both copies, keep one, and send the other back to us by August 15. If you have questions, call me at any time.",
+    "question": "How many copies should Ms. Yamada send back?",
+    "answer": "One",
+    "distractors": [
+      "None",
+      "Two",
+      "Three"
+    ],
+    "note": "兩份都要簽名，一份自己留著，另一份寄回，所以寄回一份。兩份是要簽名的份數。",
+    "passageZh": "隨信附上兩份合約，請兩份都簽名，自己留一份，另一份在八月十五日前寄回。"
   }
 ]

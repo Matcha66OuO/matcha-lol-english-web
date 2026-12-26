@@ -29,8 +29,8 @@ export function RankStrip({ progress, masked = false }: { progress: Progress; ma
         <div className="strip-rank-name">{rankName(rank)}<span>{rank.info.en}</span></div>
         <Meter value={rank.lp} label="段位積分" />
         {promo?.active && <div className="promotion-pips"
-          aria-label={`BO3 晉級賽，${promo.wins} 勝 ${promo.losses} 敗`}>
-          <strong>BO3 晉級賽</strong>
+          aria-label={`三戰兩勝晉級賽，${promo.wins} 勝 ${promo.losses} 敗`}>
+          <strong>晉級賽 · 三戰兩勝</strong>
           {Array.from({ length: 3 }, (_, index) => {
             const mark = index >= promo.wins + promo.losses ? "○"
               : promo.lostFirst ? (index === 0 ? "✕" : "✓") : index < promo.wins ? "✓" : "✕";

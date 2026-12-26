@@ -28,6 +28,8 @@ export type StudyItem = Explanation & {
   term: string;
   ipa?: string;
   pos?: string;
+  frequency?: number;
+  general?: boolean;
   zh: string;
   tier: Tier;
   cefr: Cefr;
@@ -117,7 +119,7 @@ export type Progress = {
   onboarded: boolean; targetScore: number;
   currentStreak: number; longestStreak: number; lastActiveDate: string; streakShield: boolean;
   weekly?: Weekly;
-  quests: { date: string; bestCombo: number; reviews: number; claimed: number[] };
+  quests: { date: string; bestCombo: number; reviews: number; claimed: number[]; duels?: number };
   reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
   weakPoints: Record<string, { due: number; box: number }>;
@@ -178,6 +180,9 @@ export type Progress = {
   duelStats?: DuelStats;
   coins?: number;
   peakStep?: number;
+  // Rank rewards already handed over. Absent in saves from before V2.14,
+  // which keep everything up to their peak.
+  roadStep?: number;
   inventory?: Inventory;
   equipped?: Equipped;
   achievements?: AchievementState;

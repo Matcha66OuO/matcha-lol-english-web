@@ -14958,5 +14958,685 @@
     "cat": "商務搭配與易混字",
     "topic": "人資管理",
     "part": 5
+  },
+  {
+    "id": "g881",
+    "term": "goes",
+    "prompt": "Mr. Kim _____ to work by train every morning.",
+    "answer": "goes",
+    "distractors": [
+      "go",
+      "going",
+      "gone"
+    ],
+    "note": "主詞 Mr. Kim 是第三人稱單數，every morning 用現在簡單式 goes。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "主詞動詞一致",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g882",
+    "term": "are",
+    "prompt": "The new chairs _____ very comfortable.",
+    "answer": "are",
+    "distractors": [
+      "is",
+      "was",
+      "be"
+    ],
+    "note": "chairs 是複數，要用 are；is 與 was 都接單數主詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "主詞動詞一致",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g883",
+    "term": "speaks",
+    "prompt": "My manager _____ three languages.",
+    "answer": "speaks",
+    "distractors": [
+      "speak",
+      "speaking",
+      "spoken"
+    ],
+    "note": "My manager 是單數，現在簡單式動詞加 s。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "主詞動詞一致",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g884",
+    "term": "is",
+    "prompt": "There _____ a pharmacy next to the bank.",
+    "answer": "is",
+    "distractors": [
+      "are",
+      "were",
+      "be"
+    ],
+    "note": "There is 後接單數名詞 a pharmacy；are 與 were 接複數。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "主詞動詞一致",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g885",
+    "term": "met",
+    "prompt": "We _____ the client at the airport yesterday.",
+    "answer": "met",
+    "distractors": [
+      "meet",
+      "meets",
+      "meeting"
+    ],
+    "note": "yesterday 表示過去，用過去式 met。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "時態語態",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g886",
+    "term": "will open",
+    "prompt": "The bakery _____ at seven tomorrow because of the holiday.",
+    "answer": "will open",
+    "distractors": [
+      "opened",
+      "has opened",
+      "was opening"
+    ],
+    "note": "tomorrow 指未來，用 will open；其他選項都是過去或已完成。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "時態語態",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g887",
+    "term": "is talking",
+    "prompt": "Please be quiet. The director _____ on the phone right now.",
+    "answer": "is talking",
+    "distractors": [
+      "talked",
+      "talk",
+      "was talked"
+    ],
+    "note": "right now 表示正在進行，用 is talking。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "時態語態",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g888",
+    "term": "left",
+    "prompt": "I _____ my keys on the desk last night.",
+    "answer": "left",
+    "distractors": [
+      "leave",
+      "leaves",
+      "leaving"
+    ],
+    "note": "last night 是過去時間，leave 的過去式是 left。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "時態語態",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g889",
+    "term": "is served",
+    "prompt": "Breakfast _____ from six to ten every day.",
+    "answer": "is served",
+    "distractors": [
+      "serves",
+      "serving",
+      "serve"
+    ],
+    "note": "早餐是被供應的，用被動式 is served。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "時態語態",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g890",
+    "term": "at",
+    "prompt": "The meeting will start _____ nine o'clock.",
+    "answer": "at",
+    "distractors": [
+      "on",
+      "in",
+      "to"
+    ],
+    "note": "幾點鐘前用 at；on 接日期，in 接月份或年份。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "連接詞介系詞",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g891",
+    "term": "on",
+    "prompt": "The store is closed _____ Mondays.",
+    "answer": "on",
+    "distractors": [
+      "at",
+      "in",
+      "of"
+    ],
+    "note": "星期幾前用 on。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "連接詞介系詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g892",
+    "term": "in",
+    "prompt": "Our company moved to this building _____ 2019.",
+    "answer": "in",
+    "distractors": [
+      "on",
+      "at",
+      "to"
+    ],
+    "note": "年份前用 in；on 接日期，at 接時刻。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "連接詞介系詞",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g893",
+    "term": "but",
+    "prompt": "I wanted to buy the coat, _____ it was too expensive.",
+    "answer": "but",
+    "distractors": [
+      "so",
+      "or",
+      "because"
+    ],
+    "note": "想買和太貴是相反的意思，用 but。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "連接詞介系詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g894",
+    "term": "so",
+    "prompt": "The bus was late, _____ we took a taxi.",
+    "answer": "so",
+    "distractors": [
+      "or",
+      "because",
+      "if"
+    ],
+    "note": "公車晚到造成搭計程車的結果，用 so。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "連接詞介系詞",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g895",
+    "term": "or",
+    "prompt": "Would you like tea _____ coffee?",
+    "answer": "or",
+    "distractors": [
+      "but",
+      "so",
+      "if"
+    ],
+    "note": "在兩樣中選一樣用 or。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "連接詞介系詞",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g896",
+    "term": "heavier",
+    "prompt": "This suitcase is _____ than mine.",
+    "answer": "heavier",
+    "distractors": [
+      "heavy",
+      "heaviest",
+      "heavily"
+    ],
+    "note": "than 前用比較級 heavier；heaviest 是最高級。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "比較與數量",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g897",
+    "term": "busiest",
+    "prompt": "August is the _____ month of the year for our hotel.",
+    "answer": "busiest",
+    "distractors": [
+      "busy",
+      "busier",
+      "busily"
+    ],
+    "note": "the 加 of the year 表示全年之最，用最高級 busiest。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "比較與數量",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g898",
+    "term": "many",
+    "prompt": "How _____ copies of the report do you need?",
+    "answer": "many",
+    "distractors": [
+      "much",
+      "long",
+      "often"
+    ],
+    "note": "copies 是可數複數，用 how many；much 接不可數名詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "比較與數量",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g899",
+    "term": "much",
+    "prompt": "We don't have _____ milk left in the kitchen.",
+    "answer": "much",
+    "distractors": [
+      "many",
+      "few",
+      "a few"
+    ],
+    "note": "milk 不可數，否定句用 much；many 與 few 接可數複數。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "比較與數量",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g900",
+    "term": "careful",
+    "prompt": "Ms. Garcia is a very _____ driver.",
+    "answer": "careful",
+    "distractors": [
+      "carefully",
+      "care",
+      "cares"
+    ],
+    "note": "名詞 driver 前用形容詞 careful。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "詞性變化",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g901",
+    "term": "quietly",
+    "prompt": "Please close the door _____.",
+    "answer": "quietly",
+    "distractors": [
+      "quiet",
+      "quieter",
+      "quietness"
+    ],
+    "note": "修飾動詞 close 要用副詞 quietly。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "詞性變化",
+    "topic": "日常溝通",
+    "part": 5
+  },
+  {
+    "id": "g902",
+    "term": "help",
+    "prompt": "Thank you for your _____ with the project.",
+    "answer": "help",
+    "distractors": [
+      "helpful",
+      "helped",
+      "helpfully"
+    ],
+    "note": "your 後面接名詞 help；helpful 是形容詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "詞性變化",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g903",
+    "term": "to follow",
+    "prompt": "The instructions were easy _____.",
+    "answer": "to follow",
+    "distractors": [
+      "follow",
+      "followed",
+      "follows"
+    ],
+    "note": "easy 後面接不定詞 to follow，表示容易照做。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "動名詞不定詞",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g904",
+    "term": "working",
+    "prompt": "She enjoys _____ with customers.",
+    "answer": "working",
+    "distractors": [
+      "work",
+      "to work",
+      "worked"
+    ],
+    "note": "enjoy 後面接動名詞 working。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "動名詞不定詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g905",
+    "term": "to change",
+    "prompt": "I need _____ my flight to Friday.",
+    "answer": "to change",
+    "distractors": [
+      "change",
+      "changing",
+      "changed"
+    ],
+    "note": "人當主詞的 need 後面接 to 加原形動詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "動名詞不定詞",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g906",
+    "term": "who",
+    "prompt": "The woman _____ sits near the door is our accountant.",
+    "answer": "who",
+    "distractors": [
+      "which",
+      "whose",
+      "where"
+    ],
+    "note": "先行詞是人，又在子句裡當主詞，用 who。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "關係子句",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g907",
+    "term": "send",
+    "prompt": "Please _____ me a copy of the invoice by email.",
+    "answer": "send",
+    "distractors": [
+      "say",
+      "arrive",
+      "listen"
+    ],
+    "note": "send 人 物 表示寄某物給某人；say 不能這樣接兩個受詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "商務搭配與易混字",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g908",
+    "term": "ask",
+    "prompt": "Can I _____ a question about the schedule?",
+    "answer": "ask",
+    "distractors": [
+      "tell",
+      "say",
+      "speak"
+    ],
+    "note": "提問題用 ask a question，不用 say 或 tell。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "商務搭配與易混字",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g909",
+    "term": "take",
+    "prompt": "It will _____ about two hours to drive to the factory.",
+    "answer": "take",
+    "distractors": [
+      "spend",
+      "cost",
+      "pay"
+    ],
+    "note": "It takes 加時間表示花多少時間；spend 的主詞要是人，cost 指花錢。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "商務搭配與易混字",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g910",
+    "term": "wear",
+    "prompt": "You must _____ a helmet inside the factory.",
+    "answer": "wear",
+    "distractors": [
+      "dress",
+      "turn",
+      "put"
+    ],
+    "note": "戴著安全帽用 wear；put 要加 on 才表示戴上。",
+    "cefr": "A2",
+    "tier": 1,
+    "cat": "商務搭配與易混字",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g911",
+    "term": "received",
+    "prompt": "All new employees _____ a badge on their first day last month.",
+    "answer": "received",
+    "distractors": [
+      "receive",
+      "will receive",
+      "are receiving"
+    ],
+    "note": "last month 是過去，用過去式 received。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "時態語態",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g912",
+    "term": "been sent",
+    "prompt": "The invoices have already _____ to the accounting team.",
+    "answer": "been sent",
+    "distractors": [
+      "sent",
+      "sending",
+      "be sent"
+    ],
+    "note": "發票是被寄出，已完成的被動用 have been sent。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "時態語態",
+    "topic": "財務金融",
+    "part": 5
+  },
+  {
+    "id": "g913",
+    "term": "is",
+    "prompt": "If the package _____ damaged, please call us right away.",
+    "answer": "is",
+    "distractors": [
+      "are",
+      "be",
+      "will be"
+    ],
+    "note": "package 是單數；if 條件句用現在式表示未來，不用 will。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "主詞動詞一致",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g914",
+    "term": "Although",
+    "prompt": "_____ the weather was bad, many people came to the opening.",
+    "answer": "Although",
+    "distractors": [
+      "Because",
+      "Despite",
+      "So"
+    ],
+    "note": "天氣差卻很多人來，用 Although 接子句；Despite 後面要接名詞。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "連接詞介系詞",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g915",
+    "term": "for",
+    "prompt": "The elevator will be out of service _____ three hours this afternoon.",
+    "answer": "for",
+    "distractors": [
+      "since",
+      "until",
+      "at"
+    ],
+    "note": "for 接一段時間；since 與 until 接時間點。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "連接詞介系詞",
+    "topic": "職場辦公",
+    "part": 5
+  },
+  {
+    "id": "g916",
+    "term": "light",
+    "prompt": "Our new phone is as _____ as last year's model but costs less.",
+    "answer": "light",
+    "distractors": [
+      "lighter",
+      "lightest",
+      "lightly"
+    ],
+    "note": "as 和 as 中間用形容詞原級 light。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "比較與數量",
+    "topic": "行銷營運",
+    "part": 5
+  },
+  {
+    "id": "g917",
+    "term": "selection",
+    "prompt": "The hotel offers a wide _____ of room types.",
+    "answer": "selection",
+    "distractors": [
+      "select",
+      "selective",
+      "selected"
+    ],
+    "note": "a wide 後面要接名詞，a wide selection of 表示選擇很多。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "詞性變化",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g918",
+    "term": "meeting",
+    "prompt": "Mr. Sato is looking forward to _____ the new team.",
+    "answer": "meeting",
+    "distractors": [
+      "meet",
+      "met",
+      "meets"
+    ],
+    "note": "look forward to 的 to 是介系詞，後面接動名詞。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "動名詞不定詞",
+    "topic": "人資管理",
+    "part": 5
+  },
+  {
+    "id": "g919",
+    "term": "that",
+    "prompt": "The restaurant _____ we visited last week has closed.",
+    "answer": "that",
+    "distractors": [
+      "who",
+      "where",
+      "whose"
+    ],
+    "note": "visited 缺受詞，用 that 代替 restaurant；where 後面的子句不能缺受詞。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "關係子句",
+    "topic": "旅遊交通",
+    "part": 5
+  },
+  {
+    "id": "g920",
+    "term": "pay",
+    "prompt": "Please _____ attention to the safety signs in the warehouse.",
+    "answer": "pay",
+    "distractors": [
+      "take",
+      "do",
+      "make"
+    ],
+    "note": "固定搭配是 pay attention to，表示注意。",
+    "cefr": "B1",
+    "tier": 2,
+    "cat": "商務搭配與易混字",
+    "topic": "職場辦公",
+    "part": 5
   }
 ]

@@ -22,6 +22,7 @@ import { playSound, comboCount } from "../engine/sfx";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
+  onCampaignNext?: () => void;
   onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => import("../types").Earnings;
   drill?: import("../engine/profile").Drill;
   // Absent while a formal match or a deferred set verdict locks the screen.
@@ -44,9 +45,9 @@ export function RankedView(props: RankedProps) {
   return <>
     <div className="battle-bar">
       {onLeave && <button type="button" className="quiet-pill lobby-back" onClick={onLeave}>← 大廳</button>}
-      <strong>{casual ? "一般對戰" : "排位對戰"}</strong>
-      {!casual && <button type="button" className="quiet-pill" aria-expanded={expanded} aria-controls="match-filters"
-        onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={14} />設定</button>}
+      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : "排位對戰"}</strong>
+      {!casual && <button type="button" className="quiet-pill" aria-expanded={expanded} aria-controls="match-filters" aria-label="對戰設定"
+        onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={14} /><span>設定</span></button>}
       <button type="button" className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 靜音" : "🔊 聽力"}</button>
     </div>
     {casual ? <Practice {...props} /> : <Duel {...props} expanded={expanded} setExpanded={setExpanded} />}
@@ -242,7 +243,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
               labels, readable by screen readers (and barely blurred
               large streak numerals) before the companion was answered. */}
           {companionPending
-            ? <section className="panel framed" aria-label="目前排位" style={{ minHeight: 104, display: "grid", placeItems: "center", padding: "11px 18px" }}>
+            ? <section className="panel framed rank-pending" aria-label="目前排位" style={{ minHeight: 104, display: "grid", placeItems: "center", padding: "11px 18px" }}>
                 <span className="training-chip"><Shield size={15} />題組完成後公布段位與連勝</span>
               </section>
             : <RankStrip progress={progress} />}
@@ -304,7 +305,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
               <span className="match-progress" aria-live="polite"><Swords size={15} />本場 {progress.matchRun.answers.length} / {MATCH_LENGTH} 題</span>
               <button type="button" className="training-chip" data-active={effectiveTimed || undefined} aria-pressed={effectiveTimed} onClick={onTimedMode}><Timer size={15} />考場限時</button>
               <button type="button" className="training-chip" data-active={mockChipActive || undefined} aria-pressed={mockChipActive} onClick={onMockMode}
-                title="每場固定 7 題 tier 6（950–990 訓練深度）：Part 2 聽力・文法・字彙・Part 3/4 聽力・Part 7 閱讀・單字專練・Part 6 情境；7 題粗估，非正式考試比例，不保證滿分"><Zap size={15} />990 限時模擬</button>
+                title="每場固定 7 題 tier 6（950–990 訓練深度）：Part 2 聽力・文法・字彙・Part 3/4 聽力・Part 7 閱讀・單字專練・Part 6 情境；7 題粗估，非正式考試比例，不保證滿分"><Zap size={15} />990 高分挑戰</button>
               {queue.mode === "revenge" && queue.weaknessLabel &&
                 <button type="button" className="training-chip" data-active="true" aria-label={`清除${queue.weaknessLabel}專練`}
                   onClick={() => onQueue({ ...queue, weaknessLabel: undefined })}>專練：{queue.weaknessLabel}<X size={14} /></button>}

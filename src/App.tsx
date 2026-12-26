@@ -8,7 +8,7 @@ import { Guide } from "./components/Journey";
 import { addReport, bonus, claimDaily, creditStreak, openDay } from "./engine/daily";
 import { localDay } from "./engine/activity";
 import { claimReward, type Drill } from "./engine/profile";
-import { Medal, ChartNoAxesCombined, Crosshair, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
+import { Medal, ChartNoAxesCombined, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -26,7 +26,8 @@ import { initialProgress, lastSeenSaveRaw, loadProgress, parseProgress, saveProg
 import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
 import { ITEM_BY_ID } from "./data/wordBank";
-import { ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles } from "./engine/duel";
+import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
+import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles } from "./engine/duel";
 
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
@@ -66,7 +67,6 @@ function isIosSafari() {
 }
 const tabs = [
   { id: "ranked", label: "對戰", icon: Swords },
-  { id: "placement", label: "定級", icon: Crosshair },
   { id: "cards", label: "單字卡", icon: Layers },
   { id: "profile", label: "戰績", icon: ChartNoAxesCombined },
 ] as const;
@@ -367,6 +367,21 @@ export default function App() {
   // A live question owns the whole screen: no tab bar and no status strips.
   const inBattle = (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
 
+  function beginReview() {
+    const ids = reviewSet(current.current);
+    if (!ids.length) return switchBattle(false);
+    if (formalMatchActive(current.current) || setVerdictPending(current.current) ||
+        duelRevealBlocked() || current.current.matchRun.pendingLp) return switchBattle(false);
+    setDrill({ source: 0, ids, campaign: true });
+    switchBattle(true);
+    scrollPageToTop();
+  }
+  // The warm-up leads straight into the match that completes the day.
+  function finishReview() {
+    setDrill(undefined);
+    switchBattle(false);
+    scrollPageToTop();
+  }
   function returnToLobby() {
     stopSpeech();
     practicing.current = false;
@@ -657,7 +672,7 @@ export default function App() {
       setPromotion(true);
       if (settled.sound) void playSound("rankUp");
     }
-    let enriched = quietAchievements ? settled : creditStreak(milestones(before, settled, now), now);
+    let enriched = quietAchievements ? settled : creditCampaign(creditStreak(milestones(before, settled, now), now), now);
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -747,6 +762,8 @@ export default function App() {
       if (!announced) showToast(text);
       if (reward && !announced && next.sound) void playSound("achievement");
     }
+    if (!quietAchievements && !announced && campaign(next, now).credited && !campaign(before, now).credited)
+      showToast(`今日戰役完成 · +${CAMPAIGN_GOLD} 金幣`);
     if (next.equipped?.soundPack !== before.equipped?.soundPack) setSoundPack(next.equipped?.soundPack);
     // The reveal restores the real equipped pack masked at mount/adopt;
     // the equipped field itself never changed, so the diff above misses it.
@@ -1325,7 +1342,7 @@ export default function App() {
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
               <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST}
-                aria-label={`知識代幣 ${balance ?? "結算中"}，前往寶箱收藏`}
+                aria-label={`金幣 ${balance ?? "結算中"}，前往寶箱收藏`}
                 onClick={() => { navigate("profile"); if (current.current.tab==="profile") setPage(1); }}>
                 <span aria-hidden="true">🪙</span>{balance ?? "—"}</button>
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
@@ -1364,9 +1381,10 @@ export default function App() {
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
             {lobby && <BattleLobby progress={progress} at={at}
               onName={playerName => commit(old => ({ ...old, playerName }))}
-              onMode={practice => { switchBattle(practice); scrollPageToTop(); }} />}
+              onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
+              onReview={beginReview} onPlacement={() => navigate("placement")} />}
             {progress.tab === "ranked" && !lobby && <>
-              <RankedView onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
+              <RankedView onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
               const after = commit(old => scorePractice(old, q, ok, Date.now(), combo));
               return earningsBetween(before, after);
@@ -1522,6 +1540,13 @@ export default function App() {
                   track("chest_opened");
                   return prize;
                 }}
+                onExchange={id => {
+                  if (duelRevealBlocked()) return;
+                  const before = current.current;
+                  if (commit(old => exchange(old, id)) === before) return;
+                  void playSound("achievement");
+                  showToast(`已兌換：${COLLECTIBLES.find(item => item.id === id)?.name}`);
+                }}
                 onReset={() => {
                   stopSpeech();
                   setSummaryDismissed(true);
@@ -1537,7 +1562,8 @@ export default function App() {
           </motion.div>
         </main>
 
-        {Array.isArray(toast) ? <AchievementBanner names={toast}/> : toast && <div className="achievement-toast" role="status">{toast}</div>}
+        {/* Mid-battle unlocks wait for the settlement, which lists them. */}
+        {Array.isArray(toast) ? !inBattle && <AchievementBanner names={toast}/> : toast && <div className="achievement-toast" role="status">{toast}</div>}
         {!inBattle && <div className="bottom-dock">
           <nav className="bottom-nav backdrop-blur-xl" aria-label="主要導覽">
             {tabs.map(({ id, label, icon: Icon }) => (
@@ -1568,7 +1594,7 @@ export default function App() {
               feedback?.focus({ preventScroll: true });
               feedback?.scrollIntoView({ block: "nearest" });
             });
-          }} onReward={page => { navigate("profile"); setPage(page); }} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
+          }} onReward={page => { navigate("profile"); setPage(page); }} onHome={returnToLobby} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
       </div>
       </JourneyActions>
     </MotionConfig>

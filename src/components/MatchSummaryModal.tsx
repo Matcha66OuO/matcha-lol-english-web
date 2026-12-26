@@ -2,10 +2,11 @@ import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { RankStage } from "./RankDisplay";
 import { AvatarSkin } from "./AvatarSkin";
 import { achievementProgress } from "../engine/profile";
+import { campaign, CAMPAIGN_REVIEWS, dueTomorrow } from "../engine/campaign";
 import { ITEM_BY_ID } from "../data/wordBank";
-import { ACHIEVEMENTS, CHEST_COST, chestPool, duelPoints } from "../engine/duel";
+import { ACHIEVEMENTS, CHEST_COST, chestPool } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
-import { Crosshair, Flame, Shield, X } from "lucide-react";
+import { Check, Crosshair, Flame, Shield, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { SaveExpression, Transcript } from "./StudyTools";
@@ -53,16 +54,17 @@ function LpRoll({ delta, rank, startingRank, promoted, skip }: {
   </section>;
 }
 
-export function MatchSummaryModal({ match, rank, startingRank, progress, duelMasked = false, onReward, onClose, onReplay, onRevenge }: {
+export function MatchSummaryModal({ match, rank, startingRank, progress, duelMasked = false, onReward, onClose, onHome, onReplay, onRevenge }: {
   match: MatchRun; rank: Rank; startingRank?: Rank; progress: Progress;
   // App gates opening this modal until the AI's final turn is revealed;
   // the mask is defence in depth for a sync/import landing while it is
   // open, so no score, result, coin reward or victory sound can leak.
   duelMasked?: boolean;
   onReward: (page: number) => void;
-  onClose: () => void; onReplay: () => void; onRevenge: () => void;
+  onClose: () => void; onHome: () => void; onReplay: () => void; onRevenge: () => void;
 }) {
   const [skip, finish] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [at] = useState(Date.now);
   const dialog = useRef<HTMLDialogElement>(null);
   const duel = duelScores(progress); const victory = duel.player > duel.ai; const draw = duel.player === duel.ai;
   useEffect(() => {
@@ -121,13 +123,9 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   const chest = openable > 0;
   const credited = progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map(a => a.id).join("|"));
   const earned = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
-  let streak = 0;
-  let bonus = 0;
-  for (const [index, a] of match.answers.entries()) {
-    streak = a.correct ? streak + 1 : 0;
-    const points = (n: number) => duelPoints(a.correct, a.responseMs, index, n, a.mode, a.id, duelMockMode(progress), match.length);
-    bonus += points(streak) - points(0);
-  }
+  const today = campaign(progress, at);
+  const tomorrow = dueTomorrow(progress, at);
+  const missed = match.answers.length - wins;
   return (
     <dialog ref={dialog} className="match-dialog" aria-labelledby="match-summary-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
@@ -161,18 +159,16 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               scoring as played but earns no 990 label here. */}
           {duelMockMode(progress) && isMockBlueprintMatch(match.answers) &&
             <p className="match-average">{mockPaceLabel(match.answers)}</p>}
-          <div className="match-rewards">
-            {bonus > 0 && <span className="training-chip">🔥 連擊加成 +{bonus} 對戰分</span>}
-
-            {progress.round?.feedback?.protected && <span className="training-chip"><Shield size={15} />
-              {progress.round.feedback.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
-            {match.firstWinBonus > 0 && <>
-              <span className="training-chip" data-active="true"><Flame size={15} />每日首勝獎勵 {match.firstWinBonus} LP{progress.pendingDailyLp > 0 ? "（未入帳部分順延至下次勝利）" : ""}</span>
-              <span className="training-chip" data-active="true"><Shield size={15} />保級護盾已啟動</span>
-            </>}
-          </div>
+          {(match.firstWinBonus > 0 || progress.round?.feedback?.protected) && <div className="match-rewards">
+            {match.firstWinBonus > 0
+              ? <span className="training-chip" data-active="true"><Flame size={15} />每日首勝 +{match.firstWinBonus} LP{progress.pendingDailyLp > 0 ? "（其餘下次勝利入帳）" : ""} · 保級護盾已啟動</span>
+              : <span className="training-chip"><Shield size={15} />
+                {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
+          </div>}
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
-          <RewardRoad p={progress}/>
+          <p className="match-learning">{today.credited && <strong><Check size={16} />今日戰役完成</strong>}
+            <span>{missed ? `答錯的 ${missed} 題已排入複習` : "全部答對，沒有新的弱點"}{tomorrow ? ` · 明天有 ${Math.min(tomorrow, CAMPAIGN_REVIEWS)} 題熱身等你` : ""}</span></p>
+          <RewardRoad p={progress} compact/>
           <details className="recap"><summary>回顧本場答題與段位進度</summary>
             <dl className="match-details">
               <div><dt>本場答對類別</dt><dd>{strongest ?? "本場尚未答對"}</dd></div>
@@ -180,7 +176,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
             </dl>
             <div className="match-progression">
               <p>{rank.step === MAX_RANK_STEP ? "已達最高段位" : rank.promo?.active
-                ? `BO3 晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} LP`}</p>
+                ? `三戰兩勝晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} LP`}</p>
               <p>{rank.step >= DIAMOND_STEP ? "已達鑽石（多益金色 860+）"
                 : !remaining ? "通過本次晉級賽即可晉級鑽石" : `鑽石目標・尚差 ${remaining.toLocaleString("zh-TW")} LP，另需通過晉級賽`}</p>
             </div>
@@ -198,6 +194,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
         </div>
         <footer className="match-actions">
           <Action className="action-primary" onClick={onReplay}>⚔️ 再打一場</Action>
+          {!(chest || claim) && <Action onClick={onHome}>回大廳</Action>}
           {(chest || claim) && <Action className="claim-glow" onClick={() => onReward(chest ? 1 : 2)}>🎁 {chest ? "立即開箱" : "立即領獎"}</Action>}
         </footer>
       </section>

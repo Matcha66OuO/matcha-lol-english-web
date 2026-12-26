@@ -342,7 +342,7 @@ svg { flex-shrink: 0; }
   background: linear-gradient(transparent, #050912d9 82%);
 }
 .bottom-nav {
-  pointer-events: auto; width: min(100%, 520px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  pointer-events: auto; width: min(100%, 520px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px; padding: 5px; border: 1px solid #8d723c87; border-radius: 11px; background: #0a1425e7;
   box-shadow: 0 13px 50px #000a, inset 0 1px #d6b06824; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
 }

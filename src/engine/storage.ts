@@ -373,7 +373,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -501,7 +501,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     currentStreak, longestStreak: Math.max(currentStreak, clampCount(value.longestStreak, 3650000)),
     lastActiveDate, streakShield: value.streakShield === true,
     quests: { date: dateKey(q.date), reviews: count(q.reviews), bestCombo: count(q.bestCombo),
-      claimed: [0,1,2].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
+      ...(q.duels ? { duels: count(q.duels) } : {}),
+      claimed: [0,1,2,3].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
     reports: Array.isArray(value.reports) ? value.reports.flatMap(r =>
       record(r) && typeof r.id === "string" && r.id.length <= 400 && member(QUESTION_MODES, r.mode)
       && member(issues, r.issue) && typeof r.note === "string" && integer(r.timestamp, 0, MAX_TIMESTAMP)
@@ -526,6 +527,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
       : Object.fromEntries([...Object.keys(mistakes), ...bookmarks].map(id => [id, { box: 0, due: 0 }])),
     mmr,
     peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0,
+    ...(value.roadStep === undefined ? {} : { roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : 0 }),
     rank: rank(value.rank) ? value.rank : rankFromMmr(mmr),
     streak,
     best: Math.max(streak, clampCount(value.best)),
@@ -696,7 +698,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
-  "version", "peakStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
+  "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
   "abilities", "weakPoints", "doubleSets", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",

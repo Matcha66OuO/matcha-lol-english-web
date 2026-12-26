@@ -9058,5 +9058,485 @@
       "with the manager present": "經理在場本身不足以取得許可。",
       "as the manager requires": "經理有裁量權，沒有要求所有遲到者入場。"
     }
+  },
+  {
+    "id": "pp_595",
+    "term": "begin",
+    "prompt": "The tour will begin at the main gate.",
+    "answer": "start",
+    "distractors": [
+      "finish",
+      "stop",
+      "wait"
+    ],
+    "note": "begin 和 start 都是開始；finish 是結束，wait 是等候。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_596",
+    "term": "speak to",
+    "prompt": "Please speak to the manager about your schedule.",
+    "answer": "talk with",
+    "distractors": [
+      "look for",
+      "write about",
+      "wait for"
+    ],
+    "note": "speak to 是與某人談話；look for 是尋找，wait for 是等待。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_597",
+    "term": "near",
+    "prompt": "Our new office is near the train station.",
+    "answer": "close to",
+    "distractors": [
+      "far from",
+      "inside",
+      "behind"
+    ],
+    "note": "near 表示在附近；far from 是離得遠，inside 是在裡面。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_598",
+    "term": "large",
+    "prompt": "We need a large table for the meeting.",
+    "answer": "big",
+    "distractors": [
+      "round",
+      "new",
+      "clean"
+    ],
+    "note": "large 指尺寸大；round 是圓的，與大小無關。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_599",
+    "term": "quickly",
+    "prompt": "Please answer the customer quickly.",
+    "answer": "fast",
+    "distractors": [
+      "politely",
+      "clearly",
+      "again"
+    ],
+    "note": "quickly 表示速度快；politely 是有禮貌，clearly 是清楚。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_600",
+    "term": "purchase",
+    "prompt": "You can purchase tickets on our website.",
+    "answer": "buy",
+    "distractors": [
+      "sell",
+      "print",
+      "change"
+    ],
+    "note": "purchase 是購買；sell 是賣出，方向相反。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_601",
+    "term": "telephone",
+    "prompt": "Please telephone the hotel before six.",
+    "answer": "call",
+    "distractors": [
+      "visit",
+      "leave",
+      "email"
+    ],
+    "note": "telephone 當動詞是打電話；email 是寄電子郵件，方式不同。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_602",
+    "term": "staff",
+    "prompt": "The staff at this shop are very friendly.",
+    "answer": "workers",
+    "distractors": [
+      "shoppers",
+      "owners",
+      "neighbors"
+    ],
+    "note": "staff 是在店裡工作的人員；shoppers 是來買東西的客人。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_603",
+    "term": "photo",
+    "prompt": "Please send a photo of the damaged box.",
+    "answer": "picture",
+    "distractors": [
+      "copy",
+      "list",
+      "piece"
+    ],
+    "note": "photo 是照片，等於 picture；copy 是副本，list 是清單。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_604",
+    "term": "total",
+    "prompt": "The total cost is ninety dollars.",
+    "answer": "full",
+    "distractors": [
+      "lower",
+      "extra",
+      "daily"
+    ],
+    "note": "total cost 是全部費用；extra 是額外的，daily 是每天的。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_605",
+    "term": "beside",
+    "prompt": "Put the printer beside the window.",
+    "answer": "next to",
+    "distractors": [
+      "away from",
+      "in front of",
+      "on top of"
+    ],
+    "note": "beside 是在旁邊；in front of 是在前面，on top of 是在上方。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_606",
+    "term": "wish to",
+    "prompt": "Guests who wish to swim should bring a towel.",
+    "answer": "want to",
+    "distractors": [
+      "have to",
+      "learn to",
+      "need to"
+    ],
+    "note": "wish to 表示想要做；have to 和 need to 是必須做。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_607",
+    "term": "free",
+    "prompt": "The museum is free on Sundays.",
+    "answer": "without charge",
+    "distractors": [
+      "open late",
+      "very quiet",
+      "closed all day"
+    ],
+    "note": "這裡的 free 是免費，不是空閒；closed all day 是整天不開放。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_608",
+    "term": "simple",
+    "prompt": "The form is simple to fill in.",
+    "answer": "easy",
+    "distractors": [
+      "long",
+      "slow",
+      "hard"
+    ],
+    "note": "simple 表示容易；hard 是困難，意思相反。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_609",
+    "term": "assist",
+    "prompt": "A guide will assist you at the entrance.",
+    "answer": "help",
+    "distractors": [
+      "pay",
+      "follow",
+      "count"
+    ],
+    "note": "assist 是協助；follow 是跟隨，不表示幫忙。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_610",
+    "term": "reply",
+    "prompt": "We will send a reply by Friday.",
+    "answer": "an answer",
+    "distractors": [
+      "a bill",
+      "a gift",
+      "a question"
+    ],
+    "note": "reply 是回覆；question 是提問，方向相反。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_611",
+    "term": "speak softly",
+    "prompt": "Please speak softly in the library.",
+    "answer": "talk quietly",
+    "distractors": [
+      "talk quickly",
+      "read slowly",
+      "listen carefully"
+    ],
+    "note": "softly 指聲音小；quickly 說的是速度快。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_612",
+    "term": "each week",
+    "prompt": "The team meets each week to share news.",
+    "answer": "weekly",
+    "distractors": [
+      "today",
+      "yearly",
+      "twice a day"
+    ],
+    "note": "each week 就是每週一次；yearly 是每年。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_613",
+    "term": "ill",
+    "prompt": "Mr. Chen stayed home because he was ill.",
+    "answer": "sick",
+    "distractors": [
+      "busy",
+      "tired",
+      "late"
+    ],
+    "note": "ill 是生病；tired 只是疲累，busy 是忙碌。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_614",
+    "term": "cheap",
+    "prompt": "This hotel is cheap but very clean.",
+    "answer": "not expensive",
+    "distractors": [
+      "not crowded",
+      "not modern",
+      "not quiet"
+    ],
+    "note": "cheap 是便宜；crowded 是擁擠，與價錢無關。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_615",
+    "term": "go up",
+    "prompt": "Bus fares will go up in January.",
+    "answer": "increase",
+    "distractors": [
+      "disappear",
+      "stay the same",
+      "be refunded"
+    ],
+    "note": "go up 指金額上升；stay the same 是維持不變。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融"
+  },
+  {
+    "id": "pp_616",
+    "term": "at the moment",
+    "prompt": "The line is busy at the moment.",
+    "answer": "now",
+    "distractors": [
+      "often",
+      "later",
+      "at night"
+    ],
+    "note": "at the moment 是此刻；later 是稍後。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "pp_617",
+    "term": "reduce",
+    "prompt": "The café will reduce its prices next week.",
+    "answer": "lower",
+    "distractors": [
+      "raise",
+      "print",
+      "hide"
+    ],
+    "note": "reduce 是降低；raise 是提高，意思相反。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_618",
+    "term": "complete",
+    "prompt": "Please complete the form in black ink.",
+    "answer": "fill out",
+    "distractors": [
+      "throw away",
+      "hand over",
+      "fold up"
+    ],
+    "note": "complete a form 是把表格填完；hand over 是交出去，還沒說明填寫。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_619",
+    "term": "nearly",
+    "prompt": "Nearly all seats on the flight are taken.",
+    "answer": "almost",
+    "distractors": [
+      "exactly",
+      "hardly",
+      "finally"
+    ],
+    "note": "nearly 是將近；hardly 是幾乎不，意思相反。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "pp_620",
+    "term": "in charge of",
+    "prompt": "Ms. Wong is in charge of the front desk.",
+    "answer": "responsible for",
+    "distractors": [
+      "located near",
+      "trained by",
+      "new to"
+    ],
+    "note": "in charge of 是負責管理；trained by 是受某人訓練。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_621",
+    "term": "vacant",
+    "prompt": "The apartment upstairs is still vacant.",
+    "answer": "empty",
+    "distractors": [
+      "noisy",
+      "expensive",
+      "locked"
+    ],
+    "note": "vacant 指沒有人住；locked 只說上鎖，屋內可能有人。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "商務合約"
+  },
+  {
+    "id": "pp_622",
+    "term": "make sure",
+    "prompt": "Make sure the door is locked at night.",
+    "answer": "check that",
+    "distractors": [
+      "pretend that",
+      "forget that",
+      "hope that"
+    ],
+    "note": "make sure 是確認做到；hope that 只是希望，沒有確認。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "pp_623",
+    "term": "delay",
+    "prompt": "Heavy rain may delay the delivery.",
+    "answer": "slow down",
+    "distractors": [
+      "speed up",
+      "pay for",
+      "sign for"
+    ],
+    "note": "delay 是使時間延後；speed up 是加快，意思相反。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "pp_624",
+    "term": "assignment",
+    "prompt": "Your first assignment is to update the client list.",
+    "answer": "task",
+    "distractors": [
+      "salary",
+      "interview",
+      "workplace"
+    ],
+    "note": "assignment 是被指派的工作；salary 是薪水。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_625",
+    "term": "at least",
+    "prompt": "Bring at least two copies of your résumé.",
+    "answer": "no fewer than",
+    "distractors": [
+      "no more than",
+      "exactly",
+      "about"
+    ],
+    "note": "at least 是最少兩份；no more than 是最多兩份。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理"
+  },
+  {
+    "id": "pp_626",
+    "term": "refund",
+    "prompt": "The store will refund your money within a week.",
+    "answer": "pay back",
+    "distractors": [
+      "save up",
+      "borrow",
+      "count"
+    ],
+    "note": "refund 是退款；borrow 是借入。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "財務金融"
   }
 ]

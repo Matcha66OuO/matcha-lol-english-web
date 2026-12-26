@@ -1,31 +1,16 @@
 import { weeklyStatus, chestGold } from "../engine/weekly";
 import { HexChest } from "./HexChest";
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, Radar, ShieldCheck, Swords, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, MessageCircle, Radar, ShieldCheck, Swords } from "lucide-react";
 import type { Challenge, DailyGoal, Progress } from "../types";
 import { bonus, dailyQuests, exportReports, issues, scores, STREAK_ANSWERS, streakStatus } from "../engine/daily";
 import { scoreRange } from "../engine/predictedScore";
 import { Action, Meter, SelectField } from "./ui";
 import "./journey.css";
-import { openModal } from "./modal";
+import { Sheet } from "./Sheet";
+import { TesterFeedback } from "./TesterFeedback";
 import { JourneyActions } from "./journeyActions";
-
-function Sheet({ title, close, children, guide = false }: {
-  title: string; close: () => void; children: ReactNode; guide?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => openModal(ref.current), []);
-  return <dialog className="backup-dialog panel journey" ref={ref} aria-label={title}
-    onCancel={event => { event.preventDefault(); close(); }}>
-    <header><h2>{title}</h2>
-      <button className={guide ? "quiet-pill" : "icon-button"} aria-label={guide ? "略過引導" : "關閉"} onClick={close}>
-        {guide ? "略過" : <X size={18}/>}
-      </button>
-    </header>
-    {children}
-  </dialog>;
-}
 
 const lessons = [
   [Radar, "五科自適應引擎", "依各科實力調整題目難度。"],
@@ -168,7 +153,7 @@ export function ReportButton({question}: {question: Challenge}) {
         <div className="journey-options issue-list">{issues.map(type =>
           <button key={type} aria-pressed={issue === type} onClick={() => select(type)}>{type}</button>)}</div>
         <textarea aria-label="補充說明（選填）" maxLength={500} placeholder="補充說明（選填）" value={note} onChange={e => edit(e.target.value)}/>
-        <small>回報會儲存在本機，可從「戰績 → 設定」匯出。</small>
+        <small>回報會存在這支手機，傳送「試玩回饋」時會一併附上。</small>
         <Action disabled={!issue} className="action-primary report-submit" onClick={() => {
           actions.report({id:question.id,mode:question.mode,issue,note:note.trim(),timestamp:Date.now()});
           toggle(false); select(""); edit("");
@@ -180,6 +165,7 @@ export function ReportButton({question}: {question: Challenge}) {
 
 export function JourneySettings({p, children}: {p: Progress; children: ReactNode}) {
   const actions = useContext(JourneyActions)!;
+  const [feedback, setFeedback] = useState(false);
   function download() {
     const url = URL.createObjectURL(new Blob([exportReports(p)],{type:"application/json"}));
     const a = document.createElement("a");
@@ -193,6 +179,9 @@ export function JourneySettings({p, children}: {p: Progress; children: ReactNode
       {scores.map(n=><option key={n} value={n}>{n} 分</option>)}
     </SelectField>
     <Action onClick={actions.replay}><Radar size={17}/>重看新手引導</Action>
+    <Action onClick={() => setFeedback(true)}><MessageCircle size={16}/>試玩回饋</Action>
+    {feedback && <TesterFeedback p={p} close={() => setFeedback(false)}/>}
     <Action disabled={!p.reports.length} onClick={download}><Flag size={16}/>匯出回報紀錄（{p.reports.length} 筆）</Action>
+    <small>本 App 為獨立開發的練習工具，與 ETS 無關，也未獲其認可。TOEIC 為 ETS 的註冊商標，預測分數僅供參考。</small>
   </section>;
 }

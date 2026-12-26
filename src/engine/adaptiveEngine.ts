@@ -1,4 +1,4 @@
-import { peakStep } from "./rankRewards";
+import { advanceRoad, peakStep, roadStep } from "./rankRewards";
 import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, matchesTopic } from "../data/wordBank";
 import { vocabChoices } from "../data/vocabChoices";
 import { reviewWeakPoint } from "./srsEngine";
@@ -120,11 +120,12 @@ function contentDifficulty(item: StudyItem) {
       + similarity(exercise.answer, exercise.distractors) * 45 + categoryWeight
       + (item.part === 6 ? 14 : 0);
   }
-  // Vocabulary: longer/phrasal headwords with more senses are harder to
-  // pin to one meaning; specialised topics add a little.
-  return item.term.replace(/\s/g, "").length * 2.2 + words(item.term) * 9
-    + (item.zh.match(/、/g)?.length ?? 0) * 7
-    + (item.topic === "財務金融" || item.topic === "商務合約" ? 6 : 0);
+  // Vocabulary: how often a learner meets the word decides most of it. Word
+  // length alone ranked oxygen and fossil below organizational. More senses
+  // and specialised topics add a little.
+  return (70 - (item.frequency ?? 34)) * 3 + words(item.term) * 4
+    + (item.zh.match(/、/g)?.length ?? 0) * 3
+    + (item.topic === "財務金融" || item.topic === "商務合約" ? 4 : 0);
 }
 const itemRatings = (() => {
   const ratings = new Map<string, number>();
@@ -133,18 +134,19 @@ const itemRatings = (() => {
     // Tier 3 is the B1/B2 bridge: B1 items occupy its lower half and B2
     // items its upper half, so the probe crosses the CEFR boundary in
     // content order instead of interleaving the two populations.
-    // Rank foundation items within each format. Passage length alone
-    // otherwise puts even the simplest listening items above A2 words.
-    const format = item.passage?.kind ?? (item.part2 ? "part2" : item.part ? "grammar"
+    // Rank items only against their own format. The raw scores are not on
+    // one scale: passage length alone put every listening and reading item
+    // above same-level words, so the same skill earned a higher rating there.
+    const format = item.passage?.kind ?? (item.part2 ? "part2" : item.part ? `part${item.part}`
       : item.wordSkill ? "wordSkill" : item.paraphrase ? "paraphrase" : "word");
-    const key = item.tier === 1 ? `1:${format}` : item.tier === 3 ? `3:${item.cefr}` : `${item.tier}`;
+    const key = `${item.tier}:${item.tier === 3 ? item.cefr : ""}:${format}`;
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
   for (const [key, group] of groups) {
     const tier = Number(key[0]) as Tier;
     let [min, max] = TIER_RATINGS[tier];
-    if (key === "3:B1") max = 1320;
-    if (key === "3:B2") min = 1330;
+    if (key.startsWith("3:B1")) max = 1320;
+    if (key.startsWith("3:B2")) min = 1330;
     const ranked = [...group].sort((a, b) =>
       contentDifficulty(a) - contentDifficulty(b) || a.term.localeCompare(b.term));
     ranked.forEach((item, index) => {
@@ -661,6 +663,26 @@ function reviewGroups(p: Progress, now: number) {
   return groups;
 }
 
+// Spend the bank before repeating it. Drawing the nearest rating every time
+// served the same few items over and over: a third of a month's questions
+// were repeats while most of the bank stayed unseen.
+const FRESH_CHOICES = 4;
+function leastSeen(band: StudyItem[], available: StudyItem[], p: Progress, rating: number) {
+  const seen = (item: StudyItem) => p.items[item.id]?.total ?? 0;
+  const near = (width: number) => (item: StudyItem) => !seen(item) && Math.abs(itemMmr(item) - rating) <= width;
+  for (const [pool, width] of [[band, 260], [available, 260], [band, 420], [available, 420]] as const) {
+    const fresh = pool.filter(near(width));
+    if (fresh.length >= FRESH_CHOICES) return fresh;
+  }
+  const unseen = band.filter(item => !seen(item));
+  return unseen.length ? unseen : null;
+}
+function fewest(band: StudyItem[], p: Progress) {
+  const seen = (item: StudyItem) => p.items[item.id]?.total ?? 0;
+  const least = Math.min(...band.map(seen));
+  return band.filter(item => seen(item) === least);
+}
+
 export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode, form: number, now = Date.now(), roll = Math.random()) {
   const skill = p.abilities[abilityFor(mode)].rating;
   const beginner = skill < 920;
@@ -669,6 +691,9 @@ export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode,
   const groups = mode === "reading7" || mode === "part34" ? reviewGroups(p, now) : null;
   const due = (item: StudyItem) => p.weakPoints[item.id]?.due <= now
     || (item.passage?.groupId && groups?.has(item.passage.groupId));
+  // With nothing new left at this level, an overdue miss teaches more than
+  // an item the player already gets right.
+  const dueAll = () => pool.filter(due);
   const available = pool.filter(item => !p.weakPoints[item.id] && !due(item));
   // The ranked exclusion window already spaces repetitions. Allow a short
   // retrieval trial before the calendar deadline in fast sessions.
@@ -689,6 +714,7 @@ export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode,
   let candidates = review.length ? review : band(target);
   if (!candidates.length) candidates = band(current);
   if (!candidates.length) candidates = available.length ? available : pool;
+  if (!review.length) candidates = leastSeen(candidates, available, p, rating) ?? (dueAll().length ? dueAll() : fewest(candidates, p));
   return { candidates, rating };
 }
 
@@ -727,6 +753,7 @@ function chooseRanked(pool: StudyItem[], mode: QuestionMode, queue: Queue, mmr: 
   const selection = progress && adaptive ? adaptivePool(others, progress, mode, form) : null;
   return nearest(selection?.candidates ?? others, (item) =>
     (queue.difficulty === "auto" ? Math.abs(itemMmr(item) - (selection?.rating ?? mmr)) : 0) + (part && item.part !== part ? 190 : 0)
+      + (item.general ? 70 : 0)
       - (progress ? weaknessWeight(scores, item) : 0),
   ) ?? null;
 }
@@ -1091,6 +1118,7 @@ export function enqueue(progress: Progress, queue = progress.queue): Progress {
 }
 
 const START_PROBE = 1000;
+export const PLACEMENT_GOLD = 200;
 
 function estimateAbility(answers: PlacementAnswer[]) {
   // Posterior mean on a grid. Integrate past the playable endpoints
@@ -1330,7 +1358,7 @@ export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, co
     const paid = Object.fromEntries(Object.entries(p.practicePaid ?? {}).filter(([, time]) => at - time < 600_000));
     if (!Object.hasOwn(paid, q.id)) {
       const practiceTurns = q.practiceTurn + 1;
-      const reward = (correct ? 8 + (combo >= 3 ? 2 : 0) : 0) + (practiceTurns % 7 === 0 ? 9 : 0);
+      const reward = (correct ? 4 + (combo >= 3 ? 1 : 0) : 0) + (practiceTurns % 7 === 0 ? 5 : 0);
       p = { ...p, practiceTurns, practicePaid: { ...paid, [q.id]: at }, coins: (p.coins ?? 0) + reward };
     }
   }
@@ -1556,7 +1584,6 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   const beforeFinal = completedDuel ? duelScores({ ...progress, matchRun: { ...progress.matchRun, answers: answers.slice(0, -1), firstWinBonus: 0 } }) : null;
   const achievements = { ...(progress.achievements ?? {}) };
   const unlock = (id: string, condition: boolean) => { if (condition && !achievements[id]) achievements[id] = at; };
-  unlock("fast-answer", correct && responseMs <= 2000);
   unlock("correct-100", progress.wins + Number(correct) >= 100);
   unlock("correct-500", progress.wins + Number(correct) >= 500);
   unlock("correct-1000", progress.wins + Number(correct) >= 1000);
@@ -1567,6 +1594,9 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   unlock("five-streak", answers.slice(-5).length === 5 && answers.slice(-5).every((entry) => entry.correct));
   if (awardDuel && duel) {
     unlock("first-duel-win", duelWin);
+    // Speed only counts together with accuracy: a single fast tap rewarded guessing.
+    unlock("fast-answer", answers.filter((entry) => !entry.correct).length <= 1
+      && answers.reduce((sum, entry) => sum + entry.responseMs, 0) <= 12_000 * answers.length);
     unlock("final-comeback", duelWin && !!beforeFinal && beforeFinal.player < beforeFinal.ai && correct);
     unlock("perfect-duel", duelWin && answers.every((entry) => entry.correct));
     unlock("close-win", duelWin && duel.player - duel.ai <= 10);
@@ -1596,6 +1626,7 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   return learningRewards({
     ...progress, duelStreak, bestDuelStreak: Math.max(progress.bestDuelStreak, duelStreak), ...activity, ...itemAfterAnswer(progress, question, correct, at),
     duelStats, achievements, inventory, coins,
+    quests: { ...activity.quests, duels: (activity.quests.duels ?? 0) + Number(completedDuel) },
     // Blueprint slots do not consume the general mixed rotation, so leaving
     // the mock resumes mixed exactly where it left off.
     mixedIndex: progress.queue.mode === "mixed" && !duelMockMode(progress) && (item.passage?.questionIndex ?? 1) === 1 ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
@@ -1644,7 +1675,9 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     calibrated[key] = estimate(unanimous ? mmr : Math.round((mmr + n * estimateAbility(evidence)) / (n + 1)));
   }
   return enqueue({
-    ...progress, peakStep: Math.max(peakStep(progress), rank.step), abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
+    ...progress, peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
+    // The first chest is on the house, so the reward loop shows itself.
+    coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD), abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
     // Placement answers join `recent` so the first ranked draw after
     // placement cannot immediately re-ask a probe whose feedback was
     // just shown. Placement items are never passage sets, so this
@@ -1720,7 +1753,7 @@ export function settleDuel(p: Progress): Progress {
     achievements["promo-comeback"] ??= p.history[0]?.at ?? Date.now();
   const promotion = changed.rank.step > rank.step ? rankName(rankView(changed.rank)) : "";
   const delta = changed.applied;
-  return learningRewards({ ...p, rankClimbs: p.rankClimbs + Math.max(0, changed.rank.step - rank.step), peakStep: Math.max(peakStep(p), changed.rank.step), achievements, rank: changed.rank,
+  return learningRewards({ ...p, rankClimbs: p.rankClimbs + Math.max(0, changed.rank.step - rank.step), peakStep: Math.max(peakStep(p), changed.rank.step), roadStep: win ? advanceRoad(p, Math.max(peakStep(p), changed.rank.step)) : p.roadStep, achievements, rank: changed.rank,
     pendingDailyLp: changed.rank.step === MAX_RANK_STEP && changed.rank.lp === 100 ? 0
       : p.pendingDailyLp + (first ? 15 : 0) - used,
     firstWinDay: first ? p.day : p.firstWinDay,

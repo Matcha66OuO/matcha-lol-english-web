@@ -456,10 +456,10 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
         <div className="question-meta">
           <div className="question-tags">
             <span className="mode-tag"><span className="tag-diamond" />{MODE_LABEL[mode]}{question.tag && <small>{question.tag === "review" ? "🔁 弱點複習" : "⚡ 進階挑戰"}</small>}</span>
-            <span className="level-tag" title={`TOEIC 訓練區間 ${TIER_TOEIC[item.tier]}`}>{item.cefr} · 難度 {item.tier} · {TIER_TOEIC[item.tier]}</span>
-            <span className="topic-tag">{item.topic}</span>
-            {item.part && <span className="topic-tag">Part {item.part}</span>}
-            {mode === "paraphrase" && <span className="topic-tag">Part 7</span>}
+            <span className="level-tag" title={`TOEIC 訓練區間 ${TIER_TOEIC[item.tier]}`}><span className="tag-extra">{item.cefr} · </span>難度 {item.tier} · {TIER_TOEIC[item.tier]}</span>
+            <span className="topic-tag tag-extra">{item.topic}</span>
+            {item.part && <span className="topic-tag tag-extra">Part {item.part}</span>}
+            {mode === "paraphrase" && <span className="topic-tag tag-extra">Part 7</span>}
             {passage && picked !== null && !companionPending && <span className="topic-tag">{passage.skill}</span>}
             {passage && (passage.questionCount ?? 1) > 1 && <span className="topic-tag">題組 {passage.questionIndex ?? 1}/{passage.questionCount}</span>}
             {item.wordSkill && !(formalListening && picked === null) && <span className="topic-tag">{item.wordSkill.skill}</span>}

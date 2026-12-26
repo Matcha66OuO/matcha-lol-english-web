@@ -25,6 +25,7 @@ export default defineConfig({
             { name: 'vendor-motion', test: /\/node_modules\/(?:framer-motion|motion-dom|motion-utils)\// },
             { name: 'vendor-icons', test: /\/node_modules\/lucide-react\// },
             { name: 'toeic-vocab', test: /\/toeicVocab\.json$/ },
+            { name: 'word-frequency', test: /\/wordFrequency\.json$/ },
             { name: 'saved-legacy-items', test: /\/legacyWordBank\.ts$/ },
             { name: 'toeic-grammar', test: /\/toeicGrammar\.json$/ },
             { name: 'listening-manifest', test: /\/listeningAudioManifest\.json$/ },

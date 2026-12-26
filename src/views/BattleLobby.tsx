@@ -1,64 +1,94 @@
 import { useState } from "react";
-import { ChevronRight, Crosshair, Swords, Trophy } from "lucide-react";
+import { Check, ChevronRight, Crosshair, MessageCircle, Repeat2, Sparkles, Swords, Trophy } from "lucide-react";
 import { DailyEntry } from "../components/Journey";
+import { RankCrest } from "../components/RankCrest";
 import { RewardRoad } from "../components/RewardRoad";
 import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
-import { SectionTitle } from "../components/ui";
+import { TesterFeedback } from "../components/TesterFeedback";
+import { Action, Meter } from "../components/ui";
+import { campaign, CAMPAIGN_GOLD, dueTomorrow } from "../engine/campaign";
 import { COLLECTIBLES, unlockedCollectibles } from "../engine/duel";
-import { rankView } from "../engine/rankSystem";
+import { rankName, rankView } from "../engine/rankSystem";
 import type { Progress } from "../types";
 
 const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
 
 // App keeps unrevealed settlements in the duel, including legacy saves
 // without a snapshot. No credited card or export mounts until reveal.
-export function BattleLobby({ progress, at, onName, onMode }: {
+export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacement }: {
   progress: Progress;
   at: number;
   onName: (name: string) => void;
   onMode: (casual: boolean) => void;
+  onReview: () => void;
+  onPlacement: () => void;
 }) {
   const [draft, rename] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState(false);
   const { equipped } = progress;
   const equippedTitle = collectibleName.get(equipped?.title ?? "") ?? "初出茅廬";
   const unlocked = unlockedCollectibles(progress);
   const rank = rankView(progress.rank);
+  const today = campaign(progress, at);
+  // Placement comes first, but a returning player with a record is never sent back to it.
+  const fresh = !progress.placements.length && progress.played < 15;
+  const partial = progress.matchRun.answers.length > 0 && progress.matchRun.answers.length < (progress.matchRun.length ?? 7);
+  const tomorrow = today.step === "done" ? dueTomorrow(progress, at) : 0;
+  const [label, start] = fresh ? ["開始定級 · 15 題", onPlacement] as const
+    : today.step === "review" ? [`開始熱身複習 · ${today.goal - today.reviews} 題`, onReview] as const
+    : [today.step === "battle" ? (partial ? "繼續今天的對戰" : "開始主戰 · 1v1 對戰") : "再打一場", () => onMode(false)] as const;
   return (
     <div className="battle-lobby">
-      <section className="panel framed showcase-card" aria-label="玩家戰績名片">
-        <SectionTitle title="玩家戰績名片" icon={<Trophy size={19} />}>
-          <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>
-        </SectionTitle>
-        {draft !== null && <form className="deck-actions" onSubmit={e => {
-          e.preventDefault();
-          if (!draft.trim() || [...draft.trim()].length > 16) return;
-          onName(draft.trim()); rename(null);
-        }}>
-          <input autoFocus aria-label="玩家名稱" value={draft} onChange={e => rename(e.target.value)}/>
-          <button disabled={!draft.trim() || [...draft.trim()].length > 16}>儲存</button>
-          <button type="button" onClick={() => rename(null)}>取消</button>
-          <small>{[...draft.trim()].length}/16</small>
-        </form>}
+      <section className="panel framed today" aria-label="今日戰役" data-done={today.complete || undefined}>
+        <div className="today-rank">
+          <RankCrest tier={rank.info.id} className="today-crest" />
+          <div>
+            <strong>{fresh ? "還沒定級" : rankName(rank)}</strong>
+            {fresh ? <small>先找出你的起點，題目才會剛好適合你</small>
+              : <><Meter value={rank.lp} label="段位積分" /><small>{progress.rank.promo?.active ? "晉級賽進行中" : `${rank.lp} / 100 LP`}</small></>}
+          </div>
+        </div>
+        {!fresh && <ScoreEstimate p={progress} />}
+        {!fresh && <ol className="today-steps">
+          <li data-done={today.reviewed || undefined} data-now={today.step === "review" || undefined}>
+            {today.reviewed ? <Check /> : <Repeat2 />}<strong>熱身複習</strong>
+            <small>{today.goal ? `${today.reviews} / ${today.goal} 題` : "今天沒有到期"}</small></li>
+          <li data-done={today.battled || undefined} data-now={today.step === "battle" || undefined}>
+            {today.battled ? <Check /> : <Swords />}<strong>主戰</strong><small>一場對戰</small></li>
+          <li data-done={today.credited || undefined}>
+            {today.credited ? <Check /> : <Sparkles />}<strong>獎勵</strong><small>+{CAMPAIGN_GOLD} 金幣</small></li>
+        </ol>}
+        <Action className="action-primary today-start" onClick={start}>{label}<ChevronRight size={18} /></Action>
+        {today.step === "done" && !fresh && <p className="today-note">今日戰役完成{tomorrow ? `，明天有 ${Math.min(tomorrow, 5)} 題等你複習` : ""}。</p>}
+      </section>
+      <DailyEntry p={progress} at={at} />
+      <div className="lobby-modes">
+        {!fresh && today.step === "review" && <button onClick={() => onMode(false)}><Swords /><strong>直接排位</strong><ChevronRight /></button>}
+        <button onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong><ChevronRight /></button>
+      </div>
+      <RewardRoad p={progress} compact />
+      <details className="panel lobby-card">
+        <summary><Trophy size={17} />我的名片與分享</summary>
+        {draft === null ? <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>
+          : <form className="deck-actions" onSubmit={e => {
+            e.preventDefault();
+            if (!draft.trim() || [...draft.trim()].length > 16) return;
+            onName(draft.trim()); rename(null);
+          }}>
+            <input autoFocus aria-label="玩家名稱" value={draft} onChange={e => rename(e.target.value)}/>
+            <button disabled={!draft.trim() || [...draft.trim()].length > 16}>儲存</button>
+            <button type="button" onClick={() => rename(null)}>取消</button>
+            <small>{[...draft.trim()].length}/16</small>
+          </form>}
         <Showcase playerName={progress.playerName} rank={rank} avatar={equipped?.avatar} frame={equipped?.frame}
             title={equippedTitle} badges={(equipped?.badges ?? []).map(id => collectibleName.get(id)).filter(Boolean).join("|")}
             wins={progress.duelStats?.wins ?? 0} matches={progress.duelStats?.matches ?? 0}
             average={progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"}
             completion={Math.round(100 * unlocked.length / COLLECTIBLES.length)} />
-      </section>
-      <RewardRoad p={progress} />
-      <div className="lobby-modes">
-        <button onClick={() => onMode(false)}>
-          <Swords /><strong>排位模式</strong><ChevronRight />
-          <small>1v1 爬分 · {rank.lp} LP</small>
-        </button>
-        <button onClick={() => onMode(true)}>
-          <Crosshair /><strong>一般對戰</strong><ChevronRight />
-          <small>自由專練 · 不扣分</small>
-        </button>
-      </div>
-      <ScoreEstimate p={progress} />
-      <DailyEntry p={progress} at={at} />
+      </details>
+      <button type="button" className="tester-entry" onClick={() => setFeedback(true)}><MessageCircle size={16} />試玩回饋：題目太難？哪裡卡住？</button>
+      {feedback && <TesterFeedback p={progress} close={() => setFeedback(false)} />}
     </div>
   );
 }

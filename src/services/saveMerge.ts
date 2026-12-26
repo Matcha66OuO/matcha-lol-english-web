@@ -1,4 +1,4 @@
-import { peakStep } from "../engine/rankRewards";
+import { peakStep, roadStep } from "../engine/rankRewards";
 import { dayNumber } from "../engine/activity";
 import type { Progress, Counts, Srs } from "../types";
 
@@ -37,6 +37,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
       weekly[key] = Math.min(left[key], right[key]);
     p.weekly = weekly;
   }
+  if (a.roadStep !== undefined || b.roadStep !== undefined) p.roadStep = Math.max(roadStep(a), roadStep(b));
   p.peakStep = Math.max(peakStep(a), peakStep(b));
   for (const k of [
     "coins",
@@ -82,6 +83,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
       date: x.date,
       reviews: Math.max(x.reviews, y.reviews),
       bestCombo: Math.max(x.bestCombo, y.bestCombo),
+      duels: Math.max(x.duels ?? 0, y.duels ?? 0),
       claimed: union(x.claimed, y.claimed),
     };
   p.inventory = union(a.inventory, b.inventory);
