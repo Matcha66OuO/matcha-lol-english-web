@@ -20,6 +20,16 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 
 改完請至少跑 `npm run build`、`npm run lint`、`node scripts/audit-bank.mjs`，三個都要通過。
 
+## 獎勵節奏（V2.14）
+
+- 對戰：勝 60、和 40、敗 25 金幣；自由練習每題答對 4 金幣；今日戰役每天 60 金幣。
+- 寶箱 200 金幣；指定兌換：普通 300、稀有 450、史詩 800、傳說 1500。
+- 模擬每天 1 場約 1 個月開 13–31 箱，每天 3 場約 29–51 箱（可開收藏共 53 件，程度較初階者成就解得較快）。
+
+## 試玩回饋
+
+首頁底部與「戰績 → 設定」都能傳送試玩回饋檔。把收到的檔案放進同一個資料夾，執行 `node scripts/analyze-testers.mjs <資料夾>`。
+
 ## 技術
 
 - React 19 + TypeScript + Vite，`base: './'`（相對路徑，可部署在 GitHub Pages 子路徑 `/matcha-lol-english-web/`）
@@ -32,6 +42,8 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 index.html                 入口與 PWA meta
 SPEC.md                    原始設計規格（風格、功能需求）
 scripts/audit-bank.mjs     題庫稽核腳本
+scripts/analyze-testers.mjs 彙整試玩回饋檔：難度感受、預測分對照、答對率異常的題目
+docs/DATA_SOURCES.md       外部資料來源與授權
 public/                    manifest、圖示
 src/main.tsx               React 掛載、註冊 service worker
 src/App.tsx                分頁切換與整體狀態
@@ -43,17 +55,21 @@ src/components/            UI 元件、段位徽章、結算彈窗、備份對�
 src/engine/adaptiveEngine.ts  出題與排位計分
 src/engine/rankSystem.ts      段位計算
 src/engine/srsEngine.ts       間隔複習
+src/engine/campaign.ts        今日戰役：最多 5 題到期複習＋一場對戰，每天發一次獎勵
+src/engine/rankRewards.ts     段位獎勵；定級跳過的段位獎勵改為每贏一場補發一階
+src/engine/testerReport.ts    試玩回饋檔內容
 src/engine/storage.ts         localStorage 進度讀寫（改資料格式要注意相容舊進度）
 src/engine/speech.ts, sound.ts 發音與音效
-src/data/toeicVocab.json      單字 3,831 題：[word, 音標, 詞性, 中文, CEFR, 主題, 來源, tier（內容特徵分配、凍結於資料）]
-src/data/toeicGrammar.json    Part 5/6 文法 660 題（Part 6 共 229 題、Part 6 tier 5+ 高階池 65 題；物件陣列：id, term, prompt, answer, distractors, note, cefr, cat, topic, part, tier）
-src/data/toeicPart2.json      Part 2 聽力應答 354 題（id, question, questionZh, answer, distractors, note, cefr, tier, trap, topic）
-src/data/toeicParaphrase.json Part 7 同義替換 459 題（id, term, prompt, answer, distractors, note, cefr, tier, topic）
+src/data/toeicVocab.json      單字 4,881 題：[word, 音標, 詞性, 中文, CEFR, 主題, 來源, tier（內容特徵分配、凍結於資料）]
+src/data/toeicGrammar.json    Part 5/6 文法 920 題（物件陣列：id, term, prompt, answer, distractors, note, cefr, cat, topic, part, tier）
+src/data/toeicPart2.json      Part 2 聽力應答 381 題（id, question, questionZh, answer, distractors, note, cefr, tier, trap, topic）
+src/data/toeicParaphrase.json Part 7 同義替換 626 題（id, term, prompt, answer, distractors, note, cefr, tier, topic）
 src/data/toeicListeningFoundation.json / toeicListeningAdvanced.json
-                              Part 3/4 情境聽力 386 題（基礎 tier 1–3／進階 tier 4–6 分檔；tier 5+／C1 共 102 題；C1 唯一短文 82 篇，中位 53.5 字、平均 50.9 字）
+                              Part 3/4 情境聽力 416 題（基礎 tier 1–3／進階 tier 4–6 分檔；tier 5+／C1 共 102 題；C1 唯一短文 82 篇，中位 53.5 字、平均 50.9 字）
 src/data/toeicReadingFoundation.json / toeicReadingAdvanced.json
-                              Part 7 短文閱讀 316 題（同上分檔；多數為一篇多題題組，依 CEFR 與難度 1–6 分級；tier 5+／C1 共 91 題；C1 唯一短文 64 篇，中位 53 字、平均 52.6 字）
-src/data/toeicWordSkills.json 單字文法專練 568 題：詞彙搭配 117／詞形變化 99／同義反義 119／情境填空 136／文法弱點 97 題，依 CEFR 與難度 1–6 分級
+                              Part 7 短文閱讀 401 題（同上分檔；多數為一篇多題題組，依 CEFR 與難度 1–6 分級；tier 5+／C1 共 91 題；C1 唯一短文 64 篇，中位 53 字、平均 52.6 字）
+src/data/toeicWordSkills.json 單字文法專練 656 題，依 CEFR 與難度 1–6 分級
+src/data/wordFrequency.json   單字常用程度，決定同級單字的難易順序
 src/data/legacyWordBank.ts    舊題庫（保留給已存進度）
 src/data/wordBank.ts, vocabChoices.ts  題庫整合與選項產生
 src/types/index.ts            共用型別

@@ -157,7 +157,8 @@ try {
   }
   for (const length of [5, 7]) {
     const victory = play(length, true);
-    assert.ok(victory.achievements.lightning);
+    assert.ok(victory.achievements["fast-answer"]);
+    assert.equal(victory.achievements.lightning, undefined);
     assert.equal(radarStats(victory)[5].total,length);
     assert.equal(victory.history[0].responseMs,350);
     const defeat = play(length, false);

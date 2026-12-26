@@ -22,7 +22,9 @@
 .road-dialog b {font-size:12px}
 .earnings {background:linear-gradient(115deg,#103b40,#101e30);border-color:#247874}
 .earnings strong {color:#ffdc85;font-size:16px}
-.earnings .new-loot {font-size:13px;text-shadow:0 0 10px #ffc75e77}
+.earnings .new-loot {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:6px}
+.earnings .new-loot strong {font-size:13px;text-shadow:0 0 10px #ffc75e77}
+.new-loot span {display:grid;justify-items:center}
 .coin-track {background:#ffffff24;border-radius:6px;overflow:hidden}
 .coin-track i {display:block;height:100%;background:linear-gradient(90deg,#19a99d,#96ffe2)}
 @media(max-width:520px){

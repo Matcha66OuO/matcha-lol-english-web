@@ -42,7 +42,7 @@ try {
     const {rank} = changeLp(before.rank,35);
     if (r.step<=28) {
       const series = playPromotion(rank,true).rank;
-      assert.equal(nextReward({...before,rank:series}).requirement,"BO3 再勝 1 場");
+      assert.equal(nextReward({...before,rank:series}).requirement,"晉級賽再勝 1 場");
       assert.equal(playPromotion(series,true).rank.step,r.step);
     } else assert.equal(rank.step,r.step);
   }
@@ -63,21 +63,21 @@ try {
     assert.ok(rankItems.filter(i=>i.step<=29).every(i=>unlockedCollectibles(reload(p)).includes(i)));
     assert.equal(nextReward(p).reward.step,30);
   }
-  const earned = earningsBetween(fresh,{...at(4),coins:35,achievements:{lightning:100}});
-  assert.deepEqual(earned,{coins:35,score:0,unlocks:["lightning","badge-rank-bronze","avatar-rank-bronze"]});
+  const earned = earningsBetween(fresh,{...at(4),coins:35,achievements:{"owl":100}});
+  assert.deepEqual(earned,{coins:35,score:0,unlocks:["owl","badge-rank-bronze","avatar-rank-bronze"]});
   assert.equal(closestAchievement({...fresh,wins:99}).id,"correct-100");
   assert.deepEqual(reload({...fresh,matchRun:{...fresh.matchRun,earnings:earned}}).matchRun.earnings,earned);
   const { RewardRoad, MatchRewards } = await server.ssrLoadModule("/src/components/RewardRoad.tsx");
   const road = renderToStaticMarkup(h(RewardRoad,{p:at(3,65)}));
-  assert.match(road,/再 35 LP＋通過 1 次 BO3/);
+  assert.match(road,/再 35 LP＋通過 1 次晉級賽/);
   assert.match(road,/王者戰徽/);
   for (const item of rankItems) assert.ok(road.includes(item.name));
   const preview = (coins,compact) => renderToStaticMarkup(h(RewardRoad,{p:{...at(11,65),coins},compact})).split("<dialog")[0];
   for (const label of ["旭日隼","theme-rank-gold","金牌戰徽","365/400"]) assert.ok(preview(0,false).includes(label),label);
-  assert.match(preview(20,true),/下一階 金牌 IV · 旭日隼.*寶箱還差 80 金幣.*再 35 LP/);
-  assert.match(preview(201,true),/可開 2 箱/);
+  assert.match(preview(20,true),/下一階 金牌 IV · 旭日隼.*寶箱還差 180 金幣.*再 35 LP/);
+  assert.match(preview(401,true),/可開 2 箱/);
   const result = renderToStaticMarkup(h(MatchRewards,{p:{...fresh,coins:120},earned,skip:true}));
-  for (const label of ["金幣 +35","再 80 枚","銅牌戰徽","閃電作答","TOEIC 預估"]) assert.ok(result.includes(label),label);
+  for (const label of ["金幣 +35","再 80 金幣","銅牌戰徽","夜貓子","預測多益"]) assert.ok(result.includes(label),label);
   console.log("Rank rewards, series, persistence, chest isolation and earnings passed.");
 } finally {
   await server.close();

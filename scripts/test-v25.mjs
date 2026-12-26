@@ -8,35 +8,48 @@ const server = await createServer({
 });
 try {
   const { initialProgress, parseProgress, encodeSaveCode, decodeSaveCode, loadProgress, saveProgress, STORAGE_KEY } = await server.ssrLoadModule("/src/engine/storage.ts");
-  const { checkIn, dailyQuests, claimDaily, addReport, exportReports, bonus } = await server.ssrLoadModule("/src/engine/daily.ts");
+  const { openDay, creditStreak, streakStatus, STREAK_ANSWERS, dailyQuests, claimDaily, addReport, exportReports, bonus } = await server.ssrLoadModule("/src/engine/daily.ts");
   const { scorePractice, startPlacement, scoreRanked } = await server.ssrLoadModule("/src/engine/adaptiveEngine.ts");
+  const { newActivity } = await server.ssrLoadModule("/src/engine/activity.ts");
   const { reviewCard } = await server.ssrLoadModule("/src/engine/srsEngine.ts");
   const at = n => new Date(2026, 11, 25 + n, 0, 0, 0).getTime();
   const reload = p => parseProgress(JSON.stringify(p), false);
   const fresh = initialProgress(at(0));
   assert.equal(reload(fresh).onboarded, false);
-  const first = checkIn(fresh, at(0));
-  assert.equal(first.currentStreak, 1);
-  assert.equal(reload(first).onboarded, false);
-  assert.equal(checkIn(first, at(1)-1), first);
-  assert.equal(checkIn(first, at(1)).currentStreak, 2);
-  assert.equal(checkIn(first, at(2)).currentStreak, 1);
-  assert.equal(checkIn(first, at(-10)), first);
-  let p = first;
-  for (let day = 1; day <= 6; day++) p = checkIn(reload(p), at(day));
+  // Opening the app never earns a streak day; five answers do.
+  assert.equal(openDay(fresh, at(3)).currentStreak, 0);
+  const study = (p, t, n = STREAK_ANSWERS) => {
+    p = openDay(p, t);
+    for (let i = 0; i < n; i++) p = creditStreak({ ...p, ...newActivity(p, t) }, t);
+    return p;
+  };
+  const four = study(fresh, at(0), STREAK_ANSWERS - 1);
+  assert.deepEqual([four.currentStreak, streakStatus(four, at(0)).left], [0, 1]);
+  const earned = study(fresh, at(0));
+  assert.equal(earned.currentStreak, 1);
+  assert.equal(creditStreak(earned, at(1)-1), earned);
+  assert.equal(openDay(earned, at(1)-1), earned);
+  assert.equal(study(earned, at(1)).currentStreak, 2);
+  assert.equal(study(earned, at(2)).currentStreak, 1);
+  assert.equal(openDay(earned, at(-10)), earned);
+  let p = earned;
+  for (let day = 1; day <= 6; day++) p = study(reload(p), at(day));
   assert.equal(p.currentStreak, 7);
   assert.equal(p.streakShield, true);
   assert.equal(p.coins, bonus);
-  assert.equal(checkIn(reload(p), at(6)).coins, bonus);
-  const protectedDay = checkIn(p, at(8));
+  assert.equal(study(reload(p), at(6)).coins, bonus);
+  // A missed day keeps showing the streak while the shield can still save it.
+  assert.deepEqual([7, 8, 9].map(day => streakStatus(p, at(day)).days), [7, 7, 0]);
+  const protectedDay = study(p, at(8));
   assert.equal(protectedDay.currentStreak, 8);
   assert.equal(protectedDay.streakShield, false);
-  assert.equal(checkIn(protectedDay, at(10)).currentStreak, 1);
+  assert.equal(study(protectedDay, at(10)).currentStreak, 1);
   for (const n of [9, 3000]) {
-    const reset = checkIn(p, at(n));
+    const reset = study(p, at(n));
     assert.equal(reset.currentStreak, 1);
     assert.equal(reset.longestStreak, 7);
   }
+  const first = openDay(fresh, at(0));
 
   const tasks = dailyQuests(first, at(0));
   assert.equal(tasks.length, 3);
@@ -67,7 +80,7 @@ try {
   assert.equal(claimDaily(claimed, first.day, at(0)), claimed);
   assert.equal(claimDaily(reload(claimed), first.day, at(0)).coins, claimed.coins);
   assert.equal(claimDaily(trained, first.day, at(1)).coins, 0);
-  const tomorrow = checkIn(claimed, at(1));
+  const tomorrow = openDay(claimed, at(1));
   assert.ok(dailyQuests(tomorrow, at(1)).every(t => !t.claimed && !t.value && !t.ready));
   assert.equal(claimDaily(tomorrow, first.day, at(0)).coins, claimed.coins);
 
@@ -82,7 +95,7 @@ try {
   const {draw} = await server.ssrLoadModule("/src/engine/practice.ts");
   const casual = draw(1, [], false, first.mmr, undefined, undefined, first);
   const credited = reload(scorePractice(first, casual, true, at(0), 3));
-  assert.equal(credited.coins, first.coins + 10);
+  assert.equal(credited.coins, first.coins + 5);
   assert.equal(scorePractice(credited, casual, true, at(0)+1, 3), credited);
   assert.equal(scorePractice(credited, {...casual,practiceTurn:1}, true, at(0)+2, 3).coins, credited.coins);
   for (const evidence of [{played:1}, {history:ranked.history}, {active:startPlacement(first)},

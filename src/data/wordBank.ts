@@ -2,6 +2,7 @@ import type { GrammarItem, ParaphraseItem, Part2Item, PassageItem, Progress, Wor
 import { LEGACY_ITEMS } from "./legacyWordBank";
 import grammarData from "./toeicGrammar.json";
 import vocabData from "./toeicVocab.json";
+import wordFrequency from "./wordFrequency.json";
 import recallExamples from "./recallExamples.json";
 import part2Data from "./toeicPart2.json";
 import paraphraseData from "./toeicParaphrase.json";
@@ -31,11 +32,16 @@ for (const { term, cat, answer, prompt } of grammarData) {
   }
 }
 
+// Zipf frequency x 10 (see docs/DATA_SOURCES.md): 50 is everyday, 30 is rare.
+const frequency: Record<string, number> = wordFrequency;
 const examples = new Map(Object.entries(recallExamples));
 
-export const WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, zh, cefr, topic, , tier]) => {
+export const WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, zh, cefr, topic, src, tier]) => {
   const id = `v:${term}`;
-  return { id, term, ipa, pos, zh, cefr, topic, tier, exampleEn: exampleByTerm.get(term), ...examples.get(term) };
+  // Oxford-only rows are general English (sacred, regime); the TOEIC and
+  // business service lists are what a test taker needs first.
+  const general = src === "Ox5k";
+  return { id, term, ipa, pos, zh, cefr, topic, tier, general, frequency: frequency[term], exampleEn: exampleByTerm.get(term), ...examples.get(term) };
 });
 
 export const GRAMMAR_ITEMS: StudyItem[] = (grammarData as GrammarItem[]).map((grammar) => ({

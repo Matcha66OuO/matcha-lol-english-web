@@ -5,10 +5,10 @@ import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
 import { JourneyActions } from "./components/journeyActions";
 import { Guide } from "./components/Journey";
-import { addReport, bonus, checkIn, claimDaily } from "./engine/daily";
+import { addReport, bonus, claimDaily, creditStreak, openDay } from "./engine/daily";
 import { localDay } from "./engine/activity";
 import { claimReward, type Drill } from "./engine/profile";
-import { Medal, ChartNoAxesCombined, Crosshair, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
+import { Medal, ChartNoAxesCombined, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -26,7 +26,8 @@ import { initialProgress, lastSeenSaveRaw, loadProgress, parseProgress, saveProg
 import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
 import { ITEM_BY_ID } from "./data/wordBank";
-import { ACHIEVEMENTS, aiTurn, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, duelScores, opponentFor, unlockedCollectibles } from "./engine/duel";
+import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
+import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles } from "./engine/duel";
 
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
@@ -66,7 +67,6 @@ function isIosSafari() {
 }
 const tabs = [
   { id: "ranked", label: "對戰", icon: Swords },
-  { id: "placement", label: "定級", icon: Crosshair },
   { id: "cards", label: "單字卡", icon: Layers },
   { id: "profile", label: "戰績", icon: ChartNoAxesCombined },
 ] as const;
@@ -212,37 +212,19 @@ function revealMarker(progress: Progress): DuelRevealMarker | undefined {
   }
   return marker;
 }
-// Whether the AI's final thinking time has genuinely elapsed on the
-// persisted round clock (the same derivation RankedView's timer uses:
-// startedAt anchors the question, pausedAt freezes it). A missing clock
-// or a missing round never counts as elapsed.
-function finalAiRemainingMs(progress: Progress, now: number): number | null {
-  const round = progress.round;
-  if (!round?.feedback || round.startedAt == null) return null;
-  const opponent = duelScores(progress).opponent;
-  const nonce = progress.matchRun.nonce ?? "";
-  const aiStreak = progress.matchRun.answers.slice(0, matchLength(progress) - 1)
-    .reduce((streak, answer, answerIndex) =>
-      aiTurn(opponent, answer, answerIndex, streak + 1, nonce, duelMockMode(progress)).correct
-        ? streak + 1 : 0, 0);
-  const responseMs = aiTurn(opponent, round.question, matchLength(progress) - 1,
-    aiStreak + 1, nonce, duelMockMode(progress)).responseMs;
-  const clockElapsed = Math.max(0, (round.pausedAt ?? now) - round.startedAt);
-  const remaining = Math.min(responseMs, round.feedback.responseMs + 900) - clockElapsed;
-  if (remaining <= 0) return 0;
-  // A paused clock never elapses on its own; the resume commit shifts
-  // startedAt and re-derives, so no wake-up timer is armed while paused.
-  return round.pausedAt != null ? null : remaining;
-}
-function finalAiElapsed(progress: Progress, now: number) {
-  return finalAiRemainingMs(progress, now) === 0;
+// Answering the final question reveals the AI's turn at once: the player has
+// committed, so there is nothing left to protect. Only a completed match
+// without its feedback round (legacy or imported) stays masked until the
+// summary opens.
+function finalAiElapsed(progress: Progress) {
+  return !!progress.round?.feedback;
 }
 // The unrevealed settlement to mask, or null when nothing is pending.
 // A marker for a stranded passage set stays pending while the companion
 // is carried into the next match (setVerdictPending); any other stale
 // marker (already revealed, or a match abandoned before this gate
 // existed) does not mask a later match forever.
-function duelRevealState(progress: Progress, now: number): DuelRevealState | null {
+function duelRevealState(progress: Progress): DuelRevealState | null {
   const marker = revealMarker(progress);
   if (progress.matchRun.answers.length < matchLength(progress)) {
     return marker && !marker.revealed && setVerdictPending(progress)
@@ -250,7 +232,7 @@ function duelRevealState(progress: Progress, now: number): DuelRevealState | nul
   }
   const key = matchKeyOf(progress);
   if (marker?.key === key) {
-    if (marker.revealed || finalAiElapsed(progress, now)) return null;
+    if (marker.revealed || finalAiElapsed(progress)) return null;
     return { key, snapshot: marker.snapshot };
   }
   if (marker && !marker.revealed && setVerdictPending(progress))
@@ -259,7 +241,7 @@ function duelRevealState(progress: Progress, now: number): DuelRevealState | nul
   // older build (or the marker was pruned as an unknown field). Mask
   // neutrally -- reconstructing a pre-match snapshot would mean
   // subtracting the very outcome being hidden.
-  if (progress.duelStats?.lastMatchKey === engineMatchKeyOf(progress) && !finalAiElapsed(progress, now))
+  if (progress.duelStats?.lastMatchKey === engineMatchKeyOf(progress) && !finalAiElapsed(progress))
     return { key };
   return null;
 }
@@ -337,7 +319,7 @@ export default function App() {
   const [progress, setProgress] = useState(() => {
     const loaded = loadProgress();
     const forced = rankedLockedTab(loaded, loaded.tab);
-    if (!placementInProgress(loaded) && (duelRevealState(loaded, Date.now()) || loaded.matchRun.pendingLp ||
+    if (!placementInProgress(loaded) && (duelRevealState(loaded) || loaded.matchRun.pendingLp ||
         hasPartialRun(loaded))) {
       return { ...loaded, tab: "ranked" as const };
     }
@@ -370,7 +352,7 @@ export default function App() {
     commit(old => ({ ...old, muted: !old.muted }));
   }
   const [at, setAt] = useState(Date.now);
-  const duelReveal = duelRevealState(progress, at);
+  const duelReveal = duelRevealState(progress);
   const locked = formalMatchActive(progress) || setVerdictPending(progress) ||
     !!duelReveal || !!progress.matchRun.pendingLp;
   const unfinished = hasPartialRun(progress);
@@ -382,6 +364,24 @@ export default function App() {
   }, [resumeMatch]);
   const lobby = progress.tab === "ranked" && battleScreen !== "match" && !resumeMatch && !casual && !drill;
 
+  // A live question owns the whole screen: no tab bar and no status strips.
+  const inBattle = (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
+
+  function beginReview() {
+    const ids = reviewSet(current.current);
+    if (!ids.length) return switchBattle(false);
+    if (formalMatchActive(current.current) || setVerdictPending(current.current) ||
+        duelRevealBlocked() || current.current.matchRun.pendingLp) return switchBattle(false);
+    setDrill({ source: 0, ids, campaign: true });
+    switchBattle(true);
+    scrollPageToTop();
+  }
+  // The warm-up leads straight into the match that completes the day.
+  function finishReview() {
+    setDrill(undefined);
+    switchBattle(false);
+    scrollPageToTop();
+  }
   function returnToLobby() {
     stopSpeech();
     practicing.current = false;
@@ -450,7 +450,7 @@ export default function App() {
     setSoundMuted(!current.current.sound);
     // A pending settlement's equipped sound pack may be a skin this match
     // unlocked (legacy/imported); play the masked pack until the reveal.
-    const mountReveal = duelRevealState(current.current, Date.now());
+    const mountReveal = duelRevealState(current.current);
     setSoundPack(mountReveal
       ? maskedEquipped(current.current, mountReveal)?.soundPack
       : current.current.equipped?.soundPack);
@@ -469,13 +469,13 @@ export default function App() {
         const landed = forced ? { ...incoming, tab: forced } : incoming;
         current.current = landed;
         setProgress(landed);
-        if (formalMatchActive(landed) || setVerdictPending(landed) || landed.matchRun.pendingLp || duelRevealState(landed, Date.now())) {
+        if (formalMatchActive(landed) || setVerdictPending(landed) || landed.matchRun.pendingLp || duelRevealState(landed)) {
           practicing.current = false;
           setCasual(false);
           setDrill(undefined);
         }
         setSoundMuted(!landed.sound);
-        const landedReveal = duelRevealState(landed, Date.now());
+        const landedReveal = duelRevealState(landed);
         setSoundPack(landedReveal
           ? maskedEquipped(landed, landedReveal)?.soundPack
           : landed.equipped?.soundPack);
@@ -667,12 +667,12 @@ export default function App() {
     // reveal deliberately does not lock the tab: profile/cards stay
     // browsable behind the snapshot mask instead.
     const now = Date.now();
-    const settled = duelRevealState(updated, now) ? updated : settleDuel(updated);
+    const settled = duelRevealState(updated) ? updated : settleDuel(updated);
     if (settled.rank.step > updated.rank.step && !quietAchievements) {
       setPromotion(true);
       if (settled.sound) void playSound("rankUp");
     }
-    let enriched = quietAchievements ? settled : milestones(before, settled, now);
+    let enriched = quietAchievements ? settled : creditCampaign(creditStreak(milestones(before, settled, now), now), now);
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -713,13 +713,14 @@ export default function App() {
     // the final pick announced the result before the AI's thinking
     // time elapsed. Names ride in the marker as well as the ref, so a
     // reload or cross-tab reveal still flushes them exactly once.
+    let announced = false;
     const cleared = !quietAchievements && next.masteredWeakPoints > before.masteredWeakPoints
       ? ["✦ 已攻克弱點！"] : [];
-    const revealPending = duelRevealState(next, now);
+    const revealPending = duelRevealState(next);
     if (setVerdictPending(next) || revealPending) {
       // A toast from the previous question still on screen when the set
       // verdict defers reads as feedback on Q1; clear it on entry.
-      if (!setVerdictPending(before) && !duelRevealState(before, now)) {
+      if (!setVerdictPending(before) && !duelRevealState(before)) {
         setToast(""); window.clearTimeout(toastTimer.current);
       }
       const names = [...cleared, ...newAchievements.map(([, name]) => name)];
@@ -751,12 +752,22 @@ export default function App() {
       const nextMarker = revealMarker(next);
       if (nextMarker && (!nextMarker.revealed || next.matchRun.answers.length < matchLength(next)))
         next = withoutRevealMarker(next);
-      if (names.length) { showToast(names); if (next.sound) void playSound("achievement"); }
+      announced = names.length > 0;
+      if (announced) { showToast(names); if (next.sound) void playSound("achievement"); }
     }
+    if (!quietAchievements && next.lastActiveDate !== before.lastActiveDate) {
+      const reward = next.currentStreak % 7 === 0;
+      const text = `今日完成 · 連續 ${next.currentStreak} 天${reward ? ` · +${bonus} 金幣與護盾` : ""}`;
+      // An achievement banner wins; the lobby still shows the streak.
+      if (!announced) showToast(text);
+      if (reward && !announced && next.sound) void playSound("achievement");
+    }
+    if (!quietAchievements && !announced && campaign(next, now).credited && !campaign(before, now).credited)
+      showToast(`今日戰役完成 · +${CAMPAIGN_GOLD} 金幣`);
     if (next.equipped?.soundPack !== before.equipped?.soundPack) setSoundPack(next.equipped?.soundPack);
     // The reveal restores the real equipped pack masked at mount/adopt;
     // the equipped field itself never changed, so the diff above misses it.
-    else if (duelRevealState(before, now) && !revealPending)
+    else if (duelRevealState(before) && !revealPending)
       setSoundPack(next.equipped?.soundPack);
     // A fresh completion never auto-opens the summary: a stale
     // summaryDismissed=false (summary opened last match, then a drill
@@ -802,17 +813,16 @@ export default function App() {
     // another tab: duelRevealState already reads unmasked then, so the
     // masked check alone left the unrevealed marker (and its deferred
     // achievement names) in the save for a later match to inherit.
-    const now = Date.now();
     const marker = revealMarker(current.current);
-    if (duelRevealState(current.current, now)?.key === key ||
+    if (duelRevealState(current.current)?.key === key ||
         (marker?.key === key && !marker.revealed &&
          current.current.matchRun.answers.length >= matchLength(current.current) &&
-         finalAiElapsed(current.current, now))) {
+         finalAiElapsed(current.current))) {
       commit((old) => ({ ...old, duelRevealPending: { key, revealed: true } } as ProgressWithReveal));
     }
   }
   function duelRevealBlocked() {
-    return duelRevealState(current.current, Date.now());
+    return duelRevealState(current.current);
   }
 
   // Background pause: hiding the page freezes the ranked clock (persisted,
@@ -867,12 +877,7 @@ export default function App() {
   useEffect(() => {
     function refreshDay() {
       if (document.hidden) return;
-      const before = current.current;
-      const next = commit(old => checkIn(old));
-      if (next.lastActiveDate !== before.lastActiveDate && next.currentStreak % 7 === 0) {
-        showToast(`連續登入獎勵 · ${bonus} 金幣與護盾`);
-        void playSound("achievement");
-      }
+      commit(old => openDay(old));
     }
     refreshDay();
     const midnight = new Date();
@@ -883,7 +888,7 @@ export default function App() {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", refreshDay);
     };
-  }, [calendarDay, progress.lastActiveDate]);
+  }, [calendarDay, progress.quests.date]);
 
   function navigate(tab: Tab) {
     if (current.current.tab === tab) {
@@ -1258,21 +1263,15 @@ export default function App() {
   const balance = duelReveal ? duelReveal.snapshot?.coins : progress.coins ?? 0;
   const duelRevealKey = duelReveal?.key ?? null;
   useEffect(() => {
-    if (!duelRevealKey) {
-      if (progress.matchRun.pendingLp && current.current === progress)
-        commit(old => ({ ...old }));
-      return;
-    }
-    const remaining = finalAiRemainingMs(progress, Date.now());
-    if (remaining === null) return;
-    const timer = window.setTimeout(() => setAt(Date.now()), remaining + 50);
-    return () => window.clearTimeout(timer);
+    if (!duelRevealKey && progress.matchRun.pendingLp && current.current === progress)
+      commit(old => ({ ...old }));
   }, [duelRevealKey, progress]);
 
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <JourneyActions value={{
         cards: progress.customCards,
+        weakPoints: progress.weakPoints,
         addCard: card => commit(old => old.customCards.some(c => c.word.toLowerCase() === card.word.toLowerCase())
           ? old : { ...old, customCards: [card, ...old.customCards] }),
         replay: () => setReplay(true),
@@ -1298,7 +1297,7 @@ export default function App() {
           return amount;
         },
       }}>
-      <div className="app-shell min-h-[100dvh] pb-28" data-theme={displayEquipped?.theme ?? "theme-obsidian"}
+      <div className="app-shell min-h-[100dvh] pb-28" data-battle={inBattle || undefined} data-theme={displayEquipped?.theme ?? "theme-obsidian"}
         data-card-skin={displayEquipped?.cardSkin ?? "card-classic"}
         onClickCapture={event => controlSound(event.nativeEvent)}
         onClick={event => finishControlSound(event.nativeEvent)}
@@ -1343,7 +1342,7 @@ export default function App() {
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
               <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST}
-                aria-label={`知識代幣 ${balance ?? "結算中"}，前往寶箱收藏`}
+                aria-label={`金幣 ${balance ?? "結算中"}，前往寶箱收藏`}
                 onClick={() => { navigate("profile"); if (current.current.tab==="profile") setPage(1); }}>
                 <span aria-hidden="true">🪙</span>{balance ?? "—"}</button>
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
@@ -1382,14 +1381,14 @@ export default function App() {
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
             {lobby && <BattleLobby progress={progress} at={at}
               onName={playerName => commit(old => ({ ...old, playerName }))}
-              onMode={practice => { switchBattle(practice); scrollPageToTop(); }} />}
+              onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
+              onReview={beginReview} onPlacement={() => navigate("placement")} />}
             {progress.tab === "ranked" && !lobby && <>
-              {!locked && (casual || !unfinished) && <button className="quiet-pill lobby-back" onClick={returnToLobby}>← 返回大廳</button>}
-              <RankedView onPracticeAnswer={(q, ok, combo) => {
+              <RankedView onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
               const after = commit(old => scorePractice(old, q, ok, Date.now(), combo));
               return earningsBetween(before, after);
-            }} drill={drill} casual={casual} onMode={switchBattle} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
+            }} drill={drill} casual={casual} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
                 const updated = { ...old, duelLength, preferredOpponent };
                 if (!old.matchRun.answers.length && !formalMatchActive(old))
@@ -1429,6 +1428,14 @@ export default function App() {
                   const before = current.current;
                   if (commit(old => claimReward(old, id)) !== before) void playSound("achievement");
                 }}
+                onClaimAll={() => {
+                  if (duelRevealBlocked()) return;
+                  const before = current.current.coins ?? 0;
+                  const after = commit(old => (Object.keys(old.achievements ?? {})).reduce(claimReward, old)).coins ?? 0;
+                  if (after === before) return;
+                  void playSound("achievement");
+                  showToast(`已領取全部獎勵 · +${after - before} 金幣`);
+                }}
                 onDrill={(source,cat,ids) => {
                   if (setVerdictPending(current.current)) {
                     showToast("題組還沒完成，先答完下一題再開始專練");
@@ -1462,7 +1469,7 @@ export default function App() {
                   // revealed or not -- on the next ranked visit.
                   setSummaryDismissed(true);
                   setInstallBreakReady(imported.matchRun.answers.length >= matchLength(imported));
-                  const importedReveal = duelRevealState(imported, Date.now());
+                  const importedReveal = duelRevealState(imported);
                   setSoundPack(importedReveal
                     ? maskedEquipped(imported, importedReveal)?.soundPack
                     : imported.equipped?.soundPack);
@@ -1474,7 +1481,7 @@ export default function App() {
                   if (setVerdictPending(imported)) showToast("匯入的存檔有未完成的題組，先答完下一題");
                   else if (formalMatchActive(imported)) showToast("匯入的存檔有進行中的 990／限時場次，先完成這場");
                   else if (placementInProgress(imported)) showToast("匯入的存檔有進行中的定級賽，先完成定級賽");
-                  else if (duelRevealState(imported, Date.now()))
+                  else if (duelRevealState(imported))
                     showToast("匯入的存檔有未揭曉的 1v1 結算，戰績先顯示賽前快照，回排位揭曉後更新");
                 }}
                 onEquip={(id, kind) => commit((old) => {
@@ -1484,7 +1491,7 @@ export default function App() {
                   // items may be equipped; wearing a just-unlocked boss
                   // skin would announce the result. A neutral (legacy)
                   // mask has no snapshot, so equipping waits for reveal.
-                  const pending = duelRevealState(old, Date.now());
+                  const pending = duelRevealState(old);
                   if (pending && !(pending.snapshot && unlockedCollectibles({
                     ...old, duelStats: pending.snapshot.duelStats,
                     achievements: pending.snapshot.achievements,
@@ -1541,6 +1548,13 @@ export default function App() {
                   track("chest_opened");
                   return prize;
                 }}
+                onExchange={id => {
+                  if (duelRevealBlocked()) return;
+                  const before = current.current;
+                  if (commit(old => exchange(old, id)) === before) return;
+                  void playSound("achievement");
+                  showToast(`已兌換：${COLLECTIBLES.find(item => item.id === id)?.name}`);
+                }}
                 onReset={() => {
                   stopSpeech();
                   setSummaryDismissed(true);
@@ -1556,8 +1570,9 @@ export default function App() {
           </motion.div>
         </main>
 
-        {Array.isArray(toast) ? <AchievementBanner names={toast}/> : toast && <div className="achievement-toast" role="status">{toast}</div>}
-        <div className="bottom-dock">
+        {/* Mid-battle unlocks wait for the settlement, which lists them. */}
+        {Array.isArray(toast) ? !inBattle && <AchievementBanner names={toast}/> : toast && <div className="achievement-toast" role="status">{toast}</div>}
+        {!inBattle && <div className="bottom-dock">
           <nav className="bottom-nav backdrop-blur-xl" aria-label="主要導覽">
             {tabs.map(({ id, label, icon: Icon }) => (
               <motion.button key={id} type="button" aria-current={progress.tab === id ? "page" : undefined}
@@ -1567,7 +1582,7 @@ export default function App() {
               </motion.button>
             ))}
           </nav>
-        </div>
+        </div>}
 
         {promotion && <RankUpOverlay rank={rankView(progress.rank)} onClose={() => {
           setPromotion(false);
@@ -1587,7 +1602,7 @@ export default function App() {
               feedback?.focus({ preventScroll: true });
               feedback?.scrollIntoView({ block: "nearest" });
             });
-          }} onReward={page => { navigate("profile"); setPage(page); }} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
+          }} onReward={page => { navigate("profile"); setPage(page); }} onHome={returnToLobby} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
       </div>
       </JourneyActions>
     </MotionConfig>

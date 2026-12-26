@@ -4,7 +4,7 @@ import { rankTimeLimit } from "./adaptiveEngine";
 import { predictedScore } from "./study";
 import { tracks, ACHIEVEMENT_GROUPS, COLLECTIBLES, ACHIEVEMENTS, unlockedCollectibles } from "./duel";
 
-export type Drill = { source:number; weaknessLabel?:string; ids?:string[] };
+export type Drill = { source:number; weaknessLabel?:string; ids?:string[]; campaign?:boolean };
 export function radarStats(p:Progress) {
   const axes = ["字彙","文法","聽力","閱讀","同義替換","答題速度"].map((label,i) =>
     ({ label, source:[1,2,4,3,6,0][i], total:0, wins:0, score:0 }));

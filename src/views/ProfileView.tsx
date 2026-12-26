@@ -20,11 +20,12 @@ import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wor
 import { dailyCount } from "../engine/activity";
 import { mistakeMode } from "../engine/practice";
 import { abilities, abilityLabels, abilityFor, aggregate, matchLength, MODE_LABEL, percentage, setVerdictPending } from "../engine/adaptiveEngine";
-import { GOLD_MMR, rankFromMmr, rankView, signedLp, TIER_LABEL } from "../engine/rankSystem";
+import { scoreRange, targetGap } from "../engine/predictedScore";
+import { signedLp, TIER_LABEL } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
 import type { SaveSlotId, SaveSlotInfo } from "../engine/storage";
-import { type Collectible, ACHIEVEMENTS, ACHIEVEMENT_GROUPS, aiTurn, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, duelMockMode, duelScores, unlockedCollectibles } from "../engine/duel";
+import { exchangeCost, type Collectible, ACHIEVEMENTS, ACHIEVEMENT_GROUPS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, duelMockMode, unlockedCollectibles } from "../engine/duel";
 import type { Counts, DailyGoal, Progress } from "../types";
 import { AvatarSkin } from "../components/AvatarSkin";
 
@@ -48,7 +49,7 @@ function slotSizeLabel(bytes: number) {
 // slot, after which the current save is revealed/fresh and the slot
 // export handed out the credited duelStats/coins code. An unparseable
 // slot cannot be judged here; it stays gated by the current mask only.
-function slotRevealPending(slot: SaveSlotId, now: number) {
+function slotRevealPending(slot: SaveSlotId) {
   const progress = parseSaveSlot(slot);
   if (!progress) return false;
   const raw = (progress as Progress & {
@@ -74,19 +75,8 @@ function slotRevealPending(slot: SaveSlotId, now: number) {
       hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
     return `${base}#${(hash >>> 0).toString(16).padStart(8, "0")}`;
   })();
-  const round = progress.round;
-  let elapsed = false;
-  if (round?.feedback && round.startedAt != null) {
-    const opponent = duelScores(progress).opponent;
-    const nonce = progress.matchRun.nonce ?? "";
-    const aiStreak = answers.slice(0, MATCH_LENGTH - 1)
-      .reduce((streak, answer, answerIndex) =>
-        aiTurn(opponent, answer, answerIndex, streak + 1, nonce, duelMockMode(progress)).correct
-          ? streak + 1 : 0, 0);
-    const responseMs = aiTurn(opponent, round.question, MATCH_LENGTH - 1,
-      aiStreak + 1, nonce, duelMockMode(progress)).responseMs;
-    elapsed = Math.max(0, (round.pausedAt ?? now) - round.startedAt) >= responseMs;
-  }
+  // Same rule as App: a scored final question has revealed the AI's turn.
+  const elapsed = !!progress.round?.feedback;
   if (marker?.key === key) return !marker.revealed && !elapsed;
   if (marker && !marker.revealed && setVerdictPending(progress)) return true;
   const engineKey = progress.matchRun.nonce ?? answers.map((entry) => entry.id).join("|");
@@ -123,7 +113,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
   // one. Progress identity changes on every commit, so re-read the
   // slots then; sameAsCurrent also tracks the main save this way.
   const infos = useMemo(() => [saveSlotInfo("quarantine"), saveSlotInfo("backup")]
-    .map((info) => ({ ...info, revealPending: info.exists && slotRevealPending(info.slot, at) })),
+    .map((info) => ({ ...info, revealPending: info.exists && slotRevealPending(info.slot) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress, refreshTick, at]);
   useEffect(() => {
@@ -149,7 +139,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
     // Recheck at click time, not only the render-time disabled state: a
     // sync/import landing between render and tap can replace the slot
     // (or the current save) with an unrevealed settlement.
-    if (duelMasked || slotRevealPending(info.slot, Date.now())) {
+    if (duelMasked || slotRevealPending(info.slot)) {
       setMessage(`${SLOT_LABEL[info.slot]}裡有未揭曉的 1v1 結算，先還原並回排位揭曉後再匯出。`);
       refresh();
       return;
@@ -296,12 +286,13 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, onDrill, onClaim, onImport, onReset, onEquip, onOpenChest }: {
+export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onExchange, onOpenChest }: {
   onPlacement?: () => void;
   progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void;
-  page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void;
+  page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
+  onExchange: (id: string) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
   onImport: (progress: Progress) => void; onReset: () => void;
 }) {
@@ -368,11 +359,13 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   }, []);
   const [collectionKind, setCollectionKind] = useState<"all" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack" | "title" | "badge" | "frame">("avatar");
   const [ownedOnly, setOwnedOnly] = useState(false);
+  // An exchange spends a lot at once, so it takes a second tap.
+  const [wanted, setWanted] = useState("");
   const [dropInfo, setDropInfo] = useState({ guaranteed: false, duplicate: false, sequence: 0 });
   const [lastPrizeId, setLastPrizeId] = useState("");
   // Mounting every collectible (80 cards, dozens of avatar SVGs) at once
   // is the heaviest phone paint in the app; reveal in pages instead.
-  const mmrRank = rankView(rankFromMmr(progress.mmr));
+  const score = scoreRange(progress);
   const count = dailyCount(progress, at);
   const [skill, filterSkill] = useState("all");
   const mistakes = Object.keys(progress.mistakes);
@@ -461,6 +454,8 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
       .sort((a, b) => Number(b.item.id === freshPrizeId) - Number(a.item.id === freshPrizeId)
         || Number(equippedIds.has(b.item.id)) - Number(equippedIds.has(a.item.id))
         || Number(unlockedIds.has(b.item.id)) - Number(unlockedIds.has(a.item.id))
+        // Locked items the player can buy come before those only play unlocks.
+        || Number(!!a.item.limited) - Number(!!b.item.limited)
         // Rarity next: a fresh legendary drop must not sit behind a page
         // of commons in the paged grid, and locked legendaries are the
         // chase targets players scan for first.
@@ -521,8 +516,8 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
       </div>
       {duelReveal && <p className="panel-note" role="status">
         本場 1v1 結算尚未揭曉：{duelSnapshot
-          ? "1v1 勝場、知識代幣、圖鑑與成就先顯示賽前快照"
-          : "1v1 勝場、知識代幣、圖鑑與成就先遮罩"}
+          ? "1v1 勝場、金幣、圖鑑與成就先顯示賽前快照"
+          : "1v1 勝場、金幣、圖鑑與成就先遮罩"}
         ，回排位等對手作答揭曉後自動更新；揭曉前不能開寶箱、開始專練／定級或匯出存檔碼。
       </p>}
       <div className="profile-layout">
@@ -535,16 +530,15 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             <article className="stat-card"><span><Target size={15}/>排位正確率</span>
               <strong>{accuracyLabel({ wins: progress.wins, total: progress.played })}</strong>
               <small>答對 {progress.wins} / {progress.played} 題</small></article>
-            <article className="stat-card"><span><Trophy size={15}/>TOEIC 預估</span>
-              <strong>{mmrRank.info.toeic}</strong>
-              <small>MMR {progress.mmr} · CEFR {mmrRank.info.cefr}</small></article>
+            <article className="stat-card"><span><Trophy size={15}/>預測多益{!score.needed && score.preliminary && "（初估）"}</span>
+              <strong>{score.label}</strong>
+              <small>{targetGap(progress)}</small></article>
             <article className="stat-card"><span><Activity size={15}/>平均作答速度</span>
               <strong>{progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"} 秒</strong>
               <small>目標 ≤ 20 秒／題</small></article>
             <article className="stat-card"><span><Flame size={15}/>目前連對</span>
               <strong>{progress.streak}</strong><small>最高 {progress.best} 連對</small></article>
           </div>
-          <p className="panel-note">{progress.mmr >= GOLD_MMR ? "已達金色目標 860+" : `距金色 860+ 差 ${GOLD_MMR - progress.mmr} MMR`}</p>
         </section>
         <section className="panel profile-section radar-panel">
           <SectionTitle title="能力分析" icon={<Activity size={18}/>}/>
@@ -561,7 +555,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           <SectionTitle title="弱點診斷與錯題專練" icon={<Crosshair size={18}/>}/>
           {weaknesses.length ? weaknesses.map(w=><div key={w.source} className="drill-row">
             <div><strong>{w.label}</strong><small>{w.total<5 ? "初步觀察 · ":""}{w.total} 題中錯 {w.total-w.wins} 題</small></div>
-            <button disabled={!!duelReveal} onClick={()=>onDrill(w.source,w.cat)}>一般對戰專練 <ArrowRight size={15}/></button>
+            <button disabled={!!duelReveal} onClick={()=>onDrill(w.source,w.cat)}>專練 <ArrowRight size={15}/></button>
           </div>) : <p className="panel-note">{axes.some(a=>a.total) ? "目前沒有答錯的項目，繼續保持！":"完成排位或定級題目後，這裡會推薦專練項目。"}</p>}
           <details className="mistake-notes">
             <summary>錯題筆記 <span className="small-count">{mistakes.length} 題</span></summary>
@@ -578,7 +572,6 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
                   return <li key={id}><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.zh} · {progress.mistakes[id]}/2</span></li>;
                 })}
               </ul>
-              <Action disabled={!!duelReveal} onClick={() => onDrill(0, undefined, mistakes)}><Flame size={17} />錯題復仇<ArrowRight size={16} /></Action>
             </> : <p className="panel-note">目前沒有錯題。答錯的題目會自動收錄在這裡。</p>}
           </details>
         </section>
@@ -615,18 +608,18 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           <SectionTitle title="收集圖鑑" icon={<Trophy size={18} />}>{!duelNeutralMask &&
             <span className="small-count">{Math.round(unlocked.length / COLLECTIBLES.length * 100)}%</span>}</SectionTitle>
           {duelNeutralMask
-            ? <p className="panel-note" role="status">1v1 結算揭曉中，知識代幣、寶箱與圖鑑會在揭曉後公布。</p>
+            ? <p className="panel-note" role="status">1v1 結算揭曉中，金幣、寶箱與圖鑑會在揭曉後公布。</p>
             : <>
           <div className="vault-total"><strong>收藏進度 · {unlocked.length} / {COLLECTIBLES.length}</strong>
             <progress max={COLLECTIBLES.length} value={unlocked.length} aria-label="收藏進度"/>
             <div>{odds.rows.map(({rarity})=><span data-rarity={rarity} key={rarity}>{rarity} {unlocked.filter(i=>i.rarity===rarity).length}/{COLLECTIBLES.filter(i=>i.rarity===rarity).length}</span>)}</div>
           </div>
-          <p className="panel-note">知識代幣 {duelView.coins ?? 0}。{CHEST_COST} 代幣開寶箱，已擁有的收藏不會重複抽到；下一個寶箱的實際機率依剩餘收藏即時計算，同稀有度內每件均等。成就／Boss 限定造型需達成條件取得。</p>
-          <div className="chest-odds" aria-label="下一個寶箱機率與剩餘收藏">
+          <p className="panel-note">持有 {duelView.coins ?? 0} 金幣。{CHEST_COST} 金幣開一個寶箱，已擁有的不會重複；也可以在下方多花金幣，直接兌換想要的那一件。</p>
+          <details className="odds-detail"><summary>寶箱機率</summary><div className="chest-odds" aria-label="下一個寶箱機率與剩餘收藏">
             {odds.rows.map(({ rarity, remaining }, index) => <span key={rarity}>
               <strong>{rarity} {oddsPercents[index] ? `${oddsPercents[index]}%` : "0%"}</strong>
               <small>剩 {remaining} 件</small></span>)}
-          </div>
+          </div></details>
           <div className="chest-pity">
             <span>{odds.epicRemaining === 0
               ? "史詩以上寶箱收藏已全數取得，保底不再適用。"
@@ -638,7 +631,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             </span>
           </div>
           <Action className="action-primary" disabled={!!duelReveal || (duelView.coins ?? 0) < CHEST_COST || !pool.length} onClick={openChest}>
-            {duelReveal ? "結算揭曉後開寶箱" : pool.length ? `開寶箱（${CHEST_COST} 代幣）` : "寶箱收藏已全數取得"}</Action>
+            {duelReveal ? "結算揭曉後開寶箱" : pool.length ? `開寶箱（${CHEST_COST} 金幣）` : "寶箱收藏已全數取得"}</Action>
           {prize && !duelReveal && <ChestCeremony key={dropInfo.sequence} item={prize} guaranteed={dropInfo.guaranteed} duplicate={dropInfo.duplicate} progress={duelView}
             onClose={() => setLastPrizeId("")} onEquip={() => onEquip(prize.id, prize.kind)}
             again={pool.length && (duelView.coins ?? 0) >= CHEST_COST ? openChest : undefined} />}
@@ -655,19 +648,21 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           <div className="collection-grid">{shownCollectibles.map((item) => {
             const has = unlockedIds.has(item.id);
             const reward = rankItems.find(r=>r.id===item.id);
-            const preview = has || !!reward || !!item.achievement;
+            const cost = duelReveal ? null : exchangeCost(duelView, item.id);
             const equipped = item.kind === "badge" ? displayEquipped?.badges?.includes(item.id) : displayEquipped?.[item.kind] === item.id;
             return <article key={item.id} data-rarity={item.rarity} className={`collectible loot-card ${has ? "" : "locked"}`}>
               {reward?.kind==="badge" && <RankCrest tier={reward.tier.id} className="reward-crest"/>}
-              {preview && item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
-              {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} locked={!preview} label={preview ? item.name : "未解鎖頭像造型"} />}
-              {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} locked={!preview} label={preview ? item.name : "未解鎖頭像框"} />}
-              {!preview && item.kind!=="avatar" && item.kind!=="frame" && <span className="mystery">?</span>}
-              <strong>{preview ? item.name : "？？？"}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
-              <span>{preview && !has && "未解鎖 · "}{item.condition}</span>
-              <button type="button" aria-pressed={!!equipped} disabled={!has} onClick={() => onEquip(item.id, item.kind)}>
+              {item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
+              {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} label={item.name} />}
+              {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} label={item.name} />}
+              <strong>{item.name}{item.id === freshPrizeId ? "・剛獲得" : ""}</strong><small>{item.rarity}・{{ title: "稱號", badge: "徽章", frame: "頭像框", avatar: "頭像造型", cardSkin: "題卡皮膚", theme: "背景主題", victory: "勝利特效", soundPack: "音效包" }[item.kind]}</small>
+              <span>{!has && "未解鎖 · "}{cost !== null ? "寶箱或兌換取得" : item.condition}</span>
+              {cost !== null ? <button type="button" className="exchange" disabled={(duelView.coins ?? 0) < cost}
+                onClick={() => wanted === item.id ? (setWanted(""), onExchange(item.id)) : setWanted(item.id)}>
+                {(duelView.coins ?? 0) < cost ? `兌換需 ${cost} 金幣` : wanted === item.id ? `確定 −${cost}？` : `兌換 · ${cost} 金幣`}</button>
+              : <button type="button" aria-pressed={!!equipped} disabled={!has} onClick={() => onEquip(item.id, item.kind)}>
                 {equipped ? item.kind === "badge" ? "裝備中（點擊卸下）" : "裝備中"
-                  : item.kind === "badge" && (displayEquipped?.badges?.length ?? 0) >= 3 ? "裝備（取代最舊徽章）" : "裝備"}</button>
+                  : item.kind === "badge" && (displayEquipped?.badges?.length ?? 0) >= 3 ? "裝備（取代最舊徽章）" : has ? "裝備" : "未解鎖"}</button>}
             </article>;
           })}</div>
           {shownCollectibles.length < visibleCollectibles.length &&
@@ -684,6 +679,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             ? <p className="panel-note" role="status">1v1 結算揭曉中，成就會在揭曉後公布。</p>
             : <>
               {pending > 0 && <div className="spotlight"><h3>🎁 待領獎勵 · {pending}</h3>
+                {pending > 1 && <Action className="action-primary" onClick={onClaimAll}>全部領取 · +{claimable.reduce((sum, r) => sum + rewardFor(r.id), 0)} 金幣</Action>}
                 <div className="collection-grid">{claimable.map(achievementCard)}</div></div>}
               {!!near.length && <div className="spotlight"><h3>即將解鎖</h3>
                 <div className="collection-grid">{near.map(achievementCard)}</div></div>}

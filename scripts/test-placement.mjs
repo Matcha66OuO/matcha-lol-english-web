@@ -57,13 +57,16 @@ try {
   }
   assert.deepEqual(state.weakPoints[id], { box: 0, due: 601000 });
   const review = (ok, at) => { state = reload({ ...state, ...reviewWeakPoint(state, id, ok, at) }); };
-  for (const days of [7, 7, 7, 7]) {
+  for (const [box, days] of [[1, 1], [2, 3], [3, 7], [3, 7]]) {
     const before = state.weakPoints[id];
     review(true, before.due - 1);
     assert.deepEqual(state.weakPoints[id], before);
     review(true, before.due);
-    assert.deepEqual(state.weakPoints[id], { box: 3, due: before.due + days * 86400000 });
-    assert.equal(state.masteredWeakPoints, 1);
+    const point = state.weakPoints[id];
+    assert.equal(point.box, box);
+    assert.ok(point.due > before.due + (days - 1) * 86400000 && point.due <= before.due + days * 86400000);
+    assert.notEqual(new Date(point.due).toDateString(), new Date(before.due).toDateString());
+    assert.equal(state.masteredWeakPoints, Number(box === 3));
   }
   const resetAt = state.weakPoints[id].due - 123;
   review(false, resetAt);

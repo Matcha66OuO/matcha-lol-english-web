@@ -1,30 +1,16 @@
 import { weeklyStatus, chestGold } from "../engine/weekly";
 import { HexChest } from "./HexChest";
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, Radar, ShieldCheck, Swords, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, MessageCircle, Radar, ShieldCheck, Swords } from "lucide-react";
 import type { Challenge, DailyGoal, Progress } from "../types";
-import { bonus, dailyQuests, exportReports, issues, scores } from "../engine/daily";
+import { bonus, dailyQuests, exportReports, issues, scores, STREAK_ANSWERS, streakStatus } from "../engine/daily";
+import { scoreRange } from "../engine/predictedScore";
 import { Action, Meter, SelectField } from "./ui";
 import "./journey.css";
-import { openModal } from "./modal";
+import { Sheet } from "./Sheet";
+import { TesterFeedback } from "./TesterFeedback";
 import { JourneyActions } from "./journeyActions";
-
-function Sheet({ title, close, children, guide = false }: {
-  title: string; close: () => void; children: ReactNode; guide?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => openModal(ref.current), []);
-  return <dialog className="backup-dialog panel journey" ref={ref} aria-label={title}
-    onCancel={event => { event.preventDefault(); close(); }}>
-    <header><h2>{title}</h2>
-      <button className={guide ? "quiet-pill" : "icon-button"} aria-label={guide ? "略過引導" : "關閉"} onClick={close}>
-        {guide ? "略過" : <X size={18}/>}
-      </button>
-    </header>
-    {children}
-  </dialog>;
-}
 
 const lessons = [
   [Radar, "五科自適應引擎", "依各科實力調整題目難度。"],
@@ -50,12 +36,12 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         <div className="journey-options">{goals.map(n => <button key={n} aria-pressed={goal === n} onClick={() => setGoal(n)}>{n} 題</button>)}</div>
       </>}
       {step === 1 && lessons.map(([Icon,title,body],i) => <article className="journey-tile" key={title}>
-        <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>10 分鐘後複習 → 答對攻克 → 7 天後鞏固</b>}</div>
+        <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>隔天 → 3 天後再考，三天都答對才算牢記</b>}</div>
       </article>)}
       {step < 2 ? <Action className="action-primary" onClick={() => move(step+1)}>下一步 <ArrowRight size={17}/></Action> : <>
-        <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>一般對戰可自由練習，段位不變。</small></div></article>
+        <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>也可以先自由練習，段位不變。</small></div></article>
         <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>15 題自適應定級戰 <ArrowRight size={17}/></Action>
-        <Action onClick={() => finish(score,goal,"practice")}>直接開始一般對戰</Action>
+        <Action onClick={() => finish(score,goal,"practice")}>先自由練習</Action>
       </>}
       {step > 0 && <button onClick={() => move(step-1)}>上一步</button>}
     </motion.div>
@@ -76,10 +62,14 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
   const week = weeklyStatus(p, at);
   const [weekly, setWeekly] = useState(false);
   const change = (n: number, unit: string) => n ? (n > 0 ? "+" : "") + n + " " + unit : "持平";
-  const day = (p.currentStreak-1)%7+1;
+  const streak = streakStatus(p,at);
+  // Dots already earned in this seven-day lap, and the one today fills.
+  const filled = streak.days ? (streak.days-1)%7+1 : 0;
+  const earned = streak.done ? filled : filled%7;
+  const day = streak.done ? earned : earned+1;
   return <>
     <button className="journey-entry panel" onClick={() => { setWeekly(week.ready && !ready); toggle(true); }}>
-      <Flame size={17}/>連續登入 {p.currentStreak} 天
+      <Flame size={17}/>連續 {streak.days} 天{streak.done ? " ✓" : ` · 今天再 ${streak.left} 題`}
       <span/>每日任務 {tasks.filter(t => t.ready || t.claimed).length}/3
       {(ready || week.ready) && <i aria-label="有獎勵可領取"/>}<ChevronRight size={16}/>
     </button>
@@ -101,7 +91,7 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
         <div className="journey-stack weekly">
           <article className="journey-task week-summary">
             <strong>本週進步回顧</strong><b>{week.active ? "本週剩 "+week.days+" 天" : "請確認裝置日期"}</b>
-            <div>本週預測分 {change(week.score,"分")} · 排位 {change(week.step,"階")}
+            <div>本週預測分 {scoreRange(p).preliminary ? "初步估計中" : change(week.score,"分")} · 排位 {change(week.step,"階")}
               <small>本週答題 {week.played} 題 · 攻克 {week.mastered} 個弱點</small></div>
           </article>
           {week.goals.map(g => <article className="journey-task week-goal" key={g.id} data-claimed={g.claimed}>
@@ -123,16 +113,17 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
             </Action></div>
           </article>
           <small role="status" className={reward ? "journey-reward" : undefined}>
-            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 排位與一般對戰皆計入"}
+            {reward ? (reward===chestGold ? "寶箱開啟！" : "挑戰完成！")+"獲得 "+reward+" 金幣" : "每週一凌晨零時重置 · 排位與自由練習皆計入"}
           </small>
         </div>
       </div>
       <div hidden={weekly} role="tabpanel" id="quests-0" aria-labelledby="quest-tab-0">
       <div className="journey-stack">
-        <article className="journey-tile"><Flame/><div><strong>連續登入 {p.currentStreak} 天 · 最長 {p.longestStreak} 天</strong>
-          <small><ShieldCheck size={15}/> 護盾 {Number(p.streakShield)}/1 · 漏登一天自動抵銷</small></div></article>
-        <div className="journey-week">{Array.from({length:7},(_,i) => <div key={i} aria-current={day===i+1 ? "date" : undefined} data-done={i<day}>
-          {i<day ? <Check/> : i===6 ? <Gift/> : <Gem/>}{day===i+1 ? "今天" : `第${i+1}天`}</div>)}</div>
+        <article className="journey-tile"><Flame/><div><strong>連續學習 {streak.days} 天 · 最長 {p.longestStreak} 天</strong>
+          <small><ShieldCheck size={15}/> 護盾 {Number(p.streakShield)}/1 · 漏一天自動抵銷</small>
+          <small>{streak.done ? "今天已完成，明天繼續" : `每天答滿 ${STREAK_ANSWERS} 題才算一天，今天還差 ${streak.left} 題`}</small></div></article>
+        <div className="journey-week">{Array.from({length:7},(_,i) => <div key={i} aria-current={day===i+1 ? "date" : undefined} data-done={i<earned}>
+          {i<earned ? <Check/> : i===6 ? <Gift/> : <Gem/>}{day===i+1 ? "今天" : `第${i+1}天`}</div>)}</div>
         <b>每逢第 7 天自動獲得 {bonus} 金幣，補滿護盾</b>
         {tasks.map(t => <article className="journey-task" data-claimed={t.claimed} key={t.id}>
           <strong>{t.title} · {Math.min(t.goal,t.value)}/{t.goal}</strong>
@@ -162,7 +153,7 @@ export function ReportButton({question}: {question: Challenge}) {
         <div className="journey-options issue-list">{issues.map(type =>
           <button key={type} aria-pressed={issue === type} onClick={() => select(type)}>{type}</button>)}</div>
         <textarea aria-label="補充說明（選填）" maxLength={500} placeholder="補充說明（選填）" value={note} onChange={e => edit(e.target.value)}/>
-        <small>回報會儲存在本機，可從「戰績 → 設定」匯出。</small>
+        <small>回報會存在這支手機，傳送「試玩回饋」時會一併附上。</small>
         <Action disabled={!issue} className="action-primary report-submit" onClick={() => {
           actions.report({id:question.id,mode:question.mode,issue,note:note.trim(),timestamp:Date.now()});
           toggle(false); select(""); edit("");
@@ -174,6 +165,7 @@ export function ReportButton({question}: {question: Challenge}) {
 
 export function JourneySettings({p, children}: {p: Progress; children: ReactNode}) {
   const actions = useContext(JourneyActions)!;
+  const [feedback, setFeedback] = useState(false);
   function download() {
     const url = URL.createObjectURL(new Blob([exportReports(p)],{type:"application/json"}));
     const a = document.createElement("a");
@@ -187,6 +179,9 @@ export function JourneySettings({p, children}: {p: Progress; children: ReactNode
       {scores.map(n=><option key={n} value={n}>{n} 分</option>)}
     </SelectField>
     <Action onClick={actions.replay}><Radar size={17}/>重看新手引導</Action>
+    <Action onClick={() => setFeedback(true)}><MessageCircle size={16}/>試玩回饋</Action>
+    {feedback && <TesterFeedback p={p} close={() => setFeedback(false)}/>}
     <Action disabled={!p.reports.length} onClick={download}><Flag size={16}/>匯出回報紀錄（{p.reports.length} 筆）</Action>
+    <small>本 App 為獨立開發的練習工具，與 ETS 無關，也未獲其認可。TOEIC 為 ETS 的註冊商標，預測分數僅供參考。</small>
   </section>;
 }

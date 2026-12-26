@@ -15,6 +15,11 @@ export function dayNumber(day: string) {
   return Date.UTC(year, month - 1, date) / 86400000;
 }
 
+// Latest calendar day this save has seen. Clock rollbacks never reopen it.
+export function latestDay(progress: Progress) {
+  return Math.max(...[progress.lastActiveDate, progress.quests.date].map(day => day ? dayNumber(day) : 0));
+}
+
 export function dailyCount(progress: Progress, at = Date.now()) {
   return progress.day === localDay(at) ? progress.daily : 0;
 }
@@ -26,7 +31,7 @@ export function newActivity(progress: Progress, at: number, review = false, comb
   yesterday.setDate(yesterday.getDate() - 1);
   const dailyStreak = progress.lastPlayedDay === day ? progress.dailyStreak
     : progress.lastPlayedDay === localDay(yesterday.getTime()) ? progress.dailyStreak + 1 : 1;
-  if (progress.lastActiveDate && dayNumber(day) < dayNumber(progress.lastActiveDate)) {
+  if (dayNumber(day) < latestDay(progress)) {
     return { weekly, quests: progress.quests, day: progress.day, daily: progress.daily, dailyStreak: progress.dailyStreak, lastPlayedDay: progress.lastPlayedDay };
   }
   const previous = progress.quests;
