@@ -8,16 +8,16 @@ export function SkillRadar({ progress, at }: { progress: Progress; at: number })
   const due = points.filter(point => point.due <= at).length;
   return <div className="ability-report">
     <ScoreEstimate p={progress}/>
-    <p className="panel-note">依題目難度與作答結果估算 TOEIC 分數區間</p>
+    <p className="panel-note">各科能力值依題目難度與作答結果估算</p>
     {abilities.map(key => {
-      const { rating, toeic, cefr } = progress.abilities[key];
+      const { rating, cefr } = progress.abilities[key];
       return <div key={key} className="ability-row">
         <strong>{abilityLabels[key]}</strong><b>{cefr}</b>
         <span><i style={{ width: rating / 28 + "%" }}/></span>
-        <output>{toeic}</output>
+        <output>{rating}</output>
       </div>;
     })}
-    <p className="panel-note">答錯的題會列入弱點，之後隔題答對或到期答對即可攻克。</p>
+    <p className="panel-note">答錯的題會列入弱點，在三個不同的日子都答對才算攻克。</p>
     <footer>待複習弱點 <b>{queued}</b>{due > 0 && <small>（現在到期 {due}）</small>}　已攻克弱點 <b>{progress.masteredWeakPoints}</b></footer>
   </div>;
 }

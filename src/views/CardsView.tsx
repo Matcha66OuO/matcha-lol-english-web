@@ -6,7 +6,7 @@ import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Action, AudioControls, SelectField, StarButton } from "../components/ui";
 import { spring } from "../components/presentation";
 import { WordExample } from "../components/QuestionCard";
-import { BANK_LABEL, CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, TIERS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
+import { CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, TIERS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
 import { TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
 import { deckOverview, type DeckCard, masteryOf, reviewSchedule } from "../engine/srsEngine";
 import { recallPrompt, recallRating } from "../engine/recall";
@@ -93,6 +93,8 @@ export function RecallCard({ item, submit }: { item: DeckCard; submit: (result: 
   </form>;
 }
 
+const ROUND = 15;
+
 function Deck(props: CardProps) {
   const { progress, at, onReview } = props;
   const [difficulty, setDifficulty] = useState<Difficulty>("auto");
@@ -109,6 +111,10 @@ function Deck(props: CardProps) {
     setReviewed(new Set());
   }
   const item = deck.find((entry) => !reviewed.has(entry.id)) ?? deck[0];
+  // The whole backlog runs to thousands of cards; show one sitting at a time.
+  const left = deck.filter(entry => !reviewed.has(entry.id)).length;
+  const round = Math.min(ROUND, left + reviewed.size);
+  const done = reviewed.size;
   return (
     <section className="panel deck-panel">
       <div className="segmented panel recall-switch" role="group" aria-label="複習模式">
@@ -118,7 +124,7 @@ function Deck(props: CardProps) {
           }}>{label}</button>)}
       </div>
       <div className="deck-toolbar">
-        <div><strong>{deck.length}</strong><span>張待學習</span>{scheduled > 0 && <span className="deck-scheduled"> · {scheduled} 張已排程</span>}</div>
+        <div><strong>{done}</strong><span>/ {round} 張 · 本輪</span>{scheduled > 0 && <span className="deck-scheduled"> · {scheduled} 張已排程</span>}</div>
         <SelectField label="複習範圍" value={difficulty} onChange={(event) => {
           // The deck item changes with the range; the old card's audio
           // must not keep playing over the new card's front.
@@ -138,7 +144,9 @@ function Deck(props: CardProps) {
         {result.card.collocation && <p>常用搭配｜{result.card.collocation}</p>}
         <AudioControls text={result.answer} accent={progress.accent} onAccent={props.onAccent} />
         <Action autoFocus onClick={() => { stopSpeech(); setResult(null); }}>下一張</Action>
-      </div> : recall ? item ? <RecallCard key={item.id} item={item} submit={response => {
+      </div> : done >= ROUND ? <div className="empty-panel"><Check size={32} /><h2>這輪 {done} 張完成</h2>
+        <p>忘記的卡片會再排進來。休息一下，或再來一輪。</p><Action className="action-primary" onClick={reset}>再來一輪</Action></div>
+      : recall ? item ? <RecallCard key={item.id} item={item} submit={response => {
         setResult(response);
         setReviewed(previous => new Set(previous).add(item.id));
         onReview(item.id, response.rating, true);
@@ -264,11 +272,10 @@ export function CardsView(props: CardProps) {
       <div className="view-intro">
         <p className="overline"><BookOpen size={15} /> 多益字彙與文法</p>
         <h1>單字卡</h1>
-        <p>{BANK_LABEL}</p>
       </div>
       <div className="focused-layout">
         <div className="segmented panel triple" aria-label="單字卡功能">
-          <button type="button" aria-pressed={view === "deck"} onClick={() => { stopSpeech(); setView("deck"); }}><Layers size={17} />SRS 單字卡</button>
+          <button type="button" aria-pressed={view === "deck"} onClick={() => { stopSpeech(); setView("deck"); }}><Layers size={17} />複習卡片</button>
           <button type="button" aria-pressed={view === "vault"} onClick={() => { stopSpeech(); setView("vault"); }}><Star size={17} />題庫總覽</button>
           <button aria-pressed={view === "custom"} onClick={() => { stopSpeech(); setView("custom"); }}>我的自訂牌組</button>
         </div>

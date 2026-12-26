@@ -10544,5 +10544,453 @@
     "term": "apportion",
     "completed": "Under the cost-sharing clause, the partners must apportion the bill among themselves according to their respective ownership stakes.",
     "gloss": "divide proportionally"
+  },
+  {
+    "id": "ws_1133",
+    "skill": "詞彙搭配",
+    "term": "have lunch",
+    "prompt": "We usually _____ lunch at noon.",
+    "answer": "have",
+    "distractors": [
+      "do",
+      "play",
+      "drive"
+    ],
+    "note": "吃午餐說 have lunch；play 用在運動或樂器。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1134",
+    "skill": "詞彙搭配",
+    "term": "catch a train",
+    "prompt": "If we leave now, we can _____ the six o'clock train.",
+    "answer": "catch",
+    "distractors": [
+      "hold",
+      "throw",
+      "arrive"
+    ],
+    "note": "趕上火車說 catch the train；arrive 後面不能直接接 train。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "ws_1135",
+    "skill": "詞彙搭配",
+    "term": "pay by card",
+    "prompt": "You can pay _____ credit card at the counter.",
+    "answer": "by",
+    "distractors": [
+      "at",
+      "to",
+      "from"
+    ],
+    "note": "用信用卡付款說 pay by credit card，by 表示付款方式。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "財務金融"
+  },
+  {
+    "id": "ws_1136",
+    "skill": "詞彙搭配",
+    "term": "turn on",
+    "prompt": "It is dark in here. Please turn _____ the lights.",
+    "answer": "on",
+    "distractors": [
+      "off",
+      "down",
+      "away"
+    ],
+    "note": "房間很暗要開燈，用 turn on；turn off 是關燈。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1137",
+    "skill": "詞彙搭配",
+    "term": "wash the dishes",
+    "prompt": "Employees should _____ their own dishes after lunch.",
+    "answer": "wash",
+    "distractors": [
+      "iron",
+      "sweep",
+      "cook"
+    ],
+    "note": "洗碗說 wash the dishes；iron 是燙衣服，sweep 是掃地。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "ws_1138",
+    "skill": "詞形變化",
+    "term": "driver",
+    "prompt": "Our delivery _____ will arrive before ten.",
+    "answer": "driver",
+    "distractors": [
+      "drive",
+      "drove",
+      "driven"
+    ],
+    "note": "delivery driver 是送貨司機，需要名詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "ws_1139",
+    "skill": "詞形變化",
+    "term": "safely",
+    "prompt": "Everyone returned home _____ after the storm.",
+    "answer": "safely",
+    "distractors": [
+      "safe",
+      "safety",
+      "save"
+    ],
+    "note": "修飾 returned 要用副詞 safely；safety 是名詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1140",
+    "skill": "詞形變化",
+    "term": "famous",
+    "prompt": "This town is _____ for its hot springs.",
+    "answer": "famous",
+    "distractors": [
+      "fame",
+      "famously",
+      "fames"
+    ],
+    "note": "be 動詞後面接形容詞，be famous for 表示以某事聞名。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "ws_1141",
+    "skill": "詞形變化",
+    "term": "teacher",
+    "prompt": "The company hired a language _____ for the staff.",
+    "answer": "teacher",
+    "distractors": [
+      "teaching",
+      "teach",
+      "taught"
+    ],
+    "note": "僱用的對象是人，用 teacher；teaching 指教學這件事。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理"
+  },
+  {
+    "id": "ws_1142",
+    "skill": "情境填空",
+    "term": "menu",
+    "prompt": "The waiter gave us a _____, and we ordered two bowls of soup.",
+    "answer": "menu",
+    "distractors": [
+      "ticket",
+      "map",
+      "key"
+    ],
+    "note": "點湯之前服務生拿來的是菜單 menu；map 是地圖。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "ws_1143",
+    "skill": "情境填空",
+    "term": "umbrella",
+    "prompt": "It is raining hard, so please take an _____ with you.",
+    "answer": "umbrella",
+    "distractors": [
+      "engine",
+      "apple",
+      "office"
+    ],
+    "note": "下大雨時出門要帶雨傘 umbrella；office 是辦公室，不能帶著走。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1144",
+    "skill": "情境填空",
+    "term": "elevator",
+    "prompt": "My office is on the tenth floor, so I take the _____.",
+    "answer": "elevator",
+    "distractors": [
+      "airplane",
+      "invoice",
+      "camera"
+    ],
+    "note": "辦公室在十樓，上樓要搭電梯 elevator；airplane 是飛機。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "ws_1145",
+    "skill": "情境填空",
+    "term": "late",
+    "prompt": "I am sorry I am _____. The bus did not come on time.",
+    "answer": "late",
+    "distractors": [
+      "early",
+      "ready",
+      "hungry"
+    ],
+    "note": "公車沒準時來，所以遲到；early 意思相反。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1146",
+    "skill": "情境填空",
+    "term": "birthday",
+    "prompt": "We bought a cake for Anna's _____ because she turns thirty today.",
+    "answer": "birthday",
+    "distractors": [
+      "interview",
+      "address",
+      "weekend"
+    ],
+    "note": "turns thirty 是滿三十歲，所以蛋糕是為生日 birthday 買的。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1147",
+    "skill": "情境填空",
+    "term": "discount",
+    "prompt": "The shoes were eighty dollars, but I paid only sixty because of the _____.",
+    "answer": "discount",
+    "distractors": [
+      "delivery",
+      "mirror",
+      "shelf"
+    ],
+    "note": "原價八十只付六十，是因為有折扣 discount；delivery 是送貨。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "ws_1148",
+    "skill": "情境填空",
+    "term": "weather",
+    "prompt": "The picnic depends on the _____. If it rains, we will stay inside.",
+    "answer": "weather",
+    "distractors": [
+      "traffic",
+      "kitchen",
+      "price"
+    ],
+    "note": "後面說下雨就待在室內，所以野餐要看天氣 weather 決定。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1149",
+    "skill": "同義反義",
+    "term": "big",
+    "prompt": "We need a “big” box for these books. Which word is closest in meaning to “big” as used here?",
+    "answer": "large",
+    "distractors": [
+      "heavy",
+      "empty",
+      "strong"
+    ],
+    "note": "big 與 large 都指尺寸大；heavy 指重量。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "ws_1150",
+    "skill": "同義反義",
+    "term": "finish",
+    "prompt": "Please “finish” the report today. Which word is closest in meaning to “finish” as used here?",
+    "answer": "complete",
+    "distractors": [
+      "begin",
+      "read",
+      "copy"
+    ],
+    "note": "finish 是完成，等於 complete；begin 是開始。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "ws_1151",
+    "skill": "同義反義",
+    "term": "open",
+    "prompt": "The pool is “open” all summer. Which word is opposite in meaning to “open” as used here?",
+    "answer": "closed",
+    "distractors": [
+      "cold",
+      "deep",
+      "full"
+    ],
+    "note": "open 是開放，反義是 closed；full 是客滿。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "ws_1152",
+    "skill": "同義反義",
+    "term": "early",
+    "prompt": "Our guests arrived “early” this morning. Which word is opposite in meaning to “early” as used here?",
+    "answer": "late",
+    "distractors": [
+      "soon",
+      "together",
+      "again"
+    ],
+    "note": "early 是提早，反義是 late；soon 是不久。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "旅遊交通"
+  },
+  {
+    "id": "ws_1153",
+    "skill": "文法弱點",
+    "term": "her",
+    "prompt": "Ms. Wu forgot _____ laptop in the meeting room.",
+    "answer": "her",
+    "distractors": [
+      "she",
+      "hers",
+      "herself"
+    ],
+    "note": "名詞 laptop 前用所有格 her；hers 後面不能再接名詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "ws_1154",
+    "skill": "文法弱點",
+    "term": "them",
+    "prompt": "The boxes are heavy. Can you help me carry _____?",
+    "answer": "them",
+    "distractors": [
+      "they",
+      "their",
+      "themselves"
+    ],
+    "note": "動詞 carry 後面用受格 them；their 是所有格，後面要接名詞。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "ws_1155",
+    "skill": "文法弱點",
+    "term": "an",
+    "prompt": "She works as _____ engineer at a car company.",
+    "answer": "an",
+    "distractors": [
+      "a",
+      "much",
+      "few"
+    ],
+    "note": "engineer 以母音開頭且是單數，用 an；a 接子音開頭的字。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "人資管理"
+  },
+  {
+    "id": "ws_1156",
+    "skill": "文法弱點",
+    "term": "did",
+    "prompt": "_____ you see the email I sent this morning?",
+    "answer": "Did",
+    "distractors": [
+      "Do",
+      "Are",
+      "Were"
+    ],
+    "note": "this morning 已經寄出，問過去的動作用 Did 加原形動詞 see。",
+    "cefr": "A2",
+    "tier": 1,
+    "topic": "職場辦公"
+  },
+  {
+    "id": "ws_1157",
+    "skill": "詞彙搭配",
+    "term": "fill a position",
+    "prompt": "The company hopes to _____ the position by June.",
+    "answer": "fill",
+    "distractors": [
+      "solve",
+      "wear",
+      "pour"
+    ],
+    "note": "補上職缺說 fill a position；solve 用在解決問題。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理"
+  },
+  {
+    "id": "ws_1158",
+    "skill": "詞彙搭配",
+    "term": "keep in touch",
+    "prompt": "Let's keep in _____ after the conference.",
+    "answer": "touch",
+    "distractors": [
+      "hand",
+      "line",
+      "mind"
+    ],
+    "note": "保持聯絡的固定說法是 keep in touch，touch 前不加冠詞。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "日常溝通"
+  },
+  {
+    "id": "ws_1159",
+    "skill": "情境填空",
+    "term": "warehouse",
+    "prompt": "Extra stock is kept in a _____ outside the city.",
+    "answer": "warehouse",
+    "distractors": [
+      "calendar",
+      "contract",
+      "journey"
+    ],
+    "note": "stock 是庫存，存放多餘庫存的地方是倉庫 warehouse。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "行銷營運"
+  },
+  {
+    "id": "ws_1160",
+    "skill": "詞形變化",
+    "term": "advertisement",
+    "prompt": "We saw the _____ for this job in the newspaper.",
+    "answer": "advertisement",
+    "distractors": [
+      "advertise",
+      "advertised",
+      "advertises"
+    ],
+    "note": "the 後面接名詞 advertisement，指徵才廣告；advertise 是動詞。",
+    "cefr": "B1",
+    "tier": 2,
+    "topic": "人資管理"
   }
 ]

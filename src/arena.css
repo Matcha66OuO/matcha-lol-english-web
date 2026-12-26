@@ -164,8 +164,6 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 }
 
 @media(max-width:640px) {
-  .training-column:has([data-fit]) > [aria-label="目前排位"] { order:2 }
-  .training-column:has([data-fit]:not([data-fit=rank])) .queue-panel { order:1 }
   .question-card[data-fit=dense] {
     .sentence-prompt,.passage-question { font-size:16px; line-height:1.26 }
     .answer-text { font-size:14px; line-height:1.2 }
@@ -240,8 +238,7 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .mini-duel .duel-center { min-height:34px; grid-template-rows:auto }
 .training-column :is(.answer-list,.answer-option,.feedback-panel,.question-card,.feedback-panel button) { scroll-margin-top:60px }
 @media(max-width:640px) {
-  .app-shell:has(.duel-bar) .top-bar { position:sticky; top:0; z-index:21 }
-  .training-column :is(.answer-list,.answer-option,.feedback-panel,.question-card,.feedback-panel button) { scroll-margin-top:calc(110px + env(safe-area-inset-top)) }
+  .training-column :is(.answer-list,.answer-option,.feedback-panel,.question-card,.feedback-panel button) { scroll-margin-top:calc(60px + env(safe-area-inset-top)) }
 }
 @media(prefers-reduced-motion:reduce) {
   .combat-flash { display:none }
@@ -547,27 +544,81 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .battle-lobby .deck-actions input { flex:1; min-width:0; font-size:16px }
 .battle-lobby .deck-actions button,.lobby-back { min-height:44px }
 .battle-lobby .journey-entry { margin:0; min-height:44px }
-.lobby-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.lobby-modes { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px }
 .lobby-modes button {
-  --metal:#ffdc88;
-  --rim:#bd883c;
-  --shine:#b774244f;
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  justify-items:center;
-  gap:6px 0;
-  padding:13px 4px;
-  color:var(--metal);
-  border:1px solid var(--rim);
-  border-radius:12px 3px;
-  background:linear-gradient(125deg,transparent 26%,#ffffff07 26% 43%,transparent 43%),
-    radial-gradient(ellipse at top,var(--shine),transparent 74%),linear-gradient(#162b40,#081323);
-  box-shadow:inset 0 0 0 3px #071322,inset 0 0 0 4px var(--shine),0 3px #030911,0 5px 14px #0004;
+  display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:8px;
+  color:#a9e9e6; border:1px solid var(--control-edge,#33616b); border-radius:8px;
+  background:var(--control-base,#0a1926);
 }
-.lobby-modes button + button { --metal:#83f4ec; --rim:#339eac; --shine:#15c5c33d }
 .lobby-modes button:active { translate:0 2px; filter:brightness(1.2) }
-.lobby-modes svg:first-child { filter:drop-shadow(0 0 6px var(--shine)); width:21px }
-.lobby-modes svg:last-of-type { width:16px }
-.lobby-modes strong { font-size:clamp(16px,4.7vw,20px); letter-spacing:.05em }
-.lobby-modes small { grid-column:1/-1; color:#d0dcec; font-size:12px }
+.lobby-modes svg { width:17px }
+.lobby-modes strong { font-size:15px }
+
+/* Home: one card that always names the single next thing to do. */
+.today { display:grid; gap:14px; padding:16px 14px; background:radial-gradient(ellipse at 14% 0,#916e354d,transparent 50%),linear-gradient(150deg,var(--control-glow,#17293a),var(--control-base,#081320) 75%) }
+.today-rank { display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; gap:14px }
+.today-crest { width:72px; height:72px }
+.today-rank strong { display:block; color:var(--ivory); font:800 24px/1.3 var(--display) }
+.today-rank small { display:block; margin-top:5px; color:#c5d3e4; font-size:13px }
+.today-rank .meter { margin-top:6px }
+.today-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none }
+.today-steps li { display:grid; justify-items:center; gap:2px; padding:9px 4px; color:#c5d3e4; text-align:center; border:1px solid var(--control-edge,#53678272); border-radius:8px; background:var(--control-glass,#071326ae) }
+.today-steps li[data-now] { color:#ffe2a5; border-color:#c8a05b; background:#c89b3c1f }
+.today-steps li[data-done] { color:#83efde; border-color:#2f8f88 }
+.today-steps svg { width:19px; height:19px }
+.today-steps strong { font-size:14px }
+.today-steps small { font-size:12px }
+.today-start { width:100%; min-height:56px; font-size:18px }
+.today-note { margin:-4px 0 0; color:#a4e6e7; font-size:13px; text-align:center }
+.today .score-estimate { margin:0 }
+.lobby-card { padding:0 14px }
+.lobby-card summary { display:flex; align-items:center; gap:8px; min-height:46px; color:#c5d3e4; font-size:14px; font-weight:700; cursor:pointer }
+.lobby-card[open] { padding-bottom:14px }
+.lobby-card > :not(summary) { margin-bottom:10px }
+.tester-entry { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; color:#a9bdd3; font-size:13px }
+.tester-field { display:grid; gap:6px; font-weight:700 }
+.tester-field input { min-height:46px; padding:0 12px; color:var(--ivory); font-size:16px; border:1px solid var(--control-edge,#53678272); border-radius:7px; background:var(--control-glass,#071326ae) }
+.match-learning { display:grid; justify-items:center; gap:3px; margin:0; color:#c5d3e4; font-size:13px; text-align:center }
+.match-learning strong { display:flex; align-items:center; gap:5px; color:#83efde; font-size:15px }
+.rank-pending { display:grid; place-items:center; min-height:104px; padding:11px 18px }
+.odds-detail summary { min-height:40px; line-height:40px; color:#a9bdd3; font-size:13px; cursor:pointer }
+
+.score-estimate small { flex-basis:100%; color:#b2c3d8 }
+.score-estimate .score-early { margin-inline-start:8px; padding:2px 8px; border:1px solid #c8a05b88; border-radius:99px; color:#ffe1a0; font-size:11px }
+.review-step { display:flex; align-items:center; gap:8px; margin:8px 0 0; color:#a4e6e7; font-size:13px }
+.review-step span { display:inline-flex; gap:4px }
+.review-step i { width:9px; height:9px; border:1px solid #6cc9c4; border-radius:50% }
+.review-step i[data-on] { background:#6cf0db }
+.review-step[data-mastered] { color:#ffe1a0 }
+
+/* Battle screen: one slim bar, the score, then the question. The tab bar is
+   not rendered here, so nothing may reserve space for it. */
+.app-shell[data-battle] { padding-bottom:max(16px,env(safe-area-inset-bottom)) }
+.battle-bar { display:flex; align-items:center; gap:8px; margin:10px 0; min-width:0 }
+.battle-bar strong { flex:1; min-width:0; color:var(--pale-gold); font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.battle-bar .quiet-pill { display:inline-flex; align-items:center; gap:5px; min-height:44px }
+.training-column > .queue-panel[data-open=true] { order:-1 }
+@media(max-width:719px) {
+  /* A solid footer in place of the tab bar. It spans the panel, so text
+     scrolls behind an edge instead of around a floating button. */
+  .feedback-panel .next-action {
+    position:sticky; bottom:max(8px,env(safe-area-inset-bottom)); z-index:3;
+    box-shadow:0 0 0 8px var(--control-base,#080f1e),0 -14px 18px 4px var(--control-base,#080f1e);
+  }
+  .app-shell:not([data-battle]) .feedback-panel .next-action { bottom:calc(88px + env(safe-area-inset-bottom)) }
+}
+@media(max-width:640px) {
+  .app-shell[data-battle] { padding-top:env(safe-area-inset-top) }
+  .app-shell[data-battle] .top-bar { display:none }
+  .mini-duel.panel { padding-top:max(5px,env(safe-area-inset-top)) }
+  .app-shell[data-battle] .ranked-aside { display:none }
+  .app-shell[data-battle] .question-card .reading-passage { max-height:clamp(96px,100dvh - 560px,240px) }
+  .question-card[data-fit=passage] .level-tag { display:none }
+  /* Rank, streak and match setup wait in the lobby and behind the settings button. */
+  .app-shell[data-battle] .training-column > :is(.rank-strip,.rank-pending,.training-badges,.queue-panel[data-open=false]) { display:none }
+  .question-tags .tag-extra { display:none }
+  .battle-bar { margin:4px 0 6px }
+  .practice .segmented.sources { display:flex; overflow-x:auto; scrollbar-width:none }
+  .practice .sources button { flex:none; padding-inline:12px; min-height:44px }
+  .practice .practice-bar .avatar-skin { flex:none }
+}

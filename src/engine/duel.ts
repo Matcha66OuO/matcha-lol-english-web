@@ -4,8 +4,8 @@ import { ITEM_BY_ID } from "../data/wordBank";
 
 export type Opponent = { id: string; name: string; title: string; minMs: number; maxMs: number; accuracy: number; tier: Tier; boss?: boolean };
 export const OPPONENTS: Opponent[] = [
-  { id: "lost-minion", name: "迷路小兵", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.62, tier: 1 },
-  { id: "coffee", name: "咖啡還沒醒", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.63, tier: 1 },
+  { id: "lost-minion", name: "迷路小兵", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.54, tier: 1 },
+  { id: "coffee", name: "咖啡還沒醒", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 1 },
   { id: "commuter", name: "多益通勤客", title: "銀／金級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.57, tier: 2 },
   { id: "grammar-patrol", name: "文法糾察隊", title: "銀／金級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 3 },
   { id: "presenter", name: "外商簡報王", title: "白金／翡翠級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.55, tier: 4 },
@@ -124,7 +124,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"badge-reader",limited:true,kind:"badge",name:"雙卷秘印",rarity:"史詩",condition:"完成 5 組雙篇閱讀",...achievementItem("double-5") },
   { id:"title-scribe",limited:true,kind:"title",name:"符文書寫者",rarity:"史詩",condition:"語境拼字答對 25 次",...achievementItem("spell-25") },
   { id:"title-rookie",kind:"title",name:"初出茅廬",rarity:"普通",condition:"初始擁有",test:()=>true },
-  { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單題 2 秒內答對",...achievementItem("fast-answer") },
+  { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單場平均 12 秒內且最多錯 1 題",...achievementItem("fast-answer") },
   { id:"title-comeback",limited:true,kind:"title",name:"決勝翻盤王",rarity:"史詩",condition:"決勝加倍題逆轉勝",...achievementItem("final-comeback") },
   { id:"title-990",limited:true,kind:"title",name:"990 挑戰者",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
   { id:"title-night",limited:true,kind:"title",name:"深夜刷題鬼",rarity:"稀有",condition:"午夜完成一場對戰",...achievementItem("night-duel") },
@@ -227,7 +227,7 @@ export const ACHIEVEMENT_GROUPS = {
     ["climb-1","累計晉升 1 小階"], ["climb-5","累計晉升 5 小階"], ["climb-10","累計晉升 10 小階"],
   ],
   對戰初試: [
-    ["first-duel-win","首次 1v1 獲勝"],["fast-answer","單題 2 秒內秒答"],["five-streak","單場 5 連對"],
+    ["first-duel-win","首次 1v1 獲勝"],["fast-answer","單場又快又準"],["five-streak","單場 5 連對"],
     ["final-comeback","最後一題加倍逆轉勝"],
   ],
   累積戰績: [
@@ -238,11 +238,11 @@ export const ACHIEVEMENT_GROUPS = {
   ],
   "排位與 Boss": [
     ["gold","晉級金牌"],["platinum","晉級白金"],["diamond","晉級鑽石"],
-    ["promo-comeback","BO3 先敗再連勝兩場"],["boss-win","擊敗 AI Boss"],
+    ["promo-comeback","晉級賽先敗再連勝兩場"],["boss-win","擊敗 AI Boss"],
     ["gatekeeper","擊敗金色證書守門員"],["final-990","擊敗 990 終極魔王"],
   ],
   隱藏彩蛋: [
-    ["lightning","閃電作答 · 1.5 秒內答對"],["owl","夜貓子 · 凌晨 0 至 4 點練習"],
+    ["owl","夜貓子 · 凌晨 0 至 4 點練習"],
     ["deck-10","自訂牌組達人 · 建立 10 張卡"],["stars-20","摘星手 · 收藏 20 題"],
     ["perfect-duel","完美零封"],["close-win","極限壓線王"],["night-duel","深夜刷題黨"]],
 } as const;
@@ -277,7 +277,7 @@ export function chestPool(progress: Progress) {
   const unlocked = new Set(unlockedCollectibles(progress).map((item) => item.id));
   return COLLECTIBLES.filter((item) => !item.limited && !unlocked.has(item.id));
 }
-export const CHEST_COST = 100;
+export const CHEST_COST = 200;
 export const CHEST_PITY_LIMIT = 9;
 export const CHEST_RARITIES = ["普通", "稀有", "史詩", "傳說"] as const;
 const RARITY_WEIGHT: Record<string, number> = { "普通": 55, "稀有": 30, "史詩": 12, "傳說": 3 };
@@ -332,5 +332,17 @@ export function chooseChestPrize(progress: Progress, random = Math.random) {
   return items[index];
 }
 export function duelReward(player: number, ai: number) {
-  return player > ai ? 120 : player === ai ? 60 : 30;
+  return player > ai ? 60 : player === ai ? 40 : 25;
+}
+
+// Coins buy a random drop or, at a higher price, exactly the one you want.
+const EXCHANGE: Record<string, number> = { "普通": 300, "稀有": 450, "史詩": 800, "傳說": 1500 };
+export function exchangeCost(p: Progress, id: string) {
+  const item = chestPool(p).find(entry => entry.id === id);
+  return item ? EXCHANGE[item.rarity] : null;
+}
+export function exchange(p: Progress, id: string): Progress {
+  const cost = exchangeCost(p, id);
+  if (cost === null || (p.coins ?? 0) < cost) return p;
+  return { ...p, coins: (p.coins ?? 0) - cost, inventory: [...new Set([...(p.inventory ?? []), id])] };
 }

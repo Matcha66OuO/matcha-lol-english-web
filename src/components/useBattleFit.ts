@@ -9,19 +9,18 @@ export function useBattleFit(questionId: string, unanswered: boolean) {
     const answers = card?.querySelector(".answer-list");
     const dock = document.querySelector(".bottom-nav");
     const column = card?.closest<HTMLElement>(".training-column,.practice");
-    if (!unanswered || !answers || !dock || !column || !card) return;
+    if (!unanswered || !answers || !column || !card) return;
     let active = true;
     const fit = () => {
       if (!active || !card.isConnected || column.querySelector(".queue-panel[data-open=true]")) return;
       delete card.dataset.fit;
       card.style.removeProperty("--fit-size");
       if (window.innerWidth > 640) return;
-      const limit = dock.getBoundingClientRect().top - 12;
+      // Battles hide the tab bar; anywhere else it still bounds the screen.
+      const limit = (dock?.getBoundingClientRect().top ?? window.innerHeight) - 12;
       const fits = () => answers.getBoundingClientRect().bottom + window.scrollY <= limit;
-      for (const layout of ["rank", "queue", "dense"]) {
-        if (fits()) return;
-        card.dataset.fit = layout;
-      }
+      if (fits()) return;
+      card.dataset.fit = "dense";
       if (fits()) return;
       // Very long Part 6 sentence insertions need the full line width.
       card.dataset.fit = "passage";
@@ -34,7 +33,7 @@ export function useBattleFit(questionId: string, unanswered: boolean) {
     void document.fonts.ready.then(fit);
     window.addEventListener("resize", fit);
     const observer = new ResizeObserver(fit);
-    observer.observe(dock);
+    if (dock) observer.observe(dock);
     const queue = column.querySelector(".queue-panel");
     if (queue) observer.observe(queue);
     return () => {

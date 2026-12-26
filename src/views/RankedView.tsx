@@ -1,11 +1,8 @@
-import { RewardRoad } from "../components/RewardRoad";
-import { DailyEntry } from "../components/Journey";
 import { Combo, CombatFlash, DuelHud } from "../components/Combo";
 import { OpponentAvatar } from "../components/OpponentAvatar";
 import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal, Swords, Timer, X, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ScoreEstimate } from "../components/StudyTools";
 import { Practice } from "./Practice";
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import { DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
@@ -25,9 +22,12 @@ import { playSound, comboCount } from "../engine/sfx";
 const aiRemainingByKey = new Map<string, number>();
 
 type RankedProps = {
+  onCampaignNext?: () => void;
   onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => import("../types").Earnings;
   drill?: import("../engine/profile").Drill;
-  casual: boolean; onMode: (practice: boolean) => void; onMute: () => void;
+  // Absent while a formal match or a deferred set verdict locks the screen.
+  onLeave?: () => void;
+  casual: boolean; onMute: () => void;
   onDuelSettings: (length: 5 | 7, opponent: string) => void;
   progress: Progress; at: number; onQueue: (queue: Queue) => void;
   onAccent: (accent: Accent) => void; onStar: (id: string) => void;
@@ -40,25 +40,23 @@ type RankedProps = {
 };
 
 export function RankedView(props: RankedProps) {
-  const { casual, progress, onMode, onMute } = props;
+  const { casual, progress, onLeave, onMute } = props;
+  const [expanded, setExpanded] = useState(false);
   return <>
-    <div className="battle-switch">
-      <div className="segmented panel">
-        {["排位模式", "一般對戰"].map((label, i) =>
-          <button key={label} aria-pressed={casual === !!i} onClick={() => onMode(!!i)}>{label}</button>)}
-      </div>
-      <button className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 外出靜音" : "🔊 含聽力"}</button>
+    <div className="battle-bar">
+      {onLeave && <button type="button" className="quiet-pill lobby-back" onClick={onLeave}>← 大廳</button>}
+      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : "排位對戰"}</strong>
+      {!casual && <button type="button" className="quiet-pill" aria-expanded={expanded} aria-controls="match-filters" aria-label="對戰設定"
+        onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={14} /><span>設定</span></button>}
+      <button type="button" className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 靜音" : "🔊 聽力"}</button>
     </div>
-    {!setVerdictPending(progress) && <DailyEntry p={progress} at={props.at}/>}
-    {!setVerdictPending(progress) && <ScoreEstimate p={progress}/>}
-    {casual && <Practice {...props} />}
-    {!casual && !setVerdictPending(progress) && <RewardRoad compact p={progress}/>}
-    {!casual && <Duel {...props} />}
+    {casual ? <Practice {...props} /> : <Duel {...props} expanded={expanded} setExpanded={setExpanded} />}
   </>;
 }
 
-function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onDuelReveal }: RankedProps) {
-  const [expanded, setExpanded] = useState(false);
+function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onDuelReveal, expanded, setExpanded }: RankedProps & {
+  expanded: boolean; setExpanded: (open: boolean) => void;
+}) {
   const { round, queue } = progress;
   const MATCH_LENGTH = matchLength(progress);
   const completed = progress.matchRun.answers.length >= MATCH_LENGTH;
@@ -89,7 +87,8 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   // from the persisted round clock / session map and fires immediately
   // only when that thinking time has genuinely elapsed.
   const [aiAnsweredKey, setAiAnsweredKey] = useState("");
-  const aiAnswered = aiAnsweredKey === aiKey && !!aiKey;
+  // Answering ends the opponent's thinking time: the player never waits.
+  const aiAnswered = !!round?.feedback || (aiAnsweredKey === aiKey && !!aiKey);
   // Remaining-time bookkeeping: backgrounding (or any re-render) freezes the
   // AI's thinking clock instead of letting it answer while the page is
   // hidden or restarting it from zero.
@@ -97,10 +96,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   const aiResponseMs = ai?.responseMs ?? 0;
   const roundPaused = round?.pausedAt != null;
   useEffect(() => {
-    // The AI clock keeps running after the player answers: revealing the
-    // AI result/score before its thinking time elapses breaks the
-    // simultaneous-reveal rule and leaks its streak for free.
-    if (!round || !aiKey) return;
+    if (!round || round.feedback || !aiKey) return;
     if (aiClock.current.key !== aiKey) {
       for (const key of aiRemainingByKey.keys()) if (key !== aiKey) aiRemainingByKey.delete(key);
       // Derive elapsed thinking from the persisted round clock (startedAt
@@ -133,8 +129,8 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
         aiClock.current.remaining = 0;
         aiRemainingByKey.delete(aiKey);
         setAiAnsweredKey(aiKey);
-        if (progress.sound && !round.feedback) void playSound("tick");
-      }, round.feedback ? Math.min(900, aiClock.current.remaining) : aiClock.current.remaining);
+        if (progress.sound) void playSound("tick");
+      }, aiClock.current.remaining);
     };
     const onVisibility = () => { if (document.hidden) freeze(); else schedule(); };
     document.addEventListener("visibilitychange", onVisibility);
@@ -151,8 +147,6 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
     () => weaknessDiagnosis(progress).slice(0, 5).map(({ label }) => label),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress.items, progress.history, progress.mistakes]);
-  const aiRevealed = !round?.feedback || aiAnswered;
-  const displayAi = aiRevealed || !ai ? duel.ai : duel.ai - ai.points;
   const roundItem = round ? ITEM_BY_ID.get(round.question.id) : undefined;
   // Pending covers Q1 feedback AND answering the companion: masking only
   // the feedback screen revealed Q1 through the score/LP/streak the
@@ -162,8 +156,8 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   const last = progress.matchRun.answers.at(-1);
   const hit = round?.feedback && streak && last
     ? duelPoints(true, last.responseMs, index, streak, last.mode, last.id, duelMockMode(progress), MATCH_LENGTH) : 0;
-  const rivalHit = !companionPending && round?.feedback && aiAnswered && ai?.points;
-  const scale = Math.max(200, duel.player, displayAi);
+  const rivalHit = !companionPending && round?.feedback && ai?.points;
+  const scale = Math.max(200, duel.player, duel.ai);
   function bar(points: number) {
     return <span className="score-track"><i style={{ width: companionPending ? 0 : points / scale * 100 + "%" }} /></span>;
   }
@@ -185,13 +179,6 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   // toggles, which are what the next match will use.
   const effectiveMock = !completed && duelMockMode(progress);
   const effectiveTimed = progress.timedMode || effectiveMock;
-  // The queue controls are a summary bypass on the final feedback: any
-  // filter change at the last answer opens the match-summary modal (App's
-  // queue handler), revealing the AI score/result before its thinking
-  // time elapsed -- the exact reveal the next button's aiAnswered gate
-  // exists to delay. Lock the onQueue controls until the AI reveals;
-  // mid-match feedback keeps them usable for preparing the next draw.
-  const summaryGatePending = completed && !!round?.feedback && !aiAnswered;
   // Lift the reveal to App exactly when this view stops masking the AI
   // score on a completed match. Reporting only the completed match
   // (not every question) keeps a mid-match reveal from clearing the
@@ -212,9 +199,9 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
     return `${base}#${(hash >>> 0).toString(16).padStart(8, "0")}`;
   })();
   useEffect(() => {
-    if (!completed || !round?.feedback || !aiAnswered) return;
+    if (!completed || !round?.feedback) return;
     onDuelReveal(matchKey);
-  }, [completed, round?.feedback, aiAnswered, matchKey, onDuelReveal]);
+  }, [completed, round?.feedback, matchKey, onDuelReveal]);
   // The 990 chip must describe the match being played, not the raw
   // toggle: an imported/legacy save can carry mockMode lit over a
   // non-mock snapshot (duelMockMode false), and the lit chip claimed
@@ -227,23 +214,39 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
     <>
       <div className="ranked-layout">
         <div className="training-column">
-          {/* Neutral placeholders, not blurred values: the masked strip
-              still carried LP/streak/promotion pips in the DOM and aria
-              labels, readable by screen readers (and barely blurred
-              large streak numerals) before the companion was answered. */}
-          {companionPending
-            ? <section className="panel framed" aria-label="目前排位" style={{ minHeight: 104, display: "grid", placeItems: "center", padding: "11px 18px" }}>
-                <span className="training-chip"><Shield size={15} />題組完成後公布段位與連勝</span>
-              </section>
-            : <RankStrip progress={progress} />}
           {round?.feedback && !companionPending && <CombatFlash points={hit} streak={streak} />}
           <DuelHud hit={!!hit} rival={!!rivalHit}>
             <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>{progress.playerName}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b>{bar(duel.player)}</div>
             <div className="duel-center">{streak < 2 && <em className="vs-seal">VS</em>}
               <Combo count={streak} /><span>第 {Math.min(MATCH_LENGTH, progress.matchRun.answers.length + Number(!round?.feedback))} / {MATCH_LENGTH} 題{index === MATCH_LENGTH - 1 ? "・決勝加倍 ×2" : ""}</span>
-              <small>{!companionPending && round?.feedback && ai && aiAnswered ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
-            <div className="duel-player duel-rival"><OpponentAvatar opponent={duel.opponent} /><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : displayAi}</b>{bar(displayAi)}</div>
+              <small>{!companionPending && round?.feedback && ai ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
+            <div className="duel-player duel-rival"><OpponentAvatar opponent={duel.opponent} /><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : duel.ai}</b>{bar(duel.ai)}</div>
           </DuelHud>
+          {round ? (
+            <QuestionCard onMute={onMute} key={`${round.question.id}-${round.question.mode}-${progress.played - Number(!!round.feedback)}`}
+              question={round.question} picked={round.feedback?.picked ?? null} feedback={round.feedback} lpPending={!completed || progress.matchRun.pendingLp}
+              accent={progress.accent} marked={progress.bookmarks.includes(round.question.id)}
+              timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} deferStudy={!completed} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
+              listeningPlays={round.listeningPlays ?? 0} onListeningPlay={onListeningPlay} onListeningPlayFailed={onListeningPlayFailed} companionCorrect={companionCorrect}
+              onAccent={onAccent} onStar={() => onStar(round.question.id)} onPick={(option) => onPick(round.question, option)}
+              onNext={onNext} nextLabel={completed ? "查看賽後結算" : "下一題"} />
+          ) : (
+            <section className="panel framed empty-panel">
+              <CircleHelp size={33} />
+              <h2>{queue.mode === "revenge" && !Object.keys(progress.mistakes).length ? "目前沒有待複習的錯題" : "找不到符合條件的題目"}</h2>
+              <p>調整配對設定，或返回綜合排位。</p>
+              <Action className="action-primary" onClick={() => onQueue(DEFAULT_QUEUE)}>返回綜合排位<Swords size={16} /></Action>
+            </section>
+          )}
+          {/* Neutral placeholders, not blurred values: the masked strip
+              still carried LP/streak/promotion pips in the DOM and aria
+              labels, readable by screen readers (and barely blurred
+              large streak numerals) before the companion was answered. */}
+          {companionPending
+            ? <section className="panel framed rank-pending" aria-label="目前排位">
+                <span className="training-chip"><Shield size={15} />題組完成後公布段位與連勝</span>
+              </section>
+            : <RankStrip progress={progress} />}
           {companionPending
             ? <div className="training-badges" aria-label="每日訓練狀態">
                 <span className="training-chip"><Shield size={15} />題組完成後公布訓練狀態</span>
@@ -279,18 +282,18 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
                     </div>
                     <small>{progress.matchRun.answers.length || (effectiveTimed && round) ? "本場已鎖定，變更將於下一場生效" : "最後一題得分加倍"}</small>
                   </div>
-                  <SelectField label="難度" disabled={summaryGatePending} value={queue.difficulty} onChange={(event) => onQueue({ ...queue, difficulty: event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty })}>
+                  <SelectField label="難度" value={queue.difficulty} onChange={(event) => onQueue({ ...queue, difficulty: event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty })}>
                     <option value="auto">自動調整難度</option>
                     {TIERS.map((tier) => <option key={tier} value={tier}>{TIER_LABEL[tier]} · {TIER_TOEIC[tier]}</option>)}
                   </SelectField>
-                  <SelectField label="題型" disabled={summaryGatePending} value={queue.mode} onChange={(event) => onQueue({ ...queue, mode: event.target.value as Mode, revengeIds: undefined })}>
+                  <SelectField label="題型" value={queue.mode} onChange={(event) => onQueue({ ...queue, mode: event.target.value as Mode, revengeIds: undefined })}>
                     {Object.entries(MODE_LABEL).map(([value, label]) => <option key={value} value={value}>{value === "revenge" ? "🔥 " : ""}{label}</option>)}
                   </SelectField>
-                  <SelectField label="主題" disabled={summaryGatePending} value={queue.topic} onChange={(event) => onQueue({ ...queue, topic: event.target.value as Topic | "all" })}>
+                  <SelectField label="主題" value={queue.topic} onChange={(event) => onQueue({ ...queue, topic: event.target.value as Topic | "all" })}>
                     <option value="all">所有主題</option>
                     {TOPICS.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
                   </SelectField>
-                  {(queue.mode === "grammar" || queue.mode === "cloze") && <SelectField label="文法考點" disabled={summaryGatePending} value={queue.grammarCat ?? "all"}
+                  {(queue.mode === "grammar" || queue.mode === "cloze") && <SelectField label="文法考點" value={queue.grammarCat ?? "all"}
                     onChange={(event) => onQueue({ ...queue, grammarCat: event.target.value })}>
                     <option value="all">全部考點</option>
                     {GRAMMAR_CATEGORIES.map((cat) => <option key={cat}>{cat}</option>)}
@@ -302,32 +305,15 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
               <span className="match-progress" aria-live="polite"><Swords size={15} />本場 {progress.matchRun.answers.length} / {MATCH_LENGTH} 題</span>
               <button type="button" className="training-chip" data-active={effectiveTimed || undefined} aria-pressed={effectiveTimed} onClick={onTimedMode}><Timer size={15} />考場限時</button>
               <button type="button" className="training-chip" data-active={mockChipActive || undefined} aria-pressed={mockChipActive} onClick={onMockMode}
-                title="每場固定 7 題 tier 6（950–990 訓練深度）：Part 2 聽力・文法・字彙・Part 3/4 聽力・Part 7 閱讀・單字專練・Part 6 情境；7 題粗估，非正式考試比例，不保證滿分"><Zap size={15} />990 限時模擬</button>
+                title="每場固定 7 題 tier 6（950–990 訓練深度）：Part 2 聽力・文法・字彙・Part 3/4 聽力・Part 7 閱讀・單字專練・Part 6 情境；7 題粗估，非正式考試比例，不保證滿分"><Zap size={15} />990 高分挑戰</button>
               {queue.mode === "revenge" && queue.weaknessLabel &&
-                <button type="button" className="training-chip" data-active="true" disabled={summaryGatePending} aria-label={`清除${queue.weaknessLabel}專練`}
+                <button type="button" className="training-chip" data-active="true" aria-label={`清除${queue.weaknessLabel}專練`}
                   onClick={() => onQueue({ ...queue, weaknessLabel: undefined })}>專練：{queue.weaknessLabel}<X size={14} /></button>}
               {(queue.mode === "grammar" || queue.mode === "cloze") && queue.grammarCat && queue.grammarCat !== "all" &&
-                <button type="button" className="training-chip" data-active="true" disabled={summaryGatePending} aria-label={`清除${queue.grammarCat}專攻篩選`}
+                <button type="button" className="training-chip" data-active="true" aria-label={`清除${queue.grammarCat}專攻篩選`}
                   onClick={() => onQueue({ ...queue, grammarCat: "all" })}>專攻：{queue.grammarCat}<X size={14} /></button>}
             </div>
           </section>
-          {round ? (
-            <QuestionCard onMute={onMute} key={`${round.question.id}-${round.question.mode}-${progress.played - Number(!!round.feedback)}`}
-              question={round.question} picked={round.feedback?.picked ?? null} feedback={round.feedback} lpPending={!completed || progress.matchRun.pendingLp}
-              accent={progress.accent} marked={progress.bookmarks.includes(round.question.id)}
-              timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} deferStudy={!completed || !aiAnswered} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
-              listeningPlays={round.listeningPlays ?? 0} onListeningPlay={onListeningPlay} onListeningPlayFailed={onListeningPlayFailed} companionCorrect={companionCorrect}
-              onAccent={onAccent} onStar={() => onStar(round.question.id)} onPick={(option) => onPick(round.question, option)}
-              onNext={onNext} nextDisabled={!!round.feedback && !aiAnswered}
-              nextLabel={round.feedback && !aiAnswered ? "對手思考中…" : completed ? "查看賽後結算" : "下一題"} />
-          ) : (
-            <section className="panel framed empty-panel">
-              <CircleHelp size={33} />
-              <h2>{queue.mode === "revenge" && !Object.keys(progress.mistakes).length ? "目前沒有待複習的錯題" : "找不到符合條件的題目"}</h2>
-              <p>調整配對設定，或返回綜合排位。</p>
-              <Action className="action-primary" onClick={() => onQueue(DEFAULT_QUEUE)}>返回綜合排位<Swords size={16} /></Action>
-            </section>
-          )}
         </div>
         <aside className="ranked-aside" aria-label="排位概覽">
           {/* The showcase was never masked: on desktop its LP meter and

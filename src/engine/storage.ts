@@ -26,6 +26,9 @@ export function fitsBackup(progress: Progress) {
   return new TextEncoder().encode(JSON.stringify(progress)).length <= MAX_DATA_SIZE;
 }
 const MAX_TIMESTAMP = 8_640_000_000_000_000;
+// Removed in V2.13: rewarding 1.5-second answers encouraged guessing.
+// Whoever earned it before then is paid once, since it can no longer be claimed.
+const RETIRED = { id: "lightning", coins: 25 };
 const DAY_FORMAT = /^\d{4}-\d{1,2}-\d{1,2}$/;
 
 function upgradedFields() {
@@ -48,7 +51,7 @@ export function initialProgress(at = Date.now()): Progress {
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0, casualWins: 0, casualPlayed: 0,
-    abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0, masteredIds: [], lastStudyId: "",
+    abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0, weakSteps: 0, masteredIds: [], lastStudyId: "",
     doubleSets: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
     day: localDay(at), daily: 0, goal: 10, accent: "US", sound: true, tab: "ranked",
@@ -65,6 +68,8 @@ function sanitizeWeek(p: Progress, raw: unknown) {
     claimed: [0,1,2].filter(id => Array.isArray(raw.claimed) && raw.claimed.includes(id)) };
   for (const key of ["wins","played","mastered","matches","recall"] as const)
     if (integer(raw[key])) result[key] = raw[key];
+  // Weeks started before V2.13 counted masteries, one per correct review.
+  result.steps = integer(raw.steps) ? raw.steps : result.mastered;
   if (integer(raw.score, 0, 990)) result.score = raw.score;
   if (integer(raw.step, 0, MAX_RANK_STEP)) result.step = raw.step;
   return result;
@@ -368,7 +373,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -425,6 +430,9 @@ function sanitizeOptional(value: Record<string, unknown>) {
     integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
     Array.isArray(result.answers) && [10, PLACEMENT_LENGTH].includes(result.answers.length) &&
     result.answers.every(answer)).slice(0, 20) : [];
+  for (const result of placements) {
+    if (!integer(result.answered)) delete result.answered;
+  }
   if (record(matchRun)) {
     const answersOk = Array.isArray(matchRun.answers) &&
       matchRun.answers.length <= MATCH_LENGTH &&
@@ -482,6 +490,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     const [y,m,d] = key.split("-").map(Number);
     return localDay(new Date(y,m-1,d).getTime()) === key ? key : "";
   };
+  const owedRetired = Object.hasOwn(cleanAchievements, RETIRED.id) &&
+    Array.isArray(value.claimed) && !value.claimed.includes(RETIRED.id);
   const lastActiveDate = dateKey(value.lastActiveDate);
   const currentStreak = lastActiveDate ? clampCount(value.currentStreak, 3650000) : 0;
   const q = record(value.quests) ? value.quests : {};
@@ -491,7 +501,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     currentStreak, longestStreak: Math.max(currentStreak, clampCount(value.longestStreak, 3650000)),
     lastActiveDate, streakShield: value.streakShield === true,
     quests: { date: dateKey(q.date), reviews: count(q.reviews), bestCombo: count(q.bestCombo),
-      claimed: [0,1,2].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
+      ...(q.duels ? { duels: count(q.duels) } : {}),
+      claimed: [0,1,2,3].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
     reports: Array.isArray(value.reports) ? value.reports.flatMap(r =>
       record(r) && typeof r.id === "string" && r.id.length <= 400 && member(QUESTION_MODES, r.mode)
       && member(issues, r.issue) && typeof r.note === "string" && integer(r.timestamp, 0, MAX_TIMESTAMP)
@@ -508,6 +519,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
       ? [...new Set(value.masteredIds.filter(studyId))]
       : Object.entries(record(value.weakPoints) ? value.weakPoints : {}).filter(([id,v]) => studyId(id) && record(v) && v.box === 3).map(([id]) => id),
     masteredWeakPoints: count(value.masteredWeakPoints),
+    weakSteps: integer(value.weakSteps) ? value.weakSteps : count(value.masteredWeakPoints),
     weakPoints: record(value.weakPoints)
       ? Object.fromEntries(Object.entries(value.weakPoints).flatMap(([id, entry]) =>
         studyId(id) && record(entry) && integer(entry.box, 0, 3) && integer(entry.due)
@@ -515,6 +527,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
       : Object.fromEntries([...Object.keys(mistakes), ...bookmarks].map(id => [id, { box: 0, due: 0 }])),
     mmr,
     peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0,
+    ...(value.roadStep === undefined ? {} : { roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : 0 }),
     rank: rank(value.rank) ? value.rank : rankFromMmr(mmr),
     streak,
     best: Math.max(streak, clampCount(value.best)),
@@ -553,7 +566,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     practiceTurns: count(value.practiceTurns),
     practicePaid: record(value.practicePaid) ? Object.fromEntries(Object.entries(value.practicePaid)
       .filter(([id, at]) => ITEM_BY_ID.has(id) && integer(at, 0, MAX_TIMESTAMP))) : {},
-    coins: count(value.coins),
+    coins: count(value.coins) + (owedRetired ? RETIRED.coins : 0),
     inventory: cleanInventory,
     equipped: {
       title: owned(equipped.title, "title") ?? defaults.equipped.title,
@@ -568,7 +581,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     },
     chestPity: Math.min(CHEST_PITY_LIMIT, count(value.chestPity)),
     achievements: cleanAchievements,
-    claimed: Object.keys(cleanAchievements).filter(id => !Array.isArray(value.claimed) || value.claimed.includes(id)),
+    claimed: Object.keys(cleanAchievements).filter(id => !Array.isArray(value.claimed) || value.claimed.includes(id) || id === RETIRED.id),
   };
   // The reveal marker rides along untouched at legitimate sizes (a
   // newer build's extra marker fields survive), but past the unknown-
@@ -668,7 +681,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
   repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at", "responseMs"]);
   if (Array.isArray(repaired.placements))
     repaired.placements = repaired.placements.map((entry) => record(entry)
-      ? { ...pick(entry, ["date", "mmr"]), rank: rankOnly(entry.rank),
+      ? { ...pick(entry, ["date", "mmr", "answered"]), rank: rankOnly(entry.rank),
           answers: answersOnly(entry.answers, ["id", "mode", "correct"]) }
       : entry);
   repaired.rank = rankOnly(repaired.rank);
@@ -685,8 +698,8 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
-  "version", "peakStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
-  "abilities", "weakPoints", "doubleSets", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
+  "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
+  "abilities", "weakPoints", "doubleSets", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",
