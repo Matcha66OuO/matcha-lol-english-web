@@ -672,7 +672,15 @@ export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode,
   const available = pool.filter(item => !p.weakPoints[item.id] && !due(item));
   // The ranked exclusion window already spaces repetitions. Allow a short
   // retrieval trial before the calendar deadline in fast sessions.
-  const review = roll < .15 ? pool.filter(due) : [];
+  // Finish items already climbing before starting more: spreading a small
+  // review share over every miss would leave almost nothing mastered.
+  const stage = (item: StudyItem) => {
+    const box = p.weakPoints[item.id]?.box ?? 0;
+    return box === 3 ? -1 : box;
+  };
+  const dueItems = roll < .15 ? pool.filter(due) : [];
+  const furthest = Math.max(...dueItems.map(stage));
+  const review = dueItems.filter(item => stage(item) === furthest);
   if (roll < .15 && !review.length) {
     for (const item of pool) if (p.weakPoints[item.id]?.box === 0 && p.lastStudyId && p.lastStudyId !== item.id) review.push(item);
   }
@@ -1548,7 +1556,6 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   const beforeFinal = completedDuel ? duelScores({ ...progress, matchRun: { ...progress.matchRun, answers: answers.slice(0, -1), firstWinBonus: 0 } }) : null;
   const achievements = { ...(progress.achievements ?? {}) };
   const unlock = (id: string, condition: boolean) => { if (condition && !achievements[id]) achievements[id] = at; };
-  unlock("lightning", correct && responseMs <= 1500);
   unlock("fast-answer", correct && responseMs <= 2000);
   unlock("correct-100", progress.wins + Number(correct) >= 100);
   unlock("correct-500", progress.wins + Number(correct) >= 500);
@@ -1645,7 +1652,7 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     // also cannot start while a set verdict is deferred).
     recent: [...answers.map((answer) => answer.id).reverse(), ...progress.recent]
       .filter((id, index, all) => all.indexOf(id) === index).slice(0, 12),
-    placements: [{ date: at, mmr, rank, answers }, ...progress.placements].slice(0, 20),
+    placements: [{ date: at, mmr, rank, answers, answered: progress.played + progress.casualPlayed }, ...progress.placements].slice(0, 20),
   });
 }
 

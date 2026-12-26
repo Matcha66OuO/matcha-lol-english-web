@@ -23,7 +23,7 @@ try {
   const load = path => server.ssrLoadModule("/src/"+path+".ts");
   const { initialProgress, parseProgress, encodeSaveCode, decodeSaveCode } = await load("engine/storage");
   const { weekKey, startWeek, weeklyStatus, claimWeekly } = await load("engine/weekly");
-  const { checkIn } = await load("engine/daily");
+  const { openDay } = await load("engine/daily");
   const { predictedScore } = await load("engine/study");
   const { mergeSaves } = await load("services/saveMerge");
   const sunday = new Date(2027,0,3,23,59,59,999).getTime();
@@ -52,7 +52,7 @@ try {
   assert.deepEqual([repeat.played,repeat.wins],[0,0]);
   assert.deepEqual(totals(repeat,monday+7*86400000),[0,0]);
   assert.equal(weeklyStatus(repeat,sunday).active,false);
-  let mixed = {...first,masteredWeakPoints:first.weekly.mastered+5,recallCorrect:first.weekly.recall+15};
+  let mixed = {...first,weakSteps:first.weekly.steps+5,recallCorrect:first.weekly.recall+15};
   for (let i=0;i<48;i++)
     mixed = scorePractice(mixed,{...question,practiceTurn:mixed.practiceTurns??0},true,monday+i);
   assert.deepEqual(totals(mixed),[49,49]);
@@ -64,7 +64,7 @@ try {
   assert.deepEqual([mixed.played,mixed.wins],[1,1]);
   const review = reviewCard(fresh,"v:airport",4,monday,true);
   assert.equal(weeklyStatus(review,monday).goals[2].paths[1].value,1);
-  const seed = { ...fresh, weekly:undefined, wins:80, played:120, masteredWeakPoints:6,
+  const seed = { ...fresh, weekly:undefined, wins:80, played:120, masteredWeakPoints:6, weakSteps:6,
     duelStats:{...fresh.duelStats,matches:12}, recallCorrect:21 };
   const base = startWeek(seed,sunday);
   const key = base.weekly.key;
@@ -78,6 +78,7 @@ try {
   partial.wins += 50;
   partial.played += 64;
   partial.masteredWeakPoints += 5;
+  partial.weakSteps += 5;
   partial.abilities.listening.rating += 300;
   partial.rank.step++;
   assert.equal(status(partial).played,64);
@@ -121,7 +122,7 @@ try {
   assert.deepEqual(imported.weekly,paid.weekly);
   for (const id of [0,1,2,"chest"]) assert.equal(claim(imported,id),imported);
   assert.equal(claim(saved,"chest"),saved);
-  const rolled = checkIn(paid,monday);
+  const rolled = openDay(paid,monday);
   assert.equal(rolled.weekly.key,"2027-W01");
   assert.deepEqual(rolled.weekly.claimed,[]);
   assert.equal(rolled.weekly.chest,false);
@@ -129,12 +130,12 @@ try {
   assert.equal(weeklyStatus(rolled,monday).score,0);
   assert.equal(weeklyStatus(rolled,monday).played,0);
   assert.ok(weeklyStatus(rolled,monday).goals.every(g=>g.paths.every(path=>path.value===0)));
-  assert.equal(checkIn(rolled,sunday),rolled);
+  assert.equal(openDay(rolled,sunday),rolled);
   assert.equal(claim(rolled,0),rolled);
   const previous = sunday-7*86400000;
   assert.equal(claimWeekly(full,key,0,previous),full);
   assert.equal(claimWeekly(full,key,"chest",previous),full);
-  assert.equal(checkIn(rolled,sunday).weekly,rolled.weekly);
+  assert.equal(openDay(rolled,sunday).weekly,rolled.weekly);
   assert.equal(weeklyStatus(paid,previous).ready,false);
   assert.equal(claimWeekly(paid,key,0,previous),paid);
   const old = reload(seed);
@@ -148,7 +149,7 @@ try {
   const a = claim(full,0);
   const b = claim(claim(full,1),"chest");
   a.weekly = {...a.weekly,wins:85,matches:14};
-  b.weekly = {...b.weekly,played:122,mastered:7,recall:22};
+  b.weekly = {...b.weekly,played:122,mastered:7,steps:7,recall:22};
   for (const merged of [mergeSaves(a,b),mergeSaves(b,a)]) {
     assert.deepEqual({...merged.weekly,claimed:merged.weekly.claimed.toSorted()}, {...base.weekly,claimed:[0,1],chest:true});
     for (const id of [0,1,"chest"]) assert.equal(claim(merged,id),merged);

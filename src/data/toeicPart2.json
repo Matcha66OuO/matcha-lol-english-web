@@ -1765,10 +1765,10 @@
   "questionZh": "我的票不是可以全額退款嗎？",
   "answer": "It is if you cancel before departure.",
   "distractors": [
-   "It is if you paid with a company card.",
+   "The bus fare went up last month.",
    "You can pay by card."
   ],
-  "note": "回答確認可全額退款，同時補上取消期限。",
+  "note": "回答確認可全額退款，同時補上取消期限；車資調漲與刷卡付款都未回應能否退款。",
   "cefr": "B2",
   "tier": 4,
   "trap": "否定問句",
@@ -5181,9 +5181,9 @@
   "answer": "Only slightly, and it should lift renewal rates.",
   "distractors": [
    "Yes, the warranty card is in the box with the manual.",
-   "Only if the model is discontinued next spring."
+   "The entrance is next to the model showroom."
   ],
-  "note": "否定問句擔心利潤受侵蝕，回答承認影響輕微並指出續約率效益；保固卡位置與停產條件都未回應利潤問題。",
+  "note": "否定問句擔心利潤受侵蝕，回答承認影響輕微並指出續約率效益；保固卡與展示間的位置都未回應利潤問題。",
   "cefr": "C1",
   "tier": 6,
   "trap": "否定問句",
@@ -5195,10 +5195,10 @@
   "questionZh": "保險公司接受水損發生在保單生效之前了嗎？",
   "answer": "They still dispute the timeline, unfortunately.",
   "distractors": [
-   "Not until the premium is paid in full.",
+   "A plumber fixed the leak on Tuesday.",
    "Yesterday, forty pages of policy documents were filed."
   ],
-  "note": "回答指出保險公司仍爭執時間點，表示尚未接受；保費繳清時點與保單頁數都未回應問題。",
+  "note": "回答指出保險公司仍爭執時間點，表示尚未接受；漏水修復時間與保單頁數都未回應保險公司的立場。",
   "cefr": "C1",
   "tier": 6,
   "trap": "間接回答",

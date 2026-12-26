@@ -6,7 +6,7 @@ export function optionMeaning(text: string) {
   return dictionary.get(text.trim().toLowerCase()) ?? reverse.get(text);
 }
 
-export { predictedScore } from "./predictedScore";
+export { predictedScore, scoreRange, targetGap } from "./predictedScore";
 
 // Prefer an actual usage example from another bank when the vocabulary
 // row has none. Only match complete words in already filled sentences.

@@ -4,7 +4,8 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, Radar, ShieldCheck, Swords, X } from "lucide-react";
 import type { Challenge, DailyGoal, Progress } from "../types";
-import { bonus, dailyQuests, exportReports, issues, scores } from "../engine/daily";
+import { bonus, dailyQuests, exportReports, issues, scores, STREAK_ANSWERS, streakStatus } from "../engine/daily";
+import { scoreRange } from "../engine/predictedScore";
 import { Action, Meter, SelectField } from "./ui";
 import "./journey.css";
 import { openModal } from "./modal";
@@ -50,7 +51,7 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         <div className="journey-options">{goals.map(n => <button key={n} aria-pressed={goal === n} onClick={() => setGoal(n)}>{n} 題</button>)}</div>
       </>}
       {step === 1 && lessons.map(([Icon,title,body],i) => <article className="journey-tile" key={title}>
-        <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>10 分鐘後複習 → 答對攻克 → 7 天後鞏固</b>}</div>
+        <Icon/><div><strong>{title}</strong><small>{body}</small>{i===1 && <b>隔天 → 3 天後再考，三天都答對才算牢記</b>}</div>
       </article>)}
       {step < 2 ? <Action className="action-primary" onClick={() => move(step+1)}>下一步 <ArrowRight size={17}/></Action> : <>
         <article className="journey-tile"><Crosshair/><div><strong>目標 {score} 分 · 每日 {goal} 題</strong><small>先打定級戰，找出五科起始難度。<br/>一般對戰可自由練習，段位不變。</small></div></article>
@@ -76,10 +77,14 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
   const week = weeklyStatus(p, at);
   const [weekly, setWeekly] = useState(false);
   const change = (n: number, unit: string) => n ? (n > 0 ? "+" : "") + n + " " + unit : "持平";
-  const day = (p.currentStreak-1)%7+1;
+  const streak = streakStatus(p,at);
+  // Dots already earned in this seven-day lap, and the one today fills.
+  const filled = streak.days ? (streak.days-1)%7+1 : 0;
+  const earned = streak.done ? filled : filled%7;
+  const day = streak.done ? earned : earned+1;
   return <>
     <button className="journey-entry panel" onClick={() => { setWeekly(week.ready && !ready); toggle(true); }}>
-      <Flame size={17}/>連續登入 {p.currentStreak} 天
+      <Flame size={17}/>連續 {streak.days} 天{streak.done ? " ✓" : ` · 今天再 ${streak.left} 題`}
       <span/>每日任務 {tasks.filter(t => t.ready || t.claimed).length}/3
       {(ready || week.ready) && <i aria-label="有獎勵可領取"/>}<ChevronRight size={16}/>
     </button>
@@ -101,7 +106,7 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
         <div className="journey-stack weekly">
           <article className="journey-task week-summary">
             <strong>本週進步回顧</strong><b>{week.active ? "本週剩 "+week.days+" 天" : "請確認裝置日期"}</b>
-            <div>本週預測分 {change(week.score,"分")} · 排位 {change(week.step,"階")}
+            <div>本週預測分 {scoreRange(p).preliminary ? "初步估計中" : change(week.score,"分")} · 排位 {change(week.step,"階")}
               <small>本週答題 {week.played} 題 · 攻克 {week.mastered} 個弱點</small></div>
           </article>
           {week.goals.map(g => <article className="journey-task week-goal" key={g.id} data-claimed={g.claimed}>
@@ -129,10 +134,11 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
       </div>
       <div hidden={weekly} role="tabpanel" id="quests-0" aria-labelledby="quest-tab-0">
       <div className="journey-stack">
-        <article className="journey-tile"><Flame/><div><strong>連續登入 {p.currentStreak} 天 · 最長 {p.longestStreak} 天</strong>
-          <small><ShieldCheck size={15}/> 護盾 {Number(p.streakShield)}/1 · 漏登一天自動抵銷</small></div></article>
-        <div className="journey-week">{Array.from({length:7},(_,i) => <div key={i} aria-current={day===i+1 ? "date" : undefined} data-done={i<day}>
-          {i<day ? <Check/> : i===6 ? <Gift/> : <Gem/>}{day===i+1 ? "今天" : `第${i+1}天`}</div>)}</div>
+        <article className="journey-tile"><Flame/><div><strong>連續學習 {streak.days} 天 · 最長 {p.longestStreak} 天</strong>
+          <small><ShieldCheck size={15}/> 護盾 {Number(p.streakShield)}/1 · 漏一天自動抵銷</small>
+          <small>{streak.done ? "今天已完成，明天繼續" : `每天答滿 ${STREAK_ANSWERS} 題才算一天，今天還差 ${streak.left} 題`}</small></div></article>
+        <div className="journey-week">{Array.from({length:7},(_,i) => <div key={i} aria-current={day===i+1 ? "date" : undefined} data-done={i<earned}>
+          {i<earned ? <Check/> : i===6 ? <Gift/> : <Gem/>}{day===i+1 ? "今天" : `第${i+1}天`}</div>)}</div>
         <b>每逢第 7 天自動獲得 {bonus} 金幣，補滿護盾</b>
         {tasks.map(t => <article className="journey-task" data-claimed={t.claimed} key={t.id}>
           <strong>{t.title} · {Math.min(t.goal,t.value)}/{t.goal}</strong>

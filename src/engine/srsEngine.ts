@@ -40,7 +40,7 @@ export function reviewCard(progress: Progress, id: string, quality: Rating, now:
 }
 
 export function masteryOf(progress: Progress, id: string) {
-  if (progress.weakPoints[id]?.box === 3) return "已攻克";
+  if (progress.weakPoints[id]?.box === MASTERY_STEPS) return "已攻克";
   const item = progress.items[id];
   if (id in progress.mistakes) return "易錯";
   if (!item) return "未學";
@@ -89,16 +89,35 @@ export function getDeck(progress: Progress, filter: Difficulty, now: number) {
 }
 
 // Question reviews coexist with the independent self-graded flashcard schedule.
-const delays = [600_000, DAY_MS, 3 * DAY_MS, 7 * DAY_MS];
+// A miss returns to box 0. Each due correct answer climbs exactly one box,
+// and boxes 1+ only come due on a later calendar day, so reaching box 3
+// always takes three correct answers on three different days.
+export const MASTERY_STEPS = 3;
+const RETRY_MS = 600_000;
+const gapDays = [0, 1, 3, 7];
+function nextDue(box: number, now: number) {
+  if (!box) return now + RETRY_MS;
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  midnight.setDate(midnight.getDate() + gapDays[box]);
+  // Eight hours of slack keep a daily habit on schedule when today's
+  // session starts earlier than yesterday's.
+  return Math.max(midnight.getTime(), now + gapDays[box] * DAY_MS - DAY_MS / 3);
+}
+
 export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: number, review = false) {
   const old = p.weakPoints[id];
   const spaced = review || (!!p.lastStudyId && p.lastStudyId !== id);
-  if (correct && (!old || (now < old.due && (old.box === 3 || !spaced)))) return { lastStudyId: id };
-  const earned = correct && old?.box !== 3 && !p.masteredIds.includes(id);
-  const box = correct ? 3 : 0;
+  // Fast sessions may retry a fresh miss early once another item came in
+  // between. Every later box waits for its day.
+  const early = !!old && now < old.due && !(old.box === 0 && spaced);
+  if (correct && (!old || early)) return { lastStudyId: id };
+  const box = correct ? Math.min(MASTERY_STEPS, old!.box + 1) : 0;
+  const earned = box === MASTERY_STEPS && old?.box !== MASTERY_STEPS && !p.masteredIds.includes(id);
   return {
-    weakPoints: { ...p.weakPoints, [id]: { box, due: now + delays[box] } },
+    weakPoints: { ...p.weakPoints, [id]: { box, due: nextDue(box, now) } },
     lastStudyId: id,
+    weakSteps: p.weakSteps + Number(correct),
     masteredIds: earned ? [...p.masteredIds, id] : p.masteredIds,
     masteredWeakPoints: p.masteredWeakPoints + Number(earned),
   };

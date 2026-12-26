@@ -79,7 +79,8 @@ export type ItemProgress = Counts & { run: number; srs?: Srs };
 export type Challenge = { practiceTurn?: number; tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
 export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
 export type PlacementRun = { startedAt?: number; probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
-export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[] };
+// answered (optional in old saves): lifetime answers when this run finished.
+export type PlacementResult = { date: number; mmr: number; rank: Rank; answers: PlacementAnswer[]; answered?: number };
 export type Match = PlacementAnswer & { responseMs?: number; revenge: boolean; delta: number; at: number };
 export type RankedFeedback = {
   picked: number; delta: number; bonusStreak: number; protected: boolean; shieldUsed: boolean;
@@ -133,6 +134,7 @@ export type Progress = {
   masteredIds: string[];
   lastStudyId: string;
   masteredWeakPoints: number;
+  weakSteps: number;
   playerName: string;
   customCards: CustomCard[];
   muted: boolean;
@@ -189,6 +191,7 @@ export type Weekly = {
   wins: number;
   played: number;
   mastered: number;
+  steps: number;
   matches: number;
   recall: number;
   score: number;

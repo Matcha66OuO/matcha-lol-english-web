@@ -14,7 +14,7 @@ export function weekKey(at: number) {
 export function snapshot(p: Progress, at: number): Weekly {
   // Older ranked-only baselines are valid because casual totals start at zero.
   return { key: weekKey(at), wins: p.wins + (p.casualWins ?? 0), played: p.played + (p.casualPlayed ?? 0),
-    mastered: p.masteredWeakPoints,
+    mastered: p.masteredWeakPoints, steps: p.weakSteps,
     matches: p.duelStats?.matches ?? 0, recall: p.recallCorrect,
     score: predictedScore(p.abilities).total, step: p.rank.step, claimed: [], chest: false };
 }
@@ -27,10 +27,10 @@ export function weeklyStatus(p: Progress, at = Date.now()) {
   const now = snapshot(p, at);
   const base = p.weekly && p.weekly.key >= now.key ? p.weekly : now;
   const active = base.key === now.key;
-  const delta = (key: "wins" | "played" | "mastered" | "matches" | "recall") => Math.max(0, now[key] - base[key]);
+  const delta = (key: "wins" | "played" | "mastered" | "steps" | "matches" | "recall") => Math.max(0, now[key] - base[key]);
   const goals = [
     { gold: 60, paths: [{ title: "本週累計答對", value: delta("wins"), goal: 50, unit: "題" }] },
-    { gold: 80, paths: [{ title: "本週攻克弱點", value: delta("mastered"), goal: 5, unit: "個" }] },
+    { gold: 80, paths: [{ title: "弱點複習答對", value: delta("steps"), goal: 5, unit: "次" }] },
     { gold: 60, paths: [{ title: "完成排位", value: delta("matches"), goal: 3, unit: "場" },
       { title: "語境拼字答對", value: delta("recall"), goal: 15, unit: "題" }] },
   ].map((task, id) => {
