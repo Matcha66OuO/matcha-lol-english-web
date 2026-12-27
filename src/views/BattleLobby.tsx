@@ -1,21 +1,21 @@
 import { useContext, useState } from "react";
-import { Check, ChevronRight, Crosshair, Gift, MessageCircle, Palette, Repeat2, Swords, Trophy } from "lucide-react";
+import { Check, Crosshair, Gift, MessageCircle, Palette, Repeat2, Swords, Trophy, Zap } from "lucide-react";
 import { AvatarSkin } from "../components/AvatarSkin";
+import { BadgeArt } from "../components/BadgeArt";
 import { DailyEntry } from "../components/Journey";
 import { RankCrest } from "../components/RankCrest";
 import { BossStrip } from "../components/Boss";
-import { MatchaStrip } from "../components/Matcha";
 import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
 import { TesterFeedback } from "../components/TesterFeedback";
-import { Action, Meter } from "../components/ui";
+import { Meter } from "../components/ui";
 import { JourneyActions } from "../components/journeyActions";
 import { dailyChest } from "../engine/gifts";
 import { campaign, CAMPAIGN_GOLD, dueTomorrow } from "../engine/campaign";
 import { dailyQuests } from "../engine/daily";
 import { growthStatus } from "../engine/growth";
 import { harvest } from "../engine/harvest";
-import { COLLECTIBLES, unlockedCollectibles } from "../engine/duel";
+import { COLLECTIBLES, COLLECTION, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
 import { rankName, rankView } from "../engine/rankSystem";
 import type { Progress } from "../types";
 
@@ -23,20 +23,23 @@ const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
 
 // App keeps unrevealed settlements in the duel, including legacy saves
 // without a snapshot. No credited card or export mounts until reveal.
-export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacement, onWardrobe }: {
+export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl }: {
   progress: Progress;
   at: number;
   onName: (name: string) => void;
   onMode: (casual: boolean) => void;
   onReview: () => void;
   onPlacement: () => void;
-  onWardrobe: () => void;
+  onWardrobe: (kind: "avatar" | "badge") => void;
+  // The word brawl shows its button only once there is a brawl to open.
+  onBrawl?: () => void;
 }) {
   const [draft, rename] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(false);
   const { equipped } = progress;
   const equippedTitle = collectibleName.get(equipped?.title ?? "") ?? "初出茅廬";
-  const unlocked = unlockedCollectibles(progress);
+  const unlocked = unlockedCollectibles(progress).filter(item => !isRankBadge(item.id));
+  const badge = wornBadge(equipped);
   const rank = rankView(progress.rank);
   const today = campaign(progress, at);
   const gift = dailyChest(progress, at);
@@ -51,18 +54,23 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
   // Someone who has not been placed yet cannot read these numbers. A reward
   // that is already waiting still shows, because it expires at midnight.
   const quests = !fresh || dailyQuests(progress, at).some(task => task.ready);
-  const [label, start] = fresh ? ["開始定級 · 10 題", onPlacement] as const
-    : today.step === "review" ? [`開始熱身複習 · ${today.goal - today.reviews} 題`, onReview] as const
-    : [today.step === "battle" ? (partial ? "繼續今天的對戰" : "開始主戰 · 1v1 對戰") : "再打一場", () => onMode(false)] as const;
+  // The three ways in keep their names all day. Only the small line under the
+  // big one says what is waiting behind it.
+  const battle = fresh ? onPlacement : () => onMode(false);
+  const hint = fresh ? "先用 10 題找出你的起點" : partial ? "上一場還沒打完，接著打"
+    : progress.rank.promo?.active ? "晉級賽 · 三戰兩勝" : "1v1 對戰，贏了加 LP";
   return (
     <div className="battle-lobby">
-      <section className="panel framed today" aria-label="今日戰役" data-done={today.complete || undefined}>
+      <section className="panel framed today" aria-label="我的狀態與開始遊戲" data-done={today.complete || undefined}>
         <div className="today-rank">
-          <button type="button" className="today-avatar" onClick={onWardrobe} aria-label="更換頭像和特效框">
+          <button type="button" className="today-avatar" onClick={() => onWardrobe("avatar")} aria-label="更換頭像和特效框">
             <AvatarSkin id={equipped?.avatar} frame={equipped?.frame} size={84} /><Palette aria-hidden="true" />
           </button>
           <div>
-            <p className="today-player">{progress.playerName}<span>{equippedTitle}</span></p>
+            <div className="today-name"><span>{progress.playerName}</span>
+              {badge ? <button type="button" className="today-badge" onClick={() => onWardrobe("badge")} aria-label="更換徽章"><BadgeArt id={badge} size={30} /></button>
+                : unlocked.some(item => item.kind === "badge") && <button type="button" className="today-badge" data-empty onClick={() => onWardrobe("badge")}>＋ 戴徽章</button>}</div>
+            <p className="today-title">{equippedTitle}</p>
             <strong>{fresh ? "還沒定級" : rankName(rank)}</strong>
             {fresh ? <small>先找出你的起點，題目才會剛好適合你</small>
               : <><Meter value={rank.lp} label="段位積分" /><small>{progress.rank.promo?.active ? "晉級賽進行中" : `${rank.lp} / 100 LP`}</small></>}
@@ -70,26 +78,27 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
           <RankCrest tier={rank.info.id} className="today-crest" />
         </div>
         {!fresh && <ScoreEstimate p={progress} brief />}
-        {!fresh && <ol className="today-steps">
-          <li data-done={today.reviewed || undefined} data-now={today.step === "review" || undefined}>
-            {today.reviewed ? <Check /> : <Repeat2 />}<strong>熱身複習</strong>
-            <small>{today.goal ? `${today.reviews} / ${today.goal} 題` : "今天沒有到期"}</small></li>
-          <li data-done={today.battled || undefined} data-now={today.step === "battle" || undefined}>
-            {today.battled ? <Check /> : <Swords />}<strong>主戰</strong><small>一場對戰</small></li>
-          <li data-done={gift.opened || undefined} data-now={gift.ready || undefined}>
-            {gift.opened ? <Check /> : <Gift />}<strong>每日寶箱</strong><small>{gift.opened ? "已開啟" : gift.ready ? "可以開了" : `＋${CAMPAIGN_GOLD} 金幣`}</small></li>
-        </ol>}
-        {gift.ready && !fresh && <Action className="action-primary today-chest" onClick={() => actions?.openGift("daily")}><Gift size={20} />開啟每日寶箱</Action>}
-        <Action className={gift.ready && !fresh ? "today-start" : "action-primary today-start"} onClick={start}>{label}<ChevronRight size={18} /></Action>
+        <div className="lobby-modes" data-solo={!onBrawl || undefined}>
+          <button type="button" className="mode-ranked" onClick={battle}><Swords /><span><strong>積分對戰</strong><small>{hint}</small></span></button>
+          <button type="button" onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong></button>
+          {onBrawl && <button type="button" onClick={onBrawl}><Zap /><strong>單字亂鬥</strong></button>}
+        </div>
+        {!fresh && <section className="today-quest" aria-label="今日戰役">
+          <h2>今日戰役<small>{today.complete ? "完成了" : "打完三格，今天就夠了"}</small></h2>
+          <ol className="today-steps">
+            <li data-done={today.reviewed || undefined}><button type="button" disabled={today.reviewed} data-now={today.step === "review" || undefined} onClick={onReview}>
+              {today.reviewed ? <Check /> : <Repeat2 />}<strong>熱身複習</strong>
+              <small>{today.goal ? `${today.reviews} / ${today.goal} 題` : "今天沒有到期"}</small></button></li>
+            <li data-done={today.battled || undefined}><button type="button" disabled={today.battled} data-now={today.step === "battle" || undefined} onClick={battle}>
+              {today.battled ? <Check /> : <Swords />}<strong>主戰</strong><small>一場對戰</small></button></li>
+            <li data-done={gift.opened || undefined}><button type="button" disabled={!gift.ready} data-now={gift.ready || undefined} data-gift={gift.ready || undefined} onClick={() => actions?.openGift("daily")}>
+              {gift.opened ? <Check /> : <Gift />}<strong>每日寶箱</strong><small>{gift.opened ? "已開啟" : gift.ready ? "點我打開" : `＋${CAMPAIGN_GOLD} 金幣`}</small></button></li>
+          </ol>
+        </section>}
         {note && <p className="today-note">{note}。</p>}
       </section>
       {!fresh && <BossStrip p={progress} at={at} />}
-      <MatchaStrip p={progress} at={at} />
       {quests && <DailyEntry p={progress} at={at} />}
-      <div className="lobby-modes">
-        {!fresh && today.step === "review" && <button onClick={() => onMode(false)}><Swords /><strong>直接排位</strong><ChevronRight /></button>}
-        <button onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong><ChevronRight /></button>
-      </div>
       <details className="panel lobby-card">
         <summary><Trophy size={17} />我的名片與分享</summary>
         {draft === null ? <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>
@@ -104,11 +113,11 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
             <small>{[...draft.trim()].length}/16</small>
           </form>}
         <Showcase playerName={progress.playerName} rank={rank} avatar={equipped?.avatar} frame={equipped?.frame}
-            title={equippedTitle} badges={(equipped?.badges ?? []).map(id => collectibleName.get(id)).filter(Boolean).join("|")}
+            title={equippedTitle} badge={badge}
             wins={progress.duelStats?.wins ?? 0} matches={progress.duelStats?.matches ?? 0}
             average={progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"}
             level={growthStatus(progress).level}
-            completion={Math.round(100 * unlocked.length / COLLECTIBLES.length)} />
+            completion={Math.round(100 * unlocked.length / COLLECTION.length)} />
       </details>
       <button type="button" className="tester-entry" onClick={() => setFeedback(true)}><MessageCircle size={16} />試玩回饋：題目太難？哪裡卡住？</button>
       {feedback && <TesterFeedback p={progress} close={() => setFeedback(false)} />}

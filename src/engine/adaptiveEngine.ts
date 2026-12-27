@@ -8,7 +8,7 @@ import { comboCount, newActivity, questsOpen } from "./activity";
 import { logMatch, logPlacement } from "./playLog";
 import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { predictedScore } from "./predictedScore";
-import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
+import { CATCH_UP, changeLp, clamp, MAX_RANK_STEP, MAX_WIN_LP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
   mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配",
@@ -1982,7 +1982,8 @@ export function settleDuel(p: Progress): Progress {
   // travel further towards the level the questions are already served at.
   const settling = p.placements.length > 0 && answersSincePlacement(p) <= SETTLING;
   const adjustment = settling ? clamp(Math.trunc(gap / 4), -14, 80) : clamp(Math.trunc(gap / 8), -12, 50);
-  const base = win ? 14 + adjustment + opponent.tier + (opponent.boss ? 3 : 0) + margin
+  const catchUp = Math.min(CATCH_UP, adjustment);
+  const base = win ? 14 + catchUp + opponent.tier + (opponent.boss ? 3 : 0) + margin
     : player === ai || (p.rank.lp === 0 && target.step >= p.rank.step) ? 0
     : Math.min(0, -12 - margin + adjustment);
   // In-flight saves from the per-answer engine already banked these LP.
@@ -1997,7 +1998,7 @@ export function settleDuel(p: Progress): Progress {
   const reward = win ? Math.min(50, p.pendingDailyLp + (first ? 15 : 0)) : 0;
   const changed = spared ? { rank, applied: 0, protected: false, shieldUsed: false } : promo && player !== ai
     ? { ...playPromotion(rank, win), protected: false, shieldUsed: false }
-    : changeLp(rank, Math.min(100, base + reward), p.demotionShield);
+    : changeLp(rank, Math.min(MAX_WIN_LP, base + reward), p.demotionShield);
   const used = !win || promo ? 0 : Math.max(0, changed.applied - base);
   const achievements = { ...p.achievements };
   if (promo?.lostFirst && win && changed.rank.step > rank.step)
@@ -2010,6 +2011,7 @@ export function settleDuel(p: Progress): Progress {
     firstWinDay: first ? p.day : p.firstWinDay,
     demotionShield: first ? Math.max(1, p.demotionShield) : p.demotionShield - Number(changed.shieldUsed),
     matchRun: { ...run, pendingLp: false, firstWinBonus: first ? 15 : 0,
+      ...(win && !promo && catchUp > 0 && { catchUp }),
       answers: run.answers.map((a, i) => ({ ...a, delta: i === run.answers.length - 1 ? delta : 0 })) },
     history: p.history.map((h, i) => i === 0 ? { ...h, delta } : h),
     round: p.round?.feedback ? { ...p.round, feedback: { ...p.round.feedback, delta, promotion,

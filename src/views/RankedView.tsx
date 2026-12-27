@@ -7,8 +7,9 @@ import { Practice } from "./Practice";
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
 import { DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
 import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
-import { aiTurn, duelPoints, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores } from "../engine/duel";
+import { aiTurn, duelPoints, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores, wornBadge } from "../engine/duel";
 import { AvatarSkin } from "../components/AvatarSkin";
+import { BadgeArt } from "../components/BadgeArt";
 import type { Accent, Challenge, Difficulty, Mode, Progress, Queue, Topic } from "../types";
 import { QuestionCard } from "../components/QuestionCard";
 import { LessonPanel } from "../components/Beginner";
@@ -22,6 +23,9 @@ import { playSound, comboCount } from "../engine/sfx";
 // the profile tab and back must not hand the AI a fresh full clock while
 // the player's clock was merely paused.
 const aiRemainingByKey = new Map<string, number>();
+// What was tapped on the earlier questions of a passage set, for the review
+// after its last one. Only this visit needs it, so it stays out of the save.
+const setPicks = new Map<string, string>();
 
 type RankedProps = {
   onCampaignNext?: () => void;
@@ -48,7 +52,7 @@ export function RankedView(props: RankedProps) {
   return <>
     <div className="battle-bar">
       {onLeave && <button type="button" className="quiet-pill lobby-back" onClick={onLeave}>← 大廳</button>}
-      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : villageMatch(progress) ? "新手村" : "排位對戰"}</strong>
+      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : villageMatch(progress) ? "新手村" : "積分對戰"}</strong>
       {!casual && <button type="button" className="quiet-pill" aria-expanded={expanded} aria-controls="match-filters" aria-label="對戰設定"
         onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={14} /><span>設定</span></button>}
       <button type="button" className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 靜音" : "🔊 聽力"}</button>
@@ -146,6 +150,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
     };
   }, [round, aiKey, aiResponseMs, aiAnsweredKey, roundPaused, progress.sound]);
   const title = COLLECTIBLES.find((item) => item.id === progress.equipped?.title)?.name ?? "初出茅廬";
+  const badge = wornBadge(progress.equipped);
   // Only the feedback panel uses this, to mark which of the item's labels
   // are actually diagnosed weaknesses instead of implying every tag is one.
   const diagnosedWeaknesses = useMemo(
@@ -172,7 +177,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   const groupId = round?.feedback ? roundItem?.passage?.groupId : undefined;
   const earlier = groupId ? Object.fromEntries(progress.matchRun.answers
     .filter(entry => ITEM_BY_ID.get(entry.id)?.passage?.groupId === groupId)
-    .map(entry => [entry.id, entry.correct])) : undefined;
+    .map(entry => [entry.id, { correct: entry.correct, picked: setPicks.get(`${nonce}:${entry.id}`) }])) : undefined;
   // Chips show the conditions this match is actually played under, not
   // only the live toggles: an imported/legacy mock snapshot (mockValid
   // with the toggle off) runs 990 timing and exam listening rules while
@@ -218,7 +223,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
         <div className="training-column">
           {round?.feedback && !companionPending && <CombatFlash points={hit} streak={streak} />}
           <DuelHud hit={!!hit} rival={!!rivalHit}>
-            <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>{progress.playerName}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b>{bar(duel.player)}</div>
+            <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong className="name-badge"><span>{progress.playerName}</span>{badge && <BadgeArt id={badge} size={20} />}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b>{bar(duel.player)}</div>
             <div className="duel-center">{streak < 2 && <em className="vs-seal">VS</em>}
               <Combo count={streak} /><span>第 {Math.min(MATCH_LENGTH, progress.matchRun.answers.length + Number(!round?.feedback))} / {MATCH_LENGTH} 題{index === MATCH_LENGTH - 1 ? "・決勝加倍 ×2" : ""}</span>
               <small>{!companionPending && round?.feedback && ai ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : lesson ? "先學再打" : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
@@ -232,7 +237,10 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
               timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} deferStudy={!completed} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
               helpful={hintsAllowed(progress, roundItem)} hinted={!!round.hinted} onHint={onHint}
               listeningPlays={round.listeningPlays ?? 0} onListeningPlay={onListeningPlay} onListeningPlayFailed={onListeningPlayFailed} earlier={earlier}
-              onAccent={onAccent} onStar={() => onStar(round.question.id)} onPick={(option) => onPick(round.question, option)}
+              onAccent={onAccent} onStar={() => onStar(round.question.id)} onPick={(option) => {
+                if (roundItem?.passage && round.question.options[option]) setPicks.set(`${nonce}:${round.question.id}`, round.question.options[option]);
+                onPick(round.question, option);
+              }}
               onNext={onNext} nextLabel={completed ? "查看賽後結算" : "下一題"} />
           ) : (
             <section className="panel framed empty-panel">

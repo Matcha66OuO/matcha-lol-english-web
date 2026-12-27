@@ -2028,11 +2028,11 @@
     "prompt": "Members are _____ for a discount on weekdays.",
     "answer": "eligible",
     "distractors": [
-      "eligible to",
-      "ineligible",
+      "subject",
+      "interested",
       "entitled"
     ],
-    "note": "be eligible for a discount 表示符合折扣資格；ineligible 是不符合資格，eligible to/entitled 後不能再接 for。",
+    "note": "be eligible for a discount 表示符合折扣資格，後面接 for；entitled 和 subject 要接 to，interested 要接 in。",
     "cefr": "B2",
     "tier": 4,
     "topic": "行銷營運"
@@ -3859,10 +3859,10 @@
     "answer": "eligible",
     "distractors": [
       "interested",
-      "entitled for",
-      "available to"
+      "entitled",
+      "accustomed"
     ],
-    "note": "只有全職員工符合獎金資格，eligible 後接 for。",
+    "note": "只有全職員工符合獎金資格，eligible 後接 for；entitled 意思接近但要接 to，interested 接 in，accustomed 接 to。",
     "cefr": "B2",
     "tier": 3,
     "topic": "人資管理"

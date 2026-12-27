@@ -1,16 +1,17 @@
-import { Fragment, useRef } from "react";
+import { Children, Fragment, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Earnings, Progress } from "../types";
 import { rankItems, rankRewards, nextReward } from "../engine/rankRewards";
-import { ACHIEVEMENTS, CHEST_COST, chestPool, COLLECTIBLES } from "../engine/duel";
+import { ACHIEVEMENTS, CHEST_COST, chestPool, COLLECTION } from "../engine/duel";
 import { closestAchievement } from "../engine/profile";
 import { scoreRange } from "../engine/study";
+import { BadgeArt } from "./BadgeArt";
 import { RankCrest } from "./RankCrest";
 import { AvatarSkin } from "./AvatarSkin";
 import "./rewards.css";
 
 type Prize = typeof rankRewards[number]["items"][number];
-const labels = {avatar:"頭像", theme:"背景", badge:"徽章", frame:"特效框"};
+const labels = {avatar:"頭像", theme:"背景", badge:"牌位圖", frame:"特效框"};
 
 // What the matches at each rank are mostly made of.
 const served: Record<string, string> = {
@@ -58,8 +59,8 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
       <header><strong>獎勵之路</strong><button type="button" onClick={()=>dialog.current?.close()}>關閉</button></header>
       <p>達到段位自動解鎖，掉段永久保留。<br/>可在「戰績 → 寶箱收藏」裝備。</p>
       {rankRewards.map(t => <Fragment key={t.id}><p className="road-tier">{t.tier.zh}<span>多益約 {t.tier.toeic} · {served[t.tier.id]}</span></p>
-      {t.tier.id==="platinum" && <p className="road-long"><b>中篇閱讀登場</b><br/>閱讀到白金程度，排位開始出現 80 到 220 字的文章，一篇兩到三題，單字難度不會跟著變難。</p>}
-      {t.tier.id==="diamond" && <p className="road-long"><b>金色長篇登場</b><br/>預測多益到 850 分，排位開始出現一篇三題的長閱讀和長聽力，大約每三場一組。</p>}
+      {t.tier.id==="platinum" && <p className="road-long"><b>中篇閱讀登場</b><br/>閱讀到白金程度，積分對戰開始出現 80 到 220 字的文章，一篇兩到三題，單字難度不會跟著變難。</p>}
+      {t.tier.id==="diamond" && <p className="road-long"><b>金色長篇登場</b><br/>預測多益到 850 分，積分對戰開始出現一篇三題的長閱讀和長聽力，大約每三場一組。</p>}
       {t.items.map(r => <div key={r.id} data-grade={r.rarity}>
         <Thumbnail item={r} size={44}/>
         <span>{r.name} · {r.rarity}<small>{labels[r.kind]} · {r.condition}</small></span>
@@ -69,7 +70,8 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
   </>;
 }
 
-export function MatchRewards({p, earned, skip=false, showDelta=true}:{p:Progress; earned:Earnings; skip?:boolean; showDelta?:boolean}) {
+// Children are the buttons that open what was just earned.
+export function MatchRewards({p, earned, skip=false, showDelta=true, children}:{p:Progress; earned:Earnings; skip?:boolean; showDelta?:boolean; children?:ReactNode}) {
   const reduce = useReducedMotion();
   const near = closestAchievement(p);
   const score = scoreRange(p);
@@ -81,8 +83,8 @@ export function MatchRewards({p, earned, skip=false, showDelta=true}:{p:Progress
   const end = fill(coins);
   const frames = end < fill(old) ? [fill(old),CHEST_COST,0,end] : [fill(old),end];
   // Lead with the ones that have something to show.
-  const pictured = (kind: string) => Number(kind==="avatar" || kind==="theme");
-  const loot = earned.unlocks.flatMap(id => COLLECTIBLES.find(i=>i.id===id) ?? [])
+  const pictured = (kind: string) => Number(kind==="avatar" || kind==="theme" || kind==="badge");
+  const loot = earned.unlocks.flatMap(id => COLLECTION.find(i=>i.id===id) ?? [])
     .sort((a,b) => pictured(b.kind)-pictured(a.kind));
   const awards = earned.unlocks.flatMap(id => ACHIEVEMENTS.find(([key])=>key===id)?.[1] ?? []);
   return <section className="earnings" role="status">
@@ -92,9 +94,10 @@ export function MatchRewards({p, earned, skip=false, showDelta=true}:{p:Progress
       <motion.i initial={{width:(skip || reduce ? end : fill(old))/CHEST_COST*100+"%"}} animate={{width:(skip || reduce ? [end] : frames).map(n=>n/CHEST_COST*100+"%")}}
         transition={{duration:skip || reduce ? 0 : .85, times:frames.length===4 && !skip && !reduce ? [0,.52,.53,1] : undefined}}/>
     </div>
+    {Children.toArray(children).length > 0 && <div className="earn-actions">{children}</div>}
     {!!loot.length && <div className="new-loot"><strong>✦ 新收藏</strong>
       {loot.slice(0,4).map(i => { const prize = rankItems.find(r=>r.id===i.id);
-        return <span key={i.id}>{prize ? <Thumbnail item={prize} size={44}/> : i.kind==="avatar" && <AvatarSkin id={i.id} size={44}/>}<small>{i.name}</small></span>; })}
+        return <span key={i.id}>{prize ? <Thumbnail item={prize} size={44}/> : i.kind==="avatar" ? <AvatarSkin id={i.id} size={44}/> : i.kind==="badge" && <BadgeArt id={i.id} size={44}/>}<small>{i.name}</small></span>; })}
       {loot.length>4 && <small>等 {loot.length} 件</small>}</div>}
     {!!awards.length && <small className="new-awards">🏅 達成成就 · {awards.slice(0,2).join("、")}{awards.length>2 && ` 等 ${awards.length} 項`}</small>}
     {!awards.length && near && <small>最接近的成就 · {near.name}{near.id==="streak-10" ? "・連勝鳳凰頭像" : ""}（{near.value}/{near.goal}）</small>}

@@ -9,7 +9,7 @@ import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
 import { ChestCeremony } from "./components/ChestCeremony";
 import { LevelUp, MatchaPage } from "./components/Matcha";
-import { claimLevels, creditGrowth, dress, waitingRewards, type LevelReward } from "./engine/growth";
+import { claimLevels, creditGrowth, dress, growthStatus, waitingRewards, type LevelReward } from "./engine/growth";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
@@ -18,7 +18,7 @@ import { Guide } from "./components/Journey";
 import { addReport, bonus, claimDaily, creditStreak, openDay } from "./engine/daily";
 import { localDay } from "./engine/activity";
 import { claimReward, type Drill } from "./engine/profile";
-import { Medal, ChartNoAxesCombined, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
+import { Cat, Medal, ChartNoAxesCombined, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -37,7 +37,7 @@ import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
 import { ITEM_BY_ID } from "./data/wordBank";
 import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
-import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles, type Collectible } from "./engine/duel";
+import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
 
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
@@ -77,6 +77,7 @@ function isIosSafari() {
 }
 const tabs = [
   { id: "ranked", label: "對戰", icon: Swords },
+  { id: "cat", label: "養貓", icon: Cat },
   { id: "cards", label: "單字卡", icon: Layers },
   { id: "profile", label: "戰績", icon: ChartNoAxesCombined },
 ] as const;
@@ -339,8 +340,8 @@ export default function App() {
   const current = useRef(progress);
   const [replay, setReplay] = useState(false);
   const [page, setPage] = useState(0);
-  // Set by the lobby avatar: the profile page opens at the avatar and frame list.
-  const [wardrobe, setWardrobe] = useState(false);
+  // Set by the lobby avatar and badge: the profile page opens at that list.
+  const [wardrobe, setWardrobe] = useState<"avatar" | "badge">();
   const [drill, setDrill] = useState<Drill>();
   const [casual, setCasual] = useState(false);
   const [battleScreen, setBattleScreen] = useState<"auto" | "lobby" | "match">("auto");
@@ -417,7 +418,6 @@ export default function App() {
     () => progress.matchRun.answers.length >= MATCH_LENGTH);
   const [toast, setToast] = useState<string | string[]>("");
   const [gift, setGift] = useState<{ item?: Collectible; coins: number; title: string } | null>(null);
-  const [matcha, setMatcha] = useState(false);
   const [bossOpen, setBossOpen] = useState(false);
   const [slain, setSlain] = useState<BossWin | null>(null);
   const [grown, setGrown] = useState<LevelReward[] | null>(null);
@@ -1291,6 +1291,7 @@ export default function App() {
   // stayed blocked (and the snapshot stayed up) long after the reveal
   // was due unless the player went back to ranked. No timer while the
   // round clock is paused or missing -- those never elapse on their own.
+  const treats = duelReveal ? 0 : growthStatus(progress).waiting;
   const balance = duelReveal ? duelReveal.snapshot?.coins : progress.coins ?? 0;
   const duelRevealKey = duelReveal?.key ?? null;
   useEffect(() => {
@@ -1311,7 +1312,6 @@ export default function App() {
       achievements: pending.snapshot.achievements,
       inventory: pending.snapshot.inventory,
     }).some((entry) => entry.id === id))) return old;
-    const badges = old.equipped?.badges ?? [];
     const next = { ...old, equipped: {
       title: old.equipped?.title ?? "title-rookie",
       frame: old.equipped?.frame ?? "frame-blackgold",
@@ -1320,9 +1320,8 @@ export default function App() {
       theme: old.equipped?.theme ?? "theme-obsidian",
       victory: old.equipped?.victory ?? "victory-confetti",
       soundPack: old.equipped?.soundPack ?? "sound-classic",
-      badges: kind === "badge"
-        ? badges.includes(id) ? badges.filter((badge) => badge !== id) : [...badges, id].slice(-3)
-        : badges,
+      // One badge at a time; tapping the worn one takes it off.
+      badges: kind !== "badge" ? old.equipped?.badges ?? [] : wornBadge(old.equipped) === id ? [] : [id],
       ...(kind !== "badge" ? { [kind]: id } : {}),
     } };
     if (kind === "soundPack") setSoundPack(id);
@@ -1391,7 +1390,7 @@ export default function App() {
           setBossOpen(false);
           startDrill({ source: 0, ids: themeSet(current.current, boss), label: `本週主題・${BOSS_BY_ID.get(boss)?.topic}` });
         },
-        openMatcha: claim => { if (!claim || !levelUp()) setMatcha(true); },
+        openMatcha: claim => { if (!claim || !levelUp()) navigate("cat"); },
         claimLevels: levelUp,
         dress: (slot, choice) => commit(old => dress(old, slot, choice)),
         claim: date => {
@@ -1478,7 +1477,8 @@ export default function App() {
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
               onReview={beginReview} onPlacement={() => navigate("placement")}
-              onWardrobe={() => { navigate("profile"); if (current.current.tab === "profile") { setPage(1); setWardrobe(true); } }} />}
+              onWardrobe={kind => { navigate("profile"); if (current.current.tab === "profile") { setPage(1); setWardrobe(kind); } }} />}
+            {progress.tab === "cat" && <MatchaPage p={progress} at={at}/>}
             {progress.tab === "ranked" && !lobby && <>
               <RankedView onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
@@ -1531,7 +1531,7 @@ export default function App() {
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
                 onReview={(id, rating, recall) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now(), recall)); }} />}
-              {progress.tab === "profile" && <ProfileView onPlacement={() => navigate("placement")} page={page} setPage={setPage} wardrobe={wardrobe} onWardrobeShown={() => setWardrobe(false)} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
+              {progress.tab === "profile" && <ProfileView onPlacement={() => navigate("placement")} page={page} setPage={setPage} wardrobe={wardrobe} onWardrobeShown={() => setWardrobe(undefined)} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
                 onClaim={id => {
                   if (duelRevealBlocked()) return;
@@ -1638,6 +1638,7 @@ export default function App() {
                 whileTap={{ scale: .93 }} onClick={() => navigate(id)}>
                 {progress.tab === id && <motion.span layoutId="selected-tab" className="nav-active" transition={spring} />}
                 <Icon size={20} /><span>{label}</span>
+                {id === "cat" && treats > 0 && <i className="nav-dot" role="img" aria-label="有獎勵可以領"/>}
               </motion.button>
             ))}
           </nav>
@@ -1648,9 +1649,8 @@ export default function App() {
         {bossOpen && !slain && <BossPage p={progress} at={at} close={() => setBossOpen(false)}/>}
         {slain && !promotion && <BossDown win={slain} p={progress} close={() => setSlain(null)}
           onEquip={() => { equip(`frame-boss-${slain.id}`, "frame"); setSlain(null); }}/>}
-        {matcha && <MatchaPage p={progress} at={at} close={() => setMatcha(false)}/>}
         {grown && !promotion && <LevelUp rewards={grown} p={progress} close={() => setGrown(null)}
-          onWardrobe={() => { setGrown(null); setMatcha(true); }}/>}
+          onWardrobe={() => { setGrown(null); navigate("cat"); }}/>}
         {promotion && <RankUpOverlay rank={rankView(progress.rank)} onClose={() => {
           setPromotion(false);
           requestAnimationFrame(() => {

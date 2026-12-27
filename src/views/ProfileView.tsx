@@ -1,8 +1,7 @@
 import { SETS, setOwned } from "../engine/sets";
 import { openModal } from "../components/modal";
 import { RewardRoad } from "../components/RewardRoad";
-import { rankItems } from "../engine/rankRewards";
-import { RankCrest } from "../components/RankCrest";
+import { BadgeArt } from "../components/BadgeArt";
 import { AccountCard } from "../components/AccountCard";
 import { JourneySettings } from "../components/Journey";
 import { fitWords } from "../components/fitWords";
@@ -26,7 +25,7 @@ import { signedLp, TIER_LABEL } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
 import type { SaveSlotId, SaveSlotInfo } from "../engine/storage";
-import { exchangeCost, type Collectible, ACHIEVEMENTS, ACHIEVEMENT_GROUPS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, duelMockMode, unlockedCollectibles } from "../engine/duel";
+import { exchangeCost, type Collectible, ACHIEVEMENTS, ACHIEVEMENT_GROUPS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, COLLECTION, duelMockMode, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
 import type { Counts, DailyGoal, Progress } from "../types";
 import { AvatarSkin } from "../components/AvatarSkin";
 
@@ -287,11 +286,11 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, wardrobe = false, onWardrobeShown, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onExchange, onOpenChest }: {
+export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, wardrobe, onWardrobeShown, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onExchange, onOpenChest }: {
   onPlacement?: () => void;
   progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void;
-  page:number; setPage:(page:number)=>void; wardrobe?:boolean; onWardrobeShown?:()=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
+  page:number; setPage:(page:number)=>void; wardrobe?:"avatar"|"badge"; onWardrobeShown?:()=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
   onExchange: (id: string) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
@@ -358,7 +357,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
       navigator.serviceWorker?.removeEventListener("message", onMessage);
     };
   }, []);
-  const [collectionKind, setCollectionKind] = useState<"all" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack" | "title" | "badge" | "frame">("avatar");
+  const [collectionKind, setCollectionKind] = useState<"all" | Collectible["kind"]>(wardrobe || "avatar");
   const [ownedOnly, setOwnedOnly] = useState(false);
   const filters = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -404,6 +403,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   const unlocked = useMemo(() => duelNeutralMask ? [] : unlockedCollectibles(duelView),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [duelNeutralMask, duelView.rank, duelView.placements, duelView.peakStep, duelView.inventory, duelView.achievements, duelView.duelStats, duelView.growth]);
+  const found = useMemo(() => unlocked.filter((item) => !isRankBadge(item.id)), [unlocked]);
   const unlockedIds = useMemo(() => new Set(unlocked.map((item) => item.id)), [unlocked]);
   // Equipped display follows the same mask: a legacy/imported save can
   // arrive wearing a skin this match unlocked, and the
@@ -447,12 +447,12 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   const visibleCollectibles = useMemo(() => {
     const equippedIds = new Set([displayEquipped?.title, displayEquipped?.frame, displayEquipped?.avatar,
       displayEquipped?.cardSkin, displayEquipped?.theme, displayEquipped?.victory,
-      displayEquipped?.soundPack, ...(displayEquipped?.badges ?? [])]);
+      displayEquipped?.soundPack, wornBadge(displayEquipped)]);
     // Equipped, then owned, then locked (stable within each group): with
     // paged rendering a fresh chest drop used to land beyond page one,
     // behind locked cards, and look like it never arrived.
     const rarityRank: Record<string, number> = { "傳說": 3, "史詩": 2, "稀有": 1, "普通": 0 };
-    return COLLECTIBLES
+    return COLLECTION
       .map((item, index) => ({ item, index }))
       .filter(({ item }) => (collectionKind === "all" || item.kind === collectionKind) &&
         (!ownedOnly || unlockedIds.has(item.id)))
@@ -613,13 +613,13 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
         <RewardRoad p={duelView}/>
         <section className="panel profile-section">
           <SectionTitle title="收集圖鑑" icon={<Trophy size={18} />}>{!duelNeutralMask &&
-            <span className="small-count">{Math.round(unlocked.length / COLLECTIBLES.length * 100)}%</span>}</SectionTitle>
+            <span className="small-count">{Math.round(found.length / COLLECTION.length * 100)}%</span>}</SectionTitle>
           {duelNeutralMask
             ? <p className="panel-note" role="status">1v1 結算揭曉中，金幣、寶箱與圖鑑會在揭曉後公布。</p>
             : <>
-          <div className="vault-total"><strong>收藏進度 · {unlocked.length} / {COLLECTIBLES.length}</strong>
-            <progress max={COLLECTIBLES.length} value={unlocked.length} aria-label="收藏進度"/>
-            <div>{odds.rows.map(({rarity})=><span data-rarity={rarity} key={rarity}>{rarity} {unlocked.filter(i=>i.rarity===rarity).length}/{COLLECTIBLES.filter(i=>i.rarity===rarity).length}</span>)}</div>
+          <div className="vault-total"><strong>收藏進度 · {found.length} / {COLLECTION.length}</strong>
+            <progress max={COLLECTION.length} value={found.length} aria-label="收藏進度"/>
+            <div>{odds.rows.map(({rarity})=><span data-rarity={rarity} key={rarity}>{rarity} {found.filter(i=>i.rarity===rarity).length}/{COLLECTION.filter(i=>i.rarity===rarity).length}</span>)}</div>
           </div>
           <p className="panel-note">持有 {duelView.coins ?? 0} 金幣。{CHEST_COST} 金幣開一個寶箱，已擁有的不會重複；也可以在下方多花金幣，直接兌換想要的那一件。</p>
           <details className="odds-detail"><summary>寶箱機率</summary><div className="chest-odds" aria-label="下一個寶箱機率與剩餘收藏">
@@ -668,14 +668,14 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             <button type="button" className="training-chip" data-active={ownedOnly || undefined}
               aria-pressed={ownedOnly} onClick={() => { setOwnedOnly(!ownedOnly); setCollectionLimit(16); }}>只看已擁有</button>
           </div>
-          <p className="panel-note" role="status">{{all:"全部收藏",avatar:"頭像造型",frame:"特效框",badge:"徽章",title:"稱號",cardSkin:"題卡皮膚",theme:"背景主題",victory:"勝利特效",soundPack:"音效包"}[collectionKind]}{ownedOnly && "（已擁有）"}：顯示 {shownCollectibles.length} / {visibleCollectibles.length} 件（圖鑑共 {COLLECTIBLES.length} 件）</p>
+          <p className="panel-note" role="status">{{all:"全部收藏",avatar:"頭像造型",frame:"特效框",badge:"徽章",title:"稱號",cardSkin:"題卡皮膚",theme:"背景主題",victory:"勝利特效",soundPack:"音效包"}[collectionKind]}{ownedOnly && "（已擁有）"}：顯示 {shownCollectibles.length} / {visibleCollectibles.length} 件（圖鑑共 {COLLECTION.length} 件）</p>
+          {collectionKind === "badge" && <p className="panel-note">徽章一次戴一個，會顯示在首頁、對戰和結算畫面的名字旁邊。</p>}
           <div className="collection-grid">{shownCollectibles.map((item) => {
             const has = unlockedIds.has(item.id);
-            const reward = rankItems.find(r=>r.id===item.id);
             const cost = duelReveal ? null : exchangeCost(duelView, item.id);
-            const equipped = item.kind === "badge" ? displayEquipped?.badges?.includes(item.id) : displayEquipped?.[item.kind] === item.id;
+            const equipped = item.kind === "badge" ? wornBadge(displayEquipped) === item.id : displayEquipped?.[item.kind] === item.id;
             return <article key={item.id} data-rarity={item.rarity} className={`collectible loot-card ${has ? "" : "locked"}`}>
-              {reward?.kind==="badge" && <RankCrest tier={reward.tier.id} className="reward-crest"/>}
+              {item.kind === "badge" && <BadgeArt id={item.id} size={84} locked={!has} />}
               {item.kind === "theme" && <div className="swatch" data-theme={item.id} aria-hidden="true" />}
               {item.kind === "avatar" && <AvatarSkin id={item.id} frame={displayEquipped?.frame} size={112} label={item.name} />}
               {item.kind === "frame" && <AvatarSkin id={displayEquipped?.avatar} frame={item.id} size={64} label={item.name} />}
@@ -685,8 +685,8 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
                 onClick={() => wanted === item.id ? (setWanted(""), onExchange(item.id)) : setWanted(item.id)}>
                 {(duelView.coins ?? 0) < cost ? `兌換需 ${cost} 金幣` : wanted === item.id ? `確定 −${cost}？` : `兌換 · ${cost} 金幣`}</button>
               : <button type="button" aria-pressed={!!equipped} disabled={!has} onClick={() => onEquip(item.id, item.kind)}>
-                {equipped ? item.kind === "badge" ? "裝備中（點擊卸下）" : "裝備中"
-                  : item.kind === "badge" && (displayEquipped?.badges?.length ?? 0) >= 3 ? "裝備（取代最舊徽章）" : has ? "裝備" : "未解鎖"}</button>}
+                {equipped ? item.kind === "badge" ? "配戴中 · 點一下拿掉" : "裝備中"
+                  : has ? "裝備" : "未解鎖"}</button>}
             </article>;
           })}</div>
           {shownCollectibles.length < visibleCollectibles.length &&
