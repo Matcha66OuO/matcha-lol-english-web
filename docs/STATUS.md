@@ -79,7 +79,7 @@
 
 ## 版本紀錄
 
-- **V2.21**（等業主看過畫面才合併）：主畫面固定「積分對戰、自由練習」並預留「單字亂鬥」，底部多「養貓」分頁，徽章只戴一個且全部有圖，題組最後一次公布每題答案，結算有「回大廳」，一場最多 +60 LP，修掉會洩漏答案的選項。
+- **V2.21**（[PR 32](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/32)，等業主看過畫面才合併）：主畫面固定「積分對戰、自由練習」並預留「單字亂鬥」，底部多「養貓」分頁，徽章只戴一個且全部有圖，題組最後一次公布每題答案，結算有「回大廳」，一場最多 +60 LP，修掉會洩漏答案的選項。
 - **V2.20**（[PR 31](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/31)，整合下面三版一起上線）：每週魔王取代每週任務，12 個魔王特效框，AI 對手會說話。
 - **V2.19**（[PR 29](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/29)）：Matcha 養成兼帳號等級，App 內改名「喵上王者」。
 - **V2.18**（[PR 30](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/30)）：新手村、入門題、中篇閱讀，修正長篇題難度。

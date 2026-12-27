@@ -1,6 +1,6 @@
 // V2.21: the home screen keeps its names, one badge at a time, the cat has a
 // tab, a win is worth at most 60 LP, and a passage set ends by showing every
-// answer. Each check covers something Julius ran into while playing V2.20.
+// answer. Each check covers something the owner ran into while playing V2.20.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
