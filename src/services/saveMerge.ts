@@ -1,6 +1,7 @@
 import { peakStep, roadStep } from "../engine/rankRewards";
 import { dayNumber } from "../engine/activity";
 import { giftSeedOf } from "../engine/gifts";
+import { mergeGrowth } from "../engine/growth";
 import { mergeLogs } from "../engine/playLog";
 import type { Progress, Counts, Srs } from "../types";
 
@@ -56,6 +57,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   ] as const)
     p[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
   p.log = mergeLogs(a.log, b.log);
+  p.growth = mergeGrowth(a, b);
   if (dateValue(b.gains?.day ?? "") > dateValue(a.gains?.day ?? "")) p.gains = b.gains;
   else if (a.gains && a.gains.day === b.gains?.day) p.gains = { day: a.gains.day, ids: union(a.gains.ids, b.gains.ids) };
   p.giftSeed = Math.min(a.giftSeed ?? giftSeedOf(a.placements), b.giftSeed ?? giftSeedOf(b.placements));

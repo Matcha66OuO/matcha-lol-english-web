@@ -3,7 +3,7 @@ import { Check, ChevronRight, Crosshair, Gift, MessageCircle, Palette, Repeat2, 
 import { AvatarSkin } from "../components/AvatarSkin";
 import { DailyEntry } from "../components/Journey";
 import { RankCrest } from "../components/RankCrest";
-import { RewardRoad } from "../components/RewardRoad";
+import { MatchaStrip } from "../components/Matcha";
 import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
 import { TesterFeedback } from "../components/TesterFeedback";
@@ -12,6 +12,7 @@ import { JourneyActions } from "../components/journeyActions";
 import { dailyChest } from "../engine/gifts";
 import { campaign, CAMPAIGN_GOLD, dueTomorrow } from "../engine/campaign";
 import { dailyQuests } from "../engine/daily";
+import { growthStatus } from "../engine/growth";
 import { harvest } from "../engine/harvest";
 import { COLLECTIBLES, unlockedCollectibles } from "../engine/duel";
 import { rankName, rankView } from "../engine/rankSystem";
@@ -81,12 +82,12 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
         <Action className={gift.ready && !fresh ? "today-start" : "action-primary today-start"} onClick={start}>{label}<ChevronRight size={18} /></Action>
         {note && <p className="today-note">{note}。</p>}
       </section>
+      <MatchaStrip p={progress} at={at} />
       {quests && <DailyEntry p={progress} at={at} />}
       <div className="lobby-modes">
         {!fresh && today.step === "review" && <button onClick={() => onMode(false)}><Swords /><strong>直接排位</strong><ChevronRight /></button>}
         <button onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong><ChevronRight /></button>
       </div>
-      {!fresh && <RewardRoad p={progress} compact />}
       <details className="panel lobby-card">
         <summary><Trophy size={17} />我的名片與分享</summary>
         {draft === null ? <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>
@@ -104,6 +105,7 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
             title={equippedTitle} badges={(equipped?.badges ?? []).map(id => collectibleName.get(id)).filter(Boolean).join("|")}
             wins={progress.duelStats?.wins ?? 0} matches={progress.duelStats?.matches ?? 0}
             average={progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"}
+            level={growthStatus(progress).level}
             completion={Math.round(100 * unlocked.length / COLLECTIBLES.length)} />
       </details>
       <button type="button" className="tester-entry" onClick={() => setFeedback(true)}><MessageCircle size={16} />試玩回饋：題目太難？哪裡卡住？</button>

@@ -1,4 +1,5 @@
 import { scoreRange } from "./predictedScore";
+import { growthOf, levelAt } from "./growth";
 import { rankName, rankView } from "./rankSystem";
 import type { Progress } from "../types";
 
@@ -18,6 +19,7 @@ export function testerReport(p: Progress, answers: TesterAnswers, at = Date.now(
     placement: p.placements[0]?.answers.map(a => [a.id, a.mode, Number(a.correct)]) ?? [],
     played: p.played, casual: p.casualPlayed, matches: p.duelStats?.matches ?? 0, wins: p.duelStats?.wins ?? 0,
     streak: p.currentStreak, longest: p.longestStreak, mastered: p.masteredWeakPoints, coins: p.coins ?? 0,
+    level: levelAt(growthOf(p).xp).level, xp: growthOf(p).xp,
     // Answers per day and [time, correct, questions, result] per match.
     log: p.log,
     // [correct, attempts] per question.

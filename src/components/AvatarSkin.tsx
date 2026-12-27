@@ -1,5 +1,6 @@
 import { memo, useId, type ReactNode } from "react";
 import { COLLECTIBLES } from "../engine/duel";
+import { CatArt } from "./MatchaCat";
 
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
   "avatar-rank-challenger": { bg: "#521591", face: "#fff5ce", accent: "#ffab16", kind: "challenger" },
@@ -43,6 +44,10 @@ const SKINS: Record<string, { bg: string; face: string; accent: string; kind: st
   "avatar-hedgehog": { bg: "#451a03", face: "#ffedd5", accent: "#b45309", kind: "hedgehog" },
   "avatar-squirrel": { bg: "#7c2d12", face: "#ffedd5", accent: "#ea580c", kind: "squirrel" },
   "avatar-eagle": { bg: "#422006", face: "#fef3c7", accent: "#eab308", kind: "eagle" },
+  "avatar-cat-10": { bg: "#5b3412", face: "#fff3d0", accent: "#e29a3f", kind: "cat-1" },
+  "avatar-cat-25": { bg: "#0c3b33", face: "#e2ffd8", accent: "#48c27a", kind: "cat-2" },
+  "avatar-cat-50": { bg: "#1c2f66", face: "#eaf4ff", accent: "#6fa8f0", kind: "cat-3" },
+  "avatar-cat-100": { bg: "#5a1030", face: "#fff0c0", accent: "#ffb12e", kind: "cat-4" },
   "avatar-comet": { bg: "#1e1b4b", face: "#e0e7ff", accent: "#facc15", kind: "comet" },
 };
 
@@ -74,6 +79,9 @@ const rims: Record<string, [string,string,string]> = {
   "frame-set-forest": ["#5fae3f","#f3ffb0","M37 8 46 2H54L63 8 54 11 50 16 46 11Z"],
   "frame-set-ocean": ["#1e9be0","#d6f8ff","M45 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0"],
   "frame-set-night": ["#7d84e8","#fff0b8","M44 8 50 0 56 8 50 15Z"],
+  "frame-cat-leaf": ["#4fae4a","#dff7a0","M50 0C40 4 38 11 50 16 62 11 60 4 50 0Z"],
+  "frame-cat-paw": ["#ff9f8f","#fff3e2","M43 5 47 1 53 1 57 5 55 13H45Z"],
+  "frame-cat-king": ["#f2b433","#fff6cf","M36 12 34 0 43 6 50-2 57 6 66 0 64 12 50 16Z"],
   "frame-set-aurora": ["#38e0b8","#ffe3ff","M30 10 35 2 44 7 50 0 56 7 65 2 70 10 50 15Z"],
 };
 
@@ -466,6 +474,10 @@ const stages: Record<string, Stage> = {
   hedgehog:["#814535","#ffc361","M0 73L100 60V100H0M0 0H100V10H0","M5 19L28 14 32 33 9 38ZM75 16L93 22 87 41 69 35ZM0 79L100 66M0 91L100 78"],
   squirrel:["#74312e","#eda349","M0 0H100V13H0M0 64H100V100H0M0 13H12V66H0M88 13H100V66H88","M0 35H100M0 66H100M6 73H29V94H6ZM71 73H94V94H71ZM6 73L29 94M71 73L94 94"],
   eagle:["#3a4977","#ffa460","M0 100V45H11V74H19V55H32V80H65V61H76V33H86V53H94V23H100V100","M0 65L22 36 40 46 74 19 81 25 99 9M84 10L99 9 96 22M0 88H100"],
+  "cat-1":["#7a3f22","#ffd27a","M0 0H100V9H0ZM0 17H24V56H0M78 0H100V60H78Z","M0 32H22M83 5V21M76 27L83 19 91 27"],
+  "cat-2":["#0e4a4a","#a8f08a","M0 100V60L14 20 26 58 34 34 46 70 62 40 72 62 86 18 100 60V100Z","M0 78Q27 68 54 82T100 76"],
+  "cat-3":["#1b2a6e","#86b8ff","M0 100V30H9V40H17V30H26V60H74V30H83V40H91V30H100V100Z","M4 50H22M4 62H22M78 50H96M78 62H96"],
+  "cat-4":["#6a1440","#ffc03d","M0 0H18Q24 40 8 100H0ZM100 0H82Q76 40 92 100H100Z","M8 0Q14 44 3 96M92 0Q86 44 97 96"],
   comet:["#31215c","#ac57fb","M0 100V78L100 26V44L30 100","M0 46L72 0M0 62L95 0M26 100L100 52M62 100L100 75"],
 }
 
@@ -676,6 +688,28 @@ function Waves({ tone, light }: { tone: string; light: string }) {
     <path d="M-6 88Q6 79 18 88T42 88 66 88 90 88 106 87" fill="none" stroke={light} strokeWidth="2.6"/>
     <path d="M-4 18Q-9 8 2 0T26-4M104 18Q109 8 98 0T74-4" fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round"/></g>;
 }
+function LeafWind({ tone, light }: { tone: string; light: string }) {
+  return <g className="fx-orbit"><path d="M50-9A59 59 0 0 1 109 50M50 109A59 59 0 0 1-9 50" fill="none" stroke={light} strokeWidth="2.6" strokeLinecap="round" opacity=".7"/>
+    {Array.from({ length: 12 }, (_, i) => <g key={i} transform={`rotate(${i * 30} 50 50) translate(50 ${i % 2 ? -7 : -11}) rotate(8) scale(${i % 2 ? 1.25 : 1.75})`}>
+      <path d={LEAF} fill={i % 3 ? tone : light} stroke={ink} strokeWidth=".9"/><path d="M1-1 10-7" stroke={i % 3 ? light : tone} strokeWidth="1"/></g>)}</g>;
+}
+function Paws({ tone, light }: { tone: string; light: string }) {
+  return <>{[[-3,88,0],[4,62,0],[-3,36,0],[6,8,30],[30,-3,90],[56,4,90],[82,-3,90],[102,18,180],[96,44,180],[103,70,180]].map(([x, y, turn], i) =>
+    <g key={i} transform={`translate(${x} ${y}) rotate(${turn}) scale(1.15)`}><g className="fx-twinkle" style={delay(-i * .28)} fill={tone} stroke={ink} strokeWidth=".9">
+      <path d="M0-1C4-1 6 3 5 5.5 4 8-4 8-5 5.5-6 3-4-1 0-1Z"/>
+      <ellipse cx="-6" cy="-1.5" rx="2" ry="2.7"/><ellipse cx="-2.3" cy="-5" rx="2" ry="2.8"/><ellipse cx="2.3" cy="-5" rx="2" ry="2.8"/><ellipse cx="6" cy="-1.5" rx="2" ry="2.7"/>
+      <ellipse cy="3" rx="2.4" ry="1.6" fill={light} stroke="none"/></g></g>)}</>;
+}
+// Ears, a tail and a crown: the frame itself turns into the cat.
+function KingTail({ tone, light }: { tone: string; light: string }) {
+  return <><Rays tone={tone} light={light}/>
+    <g className="fx-sway"><path d="M92 92C118 96 122 72 110 60 104 52 110 44 117 46" fill="none" stroke={ink} strokeWidth="12" strokeLinecap="round"/>
+      <path d="M92 92C118 96 122 72 110 60 104 52 110 44 117 46" fill="none" stroke="#fffaea" strokeWidth="8.4" strokeLinecap="round"/>
+      <path d="M108 54Q108 45 117 46" fill="none" stroke="#4fb865" strokeWidth="8.4" strokeLinecap="round"/></g>
+    {[1, -1].map(side => <g key={side} transform={side < 0 ? "translate(100 0) scale(-1 1)" : undefined}>
+      <path d="M0 26C-6 4-5-12 1-22 13-20 30-10 38 6Z" fill="#4fb865" stroke={ink} strokeWidth="2" strokeLinejoin="round"/>
+      <path d="M6 12C2 2 2-7 5-13 13-10 21-5 27 4Z" fill="#ffc4c0"/></g>)}</>;
+}
 const CROWN = <path d="M32 3 28-15 40-7 50-20 60-7 72-15 68 3Z" fill={gold} stroke={ink} strokeWidth="1.8" strokeLinejoin="round"/>;
 
 const layers = (behind: ReactNode, front: ReactNode) => ({ behind, front });
@@ -701,6 +735,9 @@ function effects(frame: string, tone: string, light: string) {
     case "frame-set-ocean": return layers(null, <><Waves {...color}/><Dots {...color} rise/></>);
     case "frame-set-night": return layers(<Halo {...color}/>, <><path d="M6-9A15 15 0 1 0 20 9 12 12 0 0 1 6-9Z" fill={light} stroke={ink} strokeWidth="1.2"/><Dots {...color} rise={false}/></>);
     case "frame-set-aurora": return layers(<><Halo {...color}/><Wings {...color}/></>, <Dots {...color} rise={false}/>);
+    case "frame-cat-leaf": return layers(<LeafWind {...color}/>, null);
+    case "frame-cat-paw": return layers(null, <Paws {...color}/>);
+    case "frame-cat-king": return layers(<KingTail {...color}/>, <g transform="translate(22 3) scale(.56)">{CROWN}</g>);
     default: return layers(null, null);
   }
 }
@@ -716,6 +753,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const [tone, light, gem] = rims[frame ?? ""] ?? rims["frame-blackgold"];
   const { behind, front } = effects(frame ?? "", tone, light);
   const [sky, glow, silhouette, lights] = stages[skin.kind];
+  const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
     <defs>
@@ -739,10 +777,12 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
         {Array.from({length:16},(_,i)=><circle key={i} cx={(i*43+sky.charCodeAt(2))%96} cy={(i*i*3+17*i+9)%97} r={i%3===0?1.25:.65}/>)}
       </g>
       <g stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        {costume(skin.kind,fill("paint"))}
-        <g transform={poses[skin.kind] ?? "translate(-4 -3) scale(1.08)"}>
-          {illustration(skin.kind,fill("paint"),skin.face)}
-        </g>
+        {cat ? <g transform="translate(-7 5) scale(.57)"><CatArt form={cat}/></g> : <>
+          {costume(skin.kind,fill("paint"))}
+          <g transform={poses[skin.kind] ?? "translate(-4 -3) scale(1.08)"}>
+            {illustration(skin.kind,fill("paint"),skin.face)}
+          </g>
+        </>}
       </g>
       <rect width="100" height="100" fill={fill("shade")}/>
     </g>

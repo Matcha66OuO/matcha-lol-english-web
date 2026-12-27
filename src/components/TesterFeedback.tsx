@@ -20,7 +20,7 @@ export function TesterFeedback({ p, close }: { p: Progress; close: () => void })
     const shareable = [file, text].find(f => navigator.canShare?.({ files: [f] }));
     if (shareable) {
       try {
-        await navigator.share({ files: [shareable], title: "Matcha 試玩回饋" });
+        await navigator.share({ files: [shareable], title: "喵上王者試玩回饋" });
         setStatus("謝謝你！回饋已交給分享功能。");
         return;
       } catch (error) {

@@ -3,6 +3,8 @@ import { claimWeekly, weekKey } from "./engine/weekly";
 import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
 import { ChestCeremony } from "./components/ChestCeremony";
+import { LevelUp, MatchaPage } from "./components/Matcha";
+import { claimLevels, creditGrowth, dress, waitingRewards, type LevelReward } from "./engine/growth";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
@@ -410,6 +412,8 @@ export default function App() {
     () => progress.matchRun.answers.length >= MATCH_LENGTH);
   const [toast, setToast] = useState<string | string[]>("");
   const [gift, setGift] = useState<{ item?: Collectible; coins: number; title: string } | null>(null);
+  const [matcha, setMatcha] = useState(false);
+  const [grown, setGrown] = useState<LevelReward[] | null>(null);
   const [canInstall, setCanInstall] = useState(() => !!deferredInstallPrompt());
   const [installDismissedAt, setInstallDismissedAt] = useState(installBannerDismissedAt);
   const [standalone, setStandalone] = useState(() =>
@@ -678,7 +682,8 @@ export default function App() {
       setPromotion(true);
       if (settled.sound) void playSound("rankUp");
     }
-    let enriched = quietAchievements ? settled : creditCampaign(creditStreak(milestones(before, settled, now), now), now);
+    let enriched = quietAchievements ? settled
+      : creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now);
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -1321,6 +1326,15 @@ export default function App() {
     setGift({ item, coins, title: kind === "daily" ? "每日寶箱" : "每週寶箱" });
   }
 
+  // Matcha's level rewards. The save is paid first, then the ceremony plays.
+  function levelUp() {
+    if (duelRevealBlocked()) return false;
+    const rewards = waitingRewards(current.current);
+    if (!rewards.length || commit(claimLevels).growth?.claimed !== rewards.at(-1)!.level) return false;
+    setGrown(rewards);
+    return true;
+  }
+
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <JourneyActions value={{
@@ -1343,6 +1357,9 @@ export default function App() {
           return amount;
         },
         openGift,
+        openMatcha: claim => { if (!claim || !levelUp()) setMatcha(true); },
+        claimLevels: levelUp,
+        dress: (slot, choice) => commit(old => dress(old, slot, choice)),
         claim: date => {
           const before = current.current;
           const next = commit(old => claimDaily(old, date));
@@ -1379,9 +1396,9 @@ export default function App() {
         }}/>}
         <header className="top-bar">
           <div className="top-inner">
-            <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到對戰" onClick={() => navigate("ranked")}>
+            <button type="button" className="brand" aria-label="喵上王者，回到對戰" onClick={() => navigate("ranked")}>
               <img src={iconPath} alt="" width="48" height="48" />
-              <span><strong lang="en">MATCHA</strong><small>英文排位訓練機</small></span>
+              <span><strong>喵上王者</strong><small>對戰學英文</small></span>
             </button>
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
@@ -1409,7 +1426,7 @@ export default function App() {
             // placement or an unfinished duel.
             ((progress.tab === "ranked" && installBreakReady && progress.matchRun.answers.length >= MATCH_LENGTH && !setVerdictPending(progress) && !duelReveal) || progress.tab === "cards") &&
             (canInstall || iosInstall) && at - installDismissedAt >= INSTALL_BANNER_SNOOZE_MS && (
-            <section className="install-banner" aria-label="安裝 Matcha">
+            <section className="install-banner" aria-label="安裝喵上王者">
               <img src={iconPath} alt="" width="44" height="44" />
               <div>
                 <strong>安裝到主畫面，離線也能練</strong>
@@ -1600,6 +1617,9 @@ export default function App() {
 
         {gift && !promotion && <ChestCeremony title={gift.title} item={gift.item} coins={gift.coins} progress={progress} closeLabel="收下"
           onEquip={gift.item && (() => equip(gift.item!.id, gift.item!.kind))} onClose={() => setGift(null)} />}
+        {matcha && <MatchaPage p={progress} at={at} close={() => setMatcha(false)}/>}
+        {grown && !promotion && <LevelUp rewards={grown} p={progress} close={() => setGrown(null)}
+          onWardrobe={() => { setGrown(null); setMatcha(true); }}/>}
         {promotion && <RankUpOverlay rank={rankView(progress.rank)} onClose={() => {
           setPromotion(false);
           requestAnimationFrame(() => {

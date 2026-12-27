@@ -106,7 +106,7 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 // nonce/mock are optional for old saves: nonce seeds the AI's per-match
 // rolls, mock snapshots whether this match was a 990 mock at completion so
 // toggling the mode afterwards cannot relabel the summary.
-export type Earnings = { coins: number; score: number; unlocks: string[] };
+export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number };
 export type MatchRun = { earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
@@ -122,7 +122,14 @@ export type Ability = "vocab" | "grammar" | "reading" | "listening" | "paraphras
 // questions, 1 win / 0 draw / -1 loss] per match. See engine/playLog.ts.
 export type PlayLog = { since: number; whole: boolean; placed: [started: number, finished: number];
   days: Record<string, number>; matches: [at: number, correct: number, length: number, result: number][] };
+// Matcha the cat, who is also the account level. `claimed` is the highest level
+// whose reward was taken; `today` is the experience earned on `day` before the
+// daily limit. See engine/growth.ts.
+export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
+export type Growth = { xp: number; claimed: number; day: string; today: number; wear: GrowthWear };
 export type Progress = {
+  // Absent before V2.19: those saves start from their lifetime counters.
+  growth?: Growth;
   // Fixed when the save is created: free chests draw from it, never from the
   // nickname. Optional for saves from before V2.16.
   giftSeed?: number;

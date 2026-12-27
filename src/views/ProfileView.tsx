@@ -403,7 +403,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
     : progress;
   const unlocked = useMemo(() => duelNeutralMask ? [] : unlockedCollectibles(duelView),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [duelNeutralMask, duelView.rank, duelView.placements, duelView.peakStep, duelView.inventory, duelView.achievements, duelView.duelStats]);
+    [duelNeutralMask, duelView.rank, duelView.placements, duelView.peakStep, duelView.inventory, duelView.achievements, duelView.duelStats, duelView.growth]);
   const unlockedIds = useMemo(() => new Set(unlocked.map((item) => item.id)), [unlocked]);
   // Equipped display follows the same mask: a legacy/imported save can
   // arrive wearing a skin this match unlocked, and the

@@ -14,6 +14,7 @@ import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoice
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { giftSeedOf } from "./gifts";
+import { cleanGrowth, newGrowth, pastXp } from "./growth";
 import { cleanLog, emptyLog } from "./playLog";
 import { peakStep } from "./rankRewards";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
@@ -48,7 +49,8 @@ function upgradedFields() {
 
 export function initialProgress(at = Date.now()): Progress {
   return startWeek(enqueue({
-    ...upgradedFields(), claimed: [], giftSeed: at, log: emptyLog(at, true),
+    // Matcha is the cat now; saves from before keep the name they had.
+    ...upgradedFields(), playerName: "新玩家", claimed: [], giftSeed: at, log: emptyLog(at, true), growth: newGrowth(),
     onboarded: false, targetScore: 700, reports: [], quests: emptyQuests(localDay(at)),
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
@@ -325,7 +327,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     if (!record(e) || !integer(e.coins,0,1000) || !integer(e.score,-990,990) ||
         !Array.isArray(e.unlocks) || e.unlocks.length > 200 ||
         !e.unlocks.every(id => typeof id === "string" && id.length <= 60)) delete matchRun.earnings;
-    else matchRun.earnings = { coins:e.coins, score:e.score, unlocks:e.unlocks };
+    else matchRun.earnings = { coins:e.coins, score:e.score, unlocks:e.unlocks, ...(integer(e.xp,0,100000) ? { xp:e.xp } : {}) };
     if (matchRun.length !== 5 || (Array.isArray(matchRun.answers) && matchRun.answers.length > 5)) matchRun.length = 7;
     if (typeof matchRun.pendingLp !== "boolean" || (matchRun.pendingLp && (!Array.isArray(matchRun.answers) || matchRun.answers.length !== matchRun.length))) delete matchRun.pendingLp;
     if (!(typeof matchRun.opponentId === "string" && matchRun.opponentId.length <= 40)) delete matchRun.opponentId;
@@ -374,7 +376,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -589,6 +591,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     achievements: cleanAchievements,
     claimed: Object.keys(cleanAchievements).filter(id => !Array.isArray(value.claimed) || value.claimed.includes(id) || id === RETIRED.id),
   };
+  // Needs the repaired counters: an older save turns them into experience once.
+  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress));
   // The reveal marker rides along untouched at legitimate sizes (a
   // newer build's extra marker fields survive), but past the unknown-
   // field budget it gets the bounded whitelist rebuild: as a known key
@@ -702,7 +706,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "giftSeed", "log", "gains", "campaigns",
+  "growth", "giftSeed", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

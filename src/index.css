@@ -71,9 +71,9 @@ svg { flex-shrink: 0; }
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
 }
 .brand { display: inline-flex; align-items: center; gap: 11px; min-height: 48px; text-align: left; }
-.brand img { width: 48px; height: 48px; filter: drop-shadow(0 0 10px #c89b3c2c); }
+.brand img { border-radius: 11px; width: 48px; height: 48px; filter: drop-shadow(0 0 10px #c89b3c2c); }
 .brand > span { display: grid; gap: 2px; }
-.brand strong { font: 800 20px/1.05 var(--display); color: var(--ivory); letter-spacing: .16em; }
+.brand strong { font: 800 20px/1.05 var(--display); color: var(--ivory); letter-spacing: .08em; }
 .brand small { font-size: 10px; color: var(--pale-gold); letter-spacing: .21em; font-weight: 650; }
 .header-tools { display: flex; align-items: center; gap: 17px; min-width: 0; }
 .header-status { display: flex; align-items: center; gap: 8px; color: var(--slate); font-size: 12px; white-space: nowrap; }
@@ -1402,6 +1402,9 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .avatar-frame:is([data-frame="frame-rank-master"],[data-frame="frame-comet"],[data-frame="frame-set-night"]){--rim-glow:#9a7bff99}
 .avatar-frame:is([data-frame="frame-sakura"],[data-frame="frame-neon"]){--rim-glow:#ff77c899}
 .avatar-frame[data-frame="frame-rank-grandmaster"]{--rim-glow:#ff533f99}
+.avatar-frame[data-frame="frame-cat-leaf"]{--rim-glow:#7fce5a99}
+.avatar-frame[data-frame="frame-cat-paw"]{--rim-glow:#ffab9a99}
+.avatar-frame[data-frame="frame-cat-king"]{--rim-glow:#ffc54799}
 @media(min-width:351px) and (max-width:520px){
   .collection-grid:has(.feat){grid-template-columns:minmax(0,1fr)}
   .collection-grid .feat{

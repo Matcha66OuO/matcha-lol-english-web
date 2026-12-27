@@ -174,7 +174,8 @@ try {
     assert.match(lobby({ ...owed, quests: { ...owed.quests, bestCombo: 3 } }), /每日任務/, "a waiting reward is never hidden");
     const veteran = lobby(placed(1000));
     for (const shown of ["每日任務", "預測多益", "下一個小目標", "和段位差在哪"]) assert.ok(veteran.includes(shown), shown);
-    assert.ok(veteran.includes("reward-road"));
+    // V2.19: Matcha takes this place. The road stays in the settlement and the collection.
+    assert.ok(!veteran.includes("reward-road") && veteran.includes("cat-strip"));
     assert.ok(!/聽力 |距目標/.test(text(veteran)));
     assert.match(renderToStaticMarkup(createElement(ScoreEstimate, { p: placed(1000) })), /聽力 /, "the split stays on the stats page");
   });

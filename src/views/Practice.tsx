@@ -1,5 +1,6 @@
 import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { ReportButton } from "../components/Journey";
+import { MatchaGain } from "../components/Matcha";
 import { Harvest } from "../components/Harvest";
 import { fitWords } from "../components/fitWords";
 import { Combo, CombatFlash } from "../components/Combo";
@@ -76,7 +77,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
     setLast(receipt.coins);
     setEarned(turns % 7 === 0 ? receipt : {
       coins:earned.coins + receipt.coins, score:earned.score + receipt.score,
-      unlocks:[...earned.unlocks,...receipt.unlocks],
+      unlocks:[...earned.unlocks,...receipt.unlocks], xp:(earned.xp ?? 0) + (receipt.xp ?? 0),
     });
     answerSound(ok ? score.streak + 1 : 0);
     update({misses:ok ? 0 : score.misses+1, right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
@@ -91,6 +92,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>
       {drill?.campaign && !remaining?.length ? <><Harvest p={p} at={at} missed={score.wrong}/><p>接著打一場對戰，完成今日戰役。</p></>
         : <><MatchRewards p={p} earned={earned}/><RewardRoad p={p} compact/></>}
+      <MatchaGain p={p} xp={earned.xp}/>
       <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>
         <button className="action action-primary" onClick={()=>drill?.campaign && !remaining?.length && onCampaignNext ? onCampaignNext() : next(source)}>{remaining?.length!==0 ? "繼續練習" : drill?.campaign ? "進入主戰" : "完成特訓"}</button></footer>
     </dialog>}

@@ -200,7 +200,7 @@ try {
     const worn = { ...done, equipped: { ...done.equipped, title: "title-rookie", frame: set.frame, badges: [] } };
     assert.equal(reload(worn).equipped.frame, set.frame);
   }
-  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 28);
+  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 31, "28 plus the three from Matcha's levels (V2.19)");
 
   // The lobby shows what the player wears, not only the rank.
   const { BattleLobby } = await server.ssrLoadModule("/src/views/BattleLobby.tsx");

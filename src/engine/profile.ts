@@ -1,6 +1,7 @@
 import { ITEM_BY_ID } from "../data/wordBank";
 import type { Progress, Earnings } from "../types";
 import { rankTimeLimit } from "./adaptiveEngine";
+import { growthOf } from "./growth";
 import { predictedScore } from "./study";
 import { tracks, ACHIEVEMENT_GROUPS, COLLECTIBLES, ACHIEVEMENTS, unlockedCollectibles } from "./duel";
 
@@ -98,7 +99,9 @@ export function achievementProgress(p:Progress,id:string) {
 
 export function earningsBetween(before: Progress, after: Progress, prior?: Earnings): Earnings {
   const owned = new Set(unlockedCollectibles(before).map(item => item.id));
+  const xp = (prior?.xp ?? 0) + Math.max(0, growthOf(after).xp - growthOf(before).xp);
   return {
+    ...xp ? { xp } : {},
     coins: (prior?.coins ?? 0) + (after.coins ?? 0) - (before.coins ?? 0),
     score: (prior?.score ?? 0) + predictedScore(after.abilities).total - predictedScore(before.abilities).total,
     unlocks: [...new Set([...(prior?.unlocks ?? []),

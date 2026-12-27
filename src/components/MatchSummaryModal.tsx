@@ -4,6 +4,7 @@ import { AvatarSkin } from "./AvatarSkin";
 import { achievementProgress } from "../engine/profile";
 import { campaign } from "../engine/campaign";
 import { Harvest } from "./Harvest";
+import { MatchaGain } from "./Matcha";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { ACHIEVEMENTS, CHEST_COST, chestPool } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
@@ -16,7 +17,7 @@ import { SaveExpression, Transcript } from "./StudyTools";
 import { fixedQuestionChoices, questionPrompt, isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
 import { playSound } from "../engine/sfx";
 import { DIAMOND_STEP, MAX_RANK_STEP, rankName, rankView, signedLp } from "../engine/rankSystem";
-import type { Counts, MatchRun, Progress, Rank } from "../types";
+import type { Counts, Earnings, MatchRun, Progress, Rank } from "../types";
 import { duelMockMode, duelReward, duelScores } from "../engine/duel";
 import { averageResponseLabel } from "./presentation";
 import { Action } from "./ui";
@@ -126,7 +127,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   const openable = Math.min(pool.length, Math.floor(coins / CHEST_COST));
   const chest = openable > 0;
   const credited = progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map(a => a.id).join("|"));
-  const earned = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
+  const earned: Earnings = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
   const today = campaign(progress, at);
   const missed = match.answers.length - wins;
   const gift = dailyChest(progress, at).ready;
@@ -175,6 +176,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
                 {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
           </div>}
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
+          <MatchaGain p={progress} xp={earned.xp} />
           <Harvest p={progress} at={at} missed={missed} complete={today.credited} />
           <RewardRoad p={progress} compact/>
           <details className="recap"><summary>回顧本場答題與段位進度</summary>

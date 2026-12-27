@@ -11,18 +11,18 @@
          re-centres/scrolls inside the visible area instead. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#050912" />
-    <meta name="description" content="Matcha 英文排位訓練機。自適應排位、十題定級、間隔複習與完整單字題庫。" />
+    <meta name="description" content="喵上王者・對戰學英文。和 Matcha 一起打排位、養貓升級，題目跟著你的程度變難。" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_TW" />
-    <meta property="og:title" content="Matcha · 英文排位訓練機" />
-    <meta property="og:description" content="黑金電競風 TOEIC 英文訓練：自適應排位、十題定級、間隔複習與完整題庫。" />
+    <meta property="og:title" content="喵上王者 · 對戰學英文" />
+    <meta property="og:description" content="打排位、養貓升級，英文跟著變好。難度跟著你的程度走，想考多益金色證書也適用。" />
     <meta property="og:url" content="https://matcha66ouo.github.io/matcha-lol-english-web/" />
     <meta property="og:image" content="https://matcha66ouo.github.io/matcha-lol-english-web/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Matcha 英文排位" />
+    <meta name="apple-mobile-web-app-title" content="喵上王者" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
@@ -36,7 +36,7 @@
          and swaps fonts in whenever they arrive (or from SW cache). -->
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="preload" as="style" crossorigin onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" crossorigin /></noscript>
-    <title>Matcha · 英文排位訓練機</title>
+    <title>喵上王者 · 對戰學英文</title>
     <!-- Inline boot shell: dark background before CSS arrives, and a
          retryable placeholder if the main bundle chunk cannot load
          (offline with an incomplete cache) instead of a white screen.
@@ -57,13 +57,13 @@
   <body>
     <div id="root"></div>
     <div id="boot-fallback" role="status">
-      <strong>MATCHA</strong>
-      <p>英文排位訓練機載入中…</p>
+      <strong>喵上王者</strong>
+      <p>Matcha 正在準備題目…</p>
       <p id="boot-hint">載入時間較久，可能目前離線且快取不完整。你的本機進度沒有遺失，連上網路後重新載入即可。</p>
       <button type="button" id="boot-reload">重新載入</button>
       <button type="button" id="boot-purge">清除離線快取後重載</button>
     </div>
-    <noscript><style>#boot-fallback{display:none}</style><p style="padding:24px;text-align:center">需要啟用 JavaScript 才能進行英文排位訓練。</p></noscript>
+    <noscript><style>#boot-fallback{display:none}</style><p style="padding:24px;text-align:center">需要啟用 JavaScript 才能開始對戰學英文。</p></noscript>
     <script>
       // Capture the install prompt here, before the bundle loads: Chrome can
       // fire beforeinstallprompt as soon as installability is known, which

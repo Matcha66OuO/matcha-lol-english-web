@@ -9,6 +9,7 @@ import { scoreRange } from "../engine/predictedScore";
 import { radarStats, weakDrills } from "../engine/profile";
 import { Action, Meter, SelectField } from "./ui";
 import "./journey.css";
+import { MatchaCat } from "./MatchaCat";
 import { Sheet } from "./Sheet";
 import { TesterFeedback } from "./TesterFeedback";
 import { JourneyActions } from "./journeyActions";
@@ -16,7 +17,7 @@ import { JourneyActions } from "./journeyActions";
 const lessons = [
   [Radar, "五科自適應引擎", "答對慢慢變難，連錯就先變簡單。"],
   [Layers, "弱點複習（SRS）", "分次複習錯題，加深記憶。"],
-  [Gem, "排位寶箱循環", "打排位賺金幣，每天、每週還有免費寶箱。"],
+  [Gem, "養貓、開寶箱", "每答一題 Matcha 都會長大，金幣可以開寶箱。"],
 ] as const;
 
 export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal: DailyGoal, route?: "placement" | "practice") => void }) {
@@ -28,9 +29,11 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
     <div className="journey-dots" aria-label={`第 ${step+1} 步，共 3 步`}>{[0,1,2].map(i =>
       <i key={i} data-current={step === i}/>)}</div>
     <motion.div key={step} className="journey-stack" initial={{opacity:0,y:7}} animate={{opacity:1,y:0}}>
-      <div className="journey-crest">{step === 0 ? <Crosshair/> : step === 1 ? <Radar/> : <Swords/>}</div>
-      <h3>{["歡迎加入抹茶戰隊","每一戰，都有收穫","選擇你的第一戰"][step]}</h3>
+      {step === 0 ? <div className="cat-hello"><MatchaCat form={0} mood="happy" size={112}/></div>
+        : <div className="journey-crest">{step === 1 ? <Radar/> : <Swords/>}</div>}
+      <h3>{["嗨，我是 Matcha！","每一戰，都有收穫","選擇你的第一戰"][step]}</h3>
       {step === 0 && <>
+        <p className="cat-hello-line">你練得越多，我就長得越大，<br/>從茶碗裡的小貓一路變成喵上王者。</p>
         <strong>多益目標分數</strong>
         <div className="journey-options">{scores.map(n => <button key={n} aria-pressed={score === n} onClick={() => target(n)}>{n}{n===990 && <small> 滿分</small>}</button>)}</div>
         <strong>每日訓練目標</strong>
