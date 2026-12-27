@@ -1,5 +1,7 @@
 import { BattleLobby } from "./views/BattleLobby";
 import { bossStatus, creditBoss, openBossChest } from "./engine/boss";
+import { settleBrawl } from "./engine/brawl";
+import { Brawl } from "./views/Brawl";
 import { themeSet } from "./engine/bossDrill";
 import { BOSS_BY_ID } from "./engine/bosses";
 import { creditRival } from "./engine/rivals";
@@ -346,6 +348,7 @@ export default function App() {
   const [battleScreen, setBattleScreen] = useState<"auto" | "lobby" | "match">("auto");
   const practicing = useRef(false);
   const inLobby = useRef(false);
+  const [brawling, setBrawling] = useState(false);
   function switchBattle(practice: boolean) {
     if (practice && (formalMatchActive(current.current) || setVerdictPending(current.current) ||
         duelRevealBlocked() || current.current.matchRun.pendingLp)) {
@@ -376,8 +379,11 @@ export default function App() {
   }, [resumeMatch]);
   const lobby = progress.tab === "ranked" && battleScreen !== "match" && !resumeMatch && !casual && !drill;
 
+  // 單字亂鬥 sits on top of the lobby, so a paused match behind it stays paused.
+  const brawl = brawling && lobby;
+  if (brawling && !lobby) setBrawling(false);
   // A live question owns the whole screen: no tab bar and no status strips.
-  const inBattle = (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
+  const inBattle = brawl || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
 
   function beginReview() {
     const ids = reviewSet(current.current);
@@ -1474,7 +1480,7 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {lobby && <BattleLobby progress={progress} at={at}
+            {lobby && !brawl && <BattleLobby progress={progress} at={at} onBrawl={() => { stopSpeech(); setBrawling(true); }}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
               onReview={beginReview} onPlacement={() => navigate("placement")}
@@ -1628,6 +1634,11 @@ export default function App() {
             </ErrorBoundary>
           </motion.div>
         </main>
+
+        {brawl && <Brawl p={progress} at={at} onLeave={() => { setBrawling(false); scrollPageToTop(); }} onSettle={round => {
+          const before = current.current;
+          return earningsBetween(before, commit(old => settleBrawl(old, round)));
+        }}/>}
 
         {/* Mid-battle unlocks wait for the settlement, which lists them. */}
         {Array.isArray(toast) ? !inBattle && <AchievementBanner names={toast}/> : toast && <div className="achievement-toast" role="status">{toast}</div>}

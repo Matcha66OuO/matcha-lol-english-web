@@ -66,7 +66,7 @@ const pages = ["換裝", "成長路線", "怎麼升級"] as const;
 const slots = ["form", "hat", "neck", "fur", "scene"] as const;
 const earn: [string, string][] = [
   ["每答一題", `+${XP.answer}`], ["答對再加", `+${XP.correct}`], ["打完一場對戰", `+${XP.match}`], ["贏了再加", `+${XP.win}`],
-  ["完成今日戰役", `+${XP.campaign}`], ["弱點往前一步", `+${XP.step}`], ["攻克一個弱點", `+${XP.mastery}`], ["複習一張單字卡", `+${XP.card}`],
+  ["完成今日戰役", `+${XP.campaign}`], ["弱點往前一步", `+${XP.step}`], ["攻克一個弱點", `+${XP.mastery}`], ["複習一張單字卡", `+${XP.card}`], ["單字亂鬥每答對兩個字", "+1"],
 ];
 
 function Wardrobe({ p }: { p: Progress }) {

@@ -11,7 +11,7 @@ import { weekKey } from "./weekly";
 // The pressure is the week running out, never harder questions, and a boss that
 // gets away costs nothing.
 export const BOSS_HP = 13000;
-export const HIT = { right: 200, theme: 100, match: 1000, opener: 1000, campaign: 1500, step: 300, mastery: 1000, card: 100 } as const;
+export const HIT = { right: 200, theme: 100, match: 1000, opener: 1000, campaign: 1500, step: 300, mastery: 1000, card: 100, brawl: 10 } as const;
 // The first part of a day hits in full and the rest for a third: five short
 // days win, three keen days win, and one evening alone does not.
 export const DAILY_FULL = 3200;
@@ -92,7 +92,8 @@ export function creditBoss(before: Progress, after: Progress, at = Date.now()): 
     .filter(([id, entry]) => entry !== before.items[id] && entry.wins > (before.items[id]?.wins ?? 0) && themed(id, started.id)).length : 0;
   const raw = right * HIT.right + Math.min(right, theme) * HIT.theme + matches * HIT.match
     + (matches && !(sameDay && before.quests.duels) ? HIT.opener : 0) + (answered ? 0 : Math.max(0, reviews)) * HIT.card
-    + gain(p => p.campaigns ?? 0) * HIT.campaign + gain(p => p.weakSteps) * HIT.step + gain(p => p.masteredWeakPoints) * HIT.mastery;
+    + gain(p => p.campaigns ?? 0) * HIT.campaign + gain(p => p.weakSteps) * HIT.step + gain(p => p.masteredWeakPoints) * HIT.mastery
+    + gain(p => p.brawl?.paid ?? 0) * HIT.brawl;
   if (!raw) return after;
   const today = localDay(at);
   const next = { ...after, boss: started };

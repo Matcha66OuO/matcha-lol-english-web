@@ -1,6 +1,7 @@
 import type { Growth, GrowthWear, Progress } from "../types";
 import { dayNumber, localDay } from "./activity";
 import { beaten } from "./bosses";
+import { brawlHalf } from "./brawl";
 import { catItems, FORMS, GEAR, type Slot } from "./cat";
 
 // Matcha the cat is the account level. Experience comes from practice, win or
@@ -73,7 +74,7 @@ export function creditGrowth(before: Progress, after: Progress, at = Date.now())
   const raw = answered * XP.answer + gain(rights) * XP.correct
     + (answered ? 0 : Math.max(0, reviews)) * XP.card
     + gain(p => p.duelStats?.matches ?? 0) * XP.match + gain(p => p.duelStats?.wins ?? 0) * XP.win
-    + gain(p => p.campaigns ?? 0) * XP.campaign + gain(p => p.weakSteps) * XP.step;
+    + gain(p => p.campaigns ?? 0) * XP.campaign + gain(p => p.weakSteps) * XP.step + gain(brawlHalf);
   const always = gain(p => p.masteredWeakPoints) * XP.mastery
     + (before.placements.length ? 0 : Math.min(1, after.placements.length)) * XP.placement;
   if (!raw && !always) return after;

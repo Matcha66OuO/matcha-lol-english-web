@@ -20,6 +20,7 @@ export function testerReport(p: Progress, answers: TesterAnswers, at = Date.now(
     played: p.played, casual: p.casualPlayed, matches: p.duelStats?.matches ?? 0, wins: p.duelStats?.wins ?? 0,
     streak: p.currentStreak, longest: p.longestStreak, mastered: p.masteredWeakPoints, coins: p.coins ?? 0,
     level: levelAt(growthOf(p).xp).level, xp: growthOf(p).xp,
+    brawl: { rounds: p.brawl?.rounds ?? 0, best: p.brawl?.best ?? 0, combo: p.brawl?.combo ?? 0 },
     // Answers per day and [time, correct, questions, result] per match.
     log: p.log,
     // [correct, attempts] per question.

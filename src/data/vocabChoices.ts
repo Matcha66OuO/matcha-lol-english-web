@@ -173,7 +173,7 @@ for (const group of [
   ["肉", "肉類", "雞肉", "魚"], ["米飯", "米", "食物"], ["水果", "蘋果"], ["人們", "男人", "女人"],
 ]) for (const sense of group) SENSE_SYNONYMS.set(sense, group[0]);
 
-function senses(gloss: string) {
+export function senses(gloss: string) {
   // Normalise before comparing: 汽油 vs 汽油（美式） and 重要 vs 重要的 are
   // the same sense, so a distractor carrying either would be a second
   // defensible answer even though the raw strings differ. Adverb glosses
@@ -192,7 +192,7 @@ function senses(gloss: string) {
 // as overlap for pool distractors, except when the longer sense is the
 // negation of the shorter (正式 vs 非正式, 必要 vs 不必要, 幾乎 vs
 // 幾乎不): those are antonym distractors, not second answers.
-function sensesOverlap(a: string, b: string) {
+export function sensesOverlap(a: string, b: string) {
   if (a === b) return true;
   if (a.length < 2 || b.length < 2) return false;
   const [shorter, longer] = a.length < b.length ? [a, b] : [b, a];
