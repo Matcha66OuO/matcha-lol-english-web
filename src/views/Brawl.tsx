@@ -180,9 +180,10 @@ export function Brawl({ p, at, onSettle, onLeave }: {
 
   const { q } = round;
   const { combo, score } = flash ?? round;
+  const shouting = isBurst(combo);
   const { from, goal } = burstAround(combo);
   return <section className="brawl brawl-play" aria-label="單字亂鬥" data-heat={heatOf(combo)}
-    data-hit={flash ? flash.verdict.correct ? "right" : "wrong" : undefined} data-burst={flash?.verdict.burst || undefined}>
+    data-hit={flash ? flash.verdict.correct ? "right" : "wrong" : undefined} data-burst={shouting || undefined}>
     <header>
       <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><X size={20}/></button>
       <div className="brawl-time" role="timer" aria-label="剩餘秒數"><div ref={bar}/></div>
@@ -203,7 +204,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
       // Pressing answers at once; a click without a press comes from a keyboard or a screen reader.
       onPointerDown={event => { if (event.isPrimary && !event.button) answer(option); }}
       onClick={event => { if (!event.detail) answer(option); }}>{option}</button>)}</div>
-    {isBurst(combo) && <Shout key={combo} combo={combo}/>}
+    {shouting && <Shout key={combo} combo={combo}/>}
     {phase === "paused" && <div className="brawl-pause" role="dialog" aria-label="暫停中">
       <h2>暫停中</h2>
       <Action className="action-primary" onClick={resume}><Play size={18}/>繼續</Action>

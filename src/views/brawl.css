@@ -108,3 +108,10 @@
 @keyframes brawl-fly { from { opacity:1; transform:rotate(var(--turn)) translateX(20px) } to { opacity:0; transform:rotate(var(--turn)) translateX(var(--far)) scale(.4) } }
 @keyframes brawl-slam { from { opacity:0; transform:scale(2.4) } }
 @keyframes brawl-fade { 0%,55% { opacity:1 } 100% { opacity:0 } }
+/* A short phone has no room for the burst above the combo, so it stands in for it. */
+@media (max-height:700px) {
+  .brawl-shout { top:96px }
+  .brawl-shout strong { font-size:40px }
+  .brawl-play[data-burst] .brawl-combo { animation:brawl-wait 1s }
+}
+@keyframes brawl-wait { 0%,95% { visibility:hidden } }
