@@ -5,7 +5,7 @@
 
 ## 目前線上版
 
-**V2.16**（2026-12-27 發佈）：https://matcha66ouo.github.io/matcha-lol-english-web/
+**V2.20**（2026-12-27 發佈，V2.17 到 V2.20 一起上線）：https://matcha66ouo.github.io/matcha-lol-english-web/
 
 已經有的東西：
 
@@ -17,6 +17,9 @@
 - **長篇：** 預測 850 分以上，才會出現長閱讀和長聽力（20 組，共 60 題）。
 - **複習：** 一個弱點要在三個不同的日子答對，才算牢記。
 - **選題：** 優先出沒看過的題目，測試要求重複率在 8% 以下。
+- **新手村（V2.18）：** 很弱的玩家自動進入，先教再考、提示不扣分、鐵牌內輸了不扣分。
+- **Matcha（V2.19）：** 抹茶貓就是帳號等級，輸贏都會長大。
+- **每週魔王（V2.20）：** 每週一換一隻，平常的練習就會扣血；沒打倒會逃走，約一季後復刻。第一隻從 2026-12-28 那週開始。
 - **獎勵：** 對戰金幣、每日與每週寶箱、動態特效框、5 個收藏套組。數字見 [README](../README.md#獎勵節奏)。
 - **試玩回饋：** 首頁底部可以匯出回饋檔，用 `scripts/analyze-testers.mjs` 彙整。
 
@@ -26,16 +29,13 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.17（[PR 28](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/28)）：今天的收穫、首頁精簡、段位和預測分的說明、每週任務替代路線。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `harvest.ts`（新）、`srsEngine.ts`、`campaign.ts`、`weekly.ts`、`predictedScore.ts`、`storage.ts`、`saveMerge.ts`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Journey.tsx`、`StudyTools.tsx`、`arena.css` |
-| V2.18（[PR 30](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/30)，疊在 V2.17 上面）：入門題、新手村、中篇閱讀，並修正長篇題難度算錯。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `village.ts`（新）、`gloss.ts`（新）、`Beginner.tsx`（新）、`toeicStarter.json`（新）、`toeicMid.json`（新）、`adaptiveEngine.ts`、`wordBank.ts`、`vocabChoices.ts`、`duel.ts`、`practice.ts`、`study.ts`、`srsEngine.ts`、`storage.ts`、`QuestionCard.tsx`、`RankedView.tsx`、`PlacementView.tsx`、`MatchSummaryModal.tsx`、`App.tsx` |
-| V2.19（[PR 29](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/29)，疊在 V2.17 上面）：抹茶貓 Matcha 養成兼帳號等級、App 內改名「喵上王者」並換圖示。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `cat.ts`、`growth.ts`、`MatchaCat.tsx`、`Matcha.tsx`、`cat.css`（以上都是新的）、`AvatarSkin.tsx`、`App.tsx`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Showcase.tsx`、`Journey.tsx`、`storage.ts`、`saveMerge.ts`、`index.html`、`public/` 圖示 |
-| V2.20（[PR 31](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/31)，疊在 V2.19 上面）：每週魔王取代每週任務，12 隻魔王各有特效框，AI 對手會說話。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `boss.ts`、`bosses.ts`、`bossDrill.ts`、`rivals.ts`、`Boss.tsx`、`BossArt.tsx`、`BossFrames.tsx`、`BossFramesMore.tsx`、`bossFrameKit.tsx`、`boss.css`（以上都是新的）、`weekly.ts`、`daily.ts`、`duel.ts`、`cat.ts`、`growth.ts`、`profile.ts`、`storage.ts`、`saveMerge.ts`、`App.tsx`、`AvatarSkin.tsx`、`BattleLobby.tsx`、`Journey.tsx`、`Matcha.tsx`、`MatchaCat.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`arena.css` |
+| 目前沒有進行中的版本 | | |
 
 ## 接下來
 
 業主 2026-12-27 選了這個版本順序。每一版開工、合併和上線前仍要再問業主。
 
-- **V2.20 上線當天：** 把 `src/engine/bosses.ts` 的 `SEASON_START` 改成那一週的星期一，第一輪才會從加班魔王開始。
+- **先檢查，再試玩：** V2.17 到 V2.20 上線時都還沒有別家 AI 看過（業主 2026-12-27 決定先上線）。請先看下面「最值得別人檢查的地方」，問題用下一版修。
 - **真人試玩：** V2.17 到 V2.20 都做好、檢查過才開始（業主 2026-12-27 決定）。5 到 10 人，至少一週。看四個回訪數字，也用作答紀錄校準題目難度。
 - **之後再談：** 每週成長報告（#22）、機場情境冒險（#23）、五分鐘快玩（#24）。
 
@@ -73,6 +73,10 @@
 
 ## 版本紀錄
 
+- **V2.20**（[PR 31](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/31)，整合下面三版一起上線）：每週魔王取代每週任務，12 個魔王特效框，AI 對手會說話。
+- **V2.19**（[PR 29](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/29)）：Matcha 養成兼帳號等級，App 內改名「喵上王者」。
+- **V2.18**（[PR 30](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/30)）：新手村、入門題、中篇閱讀，修正長篇題難度。
+- **V2.17**（[PR 28](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/28)）：今天的收穫、首頁精簡、段位和預測分的說明。
 - **V2.16**（[PR 27](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/27)）：修好 V2.15 的 8 個問題（#5 到 #12）、定級後前兩場放緩、試玩回饋檔加每日與每場紀錄。業主決定先上線，別家 AI 的檢查之後補。
 - **V2.15.1**（[PR 26](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/26)）：首頁顯示頭像和特效框，分享名片的特效框不再被切邊。
 - **V2.15**（[PR 4](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/4)）：難度緩升緩降、10 題定級、長篇題組、寶箱與特效框。
