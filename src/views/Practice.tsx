@@ -8,7 +8,9 @@ import { Combo, CombatFlash } from "../components/Combo";
 import { answerSound } from "../engine/sfx";
 import { useEffect, useRef, useState } from "react";
 import { AvatarSkin } from "../components/AvatarSkin";
-import { QuestionCard } from "../components/QuestionCard";
+import { BadgeArt } from "../components/BadgeArt";
+import { wornBadge } from "../engine/duel";
+import { QuestionCard, type SetVerdict } from "../components/QuestionCard";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { draw, mistakeMode, type Exercise } from "../engine/practice";
 import { makeQuestion, requiresListening, tagged } from "../engine/adaptiveEngine";
@@ -17,7 +19,8 @@ import { hintsAllowed } from "../engine/village";
 import type { Accent, Progress, Earnings } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
-export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, progress: p, onMute, onStar, onAccent }: {
+export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, casual, at, progress: p, onMute, onStar, onAccent }: {
+  onLeave?: () => void;
   onCampaignNext?: () => void;
   onPracticeAnswer: (q: Exercise, correct: boolean, combo: number) => Earnings;
   drill?: import("../engine/profile").Drill; casual: boolean; at: number; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
@@ -28,10 +31,11 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
   const [source, select] = useState(drill?.source ?? 0);
   const [cat, setCat] = useState(drill?.weaknessLabel);
   const [q, setQuestion] = useState<Exercise|null>(null);
-  const [earlier, setEarlier] = useState<Record<string, boolean>>({});
+  const [earlier, setEarlier] = useState<Record<string, SetVerdict>>({});
   const [picked, pick] = useState<number|null>(null);
   const [hinted, setHinted] = useState(false);
   const [score, update] = useState({ right:0, wrong:0, streak:0, misses:0 });
+  const badge = wornBadge(p.equipped);
   const turns = score.right + score.wrong;
   const summary = useRef<HTMLDialogElement>(null);
   const complete = picked !== null && (turns % 7 === 0 || remaining?.length === 0);
@@ -47,7 +51,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
     setHinted(false);
     // Verdicts are kept only while the same passage set continues.
     setEarlier(!reset && q && picked !== null && ITEM_BY_ID.get(q.id)?.passage
-      ? { ...earlier, [q.id]: q.options[picked] === q.answer } : {});
+      ? { ...earlier, [q.id]: { correct: q.options[picked] === q.answer, picked: q.options[picked] } } : {});
 
     if (remaining && !reset) {
       const [id, ...rest] = remaining;
@@ -89,7 +93,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
   return <div className="focused-layout practice" data-compact={[3, 4, 6].includes(source) || undefined}>
     {picked !== null && <CombatFlash points={Number(score.streak > 0)} streak={score.streak} />}
     <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={32}/>
-      <strong>{p.playerName}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
+      <strong className="name-badge"><span>{p.playerName}</span>{badge && <BadgeArt id={badge} size={20}/>}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
     {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
     {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : drill?.label ?? "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
@@ -99,6 +103,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
       <BossHit p={p} at={at} hit={earned.hit}/>
       <MatchaGain p={p} xp={earned.xp}/>
       <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>
+        {onLeave && <button className="action" onClick={onLeave}>回大廳</button>}
         <button className="action action-primary" onClick={()=>drill?.campaign && !remaining?.length && onCampaignNext ? onCampaignNext() : next(source)}>{remaining?.length!==0 ? "繼續練習" : drill?.campaign ? "進入主戰" : "完成特訓"}</button></footer>
     </dialog>}
     {cat && <span className="mode-tag">專練 · {cat}</span>}

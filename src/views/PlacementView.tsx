@@ -86,7 +86,7 @@ export function PlacementView({ progress, onMute, onStart, onVillage, onRanked, 
             {result.answers.length ? <HexRadar axes={placementAxes(result.answers)} />
               : <p>你從新手村開始，沒有做定級題。難度會照你的作答慢慢調整，想知道自己大概在哪裡，隨時可以重新定級。</p>}
             <div className="results-actions">
-              <Action className="action-primary" onClick={onRanked}>開始排位爬分<ArrowRight size={17} /></Action>
+              <Action className="action-primary" onClick={onRanked}>開始積分對戰<ArrowRight size={17} /></Action>
               <Action aria-expanded={again} onClick={() => setAgain(!again)}><RotateCcw size={16} />重新定級</Action>
             </div>
             {again && <LevelPicker confirm={result.rank.step > 3 || progress.rank.step > 3} onVillage={onVillage} onStart={prior => { setAgain(false); onStart(prior); }} />}

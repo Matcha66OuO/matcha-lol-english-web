@@ -2,7 +2,7 @@ import { rankItems } from "./rankRewards";
 import { bossItems } from "./bosses";
 import { catItems } from "./cat";
 import { setDone } from "./sets";
-import type { MatchAnswer, Progress, Tier } from "../types";
+import type { Equipped, MatchAnswer, Progress, Tier } from "../types";
 import { ITEM_BY_ID } from "../data/wordBank";
 
 export type Opponent = { id: string; name: string; title: string; minMs: number; maxMs: number; accuracy: number; tier: Tier; boss?: boolean };
@@ -233,6 +233,12 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"frame-set-night",limited:true,kind:"frame",name:"月下星屑框",rarity:"史詩",condition:"集滿「深夜自習室」",test:p=>setDone(p,"frame-set-night") },
   { id:"frame-set-aurora",limited:true,kind:"frame",name:"極光羽翼框",rarity:"傳說",condition:"集滿「極光傳說」",test:p=>setDone(p,"frame-set-aurora") },
 ];
+// The rank crest already stands next to the name, so rank badges stay on the
+// reward road as milestones: they are not listed, counted or worn as badges.
+export const isRankBadge = (id: string) => id.startsWith("badge-rank-");
+export const COLLECTION = COLLECTIBLES.filter(item => !isRankBadge(item.id));
+// One badge is worn. Saves from before V2.21 may hold three: the latest counts.
+export const wornBadge = (equipped?: Pick<Equipped, "badges">) => equipped?.badges?.findLast(id => !isRankBadge(id));
 export const ACHIEVEMENT_GROUPS = {
   弱點攻克: [
     ["weak-1","攻克 1 個弱點"], ["weak-5","攻克 5 個弱點"], ["weak-20","攻克 20 個弱點"],

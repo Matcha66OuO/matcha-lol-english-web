@@ -78,7 +78,7 @@ export type Rank = { step: number; lp: number; zeroLosses: number; promo: Promot
 export type RankView = { info: RankDefinition; division: string; lp: number; group: Tier; position: number };
 export type QuestionMode = "enZh" | "zhEn" | "cloze" | "grammar" | "paraphrase" | "part2" | "part34" | "reading7" | "wordSkill";
 export type Mode = "mixed" | QuestionMode | "revenge";
-export type Tab = "ranked" | "placement" | "cards" | "profile";
+export type Tab = "ranked" | "placement" | "cat" | "cards" | "profile";
 export type Accent = "US" | "UK" | "AU" | "CA" | "AUTO";
 export type Difficulty = "auto" | Tier;
 export type Rating = 1 | 3 | 4 | 5;
@@ -116,7 +116,7 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number };
 // village: this match is played in the beginner village (engine/village.ts).
 // lesson: the words shown before its first question, lessonDone once read.
-export type MatchRun = { village?: boolean; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
+export type MatchRun = { village?: boolean; catchUp?: number; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
 export type Equipped = { title: string; frame: string; badges: string[];

@@ -1,10 +1,11 @@
 import { HexChest } from "./HexChest";
 import { useEffect, useRef, useState } from "react";
-import { CHEST_COST, COLLECTIBLES, type Collectible } from "../engine/duel";
+import { CHEST_COST, COLLECTIBLES, wornBadge, type Collectible } from "../engine/duel";
 import { SETS, setOwned } from "../engine/sets";
 import { playSound } from "../engine/sfx";
 import type { Progress } from "../types";
 import { AvatarSkin } from "./AvatarSkin";
+import { BadgeArt } from "./BadgeArt";
 import { Action } from "./ui";
 
 const kindLabel: Record<Collectible["kind"], string> = {
@@ -26,7 +27,7 @@ function Preview({ item, progress }: { item: Collectible; progress: Progress }) 
     case "theme": case "cardSkin":
       return <div className="swatch" data-theme={id} data-card-skin={id}>
         <div className={kind === "cardSkin" ? "question-card" : ""}>✦ MATCHA ✦</div></div>;
-    case "badge": return <span className="reward">✦ {name}</span>;
+    case "badge": return <BadgeArt id={id} size={112}/>;
     case "title": return <div><AvatarSkin id={gear?.avatar} frame={gear?.frame} size={64}/><p>〈{name}〉</p></div>;
   }
 }
@@ -45,7 +46,7 @@ export function ChestCeremony({ item, coins = 0, title, progress, guaranteed = f
   // The save already holds the prize, so a finished set shows as complete.
   const set = item && SETS.find(entry => (entry.items as readonly string[]).includes(item.id));
   const owned = set ? setOwned(progress, set) : 0;
-  const equipped = !!item && (item.kind === "badge" ? progress.equipped?.badges?.includes(item.id) : progress.equipped?.[item.kind] === item.id);
+  const equipped = !!item && (item.kind === "badge" ? wornBadge(progress.equipped) === item.id : progress.equipped?.[item.kind] === item.id);
   useEffect(() => {
     const node = dialog.current;
     node?.showModal();

@@ -212,7 +212,7 @@ function validProgress(value: unknown): value is Progress {
     typeof value.timedMode === "boolean" && (value.mockMode === undefined || typeof value.mockMode === "boolean") && integer(value.timedCount, 0, value.played) &&
     integer(value.totalResponseMs, 0, value.timedCount * MAX_SAVED_RESPONSE_MS) && validMatch(value.matchRun) &&
     member([10, 15, 20, 30], value.goal) && member(ACCENTS, value.accent) && typeof value.sound === "boolean" &&
-    member(["ranked", "placement", "cards", "profile"], value.tab) &&
+    member(["ranked", "placement", "cat", "cards", "profile"], value.tab) &&
     record(queue) && member(["auto", ...TIERS], queue.difficulty) &&
     typeof queue.mode === "string" && Object.hasOwn(MODE_LABEL, queue.mode) &&
     (queue.grammarCat === undefined || queue.grammarCat === "all" || member(GRAMMAR_CATEGORIES, queue.grammarCat)) &&
@@ -343,6 +343,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     if (!(typeof matchRun.opponentId === "string" && matchRun.opponentId.length <= 40)) delete matchRun.opponentId;
     if (!(typeof matchRun.nonce === "string" && matchRun.nonce.length <= 40)) delete matchRun.nonce;
     if (matchRun.village !== true) delete matchRun.village;
+    if (!integer(matchRun.catchUp, 1, 100)) delete matchRun.catchUp;
     // Without its lesson a village match simply plays on.
     if (!matchRun.village || !Array.isArray(matchRun.lesson) || matchRun.lesson.length > LESSON_SIZE || !matchRun.lesson.every(itemId)) delete matchRun.lesson;
     if (matchRun.lessonDone !== true) delete matchRun.lessonDone;
@@ -571,7 +572,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     preferredOpponent: typeof value.preferredOpponent === "string" && value.preferredOpponent.length <= 40 ? value.preferredOpponent : "",
     queue: cleanQueue, round, grammarCats, skills, items, mistakes, bookmarks, recent, history, placements,
     matchRun: record(matchRun) ? matchRun : { answers: [], firstWinBonus: 0 },
-    tab: member(["ranked", "placement", "cards", "profile"], value.tab) ? value.tab : "ranked",
+    tab: member(["ranked", "placement", "cat", "cards", "profile"], value.tab) ? value.tab : "ranked",
     goal: member([10, 15, 20, 30], value.goal) ? value.goal : 15,
     playerName: typeof value.playerName === "string" && [...value.playerName.trim()].length <= 16 && value.playerName.trim() || "Matcha",
     muted: value.muted === true,

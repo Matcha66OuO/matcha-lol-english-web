@@ -1,6 +1,7 @@
 import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { RankStage } from "./RankDisplay";
 import { AvatarSkin } from "./AvatarSkin";
+import { BadgeArt } from "./BadgeArt";
 import { achievementProgress } from "../engine/profile";
 import { campaign } from "../engine/campaign";
 import { Harvest } from "./Harvest";
@@ -8,9 +9,9 @@ import { BossHit } from "./Boss";
 import { rivalSays } from "../engine/rivals";
 import { MatchaGain } from "./Matcha";
 import { ITEM_BY_ID } from "../data/wordBank";
-import { ACHIEVEMENTS, CHEST_COST, chestPool } from "../engine/duel";
+import { ACHIEVEMENTS, CHEST_COST, chestPool, wornBadge } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
-import { Crosshair, Flame, Shield, X } from "lucide-react";
+import { Crosshair, Flame, Gift, House, Shield, Swords, TrendingUp, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useContext, useEffect, useRef, useState } from "react";
 import { JourneyActions } from "./journeyActions";
@@ -126,6 +127,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   }
 
   const pool = chestPool(progress);
+  const badge = wornBadge(progress.equipped);
   const coins = progress.coins ?? 0;
   const claim = ACHIEVEMENTS.some(([id]) => !progress.claimed?.includes(id) && achievementProgress(progress, id).done);
   const openable = Math.min(pool.length, Math.floor(coins / CHEST_COST));
@@ -156,9 +158,9 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
             <h2 id="match-summary-title">{victory ? "VICTORY" : draw ? "DRAW" : "DEFEAT"}</h2>
             <strong>{victory ? "勝 利" : draw ? "平 手" : "惜 敗"} · 賽後結算</strong>
             <div className="versus">
-              <div><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={60}/><span>玩家 · {progress.playerName}</span></div>
+              <div><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={60}/><span className="name-badge">{badge && <BadgeArt id={badge} size={24}/>}<span>{progress.playerName}</span></span></div>
               <b><em className="vs-seal">VS</em>{duel.player} : {duel.ai}</b>
-              <div><OpponentAvatar opponent={duel.opponent} size={60}/><span>AI · {duel.opponent.name}</span></div>
+              <div><OpponentAvatar opponent={duel.opponent} size={60}/><span>{duel.opponent.name}</span></div>
             </div>
             {says && <p className="rival-says"><q>{says.line}</q><small>第 {says.met} 次交手 · 你贏了 {says.won} 場</small></p>}
           </header>
@@ -175,15 +177,19 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               scoring as played but earns no 990 label here. */}
           {duelMockMode(progress) && isMockBlueprintMatch(match.answers) &&
             <p className="match-average">{mockPaceLabel(match.answers)}</p>}
-          {(match.firstWinBonus > 0 || progress.round?.feedback?.protected) && <div className="match-rewards">
+          {(match.firstWinBonus > 0 || !!match.catchUp || progress.round?.feedback?.protected) && <div className="match-rewards">
+            {!!match.catchUp && <span className="training-chip"><TrendingUp size={15} />實力比段位高，多加 {match.catchUp} LP</span>}
             {match.firstWinBonus > 0
               ? <span className="training-chip" data-active="true"><Flame size={15} />每日首勝 +{match.firstWinBonus} LP{progress.pendingDailyLp > 0 ? "（其餘下次勝利入帳）" : ""} · 保級護盾已啟動</span>
-              : <span className="training-chip"><Shield size={15} />
+              : progress.round?.feedback?.protected && <span className="training-chip"><Shield size={15} />
                 {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
           </div>}
           {match.village && (villageLevel(progress) ? !victory && <p className="village-note">{draw ? "新手村：平手不加也不扣分" : "新手村：輸了不扣分，不會的字下一場會先教"}</p>
             : <p className="village-note">🎓 新手村畢業！下一場開始會混入一般題目</p>)}
-          <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
+          <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip}>
+            {gift && actions && <Action className="claim-glow" onClick={() => actions.openGift("daily")}><Gift size={18}/>開每日寶箱</Action>}
+            {(chest || claim) && <Action className={gift ? undefined : "claim-glow"} onClick={() => onReward(chest ? 1 : 2)}><Gift size={18}/>{chest ? `開寶箱 · ${openable} 個` : "領成就獎勵"}</Action>}
+          </MatchRewards>
           <BossHit p={progress} at={at} hit={earned.hit} />
           <MatchaGain p={progress} xp={earned.xp} />
           <Harvest p={progress} at={at} missed={missed} complete={today.credited} />
@@ -213,10 +219,8 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
           </details>
         </div>
         <footer className="match-actions">
-          {gift && actions && <Action className="action-primary claim-glow" onClick={() => actions.openGift("daily")}>🎁 開每日寶箱</Action>}
-          <Action className={gift ? undefined : "action-primary"} onClick={onReplay}>⚔️ 再打一場</Action>
-          {!gift && !(chest || claim) && <Action onClick={onHome}>回大廳</Action>}
-          {!gift && (chest || claim) && <Action className="claim-glow" onClick={() => onReward(chest ? 1 : 2)}>🎁 {chest ? "立即開箱" : "立即領獎"}</Action>}
+          <Action onClick={onHome}><House size={18}/>回大廳</Action>
+          <Action className="action-primary" onClick={onReplay}><Swords size={18}/>再打一場</Action>
         </footer>
       </section>
     </dialog>
