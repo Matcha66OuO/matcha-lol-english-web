@@ -1,6 +1,10 @@
-import { memo, useId, type ReactNode } from "react";
+import { createContext, memo, useContext, useId, type ReactNode } from "react";
+import { frameTier } from "../engine/boss";
+import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
+import { bossFrame, FirstSeal } from "./BossFrames";
+import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
   "avatar-rank-challenger": { bg: "#521591", face: "#fff5ce", accent: "#ffab16", kind: "challenger" },
@@ -742,16 +746,22 @@ function effects(frame: string, tone: string, light: string) {
   }
 }
 
-type Props = { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string };
-export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline }: Props) {
+// The player's boss wins, which set the grade of every boss frame on screen.
+export const TrophyContext = createContext<Progress["trophies"]>(undefined);
+
+type Props = { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string; tier?: FrameTier; first?: boolean };
+export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline, ...forced }: Props) {
+  const won = frameTier(useContext(TrophyContext), frame);
+  const tier = forced.tier ?? won.tier, first = forced.first ?? won.first;
   const uid = useId();
   const skin = SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
   const item = COLLECTIBLES.find(c => c.id === id);
   const rarity = item?.rarity ?? "普通";
   const legendary = rarity === "傳說", epic = rarity === "史詩";
   const metal = legendary ? gold : epic ? "#be83ff" : rarity === "稀有" ? "#419cff" : "#abbccb";
+  const boss = bossFrame(frame, tier, uid);
   const [tone, light, gem] = rims[frame ?? ""] ?? rims["frame-blackgold"];
-  const { behind, front } = effects(frame ?? "", tone, light);
+  const { behind, front } = boss ?? effects(frame ?? "", tone, light);
   const [sky, glow, silhouette, lights] = stages[skin.kind];
   const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
   const fill = (name:string) => `url(#${uid}${name})`;
@@ -794,11 +804,15 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
       <rect x="1.45" y="1.45" width="97.1" height="97.1" rx="15" stroke={tone} strokeWidth="1.65"/>
       <path d="M4 17Q4 4 17 4H35M65 96H83Q96 96 96 83" stroke={light} strokeWidth="1.3"/>
     </g>
-    <g transform="translate(18 100) scale(.64 -.64)">
+    {boss ? <g fill="none"><rect x="1" y="1" width="98" height="98" rx="15" stroke={ink} strokeWidth="6.4"/>
+      <rect x="1" y="1" width="98" height="98" rx="15" stroke={TIER_METAL[tier][0]} strokeWidth="4"/>
+      <path d="M1 34V16Q1 1 16 1H40M60 99H84Q99 99 99 84V66" stroke={TIER_METAL[tier][1]} strokeWidth="2"/></g>
+    : <g transform="translate(18 100) scale(.64 -.64)">
       <path d={gem} fill={tone} stroke={ink} strokeWidth="1.6"/>
       <path d="M47 6 50 3 53 6 50 9Z" fill={light}/>
-    </g>
+    </g>}
     {front && <g className="frame-fx">{front}</g>}
+    {boss && first && <FirstSeal/>}
   </svg>;
-  return inline ? art : <span className="avatar-frame" data-frame={frame ?? "frame-blackgold"} style={{ width: size, height: size }}>{art}</span>;
+  return inline ? art : <span className="avatar-frame" data-frame={frame ?? "frame-blackgold"} style={{ width: size, height: size, ...(boss && { "--rim-glow": boss.glow }) }}>{art}</span>;
 });

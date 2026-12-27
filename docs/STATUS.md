@@ -29,13 +29,14 @@
 | V2.16（[PR 27](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/27)）：修好 #5 到 #12、定級後前兩場放緩、試玩回饋檔加每日紀錄。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `src/engine/`（出題、存檔、寶箱、日期、回饋檔）、`PlacementView.tsx`、手機樣式、`g156` 和 `p34_300501`～`03` |
 | V2.17（[PR 28](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/28)，疊在 V2.16 上面）：今天的收穫、首頁精簡、段位和預測分的說明、每週任務替代路線。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `harvest.ts`（新）、`srsEngine.ts`、`campaign.ts`、`weekly.ts`、`predictedScore.ts`、`storage.ts`、`saveMerge.ts`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Journey.tsx`、`StudyTools.tsx`、`arena.css` |
 | V2.19（[PR 29](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/29)，疊在 V2.17 上面）：抹茶貓 Matcha 養成兼帳號等級、App 內改名「喵上王者」並換圖示。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `cat.ts`、`growth.ts`、`MatchaCat.tsx`、`Matcha.tsx`、`cat.css`（以上都是新的）、`AvatarSkin.tsx`、`App.tsx`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Showcase.tsx`、`Journey.tsx`、`storage.ts`、`saveMerge.ts`、`index.html`、`public/` 圖示 |
+| V2.20（PR 待補，疊在 V2.19 上面）：每週魔王取代每週任務，12 隻魔王各有特效框，AI 對手會說話。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `boss.ts`、`bosses.ts`、`bossDrill.ts`、`rivals.ts`、`Boss.tsx`、`BossArt.tsx`、`BossFrames.tsx`、`BossFramesMore.tsx`、`bossFrameKit.tsx`、`boss.css`（以上都是新的）、`weekly.ts`、`daily.ts`、`duel.ts`、`cat.ts`、`growth.ts`、`profile.ts`、`storage.ts`、`saveMerge.ts`、`App.tsx`、`AvatarSkin.tsx`、`BattleLobby.tsx`、`Journey.tsx`、`Matcha.tsx`、`MatchaCat.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`arena.css` |
 
 ## 接下來
 
 業主 2026-12-27 選了這個版本順序。每一版開工、合併和上線前仍要再問業主。
 
 - **V2.18：** 真正的入門題（#13）、中篇閱讀至少 12 組（#14）。
-- **V2.20：** 每週 Boss（#20）。要等 V2.19 完成，因為兩者都會改首頁和獎勵。
+- **V2.20 上線當天：** 把 `src/engine/bosses.ts` 的 `SEASON_START` 改成那一週的星期一，第一輪才會從加班魔王開始。
 - **真人試玩：** V2.17 到 V2.20 都做好、檢查過才開始（業主 2026-12-27 決定）。5 到 10 人，至少一週。看四個回訪數字，也用作答紀錄校準題目難度。
 - **之後再談：** 每週成長報告（#22）、機場情境冒險（#23）、五分鐘快玩（#24）。
 
@@ -50,6 +51,7 @@
 
 ## 已知限制
 
+- 魔王的血量只用模擬算過。12 隻輪完一季後只有復刻，要新魔王得再畫。
 - Matcha 的升級速度只用模擬算過。名稱「喵上王者」只在網路上初步查過沒有同名 App，還沒查商標。
 - 難度和獎勵節奏只用模擬玩家驗證過，還沒有真人數據。
 - 長聽力是語音合成，還沒有人逐段聽過。
@@ -59,6 +61,7 @@
 
 ## 最值得別人檢查的地方
 
+- **V2.20 改到的部分（優先）：** 新存檔欄位 `boss`、`trophies`、`rivals` 的讀寫與合併；每週寶箱能不能重複領；換週、改手機日期、兩台裝置同步時，魔王的血量和擊殺次數對不對。
 - **V2.19 改到的部分（優先）：** 新存檔欄位 `growth` 的讀寫、合併和舊存檔換算；有沒有辦法不練習就拿到經驗值，或重複領升級獎勵。
 - **V2.17 改到的部分（優先）：** 新存檔欄位 `gains`、`campaigns` 和 `weekly.campaigns` 的讀寫與合併；「今天的收穫」會不會說錯話，例如沒答錯過卻說答錯過。
 - **V2.16 改到的部分（優先）：** 答題時間上限從 60 秒放寬到該題時限、寶箱抽獎依據改成存檔裡的 `giftSeed`、新的 `log` 欄位讀寫與合併。

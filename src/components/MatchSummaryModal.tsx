@@ -4,6 +4,8 @@ import { AvatarSkin } from "./AvatarSkin";
 import { achievementProgress } from "../engine/profile";
 import { campaign } from "../engine/campaign";
 import { Harvest } from "./Harvest";
+import { BossHit } from "./Boss";
+import { rivalSays } from "../engine/rivals";
 import { MatchaGain } from "./Matcha";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { ACHIEVEMENTS, CHEST_COST, chestPool } from "../engine/duel";
@@ -129,6 +131,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   const credited = progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map(a => a.id).join("|"));
   const earned: Earnings = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
   const today = campaign(progress, at);
+  const says = rivalSays(progress, duel.opponent.id, victory);
   const missed = match.answers.length - wins;
   const gift = dailyChest(progress, at).ready;
   // The estimate has already moved; say which way before the next match.
@@ -155,6 +158,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               <b><em className="vs-seal">VS</em>{duel.player} : {duel.ai}</b>
               <div><OpponentAvatar opponent={duel.opponent} size={60}/><span>AI · {duel.opponent.name}</span></div>
             </div>
+            {says && <p className="rival-says"><q>{says.line}</q><small>第 {says.met} 次交手 · 你贏了 {says.won} 場</small></p>}
           </header>
           <div className="result-accuracy"><b>正確率 {Math.round(wins / match.answers.length * 100)}%</b>
             <span>{wins} / {match.answers.length} 題</span><span>{averageResponseLabel(responseMs, match.answers.length)}</span></div>
@@ -176,6 +180,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
                 {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
           </div>}
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
+          <BossHit p={progress} at={at} hit={earned.hit} />
           <MatchaGain p={progress} xp={earned.xp} />
           <Harvest p={progress} at={at} missed={missed} complete={today.credited} />
           <RewardRoad p={progress} compact/>

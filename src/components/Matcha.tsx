@@ -4,7 +4,7 @@ import type { Progress } from "../types";
 import { localDay } from "../engine/activity";
 import { campaign } from "../engine/campaign";
 import { FORMS, GEAR, SLOTS, type Slot } from "../engine/cat";
-import { DAILY_FULL, growthOf, growthStatus, nextTreat, type LevelReward, XP } from "../engine/growth";
+import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, type LevelReward, XP } from "../engine/growth";
 import { playSound } from "../engine/sfx";
 import { AvatarSkin } from "./AvatarSkin";
 import { JourneyActions } from "./journeyActions";
@@ -76,21 +76,21 @@ function Wardrobe({ p }: { p: Progress }) {
   const { claimed, wear } = growthOf(p);
   const newest = FORMS.findLastIndex(form => form.level <= claimed);
   const options = slot === "form"
-    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, on: cat.form === i, choice: i === newest ? undefined : i }))
-    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, on: !wear[slot], choice: undefined },
-      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, on: wear[slot] === item.id, choice: item.id }))];
+    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, bosses: undefined as number | undefined, on: cat.form === i, choice: i === newest ? undefined : i }))
+    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, on: !wear[slot], choice: undefined },
+      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, bosses: item.bosses, on: wear[slot] === item.id, choice: item.id }))];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{id === "form" ? "造型" : SLOTS[id].name}</button>)}</div>
     <div className="cat-options">{options.map(option => {
-      const owned = option.level <= claimed;
+      const owned = option.bosses ? gearOwned(p, String(option.key)) : option.level <= claimed;
       const look = slot === "form" ? {} : { [slot]: option.key };
       return <button key={option.key ?? "plain"} type="button" aria-pressed={option.on} disabled={!owned} data-locked={!owned || undefined}
         onClick={() => { actions.dress(slot, option.choice); void playSound("equip"); }}>
         {slot === "scene" ? <CatRoom scene={option.key as string | undefined}/>
           : <MatchaCat still form={slot === "form" ? option.key as number : cat.form} wear={look} size={68}/>}
         <span>{option.name}</span>
-        <small>{owned ? option.on ? "使用中" : "可換" : <><Lock size={12}/>Lv.{option.level}</>}</small>
+        <small>{owned ? option.on ? "使用中" : "可換" : <><Lock size={12}/>{option.bosses ? `打倒 ${option.bosses} 隻魔王` : `Lv.${option.level}`}</>}</small>
       </button>;
     })}</div>
   </>;

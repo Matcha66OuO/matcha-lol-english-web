@@ -1,5 +1,6 @@
 import type { Growth, GrowthWear, Progress } from "../types";
 import { dayNumber, localDay } from "./activity";
+import { beaten } from "./bosses";
 import { catItems, FORMS, GEAR, type Slot } from "./cat";
 
 // Matcha the cat is the account level. Experience comes from practice, win or
@@ -108,7 +109,8 @@ export function claimLevels(p: Progress): Progress {
     growth: { ...growth, claimed: rewards.at(-1)!.level, wear: rewards.some(reward => reward.form) ? wear : growth.wear } };
 }
 
-export const gearOwned = (p: Progress, id: string) => GEAR.some(item => item.id === id && item.level <= growthOf(p).claimed);
+export const gearOwned = (p: Progress, id: string) => GEAR.some(item => item.id === id
+  && (item.bosses ? beaten(p.trophies) >= item.bosses : item.level <= growthOf(p).claimed));
 
 // Passing nothing takes the slot back to how Matcha looks by default.
 export function dress(p: Progress, slot: Slot | "form", choice?: string | number): Progress {
@@ -123,7 +125,7 @@ export function dress(p: Progress, slot: Slot | "form", choice?: string | number
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 // Repairs field by field: a damaged entry can cost a hat, never the level.
-export function cleanGrowth(value: unknown, past: number): Growth {
+export function cleanGrowth(value: unknown, past: number, bosses = 0): Growth {
   if (!value || typeof value !== "object" || Array.isArray(value)) return newGrowth(past);
   const raw = value as Record<string, unknown>;
   const xp = whole(raw.xp) ? raw.xp : past;
@@ -131,7 +133,7 @@ export function cleanGrowth(value: unknown, past: number): Growth {
   const saved = raw.wear && typeof raw.wear === "object" ? raw.wear as Record<string, unknown> : {};
   const wear: GrowthWear = {};
   if (whole(saved.form) && FORMS[saved.form] && FORMS[saved.form].level <= claimed) wear.form = saved.form;
-  for (const { id, slot, level } of GEAR) if (saved[slot] === id && level <= claimed) wear[slot] = id;
+  for (const item of GEAR) if (saved[item.slot] === item.id && (item.bosses ? bosses >= item.bosses : item.level <= claimed)) wear[item.slot] = item.id;
   const day = typeof raw.day === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.day) ? raw.day : "";
   return { xp, claimed, day, today: day && whole(raw.today) ? raw.today : 0, wear };
 }

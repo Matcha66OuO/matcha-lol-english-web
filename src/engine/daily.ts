@@ -1,3 +1,4 @@
+import { startBoss } from "./boss";
 import { startWeek } from "./weekly";
 import type { Progress, IssueReport } from "../types";
 import { dailyCount, dayNumber, emptyQuests, latestDay, localDay } from "./activity";
@@ -9,9 +10,9 @@ export const bonus = 70;
 // The shortest round. Fewer answers than this do not make a study day.
 export const STREAK_ANSWERS = 5;
 
-// Opening the app only rolls the calendar over: new quests and a new week.
+// Opening the app only rolls the calendar over: new quests, a new week and its boss.
 export function openDay(p: Progress, at = Date.now()): Progress {
-  p = startWeek(p, at);
+  p = startBoss(startWeek(p, at), at);
   const today = localDay(at);
   return dayNumber(today) < latestDay(p) || p.quests.date === today ? p : { ...p, quests: emptyQuests(today) };
 }

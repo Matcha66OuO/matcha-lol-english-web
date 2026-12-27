@@ -1,5 +1,6 @@
 import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { ReportButton } from "../components/Journey";
+import { BossHit } from "../components/Boss";
 import { MatchaGain } from "../components/Matcha";
 import { Harvest } from "../components/Harvest";
 import { fitWords } from "../components/fitWords";
@@ -61,7 +62,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
     if (source === 4 && picked === null) next(source);
   }
   if (remaining && !q && !remaining.length) return <section className="panel empty-panel">
-    <h2>錯題特訓完成</h2><p>答對 {score.right} 題 · 答錯 {score.wrong} 題</p>
+    <h2>{drill?.label ?? "錯題特訓"}完成</h2><p>答對 {score.right} 題 · 答錯 {score.wrong} 題</p>
     <button className="training-chip" onClick={() => next(0,true)}>回自由練習</button></section>;
   if (remaining && q && p.muted && requiresListening(q)) return <button className="quiet-pill" onClick={onMute}>開啟聽力，繼續錯題特訓</button>;
   if ((!q && source !== 5) || (q && p.muted && requiresListening(q))) {
@@ -77,7 +78,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
     setLast(receipt.coins);
     setEarned(turns % 7 === 0 ? receipt : {
       coins:earned.coins + receipt.coins, score:earned.score + receipt.score,
-      unlocks:[...earned.unlocks,...receipt.unlocks], xp:(earned.xp ?? 0) + (receipt.xp ?? 0),
+      unlocks:[...earned.unlocks,...receipt.unlocks], xp:(earned.xp ?? 0) + (receipt.xp ?? 0), hit:(earned.hit ?? 0) + (receipt.hit ?? 0),
     });
     answerSound(ok ? score.streak + 1 : 0);
     update({misses:ok ? 0 : score.misses+1, right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
@@ -87,11 +88,12 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
     <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={32}/>
       <strong>{p.playerName}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
     {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
-    {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
+    {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : drill?.label ?? "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>
       {drill?.campaign && !remaining?.length ? <><Harvest p={p} at={at} missed={score.wrong}/><p>接著打一場對戰，完成今日戰役。</p></>
         : <><MatchRewards p={p} earned={earned}/><RewardRoad p={p} compact/></>}
+      <BossHit p={p} at={at} hit={earned.hit}/>
       <MatchaGain p={p} xp={earned.xp}/>
       <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>
         <button className="action action-primary" onClick={()=>drill?.campaign && !remaining?.length && onCampaignNext ? onCampaignNext() : next(source)}>{remaining?.length!==0 ? "繼續練習" : drill?.campaign ? "進入主戰" : "完成特訓"}</button></footer>

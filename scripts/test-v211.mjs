@@ -22,7 +22,10 @@ const server = await createServer({configFile:false,server:{middlewareMode:true,
 try {
   const load = path => server.ssrLoadModule("/src/"+path+".ts");
   const { initialProgress, parseProgress, encodeSaveCode, decodeSaveCode } = await load("engine/storage");
-  const { weekKey, startWeek, weeklyStatus, claimWeekly } = await load("engine/weekly");
+  // V2.20: the three goals and their chest became the weekly boss (see
+  // test-v220). What stays here is the week itself: its key, its starting
+  // figures, and how they survive a reload, a merge and a turned-back clock.
+  const { weekKey, startWeek, snapshot, weekReview } = await load("engine/weekly");
   const { openDay } = await load("engine/daily");
   const { predictedScore } = await load("engine/study");
   const { mergeSaves } = await load("services/saveMerge");
@@ -36,11 +39,11 @@ try {
   const { scoreRanked, scorePractice } = await load("engine/adaptiveEngine");
   const { reviewCard } = await load("engine/srsEngine");
   const question = fresh.round.question;
+  const since = (p,key,at=monday) => Math.max(0,snapshot(p,at)[key]-(p.weekly.key>=weekKey(at) ? p.weekly : snapshot(p,at))[key]);
   const first = scoreRanked(fresh,question.options.indexOf(question.answer),monday);
-  assert.equal(weeklyStatus(first,monday).goals[0].paths[0].value,1);
+  assert.equal(since(first,"wins"),1);
   const totals = (p,at=monday) => {
-    const week = weeklyStatus(p,at);
-    return [week.played,week.goals[0].paths[0].value];
+    return [weekReview(p,at).played,since(p,"wins",at)];
   };
   assert.deepEqual(totals(first),[1,1]);
   const practice = {...question,practiceTurn:0};
@@ -51,27 +54,23 @@ try {
   assert.deepEqual(totals(repeat),[2,1]);
   assert.deepEqual([repeat.played,repeat.wins],[0,0]);
   assert.deepEqual(totals(repeat,monday+7*86400000),[0,0]);
-  assert.equal(weeklyStatus(repeat,sunday).active,false);
+  assert.equal(weekReview(repeat,sunday).active,false);
   let mixed = {...first,weakSteps:first.weekly.steps+5,recallCorrect:first.weekly.recall+15};
   for (let i=0;i<48;i++)
     mixed = scorePractice(mixed,{...question,practiceTurn:mixed.practiceTurns??0},true,monday+i);
   assert.deepEqual(totals(mixed),[49,49]);
-  assert.equal(weeklyStatus(mixed,monday).chestReady,false);
   mixed = scorePractice(mixed,{...question,card:{},id:"example"},true,monday+48);
   assert.deepEqual(totals(mixed),[50,50]);
-  assert.equal(weeklyStatus(mixed,monday).goals[0].ready,true);
-  assert.equal(weeklyStatus(mixed,monday).chestReady,true);
+  assert.equal(since(mixed,"steps"),5);
   assert.deepEqual([mixed.played,mixed.wins],[1,1]);
   const review = reviewCard(fresh,"v:airport",4,monday,true);
-  assert.equal(weeklyStatus(review,monday).goals[2].paths[1].value,1);
+  assert.equal(since(review,"recall"),1);
   const seed = { ...fresh, weekly:undefined, wins:80, played:120, masteredWeakPoints:6, weakSteps:6,
     duelStats:{...fresh.duelStats,matches:12}, recallCorrect:21 };
   const base = startWeek(seed,sunday);
   const key = base.weekly.key;
-  const status = p => weeklyStatus(p,sunday);
-  const claim = (p,id) => claimWeekly(p,key,id,sunday);
+  const status = p => weekReview(p,sunday);
   assert.equal(status(base).days,1);
-  assert.equal(status(base).ready,false);
   assert.equal(status(base).score,0);
   assert.equal(base.weekly.score,predictedScore(base.abilities).total);
   const partial = structuredClone(base);
@@ -86,20 +85,10 @@ try {
   assert.equal(status(partial).step,1);
   assert.ok(status(partial).score>0);
   assert.equal(status(partial).score,predictedScore(partial.abilities).total-base.weekly.score);
-  assert.equal(claim(partial,"chest"),partial);
-  assert.equal(claim(partial,2),partial);
-  assert.equal(status({...partial,wins:1}).goals[0].paths[0].value,0);
+  assert.equal(since({...partial,wins:1},"wins",sunday),0);
   const full = {...partial,recallCorrect:36};
-  assert.equal(status(full).chestReady,true);
-  assert.equal(status({...partial,duelStats:{...partial.duelStats,matches:15}}).chestReady,true);
-  let paid = full;
-  for (const [id,gold] of [[0,60],[1,80],[2,60],["chest",150]]) {
-    const next = claim(paid,id);
-    assert.equal(next.coins,paid.coins+gold);
-    assert.equal(claim(next,id),next);
-    paid = next;
-  }
-  assert.equal(status(paid).ready,false);
+  // A V2.19 save that had collected everything this week.
+  const paid = {...full,coins:full.coins+350,weekly:{...full.weekly,claimed:[0,1,2],chest:true}};
   const reload = p => parseProgress(JSON.stringify(p),false);
   const legacy = {...partial,casualPlayed:undefined,casualWins:undefined};
   for (const save of [legacy,{...legacy,weekly:undefined}]) {
@@ -120,40 +109,29 @@ try {
   assert.deepEqual(saved.weekly,paid.weekly);
   const imported = await decodeSaveCode(await encodeSaveCode(paid));
   assert.deepEqual(imported.weekly,paid.weekly);
-  for (const id of [0,1,2,"chest"]) assert.equal(claim(imported,id),imported);
-  assert.equal(claim(saved,"chest"),saved);
   const rolled = openDay(paid,monday);
   assert.equal(rolled.weekly.key,"2027-W01");
   assert.deepEqual(rolled.weekly.claimed,[]);
   assert.equal(rolled.weekly.chest,false);
-  assert.equal(weeklyStatus(rolled,monday).days,7);
-  assert.equal(weeklyStatus(rolled,monday).score,0);
-  assert.equal(weeklyStatus(rolled,monday).played,0);
-  assert.ok(weeklyStatus(rolled,monday).goals.every(g=>g.paths.every(path=>path.value===0)));
+  assert.equal(weekReview(rolled,monday).days,7);
+  assert.equal(weekReview(rolled,monday).score,0);
+  assert.equal(weekReview(rolled,monday).played,0);
+  for (const key of ["wins","mastered","steps","matches","recall","campaigns"]) assert.equal(since(rolled,key),0);
   assert.equal(openDay(rolled,sunday),rolled);
-  assert.equal(claim(rolled,0),rolled);
-  const previous = sunday-7*86400000;
-  assert.equal(claimWeekly(full,key,0,previous),full);
-  assert.equal(claimWeekly(full,key,"chest",previous),full);
   assert.equal(openDay(rolled,sunday).weekly,rolled.weekly);
-  assert.equal(weeklyStatus(paid,previous).ready,false);
-  assert.equal(claimWeekly(paid,key,0,previous),paid);
   const old = reload(seed);
   assert.equal(old.weekly.key,weekKey(Date.now()));
   assert.equal(old.coins,seed.coins);
-  assert.equal(weeklyStatus(old).ready,false);
-  assert.equal(weeklyStatus(old).played,0);
+  assert.equal(weekReview(old).played,0);
   assert.deepEqual(reload({...seed,weekly:{key:"2025-W53",chest:true}}).weekly,old.weekly);
   const cleaned = reload({...seed,weekly:{key,wins:-1,step:999,score:"",claimed:[2,2,3,"0"],chest:"yes"}});
   assert.deepEqual(cleaned.weekly,{...old.weekly,key,claimed:[2]});
-  const a = claim(full,0);
-  const b = claim(claim(full,1),"chest");
-  a.weekly = {...a.weekly,wins:85,matches:14};
-  b.weekly = {...b.weekly,played:122,mastered:7,steps:7,recall:22};
+  const a = {...full}, b = {...full};
+  a.weekly = {...a.weekly,claimed:[0],wins:85,matches:14};
+  b.weekly = {...b.weekly,claimed:[1],chest:true,played:122,mastered:7,steps:7,recall:22};
   for (const merged of [mergeSaves(a,b),mergeSaves(b,a)]) {
     assert.deepEqual({...merged.weekly,claimed:merged.weekly.claimed.toSorted()}, {...base.weekly,claimed:[0,1],chest:true});
-    for (const id of [0,1,"chest"]) assert.equal(claim(merged,id),merged);
-    assert.equal(status(merged).goals[2].ready,true);
+    assert.equal(since(merged,"recall",sunday),15);
   }
   assert.deepEqual(mergeSaves(paid,rolled).weekly,rolled.weekly);
   assert.deepEqual(mergeSaves(rolled,paid).weekly,rolled.weekly);

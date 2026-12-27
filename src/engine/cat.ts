@@ -15,8 +15,9 @@ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
   hat: { name: "頭飾", plain: "原本的樣子" }, neck: { name: "頸飾", plain: "不戴" },
   fur: { name: "毛色", plain: "抹茶奶油" }, scene: { name: "房間", plain: "抹茶咖啡館" },
 };
-// Only levels give these. None of them is in a chest or for sale.
-export const GEAR: { id: string; slot: Slot; level: number; name: string }[] = [
+// Levels give these. None of them is in a chest or for sale.
+// The ones with `bosses` come from beating that many different weekly bosses.
+export const GEAR: { id: string; slot: Slot; level: number; name: string; bosses?: number }[] = [
   { id: "neck-bell", slot: "neck", level: 5, name: "金鈴鐺" },
   { id: "hat-headset", slot: "hat", level: 15, name: "電競耳機" },
   { id: "fur-hojicha", slot: "fur", level: 20, name: "焙茶色" },
@@ -33,6 +34,10 @@ export const GEAR: { id: string; slot: Slot; level: number; name: string }[] = [
   { id: "hat-halo", slot: "hat", level: 95, name: "天使光環" },
   { id: "fur-night", slot: "fur", level: 150, name: "星夜色" },
   { id: "fur-aurora", slot: "fur", level: 200, name: "極光色" },
+  { id: "neck-spikes", slot: "neck", level: Infinity, bosses: 3, name: "魔王項圈" },
+  { id: "hat-horns", slot: "hat", level: Infinity, bosses: 6, name: "魔王角" },
+  { id: "scene-lair", slot: "scene", level: Infinity, bosses: 9, name: "魔王城" },
+  { id: "fur-ember", slot: "fur", level: Infinity, bosses: 12, name: "餘燼黑" },
 ];
 
 // Worn on the player's own avatar, so they live with the other collectibles.

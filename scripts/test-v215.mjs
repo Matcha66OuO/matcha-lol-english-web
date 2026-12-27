@@ -19,7 +19,8 @@ try {
   const { SETS, setDone, newSets } = await load("engine/sets");
   const { dailyChest, openDailyChest, DAILY_CHEST_CLAIM } = await load("engine/gifts");
   const { creditCampaign, CAMPAIGN_GOLD } = await load("engine/campaign");
-  const { claimWeekly, weekKey, chestGold } = await load("engine/weekly");
+  const { weekKey } = await load("engine/weekly");
+  const { BOSS_GOLD, BOSS_HP, openBossChest, startBoss } = await load("engine/boss");
   const { localDay } = await load("engine/activity");
   const { mergeSaves } = await load("services/saveMerge");
   const reload = p => parseProgress(JSON.stringify(p), false);
@@ -175,15 +176,16 @@ try {
   {
     const week = e.enqueue({ ...base, weekly: undefined });
     const key = weekKey(clock);
-    const started = claimWeekly(week, key, 0, clock);
-    const full = { ...started, weekly: { ...started.weekly, claimed: [0, 1, 2] } };
-    const prize = claimWeekly(full, key, "chest", clock);
-    assert.equal(prize.coins - full.coins, chestGold);
+    // V2.20: the weekly chest now comes from beating the weekly boss.
+    const started = startBoss({ ...week, boss: undefined }, clock);
+    const full = { ...started, boss: { ...started.boss, hurt: BOSS_HP, chests: [{ key, id: started.boss.id }] } };
+    const prize = openBossChest(full, clock);
+    assert.equal(prize.coins - full.coins, BOSS_GOLD);
     const won = COLLECTIBLES.find(item => prize.inventory.includes(item.id) && !(full.inventory ?? []).includes(item.id));
     assert.ok(won && won.rarity !== "普通" && !won.limited);
-    assert.deepEqual(claimWeekly(prize, key, "chest", clock), prize);
+    assert.equal(openBossChest(prize, clock), prize);
     const collector = { ...full, inventory: COLLECTIBLES.filter(item => !item.limited).map(item => item.id) };
-    assert.ok(claimWeekly(collector, key, "chest", clock).coins - collector.coins > chestGold, "a full collection still gets paid");
+    assert.ok(openBossChest(collector, clock).coins - collector.coins > BOSS_GOLD, "a full collection still gets paid");
   }
 
   // --- Frames and sets ------------------------------------------------------
@@ -200,7 +202,7 @@ try {
     const worn = { ...done, equipped: { ...done.equipped, title: "title-rookie", frame: set.frame, badges: [] } };
     assert.equal(reload(worn).equipped.frame, set.frame);
   }
-  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 31, "28 plus the three from Matcha's levels (V2.19)");
+  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 43, "28, three from Matcha's levels (V2.19) and twelve from the weekly bosses (V2.20)");
 
   // The lobby shows what the player wears, not only the rank.
   const { BattleLobby } = await server.ssrLoadModule("/src/views/BattleLobby.tsx");

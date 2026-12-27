@@ -1,4 +1,5 @@
 import { rankItems } from "./rankRewards";
+import { bossItems } from "./bosses";
 import { catItems } from "./cat";
 import { setDone } from "./sets";
 import type { MatchAnswer, Progress, Tier } from "../types";
@@ -129,6 +130,7 @@ const wins = (p: Progress) => p.duelStats?.wins ?? 0;
 export const COLLECTIBLES: Collectible[] = [
   ...rankItems,
   ...catItems,
+  ...bossItems,
   { id:"frame-mastery",limited:true,kind:"frame",name:"破曉之冠",rarity:"傳說",condition:"攻克 20 個弱點",...achievementItem("weak-20") },
   { id:"badge-reader",limited:true,kind:"badge",name:"雙卷秘印",rarity:"史詩",condition:"完成 5 組雙篇閱讀",...achievementItem("double-5") },
   { id:"title-scribe",limited:true,kind:"title",name:"符文書寫者",rarity:"史詩",condition:"語境拼字答對 25 次",...achievementItem("spell-25") },

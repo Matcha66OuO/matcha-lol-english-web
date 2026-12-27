@@ -1,5 +1,5 @@
 // V2.17: today's gains on the settlement, a calmer lobby, rank versus score,
-// and a second way to finish the weekly answer goal.
+// and the weekly count of finished campaigns (the boss reads it since V2.20).
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,7 +20,7 @@ try {
   const { harvest } = await load("engine/harvest.ts");
   const { creditCampaign, CAMPAIGN_CLAIM } = await load("engine/campaign.ts");
   const { openDay } = await load("engine/daily.ts");
-  const { weeklyStatus, claimWeekly, chestGold } = await load("engine/weekly.ts");
+  const { snapshot } = await load("engine/weekly.ts");
   const { mergeSaves } = await load("services/saveMerge.ts");
   const { scoreGoal, scoreRange } = await load("engine/predictedScore.ts");
   const { JourneyActions } = await load("components/journeyActions.ts");
@@ -99,26 +99,22 @@ try {
     p = openDay(p, at);
     return creditCampaign({ ...p, quests: { ...p.quests, duels: 1 } }, at);
   };
-  await check("#19 five campaign days finish the weekly answer goal", () => {
+  // V2.20: the weekly goals became the weekly boss. A campaign still counts once
+  // a day and never by turning the clock back; what it pays is in test-v220.
+  await check("#19 five campaign days count five times", () => {
     let p = openDay(fresh(), monday);
+    const counted = at => snapshot(p, at).campaigns - p.weekly.campaigns;
     for (let day = 0; day < 5; day++) {
       const at = monday + day * DAY;
-      assert.equal(weeklyStatus(p, at).goals[0].ready, false, `day ${day}`);
+      assert.equal(counted(at), day, `day ${day}`);
       p = finishDay(p, at);
       p = reload(finishDay(p, at + 60000));
-      assert.equal(weeklyStatus(p, at).goals[0].paths[1].value, day + 1, "once per day");
+      assert.equal(counted(at), day + 1, "once per day");
     }
-    const friday = monday + 4 * DAY;
-    assert.equal(weeklyStatus(p, friday).goals[0].paths[0].value, 0);
-    const paid = claimWeekly(p, p.weekly.key, 0, friday);
-    assert.equal(paid.coins - p.coins, 60, "the pay is unchanged");
-    assert.equal(claimWeekly(paid, p.weekly.key, 0, friday), paid, "and paid once");
-    assert.equal(weeklyStatus({ ...p, casualWins: p.casualWins + 50 }, friday).goals[0].gold, 60);
-    assert.equal(chestGold, 150);
     const back = openDay(p, monday);
     assert.equal(finishDay(back, monday).campaigns, p.campaigns, "turning the clock back earns no day");
-    const next = openDay(reload(paid), monday + 7 * DAY);
-    assert.equal(weeklyStatus(next, monday + 7 * DAY).goals[0].paths[1].value, 0, "a new week starts at zero");
+    p = openDay(reload(p), monday + 7 * DAY);
+    assert.equal(counted(monday + 7 * DAY), 0, "a new week starts at zero");
   });
 
   await check("old saves, damaged fields and two devices", () => {

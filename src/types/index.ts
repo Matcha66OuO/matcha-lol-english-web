@@ -106,7 +106,7 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 // nonce/mock are optional for old saves: nonce seeds the AI's per-match
 // rolls, mock snapshots whether this match was a 990 mock at completion so
 // toggling the mode afterwards cannot relabel the summary.
-export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number };
+export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number };
 export type MatchRun = { earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
@@ -127,7 +127,18 @@ export type PlayLog = { since: number; whole: boolean; placed: [started: number,
 // daily limit. See engine/growth.ts.
 export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
 export type Growth = { xp: number; claimed: number; day: string; today: number; wear: GrowthWear };
+// The weekly boss in progress. `today` is the damage dealt on `day` before the
+// daily limit, `chests` the wins not opened yet, `opened` the last week whose
+// chest was. `debut` marks a boss's very first visit. See engine/boss.ts.
+export type BossRun = { key: string; id: string; hurt: number; day: string; today: number; opened: string;
+  chests: { key: string; id: string }[]; debut?: boolean; fled?: string };
 export type Progress = {
+  // Both absent before V2.20. Trophies hold the wins over each boss: they set
+  // the grade of its frame, and 首殺 is only for the first visit.
+  boss?: BossRun;
+  trophies?: Record<string, { kills: number; last: string; first?: boolean }>;
+  // Finished matches against each AI opponent, for what it says afterwards.
+  rivals?: Record<string, { met: number; won: number }>;
   // Absent before V2.19: those saves start from their lifetime counters.
   growth?: Growth;
   // Fixed when the save is created: free chests draw from it, never from the

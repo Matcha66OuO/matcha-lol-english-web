@@ -3,6 +3,7 @@ import { Check, ChevronRight, Crosshair, Gift, MessageCircle, Palette, Repeat2, 
 import { AvatarSkin } from "../components/AvatarSkin";
 import { DailyEntry } from "../components/Journey";
 import { RankCrest } from "../components/RankCrest";
+import { BossStrip } from "../components/Boss";
 import { MatchaStrip } from "../components/Matcha";
 import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
@@ -82,6 +83,7 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
         <Action className={gift.ready && !fresh ? "today-start" : "action-primary today-start"} onClick={start}>{label}<ChevronRight size={18} /></Action>
         {note && <p className="today-note">{note}。</p>}
       </section>
+      {!fresh && <BossStrip p={progress} at={at} />}
       <MatchaStrip p={progress} at={at} />
       {quests && <DailyEntry p={progress} at={at} />}
       <div className="lobby-modes">
