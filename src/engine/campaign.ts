@@ -48,7 +48,7 @@ export function campaign(p: Progress, at = Date.now()) {
 export function creditCampaign(p: Progress, at = Date.now()): Progress {
   const { complete, credited } = campaign(p, at);
   if (!complete || credited || p.quests.date !== localDay(at) || dayNumber(localDay(at)) < latestDay(p)) return p;
-  return { ...p, coins: (p.coins ?? 0) + CAMPAIGN_GOLD,
+  return { ...p, coins: (p.coins ?? 0) + CAMPAIGN_GOLD, campaigns: (p.campaigns ?? 0) + 1,
     quests: { ...p.quests, claimed: [...p.quests.claimed, CAMPAIGN_CLAIM] } };
 }
 

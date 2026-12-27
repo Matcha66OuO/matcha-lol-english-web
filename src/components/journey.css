@@ -74,7 +74,7 @@ dialog.journey {padding-inline:clamp(12px, 10vw - 24px, 20px)}
 .week-goal {align-items:center;font-size:13px;padding:11px 9px}
 .week-goal .meter {margin-top:6px}
 .week-goal div+div {margin-top:10px}
-.weekly .action {font-size:13px;padding:7px;min-height:42px}
+.weekly .action {font-size:13px;padding:7px;min-height:48px}
 .week-chest {display:grid;grid-template-columns:32% 1fr;align-items:center;gap:10px;padding:12px;color:var(--pale-gold);border:1px solid var(--bronze);border-radius:9px;background:radial-gradient(circle at 16% 50%,#ddaa4444,transparent 43%),#060f1e}
 .week-chest .action {margin-top:6px;width:100%}
 .week-chest[data-glow=true] {box-shadow:inset 0 0 22px #f8c14c35,0 0 12px #f8c14c40;border-color:var(--pale-gold)}

@@ -6,6 +6,7 @@ import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Lay
 import type { Challenge, DailyGoal, Progress } from "../types";
 import { bonus, dailyQuests, exportReports, issues, scores, STREAK_ANSWERS, streakStatus } from "../engine/daily";
 import { scoreRange } from "../engine/predictedScore";
+import { radarStats, weakDrills } from "../engine/profile";
 import { Action, Meter, SelectField } from "./ui";
 import "./journey.css";
 import { Sheet } from "./Sheet";
@@ -61,6 +62,8 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
   const ready = tasks.some(t => t.ready);
   const week = weeklyStatus(p, at);
   const [weekly, setWeekly] = useState(false);
+  // Same diagnosis as the stats page, once there is enough to judge.
+  const focus = open ? weakDrills(p, radarStats(p)).find(drill => drill.total >= 10) : undefined;
   const change = (n: number, unit: string) => n ? (n > 0 ? "+" : "") + n + " " + unit : "持平";
   const streak = streakStatus(p,at);
   // Dots already earned in this seven-day lap, and the one today fills.
@@ -92,7 +95,8 @@ export function DailyEntry({p,at}: {p: Progress; at:number}) {
           <article className="journey-task week-summary">
             <strong>本週進步回顧</strong><b>{week.active ? "本週剩 "+week.days+" 天" : "請確認裝置日期"}</b>
             <div>本週預測分 {scoreRange(p).preliminary ? "初步估計中" : change(week.score,"分")} · 排位 {change(week.step,"階")}
-              <small>本週答題 {week.played} 題 · 攻克 {week.mastered} 個弱點</small></div>
+              <small>本週答題 {week.played} 題 · 攻克 {week.mastered} 個弱點</small>
+              {focus && <small>接下來可以多練：{focus.label}</small>}</div>
           </article>
           {week.goals.map(g => <article className="journey-task week-goal" key={g.id} data-claimed={g.claimed}>
             <div>{g.paths.map((path,i) => <div key={path.title}>

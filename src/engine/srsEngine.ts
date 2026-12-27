@@ -1,7 +1,7 @@
 import { learningRewards } from "./duel";
 import { WORDS, savedLegacyItems } from "../data/wordBank";
 import type { Difficulty, Progress, Rating, Srs, StudyItem } from "../types";
-import { newActivity } from "./activity";
+import { localDay, newActivity } from "./activity";
 import { rankView } from "./rankSystem";
 
 const DAY_MS = 86_400_000;
@@ -105,6 +105,15 @@ function nextDue(box: number, now: number) {
   return Math.max(midnight.getTime(), now + gapDays[box] * DAY_MS - DAY_MS / 3);
 }
 
+// Today's list for the "what I gained today" line: a climb adds the item and
+// a later miss on the same day takes it back.
+const GAINS = 200;
+function gainsAfter(p: Progress, id: string, climbed: boolean, now: number) {
+  const day = localDay(now);
+  const ids = p.gains?.day === day ? p.gains.ids.filter(entry => entry !== id) : [];
+  return { day, ids: climbed ? [...ids, id].slice(-GAINS) : ids };
+}
+
 export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: number, review = false) {
   const old = p.weakPoints[id];
   const spaced = review || (!!p.lastStudyId && p.lastStudyId !== id);
@@ -116,6 +125,7 @@ export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: 
   const earned = box === MASTERY_STEPS && old?.box !== MASTERY_STEPS && !p.masteredIds.includes(id);
   return {
     weakPoints: { ...p.weakPoints, [id]: { box, due: nextDue(box, now) } },
+    gains: gainsAfter(p, id, correct && old!.box < MASTERY_STEPS, now),
     lastStudyId: id,
     weakSteps: p.weakSteps + Number(correct),
     masteredIds: earned ? [...p.masteredIds, id] : p.masteredIds,

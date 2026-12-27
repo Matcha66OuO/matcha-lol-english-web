@@ -127,6 +127,10 @@ export type Progress = {
   // nickname. Optional for saves from before V2.16.
   giftSeed?: number;
   log?: PlayLog;
+  // Weak points answered correctly on one day. Display only, never paid.
+  gains?: { day: string; ids: string[] };
+  // Days on which the daily campaign was finished. Absent before V2.17.
+  campaigns?: number;
   onboarded: boolean; targetScore: number;
   currentStreak: number; longestStreak: number; lastActiveDate: string; streakShield: boolean;
   weekly?: Weekly;
@@ -210,6 +214,7 @@ export type Weekly = {
   steps: number;
   matches: number;
   recall: number;
+  campaigns: number;
   score: number;
   step: number;
   claimed: number[];

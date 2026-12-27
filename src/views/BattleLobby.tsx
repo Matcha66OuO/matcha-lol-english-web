@@ -11,6 +11,8 @@ import { Action, Meter } from "../components/ui";
 import { JourneyActions } from "../components/journeyActions";
 import { dailyChest } from "../engine/gifts";
 import { campaign, CAMPAIGN_GOLD, dueTomorrow } from "../engine/campaign";
+import { dailyQuests } from "../engine/daily";
+import { harvest } from "../engine/harvest";
 import { COLLECTIBLES, unlockedCollectibles } from "../engine/duel";
 import { rankName, rankView } from "../engine/rankSystem";
 import type { Progress } from "../types";
@@ -41,6 +43,12 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
   const fresh = !progress.placements.length && progress.played < 15;
   const partial = progress.matchRun.answers.length > 0 && progress.matchRun.answers.length < (progress.matchRun.length ?? 7);
   const tomorrow = today.step === "done" ? dueTomorrow(progress, at) : 0;
+  const gains = fresh ? 0 : harvest(progress, at).length;
+  const note = [gains ? `今天有 ${gains} 個弱點前進一步` : today.step === "done" && !fresh ? "今日戰役完成" : "",
+    tomorrow ? `明天有 ${Math.min(tomorrow, 5)} 題等你複習` : ""].filter(Boolean).join("，");
+  // Someone who has not been placed yet cannot read these numbers. A reward
+  // that is already waiting still shows, because it expires at midnight.
+  const quests = !fresh || dailyQuests(progress, at).some(task => task.ready);
   const [label, start] = fresh ? ["開始定級 · 10 題", onPlacement] as const
     : today.step === "review" ? [`開始熱身複習 · ${today.goal - today.reviews} 題`, onReview] as const
     : [today.step === "battle" ? (partial ? "繼續今天的對戰" : "開始主戰 · 1v1 對戰") : "再打一場", () => onMode(false)] as const;
@@ -59,7 +67,7 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
           </div>
           <RankCrest tier={rank.info.id} className="today-crest" />
         </div>
-        {!fresh && <ScoreEstimate p={progress} />}
+        {!fresh && <ScoreEstimate p={progress} brief />}
         {!fresh && <ol className="today-steps">
           <li data-done={today.reviewed || undefined} data-now={today.step === "review" || undefined}>
             {today.reviewed ? <Check /> : <Repeat2 />}<strong>熱身複習</strong>
@@ -71,14 +79,14 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
         </ol>}
         {gift.ready && !fresh && <Action className="action-primary today-chest" onClick={() => actions?.openGift("daily")}><Gift size={20} />開啟每日寶箱</Action>}
         <Action className={gift.ready && !fresh ? "today-start" : "action-primary today-start"} onClick={start}>{label}<ChevronRight size={18} /></Action>
-        {today.step === "done" && !fresh && <p className="today-note">今日戰役完成{tomorrow ? `，明天有 ${Math.min(tomorrow, 5)} 題等你複習` : ""}。</p>}
+        {note && <p className="today-note">{note}。</p>}
       </section>
-      <DailyEntry p={progress} at={at} />
+      {quests && <DailyEntry p={progress} at={at} />}
       <div className="lobby-modes">
         {!fresh && today.step === "review" && <button onClick={() => onMode(false)}><Swords /><strong>直接排位</strong><ChevronRight /></button>}
         <button onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong><ChevronRight /></button>
       </div>
-      <RewardRoad p={progress} compact />
+      {!fresh && <RewardRoad p={progress} compact />}
       <details className="panel lobby-card">
         <summary><Trophy size={17} />我的名片與分享</summary>
         {draft === null ? <button className="quiet-pill" onClick={() => rename(progress.playerName)}>改名</button>

@@ -68,7 +68,7 @@ function sanitizeWeek(p: Progress, raw: unknown) {
     || raw.key > weekKey(new Date(Number(raw.key.slice(0,4)), 11, 28).getTime())) return fallback;
   const result = { ...fallback, key: raw.key, chest: raw.chest === true,
     claimed: [0,1,2].filter(id => Array.isArray(raw.claimed) && raw.claimed.includes(id)) };
-  for (const key of ["wins","played","mastered","matches","recall"] as const)
+  for (const key of ["wins","played","mastered","matches","recall","campaigns"] as const)
     if (integer(raw[key])) result[key] = raw[key];
   // Weeks started before V2.13 counted masteries, one per correct review.
   result.steps = integer(raw.steps) ? raw.steps : result.mastered;
@@ -500,6 +500,9 @@ function sanitizeOptional(value: Record<string, unknown>) {
     ...value,
     giftSeed: integer(value.giftSeed) ? value.giftSeed : giftSeedOf(placements as Progress["placements"]),
     log: cleanLog(value.log),
+    campaigns: count(value.campaigns),
+    ...(value.gains === undefined ? {} : { gains: record(value.gains) && Array.isArray(value.gains.ids)
+      ? { day: dateKey(value.gains.day), ids: [...new Set(value.gains.ids.filter(studyId))].slice(-200) } : { day: "", ids: [] } }),
     onboarded: value.onboarded === true, targetScore: member(scores, value.targetScore) ? value.targetScore : 700,
     currentStreak, longestStreak: Math.max(currentStreak, clampCount(value.longestStreak, 3650000)),
     lastActiveDate, streakShield: value.streakShield === true,
@@ -699,7 +702,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "giftSeed", "log",
+  "giftSeed", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

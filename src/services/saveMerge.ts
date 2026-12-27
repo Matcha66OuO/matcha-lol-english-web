@@ -35,8 +35,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   else if (left && right && left.key === right.key) {
     const weekly = { ...(right.played < left.played ? right : left),
       claimed: union(left.claimed, right.claimed), chest: left.chest || right.chest };
-    for (const key of ["wins", "played", "mastered", "steps", "matches", "recall"] as const)
-      weekly[key] = Math.min(left[key], right[key]);
+    for (const key of ["wins", "played", "mastered", "steps", "matches", "recall", "campaigns"] as const)
+      weekly[key] = Math.min(left[key] ?? 0, right[key] ?? 0);
     p.weekly = weekly;
   }
   if (a.roadStep !== undefined || b.roadStep !== undefined) p.roadStep = Math.max(roadStep(a), roadStep(b));
@@ -49,13 +49,15 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     "wins",
     "best",
     "doubleSets", "talkCorrect", "recallCorrect", "bestDuelStreak", "rankClimbs",
-    "masteredWeakPoints", "weakSteps",
+    "masteredWeakPoints", "weakSteps", "campaigns",
     "longestStreak",
     "timedCount",
     "totalResponseMs",
   ] as const)
     p[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
   p.log = mergeLogs(a.log, b.log);
+  if (dateValue(b.gains?.day ?? "") > dateValue(a.gains?.day ?? "")) p.gains = b.gains;
+  else if (a.gains && a.gains.day === b.gains?.day) p.gains = { day: a.gains.day, ids: union(a.gains.ids, b.gains.ids) };
   p.giftSeed = Math.min(a.giftSeed ?? giftSeedOf(a.placements), b.giftSeed ?? giftSeedOf(b.placements));
   p.masteredIds = union(a.masteredIds, b.masteredIds);
   p.masteredWeakPoints = Math.max(p.masteredWeakPoints, p.masteredIds.length);

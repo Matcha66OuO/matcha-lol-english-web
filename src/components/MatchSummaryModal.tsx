@@ -2,11 +2,12 @@ import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { RankStage } from "./RankDisplay";
 import { AvatarSkin } from "./AvatarSkin";
 import { achievementProgress } from "../engine/profile";
-import { campaign, CAMPAIGN_REVIEWS, dueTomorrow } from "../engine/campaign";
+import { campaign } from "../engine/campaign";
+import { Harvest } from "./Harvest";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { ACHIEVEMENTS, CHEST_COST, chestPool } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
-import { Check, Crosshair, Flame, Shield, X } from "lucide-react";
+import { Crosshair, Flame, Shield, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useContext, useEffect, useRef, useState } from "react";
 import { JourneyActions } from "./journeyActions";
@@ -127,7 +128,6 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   const credited = progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map(a => a.id).join("|"));
   const earned = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
   const today = campaign(progress, at);
-  const tomorrow = dueTomorrow(progress, at);
   const missed = match.answers.length - wins;
   const gift = dailyChest(progress, at).ready;
   // The estimate has already moved; say which way before the next match.
@@ -175,9 +175,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
                 {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
           </div>}
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
-          <p className="match-learning">{today.credited && <strong><Check size={16} />今日戰役完成</strong>}
-            <span>{missed ? `答錯的 ${missed} 題已排入複習` : "全部答對，沒有新的弱點"}{tomorrow ? ` · 明天有 ${Math.min(tomorrow, CAMPAIGN_REVIEWS)} 題熱身等你` : ""}</span></p>
-          {outlook && <p className="next-level">{outlook}</p>}
+          <Harvest p={progress} at={at} missed={missed} complete={today.credited} />
           <RewardRoad p={progress} compact/>
           <details className="recap"><summary>回顧本場答題與段位進度</summary>
             <dl className="match-details">
@@ -185,6 +183,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               <div><dt>本場錯題類別</dt><dd>{weakest ?? "本場全答對"}</dd></div>
             </dl>
             <div className="match-progression">
+              {outlook && <p>{outlook}</p>}
               <p>{rank.step === MAX_RANK_STEP ? "已達最高段位" : rank.promo?.active
                 ? `三戰兩勝晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} LP`}</p>
               <p>{rank.step >= DIAMOND_STEP ? "已達鑽石（多益金色 860+）"

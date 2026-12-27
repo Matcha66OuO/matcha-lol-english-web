@@ -575,6 +575,10 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .today-start { width:100%; min-height:56px; font-size:18px }
 .today-note { margin:-4px 0 0; color:#a4e6e7; font-size:13px; text-align:center }
 .today .score-estimate { margin:0 }
+.score-estimate[data-brief] small:last-of-type { flex:1; flex-basis:auto; order:1; font-size:14px }
+.score-help { order:2; display:flex; align-items:center; gap:4px; min-height:48px; margin:-12px -4px -12px 0; padding:0 4px; color:#a4e6e7; font-size:13px; text-decoration:underline; text-underline-offset:3px }
+.score-why { margin:0; font-size:15px; line-height:1.6 }
+.score-why b { color:#ffe1a0 }
 .lobby-card { padding:0 14px }
 .lobby-card summary { display:flex; align-items:center; gap:8px; min-height:46px; color:#c5d3e4; font-size:14px; font-weight:700; cursor:pointer }
 .lobby-card[open] { padding-bottom:14px }
@@ -582,8 +586,19 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .tester-entry { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; color:#a9bdd3; font-size:13px }
 .tester-field { display:grid; gap:6px; font-weight:700 }
 .tester-field input { min-height:46px; padding:0 12px; color:var(--ivory); font-size:16px; border:1px solid var(--control-edge,#53678272); border-radius:7px; background:var(--control-glass,#071326ae) }
-.match-learning { display:grid; justify-items:center; gap:3px; margin:0; color:#c5d3e4; font-size:13px; text-align:center }
-.match-learning strong { display:flex; align-items:center; gap:5px; color:#83efde; font-size:15px }
+.harvest { display:grid; gap:6px; margin:0; padding:11px 13px; color:var(--ivory); text-align:left; border:1px solid #2f8f88; border-radius:9px; background:linear-gradient(110deg,#0ac8b926,#0ac8b90a) }
+.harvest header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px }
+.harvest header :is(strong,span) { display:flex; align-items:center; gap:5px; color:#83efde; font-size:14px }
+.harvest header span { font-size:13px }
+.harvest p { display:flex; align-items:center; gap:10px; margin:0; font-size:15px; line-height:1.5; overflow-wrap:anywhere }
+.harvest p b { color:#ffe1a0; font-size:17px }
+.harvest small { color:#c5d3e4; font-size:13px; text-wrap:pretty }
+.harvest p small { display:block }
+.harvest-steps { display:inline-flex; flex:none; gap:4px }
+.harvest-steps i { width:11px; height:11px; border:1px solid #6cc9c4; border-radius:50% }
+.harvest-steps i[data-on] { background:#6cf0db }
+.harvest[data-mastered] { border-color:#c8a05b; background:linear-gradient(110deg,#c89b3c40,#c89b3c0f) }
+.harvest[data-mastered] .harvest-steps i { border-color:#ffe1a0; background:#ffd36b }
 .rank-pending { display:grid; place-items:center; min-height:104px; padding:11px 18px }
 .odds-detail summary { min-height:40px; line-height:40px; color:#a9bdd3; font-size:13px; cursor:pointer }
 
@@ -688,7 +703,6 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .placement-levels small { display:block; margin-top:2px; color:#c5d3e4; font-size:13px }
 .placement-levels .placement-skip { justify-content:center; min-height:48px; color:#c5d3e4; font-size:14px; border-style:dashed; background:none }
 .focused-layout:has(.placement-progress) .level-tag { display:none }
-.next-level { margin:0; padding:9px 12px; color:#d9ecff; font-size:14px; text-align:center; border-radius:9px; background:#0ac8b91c }
 .road-dialog .road-tier { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px; padding:12px 0 6px; color:#ffe3a3; font-size:15px; font-weight:700 }
 .road-dialog .road-tier span { color:#c5d7e5; font-size:12px; font-weight:500 }
 .road-dialog .road-long { display:block; padding:10px 12px; margin:8px 0; color:#2b1a02; font-size:13px; line-height:1.5; border:0; border-radius:9px; background:linear-gradient(100deg,#ffe9ad,#dca33f) }

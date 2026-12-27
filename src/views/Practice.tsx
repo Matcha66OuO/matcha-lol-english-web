@@ -1,5 +1,6 @@
 import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { ReportButton } from "../components/Journey";
+import { Harvest } from "../components/Harvest";
 import { fitWords } from "../components/fitWords";
 import { Combo, CombatFlash } from "../components/Combo";
 import { answerSound } from "../engine/sfx";
@@ -13,10 +14,10 @@ import { stopSpeech } from "../engine/speech";
 import type { Accent, Progress, Earnings } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
-export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, progress: p, onMute, onStar, onAccent }: {
+export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, progress: p, onMute, onStar, onAccent }: {
   onCampaignNext?: () => void;
   onPracticeAnswer: (q: Exercise, correct: boolean, combo: number) => Earnings;
-  drill?: import("../engine/profile").Drill; casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
+  drill?: import("../engine/profile").Drill; casual: boolean; at: number; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
 }) {
   const [remaining, setRemaining] = useState(drill?.ids);
   const [earned, setEarned] = useState<Earnings>({coins:0,score:0,unlocks:[]});
@@ -88,7 +89,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
     {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>
-      {drill?.campaign && !remaining?.length ? <p>答對的題目會隔更久再考你，答錯的會再排進來。接著打一場對戰，完成今日戰役。</p>
+      {drill?.campaign && !remaining?.length ? <><Harvest p={p} at={at} missed={score.wrong}/><p>接著打一場對戰，完成今日戰役。</p></>
         : <><MatchRewards p={p} earned={earned}/><RewardRoad p={p} compact/></>}
       <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>
         <button className="action action-primary" onClick={()=>drill?.campaign && !remaining?.length && onCampaignNext ? onCampaignNext() : next(source)}>{remaining?.length!==0 ? "繼續練習" : drill?.campaign ? "進入主戰" : "完成特訓"}</button></footer>
