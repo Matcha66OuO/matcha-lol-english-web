@@ -57,7 +57,7 @@
 
 ## 版本紀錄
 
-- **V2.15.1**（[PR 5](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/5)）：首頁顯示頭像和特效框，分享名片的特效框不再被切邊。
+- **V2.15.1**（[PR 26](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/26)）：首頁顯示頭像和特效框，分享名片的特效框不再被切邊。
 - **V2.15**（[PR 4](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/4)）：難度緩升緩降、10 題定級、長篇題組、寶箱與特效框。
 - **V2.14**（[PR 2](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/2)）：今日戰役、題目不重複、獎勵節奏、畫面瘦身、試玩回饋。
 - **V2.13**（[PR 1](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/1)）：單一預測分、跨天複習、連續天數修正、對戰畫面瘦身。
