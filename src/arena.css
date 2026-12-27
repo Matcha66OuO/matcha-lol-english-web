@@ -790,19 +790,24 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .set-answer[data-correct=true] { border-color:#2f9f7f }
 .set-answer[data-correct=false] { border-color:#c9566a }
 .feedback-panel .set-answer h3,.feedback-panel .set-current { display:flex; align-items:center; gap:6px; margin:0; color:var(--ivory); font-size:15px }
-.set-answer[data-correct=true] h3 { color:#83efc5 }
-.set-answer[data-correct=false] h3 { color:#ff9dac }
+.feedback-panel .set-answer[data-correct=true] h3,.feedback-panel .set-current[data-correct=true] { color:#83efc5 }
+.feedback-panel .set-answer[data-correct=false] h3,.feedback-panel .set-current[data-correct=false] { color:#ff9dac }
 .set-answer p { margin:0; font-size:14px; line-height:1.55; overflow-wrap:anywhere }
 .set-answer .set-question { font-size:15px; font-weight:600 }
 .set-answer .set-pick { color:#ffb6c0 }
 .set-answer strong { color:#8ff5cd }
 .set-answer .set-why { color:#c5d3e4 }
 .feedback-panel .set-current { margin-bottom:6px }
+.feedback-heading + .set-answer { margin-top:12px }
+.reading-long:not([data-open]) .reading-passage { mask-image:linear-gradient(#000 calc(100% - 44px),#0003) }
+.app-shell .question-card[data-long] .reading-long:not([data-open]) .reading-passage { padding-bottom:44px }
 
 /* Results: what was earned opens here, the footer only moves on. */
 .earn-actions { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 4px }
 .earn-actions .action { flex:1 1 140px; min-height:48px; font-size:15px }
-.practice-result footer { flex-wrap:wrap }
+.practice-result footer { display:flex; flex-wrap:wrap }
+.practice-result footer button { flex:1 1 40% }
+.practice-result footer button:nth-child(3) { flex-basis:100% }
 
 /* Four tabs, with a dot when Matcha has something to hand over. */
 .nav-dot { position:absolute; top:7px; left:calc(50% + 9px); width:10px; height:10px; border:2px solid #0a1425; border-radius:50%; background:#ff5468 }

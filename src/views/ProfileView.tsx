@@ -363,6 +363,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   useEffect(() => {
     if (!wardrobe) return;
     filters.current?.scrollIntoView({ block: "start" });
+    filters.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
     onWardrobeShown?.();
   }, [wardrobe, onWardrobeShown]);
   // An exchange spends a lot at once, so it takes a second tap.
@@ -686,7 +687,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
                 {(duelView.coins ?? 0) < cost ? `兌換需 ${cost} 金幣` : wanted === item.id ? `確定 −${cost}？` : `兌換 · ${cost} 金幣`}</button>
               : <button type="button" aria-pressed={!!equipped} disabled={!has} onClick={() => onEquip(item.id, item.kind)}>
                 {equipped ? item.kind === "badge" ? "配戴中 · 點一下拿掉" : "裝備中"
-                  : has ? "裝備" : "未解鎖"}</button>}
+                  : has ? item.kind === "badge" ? "戴上" : "裝備" : "未解鎖"}</button>}
             </article>;
           })}</div>
           {shownCollectibles.length < visibleCollectibles.length &&

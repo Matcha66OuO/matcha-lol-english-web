@@ -163,15 +163,16 @@ try {
     createElement(BattleLobby, { progress: openDay(p, at), at, onName: noop, onMode: noop, onReview: noop, onPlacement: noop, onWardrobe: noop })));
   await check("#16 a new player sees one thing to do", () => {
     const html = lobby(fresh());
-    assert.match(html, /開始定級/);
+    // V2.21: the button keeps the name 積分對戰; the line under it says what comes first.
+    assert.match(text(html), /積分對戰先用 10 題找出你的起點/);
     for (const hidden of ["每日任務", "獎勵之路", "預測多益", "/ 100 LP"]) assert.ok(!text(html).includes(hidden), hidden);
     assert.ok(!html.includes("reward-road"));
     const owed = openDay(fresh(), monday);
     assert.match(lobby({ ...owed, quests: { ...owed.quests, bestCombo: 3 } }), /每日任務/, "a waiting reward is never hidden");
     const veteran = lobby(placed(1000));
     for (const shown of ["每日任務", "預測多益", "下一個小目標", "和段位差在哪"]) assert.ok(veteran.includes(shown), shown);
-    // V2.19: Matcha takes this place. The road stays in the settlement and the collection.
-    assert.ok(!veteran.includes("reward-road") && veteran.includes("cat-strip"));
+    // V2.21: Matcha has a tab of its own. The road stays in the settlement and the collection.
+    assert.ok(!veteran.includes("reward-road") && !veteran.includes("cat-strip"));
     assert.ok(!/聽力 |距目標/.test(text(veteran)));
     assert.match(renderToStaticMarkup(createElement(ScoreEstimate, { p: placed(1000) })), /聽力 /, "the split stays on the stats page");
   });

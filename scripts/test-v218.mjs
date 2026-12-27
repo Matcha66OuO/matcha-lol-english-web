@@ -57,8 +57,10 @@ try {
     const rows = [...ITEM_BY_ID.values()].filter(item => !added.has(item.id) && !(item.passage && item.tier >= 5))
       .map(item => `${item.id}=${itemMmr(item)}`).sort();
     // Recorded from V2.17. A later version that re-rates on purpose updates it.
+    // V2.21 replaced options that gave the answer away in nine questions. Options
+    // count towards difficulty, so those moved and their neighbours shifted by a few points.
     assert.equal(rows.length, 8219);
-    assert.equal(createHash("sha256").update(rows.join("\n")).digest("hex"), "4e8a155a9bdfb701476ce3435b1da5ab65695f57975cb57474012b277f221633");
+    assert.equal(createHash("sha256").update(rows.join("\n")).digest("hex"), "278c6f20647fd51c6e74d70ec85c490719e711fb04be60dd0faa1dfd1c422e3d");
     const long = data("toeicLong").map(row => ITEM_BY_ID.get(row.id));
     for (const item of long) {
       const [min, max] = item.tier === 5 ? [1760, 2020] : [2060, 2400];
