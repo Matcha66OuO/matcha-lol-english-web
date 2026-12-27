@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronRight, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, Lock, Sparkles } from "lucide-react";
 import type { Progress } from "../types";
 import { localDay } from "../engine/activity";
 import { campaign } from "../engine/campaign";
@@ -9,7 +9,6 @@ import { playSound } from "../engine/sfx";
 import { AvatarSkin } from "./AvatarSkin";
 import { JourneyActions } from "./journeyActions";
 import { CatRoom, MatchaCat, type CatMood } from "./MatchaCat";
-import { Sheet } from "./Sheet";
 import { Action, Meter } from "./ui";
 import "./cat.css";
 
@@ -26,25 +25,6 @@ function today(p: Progress, at: number) {
   const mood: CatMood = !awake ? "asleep" : step === "done" ? "happy" : "calm";
   const line = !awake ? "呼嚕…答一題就會醒來" : step === "review" ? "先熱身，我陪你" : step === "battle" ? "換主戰了，上場！" : "今天練得真好，明天見";
   return { mood, line, used: awake ? today : 0 };
-}
-
-export function MatchaStrip({ p, at }: { p: Progress; at: number }) {
-  const actions = useContext(JourneyActions);
-  const cat = growthStatus(p);
-  const { mood, line } = today(p, at);
-  const treat = nextTreat(cat.level);
-  return <button type="button" className="cat-strip" data-ready={cat.waiting > 0 || undefined} aria-haspopup="dialog"
-    onClick={() => actions?.openMatcha(cat.waiting > 0)}>
-    <CatRoom scene={cat.wear.scene}><MatchaCat form={cat.form} wear={cat.wear} mood={cat.waiting ? "happy" : mood} size={92}/></CatRoom>
-    <span className="cat-strip-text">
-      <span className="cat-name"><b>Lv.{cat.level}</b><strong>Matcha</strong><Stars count={cat.stars}/></span>
-      <em>{cat.waiting ? "升級了！快來看我" : line}</em>
-      <Meter label="Matcha 經驗值" value={100 * cat.into / cat.need}/>
-      <small>{cat.waiting ? <b className="cat-claim"><Sparkles size={14}/>領 {cat.waiting} 級獎勵</b>
-        : <>還差 {cat.left} 經驗升級<br/>下個獎勵 Lv.{treat.level} {treatName(treat)}</>}</small>
-    </span>
-    <ChevronRight size={18} aria-hidden="true"/>
-  </button>;
 }
 
 // Settlement and practice results: the level moves even when the rank does not.
@@ -123,7 +103,8 @@ function How({ used }: { used: number }) {
   </>;
 }
 
-export function MatchaPage({ p, at, close }: { p: Progress; at: number; close: () => void }) {
+// The cat has its own tab, so nobody has to find it on the home screen.
+export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   const actions = useContext(JourneyActions)!;
   const [page, turn] = useState(0);
   const [pets, pet] = useState(0);
@@ -135,24 +116,24 @@ export function MatchaPage({ p, at, close }: { p: Progress; at: number; close: (
     const timer = window.setTimeout(() => setPetted(false), 1500);
     return () => window.clearTimeout(timer);
   }, [pets]);
-  return <Sheet title="Matcha" close={close}>
-    <div className="cat-page">
+  const treat = nextTreat(cat.level);
+  return <section className="cat-page panel" aria-label="養貓">
+      <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
       <button type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { pet(pets + 1); setPetted(true); void playSound("spark"); }}>
         <CatRoom scene={cat.wear.scene}>
           <span className="cat-bubble">{petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
-          <MatchaCat form={cat.form} wear={cat.wear} mood={petted ? "happy" : mood} size={158}/>
+          <MatchaCat form={cat.form} wear={cat.wear} mood={petted ? "happy" : mood} size={196}/>
           {petted && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}
         </CatRoom>
       </button>
       <div className="cat-level"><b>Lv.{cat.level}</b><span><strong>{FORMS[cat.form].name}<Stars count={cat.stars}/></strong><small>{FORMS[cat.form].line}</small></span></div>
       <Meter label="Matcha 經驗值" value={100 * cat.into / cat.need}/>
-      <small className="cat-need"><span>{cat.into} / {cat.need}</span>還差 {cat.left} 經驗升到 Lv.{cat.level + 1}</small>
+      <small className="cat-need"><span>還差 {cat.left} 經驗升到 Lv.{cat.level + 1}</span><span>下個獎勵 Lv.{treat.level} {treatName(treat)}</span></small>
       {cat.waiting > 0 && <Action className="action-primary claim-glow" onClick={() => actions.claimLevels()}><Sparkles size={18}/>領取 {cat.waiting} 級的獎勵</Action>}
       <div className="quest-tabs cat-tabs" role="group" aria-label="Matcha 頁面">{pages.map((label, i) =>
         <button key={label} type="button" aria-pressed={page === i} onClick={() => turn(i)}>{label}</button>)}</div>
       {page === 0 ? <Wardrobe p={p}/> : page === 1 ? <Road p={p}/> : <How used={used}/>}
-    </div>
-  </Sheet>;
+  </section>;
 }
 
 // Plays after the save already holds the rewards, so closing early loses nothing.

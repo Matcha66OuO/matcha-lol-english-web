@@ -1,0 +1,14 @@
+.badge-art { flex:none; display:block; overflow:visible }
+.badge-art[data-locked] { filter:grayscale(1) brightness(.5) contrast(.85) }
+.name-badge { display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%; vertical-align:bottom }
+.versus .name-badge { justify-content:center }
+.name-badge>span { min-width:0; overflow:hidden; text-overflow:ellipsis }
+
+/* Home: the medal sits beside the name and opens the badge list. */
+.today-name { display:flex; align-items:center; gap:7px; min-width:0; color:var(--ivory); font-size:15px; font-weight:700 }
+.today-name>span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.today-badge { position:relative; display:inline-flex; flex:none; align-items:center; justify-content:center; gap:4px; min-width:30px; height:30px; padding:0; border:0; background:none; color:#ffe2a5; font-size:12px; font-weight:700 }
+/* A 48px target around a 30px medal. */
+.today-badge:before { content:""; position:absolute; inset:-9px }
+.today-badge[data-empty] { padding:0 9px; border:1px dashed #c8a05b; border-radius:99px }
+.today-title { margin:1px 0 0; color:#c5d3e4; font-size:12px }

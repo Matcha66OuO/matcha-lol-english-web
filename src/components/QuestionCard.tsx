@@ -3,9 +3,9 @@ import { ReviewStep, SaveExpression, Transcript } from "./StudyTools";
 import { ReportButton } from "../components/Journey";
 import { fitWords } from "./fitWords";
 import { useBattleFit } from "./useBattleFit";
-import { ArrowRight, AudioLines, BookOpen, Check, CircleHelp, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
+import { ArrowRight, AudioLines, BookOpen, Check, ChevronDown, CircleHelp, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
 import { motion } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ITEM_BY_ID, LISTENING34_ITEMS, READING7_ITEMS } from "../data/wordBank";
 import { MODE_LABEL, questionPrompt, rankTimeLimit, weaknessLabels } from "../engine/adaptiveEngine";
 import { signedLp, TIER_TOEIC } from "../engine/rankSystem";
@@ -99,8 +99,54 @@ function ReadingPair({ first, second }: { first: string; second: string }) {
       {[0, 1].map(index => <button key={index} type="button" aria-pressed={page === index}
         onClick={() => setPage(index)}>文章 {index + 1}</button>)}
     </div>
-    <div key={page} className="reading-passage" lang="en" tabIndex={0}>{page ? second : first}</div>
+    <Passage page={page}>{page ? second : first}</Passage>
   </div>;
+}
+
+// A text that does not fit fades out at the bottom and offers the rest, so a
+// line that happens to end on the edge never looks like the end of the text.
+function Passage({ children, page = 0 }: { children: ReactNode; page?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const [end, setEnd] = useState(false);
+  useEffect(() => {
+    const node = box.current;
+    if (!node) return;
+    node.scrollTop = 0;
+    const measure = () => {
+      setMore(node.scrollHeight > node.clientHeight + 4);
+      setEnd(node.scrollTop + node.clientHeight >= node.scrollHeight - 6);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [page]);
+  return <div className="passage-box" data-open={open || undefined} data-more={(more && !open) || undefined} data-end={end || undefined}>
+    <div ref={box} className="reading-passage" lang="en" tabIndex={0}
+      onScroll={({ currentTarget: node }) => setEnd(node.scrollTop + node.clientHeight >= node.scrollHeight - 6)}>{children}</div>
+    {(more || open) && <button type="button" className="passage-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <span>{open ? "收合文章" : "展開全文"}<ChevronDown size={15} aria-hidden="true" /></span></button>}
+  </div>;
+}
+
+export type SetVerdict = { correct: boolean; picked?: string };
+// The earlier questions of a set were answered without a verdict, to keep the
+// text from giving the next one away. The last answer pays all of them back,
+// in full view, before its own explanation.
+function SetAnswers({ items, verdicts }: { items: StudyItem[]; verdicts?: Readonly<Record<string, SetVerdict>> }) {
+  return <>{items.map(({ id, passage, tip }) => {
+    const verdict = verdicts?.[id];
+    return <section key={id} className="set-answer" data-correct={verdict?.correct}>
+      <h3>{verdict && (verdict.correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />)}
+        第 {passage!.questionIndex ?? 1} 題{verdict && (verdict.correct ? "答對了" : "答錯了")}</h3>
+      <p className="set-question" lang="en">{passage!.question}</p>
+      {verdict?.picked && !verdict.correct && <p className="set-pick">你選的　<span lang="en">{verdict.picked}</span></p>}
+      <p>正解　<strong lang="en">{passage!.answer}</strong></p>
+      {tip && <p className="set-why">{tip}</p>}
+    </section>;
+  })}</>;
 }
 
 // Exam-length texts get most of the screen; the page scrolls to the answers.
@@ -131,7 +177,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   diagnosedWeaknesses?: readonly string[];
   // Verdicts of the set's earlier questions by id, read only on the final
   // question's feedback. An id is missing when it was answered elsewhere.
-  earlier?: Readonly<Record<string, boolean>>;
+  earlier?: Readonly<Record<string, SetVerdict>>;
   // Ranked rounds persist the play count in the save (990 two-play budget
   // must survive tab switches / relaunch); placement keeps local state.
   listeningPlays?: number; onListeningPlay?: () => void;
@@ -163,7 +209,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
     (companionPending || picked === null);
   // The deferred explanations are repaid on the set's final question so the
   // anti-leak delay does not cost the learner the earlier questions' why.
-  const setSoFar = !standalone && passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
+  const setSoFar = !standalone && picked !== null && passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
     ? (passage.kind === "listening" ? LISTENING34_ITEMS : READING7_ITEMS).filter(entry =>
       entry.passage?.groupId === passage.groupId && (entry.passage?.questionIndex ?? 1) < (passage.questionIndex ?? 1)) : [];
   const extended = !!(passage?.long || passage?.medium);
@@ -468,7 +514,10 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
       report?.focus({ preventScroll: true });
       const top = report?.getBoundingClientRect().top ?? 0;
       const pageBottom = report?.closest("main")?.getBoundingClientRect().bottom ?? window.innerHeight;
-      if (!report || top <= Math.min(window.innerHeight, pageBottom) - 140) return;
+      if (!report) return;
+      // The end of a set reveals the earlier answers too; bring them into view.
+      const setDone = !!report.querySelector(".set-answer") && window.innerWidth <= 640;
+      if (!setDone && top <= Math.min(window.innerHeight, pageBottom) - 140) return;
       // Keep the marked answers with the explanation whenever both fit
       // between the pinned score strip and the bottom navigation.
       const answers = report.closest(".training-column")?.querySelector(".answer-list");
@@ -476,7 +525,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
       const inset = Number.parseFloat(getComputedStyle(report).scrollMarginTop);
       const reviewFits = answers && window.innerWidth <= 640 &&
         report.getBoundingClientRect().bottom - answers.getBoundingClientRect().top + inset + 14 <= dock;
-      (reviewFits ? answers : report).scrollIntoView({ block: "start", behavior: "auto" });
+      (answers && (reviewFits || setDone) ? answers : report).scrollIntoView({ block: "start", behavior: "auto" });
     });
     return () => cancelAnimationFrame(frame);
   }, [picked, feedback?.timedOut]);
@@ -494,11 +543,9 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             <span className="topic-tag tag-extra">{item.topic}</span>
             {item.part && <span className="topic-tag tag-extra">Part {item.part}</span>}
             {mode === "paraphrase" && <span className="topic-tag tag-extra">Part 7</span>}
-            {passage && picked !== null && !companionPending && <span className="topic-tag">{passage.skill}</span>}
             {passage?.long && <span className="topic-tag long-tag">金色長篇</span>}
             {passage?.medium && <span className="topic-tag">中篇</span>}
             {passage && (passage.questionCount ?? 1) > 1 && <span className="topic-tag">題組 {passage.questionIndex ?? 1}/{passage.questionCount}</span>}
-            {item.wordSkill && !(formalListening && picked === null) && <span className="topic-tag">{item.wordSkill.skill}</span>}
           </div>
           <div className="journey-tools"><StarButton marked={marked} onClick={onStar} /><ReportButton question={question}/></div>
         </div>
@@ -555,7 +602,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             {mode === "reading7" && passage && (passage.passage2
               ? <ReadingPair key={passage.groupId} first={passage.passage ?? ""} second={passage.passage2} />
               : extended ? <LongPassage text={passage.passage ?? ""} />
-              : <div className="reading-passage" lang="en">{text(passage.passage ?? "")}</div>)}
+              : <Passage>{text(passage.passage ?? "")}</Passage>)}
             <h2 ref={fitWords} className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""} ${item.part === 6 ? "passage-prompt" : ""}`}
               lang={mode === "zhEn" ? "zh-Hant" : "en"}>
               {termStart >= 0
@@ -597,13 +644,18 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             initial={{ opacity: 0, y: 13 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
             <div className="feedback-heading" role="status">
               <strong>{companionPending ? <BookOpen size={20} /> : correct ? <Check size={20} /> : feedback?.timedOut ? <Timer size={20} /> : <CircleHelp size={20} />}
-                {companionPending ? "已記錄，題組完成後公布" : correct ? "答對了" : feedback?.timedOut ? "作答逾時" : "再接再厲"}</strong>
+                {companionPending ? "已記下你的答案" : correct ? "答對了" : feedback?.timedOut ? "作答逾時" : "再接再厲"}</strong>
               {feedback && !companionPending && <span className="lp-badge">{lpPending ? "賽後結算 LP" : feedback.protected
                 ? <><Shield size={14} />{feedback.shieldUsed ? "保級護盾已使用" : "掉段保護"}</> : signedLp(feedback.delta)}</span>}
             </div>
+            {setSoFar.length > 0 && <>
+              <SetAnswers items={setSoFar} verdicts={earlier} />
+              <h3 className="set-current" data-correct={correct}>{correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
+                第 {passage!.questionIndex} 題{correct ? "答對了" : "答錯了"}（這一題）</h3>
+            </>}
             {!companionPending && <ReviewStep id={question.id} correct={correct}/>}
             {companionPending
-              ? <p className="feedback-answer">題組還有 {(passage!.questionCount ?? 1) - (passage!.questionIndex ?? 1)} 題，完整{mode === "part34" ? "逐字稿" : "短文重點"}與解析會在最後一題後顯示，避免先洩題。</p>
+              ? <p className="feedback-answer">題組還有 {(passage!.questionCount ?? 1) - (passage!.questionIndex ?? 1)} 題。答完最後一題，會一次公布每一題的正解和解說。</p>
               : listening || mode === "part34"
               ? studyReady && <Transcript item={item}/>
               : extended && passage
@@ -620,10 +672,6 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             {note && !companionPending && <div className="usage-tip"><Lightbulb size={17} /><span>
               <strong>{passage ? "證據與解析" : listening ? "聽力解析" : "為什麼是這個答案"}</strong>
               <span className="usage-note">{note}</span>
-              {setSoFar.map(entry => <span className="usage-note" key={entry.id}>
-                題組第 {entry.passage!.questionIndex ?? 1} 題{entry.id in (earlier ?? {}) ? (earlier![entry.id] ? "答對了" : "答錯了") + "，" : ""}正解「{entry.passage!.answer}」。
-                {entry.tip && entry.tip !== note && <>解析：{entry.tip}</>}
-              </span>)}
               {answerGloss}
               <span className="weakness-tags">{weaknessLabels(item).map((label) => {
                 const diagnosed = diagnosedWeaknesses.includes(label);

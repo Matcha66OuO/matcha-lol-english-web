@@ -534,6 +534,22 @@ for (const [label, quantity, minimum] of tier6Minimums) {
 // audit and editors inflated labels to pass. Floors now guard depth only;
 // this cap guards the other direction: no bank may label over a third of
 // its items C1 (grammar once reached 34.8% on B2 form/collocation items).
+// An option that repeats the word beside the blank ("entitled for" before
+// "for") or stacks two prepositions can be crossed out without knowing English.
+{
+  const preposition = new Set("to for of in on at by with from about into over off against through between among upon".split(" "));
+  const starter = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
+  for (const row of [...grammar, ...starter.grammar, ...wordSkills, ...starter.wordSkill]) {
+    const beside = String(row.prompt).match(/([\w'-]*) ?_____ ?([\w'-]*)/);
+    if (!beside) continue;
+    const [before, after] = beside.slice(1).map(word => word.toLowerCase());
+    const words = option => String(option).toLowerCase().match(/[\w'-]+/g) ?? [""];
+    const stacks = option => words(option).length > 1 && preposition.has(words(option).at(-1)) && preposition.has(after);
+    for (const option of [row.answer, ...row.distractors])
+      if (words(option)[0] === before || words(option).at(-1) === after || (stacks(option) && !stacks(row.answer)))
+        errors.push(`${row.id}: option "${option}" clashes with the word beside the blank and gives the answer away`);
+  }
+}
 for (const [label, rows] of [["Grammar", grammar], ["Part 2", part2], ["Paraphrase", paraphrase], ["Word skills", wordSkills]]) {
   const share = rows.filter((row) => row.cefr === "C1" || row.cefr === "C2").length / rows.length;
   if (share > 0.32) errors.push(`${label}: C1 share ${Math.round(share * 100)}% exceeds 32%, CEFR labels are inflated`);
@@ -1492,7 +1508,7 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   // question, companions follow immediately in every non-blueprint queue,
   // blueprint slots draw singletons only, and cold companions never enter
   // similar-drill revenge.
-  if (questionSource.includes("deferPassageReveal") || !questionSource.includes("已記錄，題組完成後公布"))
+  if (questionSource.includes("deferPassageReveal") || !questionSource.includes("已記下你的答案"))
     errors.push("passage sets: Q1 feedback must stay neutral/deferred intrinsically, not via a caller flag");
   if (!adaptiveSource.includes("blueprintActive") || !adaptiveSource.includes("singleton sets only"))
     errors.push("passage sets: companions must follow in every queue and blueprint slots must draw singletons");

@@ -3,7 +3,7 @@ import type { Progress, Earnings } from "../types";
 import { rankTimeLimit } from "./adaptiveEngine";
 import { growthOf } from "./growth";
 import { predictedScore } from "./study";
-import { tracks, ACHIEVEMENT_GROUPS, COLLECTIBLES, ACHIEVEMENTS, unlockedCollectibles } from "./duel";
+import { isRankBadge, tracks, ACHIEVEMENT_GROUPS, COLLECTIBLES, ACHIEVEMENTS, unlockedCollectibles } from "./duel";
 
 export type Drill = { source:number; weaknessLabel?:string; ids?:string[]; campaign?:boolean; label?:string };
 export function radarStats(p:Progress) {
@@ -63,7 +63,7 @@ export function tierFor(id: string) {
 }
 const labels = {frame:"頭像框", title:"稱號", badge:"徽章", avatar:"頭像", cardSkin:"題卡", victory:"特效", theme:"主題", soundPack:"音效"};
 export function exclusiveFor(id: string) {
-  return COLLECTIBLES.filter(item => item.achievement === id || item.id.endsWith("-rank-"+id))
+  return COLLECTIBLES.filter(item => item.achievement === id || (item.id.endsWith("-rank-"+id) && !isRankBadge(item.id)))
     .map(item => "專屬"+labels[item.kind]+"「"+item.name+"」");
 }
 export function claimReward(p:Progress,id:string):Progress {

@@ -56,7 +56,7 @@ export function advanceRoad(p: Progress, peak: number): number | undefined {
 export function nextReward(p: Progress) {
   const reward = rankRewards.find(r => !r.test(p) && !p.inventory?.includes(r.id));
   if (!reward) return null;
-  if (reward.step <= peakStep(p)) return {reward, remaining:0, requirement:"再贏 1 場排位就解鎖", value:0, max:1, owed:true};
+  if (reward.step <= peakStep(p)) return {reward, remaining:0, requirement:"再贏 1 場積分對戰就解鎖", value:0, max:1, owed:true};
   const {step, lp, promo} = p.rank;
   const gates = PROMOTION_STEPS.filter(s => s >= step && s < reward.step);
   // A won series places the player at 15 LP in the next tier.

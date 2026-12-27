@@ -3184,11 +3184,11 @@
     "prompt": "_____ given a copy of the amended terms, the tenant could not verify the new rate.",
     "answer": "Not having been",
     "distractors": [
-      "Not having given",
-      "Having been given",
-      "Not giving"
+      "Not having",
+      "Having been",
+      "Not to have"
     ],
-    "note": "承租人先前未收到副本，用 Not having been given 表示完成分詞的否定被動；Not having given／Not giving 是主動，Having been given 與 could not verify 矛盾。",
+    "note": "承租人先前未收到副本，用 Not having been given 表示完成分詞的否定被動；Not having given 變成主動，Having been given 與 could not verify 矛盾，Not to have 是不定詞，不能這樣表示原因。",
     "cefr": "C1",
     "tier": 6,
     "cat": "分詞構句",
@@ -5957,9 +5957,9 @@
     "distractors": [
       "those",
       "these",
-      "one of"
+      "it"
     ],
-    "note": "that 代替 the cost，避免重複同一個單數概念。",
+    "note": "that 代替 the cost，後面可以再接 of five years ago；it 指同一件事，後面不能這樣接，those／these 是複數。",
     "cefr": "C1",
     "tier": 5,
     "cat": "比較與數量",
@@ -7638,11 +7638,11 @@
     "prompt": "The revised figures are expected _____ released after the market closes.",
     "answer": "to be",
     "distractors": [
-      "to have released",
-      "releasing",
-      "release"
+      "being",
+      "been",
+      "to have"
     ],
-    "note": "be expected to be released 是被動不定詞；figures 是被公布的一方，to have released／releasing／release 都把主詞當成主動公布者。",
+    "note": "be expected 後面接不定詞；figures 是被公布的一方，所以用被動 to be released。to have released 是主動，being／been 不能直接接在 expected 後面。",
     "cefr": "B2",
     "tier": 4,
     "cat": "動名詞不定詞",
@@ -7724,10 +7724,10 @@
     "answer": "is",
     "distractors": [
       "are",
-      "were scheduling",
-      "have scheduled"
+      "has",
+      "being"
     ],
-    "note": "主詞中心是單數 a series，後面的 of workshops 只是修飾語，因此動詞用 is。",
+    "note": "主詞中心是單數 a series，後面的 of workshops 只是修飾語；工作坊是「被安排」，所以用 is scheduled。has scheduled 是主動，being 不能單獨當動詞。",
     "cefr": "B2",
     "tier": 4,
     "cat": "主詞動詞一致",
@@ -7775,10 +7775,10 @@
     "answer": "paying",
     "distractors": [
       "pay",
-      "to pay",
+      "payment",
       "paid"
     ],
-    "note": "object to 的 to 是介系詞，後面必須接動名詞 paying，不能接原形動詞。",
+    "note": "object to 的 to 是介系詞，後面接動名詞 paying，不能接原形動詞；payment 是名詞，後面不能直接接 an additional fee。",
     "cefr": "B2",
     "tier": 4,
     "cat": "動名詞不定詞",
@@ -8081,7 +8081,7 @@
     "answer": "working",
     "distractors": [
       "work",
-      "to work",
+      "be working",
       "worked"
     ],
     "note": "be accustomed to 的 to 是介系詞，後面接動名詞 working。",
@@ -11205,7 +11205,7 @@
   {
     "id": "g660",
     "term": "with a view to",
-    "prompt": "Facilities notice: The company will consolidate its two downtown offices next spring, and the project team is already interviewing movers and reviewing storage contracts. The move is being planned _____ reducing leased space while preserving client meeting rooms, so department heads are asked to identify records that can be archived off site before the end of January.",
+    "prompt": "Facilities notice: The company will consolidate its two downtown offices next spring, and the project team is already interviewing movers and reviewing storage contracts. The move is being planned _____ leased space while preserving client meeting rooms, so department heads are asked to identify records that can be archived off site before the end of January.",
     "answer": "with a view to reducing",
     "distractors": [
       "with a view to reduce",
@@ -13182,9 +13182,9 @@
     "distractors": [
       "liability",
       "liabilities",
-      "liable to"
+      "reliable"
     ],
-    "note": "leave 加受詞和形容詞，liable for 表示須為損害負責。",
+    "note": "leave 加受詞和形容詞，liable for 表示須為損害負責；reliable 是「可靠的」，意思不合。",
     "cefr": "B2",
     "tier": 4,
     "cat": "詞性變化",

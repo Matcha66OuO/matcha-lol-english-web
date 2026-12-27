@@ -3,14 +3,15 @@ import { Download } from "lucide-react";
 import type { RankView } from "../types";
 import { rankName } from "../engine/rankSystem";
 import { AvatarSkin } from "./AvatarSkin";
+import { BadgeArt, badgeName } from "./BadgeArt";
 import { RankCrest } from "./RankCrest";
 
-export function Showcase({ playerName, rank, avatar, frame, title, badges, wins, matches, average, completion, level }: {
-  playerName: string; rank: RankView; avatar?: string; frame?: string; title: string; badges: string;
+export function Showcase({ playerName, rank, avatar, frame, title, badge, wins, matches, average, completion, level }: {
+  playerName: string; rank: RankView; avatar?: string; frame?: string; title: string; badge?: string;
   wins: number; matches: number; average: string; completion: number; level: number;
 }) {
   const svg = useRef<SVGSVGElement>(null);
-  const key = JSON.stringify([playerName, rank.info.id, rank.division, rank.lp, avatar, frame, title, badges, wins, matches, average, completion, level]);
+  const key = JSON.stringify([playerName, rank.info.id, rank.division, rank.lp, avatar, frame, title, badge, wins, matches, average, completion, level]);
   const [preview, setPreview] = useState<{ key: string; file?: File }>();
   const file = preview?.key === key ? preview.file : undefined;
   const error = preview?.key === key && !file;
@@ -73,10 +74,8 @@ export function Showcase({ playerName, rank, avatar, frame, title, badges, wins,
       <text x="211" y="234" fontSize="22" fill="#b9f08d">Matcha Lv.{level}</text>
       <svg x="482" y="72" width="198" height="158"><RankCrest tier={rank.info.id}/></svg>
       <text x="582" y="263" textAnchor="middle" fontSize="28" fill="#f5d898" fontWeight="700">{rank.lp} LP</text>
-      {badges ? badges.split("|").slice(0, 3).map((name, i) =>
-        <g key={name} transform={`translate(${32 + i * 154} 253)`}>
-          <path d="M0 0 10 -13 20 0 10 13Z" fill="url(#foil)"/><text x="26" y="8" fontSize="21">{name.replace(/徽章$/, "")}</text>
-        </g>) : <text x="34" y="261" fill="#a7b5ca" fontSize="22">尚未裝備展示徽章</text>}
+      {badge ? <><BadgeArt id={badge} x={30} y={238} size={46}/><text x="86" y="269" fontSize="23">{badgeName(badge)}</text></>
+        : <text x="34" y="267" fill="#a7b5ca" fontSize="22">還沒有戴徽章</text>}
       {[["1v1 勝率", matches ? Math.round(wins / matches * 100) + "%" : "—"], ["平均答題", average + " 秒"], ["圖鑑完成度", completion + "%"]].map(([label, value], i) =>
         <g key={label} transform={`translate(${120 + i * 240} 330)`} textAnchor="middle">
           {i > 0 && <path d="M-120 -19V60" stroke="#78643e"/>}
