@@ -287,11 +287,11 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onExchange, onOpenChest }: {
+export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, wardrobe = false, onWardrobeShown, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onExchange, onOpenChest }: {
   onPlacement?: () => void;
   progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void;
-  page:number; setPage:(page:number)=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
+  page:number; setPage:(page:number)=>void; wardrobe?:boolean; onWardrobeShown?:()=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
   onExchange: (id: string) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
@@ -360,6 +360,12 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   }, []);
   const [collectionKind, setCollectionKind] = useState<"all" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack" | "title" | "badge" | "frame">("avatar");
   const [ownedOnly, setOwnedOnly] = useState(false);
+  const filters = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!wardrobe) return;
+    filters.current?.scrollIntoView({ block: "start" });
+    onWardrobeShown?.();
+  }, [wardrobe, onWardrobeShown]);
   // An exchange spends a lot at once, so it takes a second tap.
   const [wanted, setWanted] = useState("");
   const [dropInfo, setDropInfo] = useState({ guaranteed: false, duplicate: false, sequence: 0 });
@@ -653,7 +659,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
               </article>;
             })}
           </div></details>
-          <div className="collection-filters" role="group" aria-label="收藏分類">
+          <div ref={filters} className="collection-filters" role="group" aria-label="收藏分類">
             {([["all", "全部"], ["avatar", "頭像造型"], ["frame", "特效框"], ["cardSkin", "題卡皮膚"], ["theme", "背景主題"],
               ["victory", "勝利特效"], ["soundPack", "音效包"], ["title", "稱號"], ["badge", "徽章"]] as const)
               .map(([kind, label]) => <button key={kind} type="button" className="training-chip"

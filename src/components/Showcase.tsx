@@ -67,7 +67,7 @@ export function Showcase({ playerName, rank, avatar, frame, title, badges, wins,
       <path d="M352 289 560 62H694L490 289Z M516 289 715 70V129L567 289Z" fill="#dbb458" opacity=".06"/>
       <text x="32" y="43" fontSize={Math.min(26, 328 / [...playerName].length)} letterSpacing="1" fontWeight="800">{playerName}</text>
       <text x="684" y="42" textAnchor="end" fontSize="22" fill="#e8c77b">1v1　{wins} 勝 ／ {matches} 場</text>
-      <svg x="20" y="70" width="174" height="174"><AvatarSkin inline size={174} id={avatar} frame={frame}/></svg>
+      <svg x="36" y="80" width="146" height="146" overflow="visible"><AvatarSkin inline size={146} id={avatar} frame={frame}/></svg>
       <text x="211" y="135" fontSize="29" fill="#e8c77b">{title}</text>
       <text x="209" y="195" fontSize="43" fontWeight="800">{rankName(rank)}</text>
       <svg x="482" y="72" width="198" height="158"><RankCrest tier={rank.info.id}/></svg>

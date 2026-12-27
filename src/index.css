@@ -785,7 +785,7 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
 .chest-pity{display:grid;gap:7px;margin:0 0 12px;color:#c8d5e8;font-size:13px;line-height:1.55}
 .chest-pity-track{display:block;height:8px;overflow:hidden;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.06)}
 .chest-pity-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0ac8b9,#c89b3c);transition:width .25s ease}
-.collection-filters{display:flex;gap:7px;margin:14px 0 8px;padding-bottom:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.collection-filters{scroll-margin-top:72px;display:flex;gap:7px;margin:14px 0 8px;padding-bottom:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
 .collection-filters .training-chip{flex:0 0 auto;min-height:44px}
 @media(max-width:520px){
   .chest-odds{grid-template-columns:repeat(2,minmax(0,1fr))}
