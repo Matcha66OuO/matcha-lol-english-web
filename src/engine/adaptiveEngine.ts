@@ -1,6 +1,7 @@
 import { advanceRoad, peakStep, roadStep } from "./rankRewards";
-import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, matchesTopic } from "../data/wordBank";
+import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, isStarter, matchesTopic } from "../data/wordBank";
 import { vocabChoices } from "../data/vocabChoices";
+import { entersVillage, lessonPending, pickLesson, pickPhrase, pickRecall, villageMatch, villageSlot, VILLAGE_START } from "./village";
 import { reviewWeakPoint } from "./srsEngine";
 import type { Ability, Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
 import { comboCount, newActivity, questsOpen } from "./activity";
@@ -104,6 +105,14 @@ const TIER_RATINGS: Record<Tier, [min: number, max: number]> = {
 // answers about nine in ten correctly. They are long, not trick questions, so
 // they sit near the level that unlocks them instead of a band above it.
 const LONG_RATINGS: Partial<Record<Tier, [min: number, max: number]>> = { 5: [1760, 2020], 6: [2060, 2400] };
+// Medium texts sit between a notice and an exam-length page (V2.18).
+const MEDIUM_RATINGS: Partial<Record<Tier, [min: number, max: number]>> = { 4: [1400, 1760], 5: [1780, 1980] };
+// Starter questions sit below the bank. They are rated only among themselves,
+// so adding them moved no existing question.
+const STARTER_RATINGS: Record<string, [min: number, max: number]> = {
+  word: [150, 400], phrase: [190, 380], sentence: [260, 430],
+};
+const EASIEST = 150;
 function contentDifficulty(item: StudyItem) {
   const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
   const similarity = (answer: string, options: readonly string[]) => {
@@ -151,15 +160,19 @@ const itemRatings = (() => {
     // Rank items only against their own format. The raw scores are not on
     // one scale: passage length alone put every listening and reading item
     // above same-level words, so the same skill earned a higher rating there.
-    const format = item.passage?.kind ?? (item.part2 ? "part2" : item.part ? `part${item.part}`
-      : item.wordSkill ? "wordSkill" : item.paraphrase ? "paraphrase" : "word")
-      + (item.passage?.long ? "-long" : "");
-    const key = `${item.tier}:${item.tier === 3 ? item.cefr : ""}:${format}`;
+    // Until V2.18 a missing pair of brackets dropped "-long", so exam-length
+    // sets were ranked among the short texts and rated a whole band too hard.
+    const length = item.passage?.long ? "-long" : item.passage?.medium ? "-medium" : "";
+    const format = item.passage ? item.passage.kind + length
+      : item.phrase ?? (item.part2 ? "part2" : item.part ? `part${item.part}`
+        : item.wordSkill ? "wordSkill" : item.paraphrase ? "paraphrase" : "word");
+    const key = `${item.tier}:${item.tier === 3 || isStarter(item) ? item.cefr : ""}:${format}`;
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
   for (const [key, group] of groups) {
     const tier = Number(key[0]) as Tier;
-    let [min, max] = key.endsWith("-long") ? LONG_RATINGS[tier]! : TIER_RATINGS[tier];
+    let [min, max] = key.endsWith("-long") ? LONG_RATINGS[tier]! : key.endsWith("-medium") ? MEDIUM_RATINGS[tier]!
+      : key.startsWith("1:A1:") ? STARTER_RATINGS[key.slice(5)] ?? [250, 430] : TIER_RATINGS[tier];
     if (key.startsWith("3:B1")) max = 1320;
     if (key.startsWith("3:B2")) min = 1330;
     const ranked = [...group].sort((a, b) =>
@@ -198,6 +211,9 @@ export function abilityFor(mode: QuestionMode): Ability {
 }
 
 const SKILL_K = 135;
+// A word taught a minute ago, or one answered with a hint, says less about
+// what the player can do on their own.
+const HELPED = .4;
 
 // --- How fast the estimate moves -----------------------------------------
 // A settled player moves by SKILL_K per answer in one skill. That alone took
@@ -268,9 +284,21 @@ export function longUnlocked(p: Progress) {
 }
 // At most one long set in about three matches.
 const LONG_GAP = 18;
+// Medium texts start at platinum reading and keep their own turn, a few
+// questions away from a long set so two never come back to back.
+export const MEDIUM_READING = 1480;
+const MEDIUM_SPACE = 8;
+export const mediumUnlocked = (p: Progress) => p.abilities.reading.rating >= MEDIUM_READING;
+// Medium and long texts are only drawn on their own turn.
+const extended = (item?: StudyItem) => !!(item?.passage?.long || item?.passage?.medium);
+function playedLately(p: Progress, count: number, test: (item?: StudyItem) => boolean) {
+  return p.history.slice(0, count).some(entry => test(ITEM_BY_ID.get(entry.id))) || p.recent.some(id => test(ITEM_BY_ID.get(id)));
+}
 function longTurn(p: Progress) {
-  return longUnlocked(p) && !p.history.slice(0, LONG_GAP).some(entry => ITEM_BY_ID.get(entry.id)?.passage?.long)
-    && !p.recent.some(id => ITEM_BY_ID.get(id)?.passage?.long);
+  return longUnlocked(p) && !playedLately(p, LONG_GAP, item => !!item?.passage?.long) && !playedLately(p, MEDIUM_SPACE, extended);
+}
+function mediumTurn(p: Progress) {
+  return mediumUnlocked(p) && !playedLately(p, LONG_GAP, item => !!item?.passage?.medium) && !playedLately(p, MEDIUM_SPACE, extended);
 }
 function successProbability(theta: number, difficulty: number) {
   return .25 + .73 / (1 + Math.exp((difficulty - theta) / 185));
@@ -311,7 +339,7 @@ export function fixedQuestionChoices(item: StudyItem, mode: QuestionMode) {
   }
   const grammar = mode === "grammar" || (mode === "cloze" && !!item.part);
   if (grammar) return item.grammar ? [item.grammar.answer, ...item.grammar.distractors] : [];
-  if (!item.archived) return null;
+  if (!item.archived && !item.phrase) return null;
   return mode === "enZh"
     ? [item.zh, ...item.distractorsZh!]
     : [item.term, ...item.distractorsEn!];
@@ -775,7 +803,7 @@ function fewest(band: StudyItem[], p: Progress) {
 export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode, form: number, now = Date.now(), roll = Math.random()) {
   const skill = p.abilities[abilityFor(mode)].rating;
   const beginner = skill < 920;
-  const rating = Math.max(450, skill - cushion(skill, form) - (warmingUp(p) ? WARM_UP : 0));
+  const rating = Math.max(EASIEST, skill - cushion(skill, form) - (warmingUp(p) ? WARM_UP : 0));
   const current = rankView(rankFromMmr(rating)).group;
   const groups = mode === "reading7" || mode === "part34" ? reviewGroups(p, now) : null;
   const due = (item: StudyItem) => p.weakPoints[item.id]?.due <= now
@@ -997,7 +1025,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
     const targetedGroups = new Set(targetedMistakes
       .map((item) => item.passage?.groupId).filter(Boolean));
     const recentSeen = seenKeys(exclusionIds);
-    const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !item.passage?.long && !(item.id in progress.mistakes)
+    const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !extended(item) && !(item.id in progress.mistakes)
       // Similar drills must not re-serve what was just seen (same ID, same
       // headword in another bank, its confusable mate, or a set-mate whose
       // reveal leaked it): the 85-point recent penalty was outweighed by
@@ -1104,7 +1132,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
       : item.part2 ? ["part2"] : item.paraphrase ? ["paraphrase"] : item.wordSkill ? ["wordSkill"]
       : item.part ? [item.part === 6 ? "cloze" : "grammar"]
       : item.archived ? QUESTION_MODES.filter((value) => !!questionPrompt(item, value))
-        : ["enZh", "zhEn"];
+        : item.phrase ? ["enZh"] : ["enZh", "zhEn"];
     // A vocabulary mistake is directional: missing zhEn (production) and
     // then being retested enZh (recognition) -- chosen at random here --
     // let the easier direction clear the notebook without ever
@@ -1118,6 +1146,11 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
     const mode = missedMode && modes.includes(missedMode)
       ? missedMode : modes[Math.floor(Math.random() * modes.length)];
     return makeQuestion(item, mode);
+  }
+
+  if (villageMatch(progress) && !blueprintActive) {
+    const question = villageQuestion(progress, exclusionIds, hardIds);
+    if (question) return question;
   }
 
   const blueprint = blueprintActive ? mockBlueprintMode(progress) : null;
@@ -1149,8 +1182,20 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
         const [set] = shuffled(fewest(near.length ? near : long, progress));
         if (set) return makeQuestion(set, candidateMode);
       }
+      if (!blueprint && attempt.difficulty === "auto" && candidateMode === "reading7" && mediumTurn(progress)) {
+        const skill = progress.abilities.reading.rating;
+        // Never far above the reader: only the length is meant to be new.
+        const near = bank.filter(item => item.passage!.medium && (item.passage!.questionIndex ?? 1) === 1
+          && setFits(item) && matchesTopic(item, attempt.topic) && itemMmr(item) <= skill + 90);
+        const close = near.filter(item => itemMmr(item) >= skill - 380);
+        const [set] = shuffled(fewest(close.length ? close : near, progress));
+        if (set) return makeQuestion(set, candidateMode);
+      }
       const pool = bank.filter((item) =>
-        !item.passage?.long &&
+        !extended(item) &&
+        // "Difficulty 1" is a bronze player's choice; starters only join it
+        // for someone still in iron.
+        (attempt.difficulty === "auto" || !isStarter(item) || progress.mmr < 660) &&
         // One serving per question per match in every queue, not only
         // revenge: a niche filter (tier + topic + grammar point) has a
         // pool smaller than a match, and the recent penalty alone let
@@ -1195,9 +1240,50 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
   return null;
 }
 
+// One village question: a taught word, a phrase built from known words, or a
+// normal draw in the format this slot asks for.
+function villageQuestion(p: Progress, exclusionIds: string[], hardIds: string[]): Challenge | null {
+  const answered = new Set(p.matchRun.answers.map(answer => answer.id));
+  const excluded = new Set([...exclusionIds, ...answered]);
+  // Bringing a word back on purpose is a review, and is labelled as one.
+  const again = (question: Challenge): Challenge => p.items[question.id]?.total ? { ...question, tag: "review" } : question;
+  let slot = villageSlot(p);
+  if (slot === "taught") {
+    const left = (p.matchRun.lesson ?? []).filter(id => !answered.has(id)).flatMap(id => ITEM_BY_ID.get(id) ?? []);
+    // The last taught word is asked the other way round once the player has
+    // some footing: see the Chinese, pick the English.
+    if (left.length) return again(makeQuestion(left[0], left.length === 1 && p.mmr >= 470 ? "zhEn" : "enZh"));
+    slot = "enZh";
+  }
+  if (slot === "recall") {
+    const item = pickRecall(p, excluded);
+    if (item) return again(makeQuestion(item, (p.items[item.id]?.run ?? 0) > 0 ? "zhEn" : "enZh"));
+    slot = "phrase";
+  }
+  if (slot === "phrase" || slot === "sentence") {
+    const item = pickPhrase(p, slot, itemMmr, excluded);
+    if (item) return makeQuestion(item, "enZh");
+    slot = "enZh";
+  }
+  const lesson = new Set(p.matchRun.lesson);
+  const bank = slot === "part34" ? LISTENING34_ITEMS : slot === "reading7" ? READING7_ITEMS : slot === "part2" ? PART2_ITEMS
+    : slot === "paraphrase" ? PARAPHRASE_ITEMS : slot === "wordSkill" ? WORD_SKILL_ITEMS : isSentence(slot) ? GRAMMAR_ITEMS : WORDS;
+  const pool = bank.filter(item => item.tier === 1 && !answered.has(item.id) && !lesson.has(item.id)
+    && (!item.passage || (item.passage.questionCount ?? 1) === 1));
+  const item = chooseRanked(pool, slot, p.queue, p.mmr, exclusionIds, p, true, hardIds);
+  return item ? makeQuestion(item, item.part ? (item.part === 6 ? "cloze" : "grammar") : slot) : null;
+}
+
 export function enqueue(progress: Progress, queue = progress.queue): Progress {
   if (!progress.matchRun.answers.length) {
-    progress = { ...progress, matchRun: { ...progress.matchRun, length: progress.mockMode ? 7 : progress.duelLength ?? 7 } };
+    const { village: _, lesson, lessonDone, ...run } = progress.matchRun;
+    progress = { ...progress, matchRun: { ...run, length: progress.mockMode ? 7 : progress.duelLength ?? 7 } };
+    if (entersVillage(progress, queue)) {
+      // Redrawing before the first answer keeps the words already on screen.
+      const words = lesson?.length ? lesson
+        : pickLesson(progress, itemMmr, (item, taken) => blockedBySeen(item, seenKeys(taken)));
+      progress = { ...progress, queue, matchRun: { ...progress.matchRun, village: true, lesson: words, ...(lesson?.length && lessonDone ? { lessonDone } : {}) } };
+    }
   }
   const question = rankedQuestion(progress, queue);
   // Lock the duel opponent when a fresh match is queued; a locked opponent
@@ -1225,11 +1311,15 @@ export const PLACEMENT_GOLD = 200;
 // where the run starts and is weighed into the first estimate, so the same
 // ten answers can land a division or two apart. Play corrects it from there.
 export const SELF_LEVELS = [
-  { rating: 560, label: "剛起步", hint: "基本單字還不太熟" },
-  { rating: 950, label: "看得懂簡單英文", hint: "大約多益 400–600" },
-  { rating: 1500, label: "工作上用得到", hint: "大約多益 600–800" },
-  { rating: 2050, label: "相當熟練", hint: "多益 800 以上" },
+  { rating: VILLAGE_START, label: "幾乎不會", hint: "只認得字母和幾個單字，先教再考", village: true },
+  { rating: 560, label: "剛起步", hint: "基本單字還不太熟", village: false },
+  { rating: 950, label: "看得懂簡單英文", hint: "大約多益 400–600", village: false },
+  { rating: 1500, label: "工作上用得到", hint: "大約多益 600–800", village: false },
+  { rating: 2050, label: "相當熟練", hint: "多益 800 以上", village: false },
 ] as const;
+// Placement may ask below the lowest rank to tell a true beginner apart from
+// someone in iron. The estimate itself still ends inside the ladder.
+export const PROBE_MIN = 200;
 
 function estimateAbility(answers: PlacementAnswer[], prior?: number) {
   // Posterior mean on a grid. Integrate past the playable endpoints
@@ -1334,7 +1424,7 @@ function placementQuestion(probe: number, answers: PlacementAnswer[], progress?:
 
 export function startPlacement(progress?: Progress, prior?: number): PlacementRun {
   // Open a little below the stated level, so the first answer feels good.
-  const probe = prior === undefined ? START_PROBE : Math.max(MMR_MIN + 50, prior - 200);
+  const probe = prior === undefined ? START_PROBE : Math.max(PROBE_MIN, prior - 200);
   return { ...(prior === undefined ? {} : { prior }), startedAt: Date.now(), probe, answers: [], question: placementQuestion(probe, [], progress), picked: null };
 }
 
@@ -1454,7 +1544,7 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
   const drift = ranked ? surprise(progress) : 0;
   const surprised = Math.abs(drift) >= SURPRISE && (drift > 0) === correct;
   const settling = progress.placements.length > 0 && !progress.active && answersSincePlacement(progress) < SETTLING;
-  const factor = repeat ? 42 : SKILL_K * (surprised ? 1.9 : settling ? 1.35 : 1);
+  const factor = (repeat ? 42 : SKILL_K * (surprised ? 1.9 : settling ? 1.35 : 1)) * (question.hinted ? HELPED : 1);
   const next = elo(previousRating, source, correct, factor);
   // An easy correct answer (or a hard miss) can round to zero on the integer scale.
   const rating = next === previousRating ? clamp(next + (correct ? 1 : -1), MMR_MIN, MMR_MAX) : next;
@@ -1518,7 +1608,7 @@ function listeningLimit(question: Challenge, floor: number) {
 // Later questions of the set go back to a text already read.
 export function longReadingMs(item?: StudyItem) {
   const passage = item?.passage;
-  if (!passage?.long || passage.kind !== "reading") return 0;
+  if (!(passage?.long || passage?.medium) || passage.kind !== "reading") return 0;
   return (passage.questionIndex ?? 1) === 1 ? Math.ceil((passage.passage ?? "").split(/\s+/).length * .36) * 1000 : 15_000;
 }
 
@@ -1655,7 +1745,7 @@ export function resumeRankedClock(progress: Progress, at: number): Progress {
 
 export function startRankedClock(progress: Progress, at: number): Progress {
   const round = progress.round;
-  if (!round || round.feedback || round.pausedAt != null || progress.tab !== "ranked") return progress;
+  if (!round || round.feedback || round.pausedAt != null || progress.tab !== "ranked" || lessonPending(progress.matchRun)) return progress;
   // Future anchors (device clock moved backwards, cross-device save)
   // would hold the countdown at full and push the deadline out by the
   // skew; clamp them to now so the limit is the limit.
@@ -1675,7 +1765,8 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   // Never score while paused: a countdown tick racing the visibility change
   // must not turn background time into a timeout.
   if (!round || round.feedback || round.pausedAt != null || progress.matchRun.answers.length >= matchLength(progress)) return progress;
-  const { question } = round;
+  const helped = !!round.hinted || !!progress.matchRun.lesson?.includes(round.question.id);
+  const question = helped ? { ...round.question, hinted: true } : round.question;
   const deadline = progress.timedMode || duelMockMode(progress) ? rankedDeadline(round, duelMockMode(progress)) : null;
   const timedOut = deadline !== null && at >= deadline;
   if (!timedOut && (!Number.isInteger(option) || option < 0 || option >= question.options.length)) return progress;
@@ -1760,9 +1851,10 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
     quests: { ...activity.quests, duels: (activity.quests.duels ?? 0) + Number(completedDuel && questsOpen({ ...progress, ...activity }, at)) },
     ...(duel ? { log: logMatch(activity.log, at, answers.filter(entry => entry.correct).length, answers.length, duelWin ? 1 : duelDraw ? 0 : -1) } : {}),
     // Blueprint slots do not consume the general mixed rotation, so leaving
-    // the mock resumes mixed exactly where it left off.
-    mixedIndex: progress.queue.mode === "mixed" && !duelMockMode(progress) && (item.passage?.questionIndex ?? 1) === 1 ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
-    mmr: elo(progress.mmr, item, correct, 65),
+    // the mock resumes mixed exactly where it left off. Village matches have
+    // their own plan and leave it alone too.
+    mixedIndex: progress.queue.mode === "mixed" && !duelMockMode(progress) && !progress.matchRun.village && (item.passage?.questionIndex ?? 1) === 1 ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
+    mmr: elo(progress.mmr, item, correct, helped ? 65 * HELPED : 65),
     streak, best: Math.max(progress.best, streak), momentum: correct ? 0 : Math.max(-4, progress.momentum - 1),
     wins: progress.wins + Number(correct), played: progress.played + 1,
     timedCount: progress.timedCount + 1, totalResponseMs: progress.totalResponseMs + responseMs,
@@ -1785,7 +1877,7 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
   // climb more than one band at once, and always step down after a miss.
   const misses = answers.length - 1 - answers.findLastIndex(entry => entry.correct);
   const probe = clamp(correct ? clamp(theta - 60, active.probe + 40, active.probe + 380)
-    : Math.min(active.probe - (misses >= 2 ? 260 : 140), theta - 110), MMR_MIN, MMR_MAX);
+    : Math.min(active.probe - (misses >= 2 ? 260 : 140), theta - 110), PROBE_MIN, MMR_MAX);
   return {
     ...progress, ...newActivity(progress, at), ...itemAfterAnswer(progress, active.question, correct, at),
     active: { ...active, picked, answers, probe },
@@ -1794,6 +1886,21 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
 
 export function openPlacement(progress: Progress, prior?: number, at = Date.now()): Progress {
   return { ...progress, active: startPlacement(progress, prior), log: logPlacement(progress, at, "start") };
+}
+
+// "I know almost nothing": ten questions would only prove it. Start at the
+// bottom of iron, in the village, and let play correct the guess.
+export function enterVillage(progress: Progress, at: number): Progress {
+  const mmr = VILLAGE_START, rank = rankFromMmr(mmr);
+  const opened = { ...progress, log: logPlacement(progress, at, "start") };
+  return enqueue({
+    ...opened, log: logPlacement(opened, at, "finish"),
+    peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
+    coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD),
+    abilities: seedAbilities(mmr), mmr, rank, momentum: 0, streak: 0, active: null, mockMode: false,
+    matchRun: { answers: [], firstWinBonus: 0 },
+    placements: [{ date: at, mmr, rank, answers: [], answered: progress.played + progress.casualPlayed }, ...progress.placements].slice(0, 20),
+  }, DEFAULT_QUEUE);
 }
 
 export function advancePlacement(progress: Progress, at: number): Progress {
@@ -1884,9 +1991,11 @@ export function settleDuel(p: Progress): Progress {
   const rank = banked ? { step: Math.min(MAX_RANK_STEP, Math.floor(points / 100)),
     lp: points >= (MAX_RANK_STEP + 1) * 100 ? 100 : points % 100, zeroLosses: 0, promo: null } : p.rank;
   const promo = rank.promo;
+  // Losing in the village costs nothing while the player is still in iron.
+  const spared = !!run.village && !win && player !== ai && rank.step < 4;
   const first = win && p.firstWinDay !== p.day;
   const reward = win ? Math.min(50, p.pendingDailyLp + (first ? 15 : 0)) : 0;
-  const changed = promo && player !== ai
+  const changed = spared ? { rank, applied: 0, protected: false, shieldUsed: false } : promo && player !== ai
     ? { ...playPromotion(rank, win), protected: false, shieldUsed: false }
     : changeLp(rank, Math.min(100, base + reward), p.demotionShield);
   const used = !win || promo ? 0 : Math.max(0, changed.applied - base);

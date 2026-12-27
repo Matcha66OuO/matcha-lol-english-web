@@ -30,6 +30,13 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 - 預測多益 850 分以上，排位約每 18 題出現一組長閱讀或長聽力（一篇三題，`src/data/toeicLong.json`）。
 - 以上都是用模擬玩家調的；題目難度還沒有用真人作答校準。
 
+## 新手村與中篇閱讀（V2.18）
+
+- 定級前可以選「幾乎不會」，不做定級題，直接從鐵牌 IV 的新手村開始。能力估計低於 560 的人也會自動進新手村，最近 10 題答對 8 題、或估計到 660 以上就畢業。
+- 新手村（`src/engine/village.ts`）：開場先教 3 個字，同一場就考這 3 個字。對手較弱，在鐵牌輸了不扣 LP。上次答錯的字，下一場會先教再考。題目從單字、片語、短句，慢慢加進聽力、文法和短文。
+- 入門題（難度 150 到 450）可以點單字看中文，也可以看中文提示或刪掉兩個錯的答案。提示不扣分，但能力估計會動得比較少。
+- 閱讀能力到白金，排位開始出現中篇閱讀（80 到 226 字，一篇 2 到 3 題），至少間隔 18 題。
+
 ## 看得見的進步（V2.17）
 
 - 熱身和結算會顯示「今天的收穫」（`src/engine/harvest.ts`）：當天前進一步的弱點，熱身和對戰合在一起算。只有在三個不同日子答對才會說「攻克」。
@@ -129,6 +136,8 @@ src/data/toeicListeningFoundation.json / toeicListeningAdvanced.json
                               Part 3/4 情境聽力 416 題（基礎 tier 1–3／進階 tier 4–6 分檔；tier 5+／C1 共 102 題；C1 唯一短文 82 篇，中位 53.5 字、平均 50.9 字）
 src/data/toeicReadingFoundation.json / toeicReadingAdvanced.json
                               Part 7 短文閱讀 401 題（同上分檔；多數為一篇多題題組，依 CEFR 與難度 1–6 分級；tier 5+／C1 共 91 題；C1 唯一短文 64 篇，中位 53 字、平均 52.6 字）
+src/data/toeicStarter.json    入門題：236 個單字、88 個片語與短句、160 題（另含點字用的中文對照）
+src/data/toeicMid.json        中篇閱讀 16 組 42 題
 src/data/toeicLong.json       長篇題組 20 組 60 題（長閱讀 208–270 字、長聽力 137–163 字；錄音由 scripts/generate-long-audio.py 以 Kokoro 產生）
 src/data/toeicWordSkills.json 單字文法專練 656 題，依 CEFR 與難度 1–6 分級
 src/data/wordFrequency.json   單字常用程度，決定同級單字的難易順序

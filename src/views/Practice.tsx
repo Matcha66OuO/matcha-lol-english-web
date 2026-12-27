@@ -13,6 +13,7 @@ import { ITEM_BY_ID } from "../data/wordBank";
 import { draw, mistakeMode, type Exercise } from "../engine/practice";
 import { makeQuestion, requiresListening, tagged } from "../engine/adaptiveEngine";
 import { stopSpeech } from "../engine/speech";
+import { hintsAllowed } from "../engine/village";
 import type { Accent, Progress, Earnings } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
@@ -29,6 +30,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
   const [q, setQuestion] = useState<Exercise|null>(null);
   const [earlier, setEarlier] = useState<Record<string, boolean>>({});
   const [picked, pick] = useState<number|null>(null);
+  const [hinted, setHinted] = useState(false);
   const [score, update] = useState({ right:0, wrong:0, streak:0, misses:0 });
   const turns = score.right + score.wrong;
   const summary = useRef<HTMLDialogElement>(null);
@@ -42,6 +44,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
     select(type);
     if (reset) { setCat(undefined); setRemaining(undefined); }
     pick(null);
+    setHinted(false);
     // Verdicts are kept only while the same passage set continues.
     setEarlier(!reset && q && picked !== null && ITEM_BY_ID.get(q.id)?.passage
       ? { ...earlier, [q.id]: q.options[picked] === q.answer } : {});
@@ -74,7 +77,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
     stopSpeech();
     pick(i);
     const ok = q.options[i] === q.answer;
-    const receipt = onPracticeAnswer(q, ok, ok ? score.streak + 1 : 0);
+    const receipt = onPracticeAnswer(hinted ? { ...q, hinted } : q, ok, ok ? score.streak + 1 : 0);
     setLast(receipt.coins);
     setEarned(turns % 7 === 0 ? receipt : {
       coins:earned.coins + receipt.coins, score:earned.score + receipt.score,
@@ -108,7 +111,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, 
             <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>
           {picked!==null && <div className="deck-tools"><b>{q.options[picked]===q.answer ? "答對了" : "正解 · "+q.answer}</b>{q.card.example}<button className="export-card" onClick={() => next(source)}>下一題</button></div>}
         </div></section>
-      : <QuestionCard earlier={earlier} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
+      : <QuestionCard helpful={hintsAllowed(p, ITEM_BY_ID.get(q.id))} hinted={hinted} onHint={() => setHinted(true)} earlier={earlier} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
     {!remaining && source !== 5 && <small className="practice-pay" role="status">
         {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +4 · 連對 3 題起每題再 +1 · 每 7 題 +5（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}

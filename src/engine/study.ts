@@ -1,7 +1,8 @@
 import type { StudyItem, CustomCard } from "../types";
-import { ITEM_BY_ID, WORDS } from "../data/wordBank";
+import { ITEM_BY_ID, WORDS, isStarter } from "../data/wordBank";
 const dictionary = new Map(WORDS.map(w => [w.term.toLowerCase(), w.zh]));
-const reverse = new Map(WORDS.map(w => [w.zh, w.term]));
+// Later entries win, and a starter must not take over an existing gloss.
+const reverse = new Map([...WORDS.filter(isStarter), ...WORDS.filter(w => !isStarter(w))].map(w => [w.zh, w.term]));
 export function optionMeaning(text: string) {
   return dictionary.get(text.trim().toLowerCase()) ?? reverse.get(text);
 }
