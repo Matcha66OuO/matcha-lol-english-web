@@ -203,14 +203,17 @@ try {
   const noop = () => {};
   const wrap = child => renderToStaticMarkup(createElement(JourneyActions.Provider, { value: { cards: [], openGift: noop, openMatcha: noop, claimLevels: noop, dress: noop } }, child));
   const lobby = (p, when = start) => wrap(createElement(BattleLobby, { progress: openDay(p, when), at: when, onName: noop, onMode: noop, onReview: noop, onPlacement: noop, onWardrobe: noop }));
-  await check("Matcha is on the home screen from the first minute", () => {
-    assert.match(text(lobby(fresh())), /Lv\.1Matcha呼嚕…答一題就會醒來/);
+  // V2.21: the cat moved from a card on the home screen to its own tab.
+  await check("Matcha has its own page from the first minute", () => {
+    const page = (p, when = start) => text(wrap(createElement(MatchaPage, { p: openDay(p, when), at: when })));
+    assert.match(page(fresh()), /呼嚕…答一題就會醒來.*Lv\.1抹茶幼貓/);
     const awake = day({ ...at(30), played: 200 }, 1, start);
-    assert.doesNotMatch(text(lobby(awake)), /答一題就會醒來/);
-    assert.match(text(lobby(awake, start + DAY)), /答一題就會醒來/);
-    assert.match(text(lobby({ ...fresh(), growth: g.newGrowth(g.xpFor(12)) })), /領 11 級獎勵/);
+    assert.doesNotMatch(page(awake), /答一題就會醒來/);
+    assert.match(page(awake, start + DAY), /答一題就會醒來/);
+    assert.match(page({ ...fresh(), growth: g.newGrowth(g.xpFor(12)) }), /領取 11 級的獎勵/);
+    assert.ok(!lobby(at(30)).includes("cat-strip"));
     assert.match(text(wrap(createElement(MatchaGain, { p: at(7), xp: 32 }))), /Matcha Lv\.7\+32 經驗/);
-    assert.match(text(wrap(createElement(MatchaPage, { p: at(7), at: start, close: noop }))), /抹茶幼貓/);
+    assert.match(text(wrap(createElement(MatchaPage, { p: at(7), at: start }))), /抹茶幼貓/);
     const p = { ...fresh(), growth: g.newGrowth(g.xpFor(5)) };
     assert.match(text(wrap(createElement(LevelUp, { rewards: g.waitingRewards(p), p: g.claimLevels(p), close: noop, onWardrobe: noop }))), /Lv\.5.*\+80 金幣金鈴鐺/);
   });

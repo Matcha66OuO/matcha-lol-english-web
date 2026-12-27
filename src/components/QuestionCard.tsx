@@ -142,7 +142,7 @@ function SetAnswers({ items, verdicts }: { items: StudyItem[]; verdicts?: Readon
       <h3>{verdict && (verdict.correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />)}
         第 {passage!.questionIndex ?? 1} 題{verdict && (verdict.correct ? "答對了" : "答錯了")}</h3>
       <p className="set-question" lang="en">{passage!.question}</p>
-      {verdict && !verdict.correct && <p className="set-pick">你選的　{verdict.picked ? <span lang="en">{verdict.picked}</span> : "沒有作答"}</p>}
+      {verdict?.picked && !verdict.correct && <p className="set-pick">你選的　<span lang="en">{verdict.picked}</span></p>}
       <p>正解　<strong lang="en">{passage!.answer}</strong></p>
       {tip && <p className="set-why">{tip}</p>}
     </section>;
@@ -514,7 +514,10 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
       report?.focus({ preventScroll: true });
       const top = report?.getBoundingClientRect().top ?? 0;
       const pageBottom = report?.closest("main")?.getBoundingClientRect().bottom ?? window.innerHeight;
-      if (!report || top <= Math.min(window.innerHeight, pageBottom) - 140) return;
+      if (!report) return;
+      // The end of a set reveals the earlier answers too; bring them into view.
+      const setDone = !!report.querySelector(".set-answer") && window.innerWidth <= 640;
+      if (!setDone && top <= Math.min(window.innerHeight, pageBottom) - 140) return;
       // Keep the marked answers with the explanation whenever both fit
       // between the pinned score strip and the bottom navigation.
       const answers = report.closest(".training-column")?.querySelector(".answer-list");
@@ -522,7 +525,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
       const inset = Number.parseFloat(getComputedStyle(report).scrollMarginTop);
       const reviewFits = answers && window.innerWidth <= 640 &&
         report.getBoundingClientRect().bottom - answers.getBoundingClientRect().top + inset + 14 <= dock;
-      (reviewFits ? answers : report).scrollIntoView({ block: "start", behavior: "auto" });
+      (answers && (reviewFits || setDone) ? answers : report).scrollIntoView({ block: "start", behavior: "auto" });
     });
     return () => cancelAnimationFrame(frame);
   }, [picked, feedback?.timedOut]);
@@ -647,7 +650,8 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             </div>
             {setSoFar.length > 0 && <>
               <SetAnswers items={setSoFar} verdicts={earlier} />
-              <h3 className="set-current">第 {passage!.questionIndex} 題（這一題）</h3>
+              <h3 className="set-current" data-correct={correct}>{correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
+                第 {passage!.questionIndex} 題{correct ? "答對了" : "答錯了"}（這一題）</h3>
             </>}
             {!companionPending && <ReviewStep id={question.id} correct={correct}/>}
             {companionPending

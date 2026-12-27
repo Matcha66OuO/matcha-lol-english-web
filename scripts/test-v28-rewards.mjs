@@ -78,7 +78,10 @@ try {
   assert.match(preview(20,true),/下一階 金牌 IV · 旭日隼.*寶箱還差 180 金幣.*再 35 LP/);
   assert.match(preview(401,true),/可開 2 箱/);
   const result = renderToStaticMarkup(h(MatchRewards,{p:{...fresh,coins:120},earned,skip:true}));
-  for (const label of ["金幣 +35","再 80 金幣","銅牌戰徽","夜貓子","預測多益"]) assert.ok(result.includes(label),label);
+  for (const label of ["金幣 +35","再 80 金幣","夜貓子","預測多益"]) assert.ok(result.includes(label),label);
+  // V2.21: the rank crest is not a badge any more, so it is not announced as new loot.
+  assert.ok(!result.includes("銅牌戰徽"));
+  assert.ok(result.includes(COLLECTIBLES.find(item=>item.id==="avatar-rank-bronze").name));
   console.log("Rank rewards, series, persistence, chest isolation and earnings passed.");
 } finally {
   await server.close();

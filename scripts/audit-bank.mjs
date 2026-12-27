@@ -1508,7 +1508,7 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   // question, companions follow immediately in every non-blueprint queue,
   // blueprint slots draw singletons only, and cold companions never enter
   // similar-drill revenge.
-  if (questionSource.includes("deferPassageReveal") || !questionSource.includes("已記錄，題組完成後公布"))
+  if (questionSource.includes("deferPassageReveal") || !questionSource.includes("已記下你的答案"))
     errors.push("passage sets: Q1 feedback must stay neutral/deferred intrinsically, not via a caller flag");
   if (!adaptiveSource.includes("blueprintActive") || !adaptiveSource.includes("singleton sets only"))
     errors.push("passage sets: companions must follow in every queue and blueprint slots must draw singletons");
