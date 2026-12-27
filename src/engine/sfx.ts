@@ -1,6 +1,6 @@
 import { soundVoice } from "./sound";
 
-type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next";
+type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast";
 type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType];
 
 const effects: Record<Sound, Note[]> = {
@@ -28,7 +28,17 @@ const effects: Record<Sound, Note[]> = {
   victory: [[523.25, 0, 0.2], [659.25, 0.14, 0.2], [783.99, 0.28, 0.24], [1046.5, 0.44, 0.6, "sine"]],
   defeat: [[392, 0, 0.24, "triangle"], [329.63, 0.18, 0.28, "triangle"], [261.63, 0.38, 0.45, "sine"]],
   tick: [[1046.5, 0, 0.07, "sine"]],
+  hit: [[523.25, 0, .085], [1046.5, .012, .13, "sine"]],
+  blast: [[130.81, 0, .34], [523.25, 0, .12], [659.25, .05, .12], [783.99, .1, .14], [1046.5, .15, .2], [1567.98, .21, .42, "sine"]],
 };
+
+// 單字亂鬥 climbs a five-note scale for two octaves, then keeps circling its top,
+// so a long combo stays exciting without turning into a whistle.
+const SCALE = [0, 2, 4, 7, 9];
+function hitPitch(combo: number) {
+  const step = combo <= 10 ? combo - 1 : 10 + (combo - 11) % 5;
+  return 2 ** ((12 * Math.floor(step / 5) + SCALE[step % 5]) / 12);
+}
 
 let context: AudioContext | undefined;
 let master: GainNode | undefined;
@@ -76,6 +86,8 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
       for (let i = 0; i < level; i++) notes.push([515 + i * 180, .08 + i * .065, .24]);
     }
     const pitch = sound === "correct" ? 1 + .042 * Math.min(level - 1, 10)
+      : sound === "hit" ? hitPitch(Math.max(1, level))
+      : sound === "blast" ? 1 + .12 * (level - 1)
       : sound === "spark" ? .52 + level * .14 : 1;
     for (const [frequency, delay, duration, shape = "triangle"] of notes) {
       const oscillator = context.createOscillator();
@@ -140,7 +152,7 @@ export function controlSound(event: MouseEvent) {
   const { target } = event;
   if (muted || !(target instanceof Element)) return;
   const button = target.closest("button:enabled, summary, [role=button], .ceremony");
-  if (!button || button.closest('[aria-disabled="true"], .sound-toggle')) return;
+  if (!button || button.closest('[aria-disabled="true"], .sound-toggle, .brawl-options')) return;
   const dialog = button.closest("dialog");
   const sound = button.matches(".flip-trigger") ? "flip"
     : button.matches(".next-action") ? "next"

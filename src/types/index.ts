@@ -141,7 +141,13 @@ export type Growth = { xp: number; claimed: number; day: string; today: number; 
 // chest was. See engine/boss.ts.
 export type BossRun = { key: string; id: string; hurt: number; day: string; today: number; opened: string;
   chests: { key: string; id: string }[]; fled?: string };
+// 單字亂鬥. `paid` counts the right answers that ever earned something, `today`
+// the ones on `day`, `filed` the misses sent to the reviews that day. `best` and
+// `combo` are records, `recent` the last words seen. See engine/brawl.ts.
+export type BrawlRecord = { best: number; combo: number; rounds: number; paid: number; day: string; today: number; filed: number; recent: string[] };
 export type Progress = {
+  // Absent until the first round (V2.22).
+  brawl?: BrawlRecord;
   // Both absent before V2.20. Trophies hold the wins over each boss: they set
   // the grade of its frame.
   boss?: BossRun;

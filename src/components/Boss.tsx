@@ -58,7 +58,7 @@ export function BossHit({ p, at, hit = 0 }: { p: Progress; at: number; hit?: num
 
 const hits: [string, number][] = [
   ["當天第一場對戰", HIT.match + HIT.opener], ["之後每場對戰", HIT.match], ["完成今日戰役", HIT.campaign], ["答對一題", HIT.right],
-  ["答對本週主題，再加", HIT.theme], ["弱點往前一步", HIT.step], ["攻克一個弱點", HIT.mastery], ["複習一張單字卡", HIT.card],
+  ["答對本週主題，再加", HIT.theme], ["弱點往前一步", HIT.step], ["攻克一個弱點", HIT.mastery], ["複習一張單字卡", HIT.card], ["單字亂鬥答對一個字", HIT.brawl],
 ];
 const pages = ["這一隻", "魔王圖鑑", "怎麼打"] as const;
 
