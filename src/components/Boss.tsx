@@ -65,7 +65,7 @@ const pages = ["這一隻", "魔王圖鑑", "怎麼打"] as const;
 function Fight({ p, at }: { p: Progress; at: number }) {
   const actions = useContext(JourneyActions)!;
   const status = bossStatus(p, at);
-  const { boss, dead, next, first, met, today, tired, fled } = status;
+  const { boss, dead, next, met, today, tired, fled } = status;
   const grade = dead ? Math.max(1, tierOf(p.trophies, boss.id)) as 1 | 2 | 3 : next;
   const week = weekReview(p, at);
   // About what one match a day takes off.
@@ -73,10 +73,9 @@ function Fight({ p, at }: { p: Progress; at: number }) {
   const change = (n: number, unit: string) => n ? (n > 0 ? "+" : "") + n + " " + unit : "持平";
   return <>
     <article className="boss-prize">
-      <AvatarSkin id={p.equipped?.avatar} frame={`frame-boss-${boss.id}`} size={74} tier={grade} first={dead ? !!p.trophies?.[boss.id]?.first : first || !!p.trophies?.[boss.id]?.first} label={`${boss.frame}預覽`}/>
+      <AvatarSkin id={p.equipped?.avatar} frame={`frame-boss-${boss.id}`} size={74} tier={grade} label={`${boss.frame}預覽`}/>
       <div><strong>{boss.frame} · {TIERS[grade]}</strong>
-        <small>{dead ? "已經到手，到「戰績 → 寶箱收藏」換上" : met >= 3 ? "已經是金框，打倒仍有每週寶箱" : met ? `再打倒一次，從${TIERS[met]}升${TIERS[met + 1]}` : boss.look}</small>
-        {first && <small className="boss-first"><i>首</i>{dead ? "首殺印章只有這週拿得到" : "這週打倒，框上多一個首殺印章"}</small>}</div>
+        <small>{dead ? "已經到手，到「戰績 → 寶箱收藏」換上" : met >= 3 ? "已經是金框，打倒仍有每週寶箱" : met ? `再打倒一次，從${TIERS[met]}升${TIERS[met + 1]}` : boss.look}</small></div>
     </article>
     <ul className="boss-loot">
       <li data-done={dead || status.run.hurt * 2 >= BOSS_HP || undefined}><b>打掉一半</b>{HALF_GOLD} 金幣</li>

@@ -138,14 +138,14 @@ export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: str
 export type Growth = { xp: number; claimed: number; day: string; today: number; wear: GrowthWear };
 // The weekly boss in progress. `today` is the damage dealt on `day` before the
 // daily limit, `chests` the wins not opened yet, `opened` the last week whose
-// chest was. `debut` marks a boss's very first visit. See engine/boss.ts.
+// chest was. See engine/boss.ts.
 export type BossRun = { key: string; id: string; hurt: number; day: string; today: number; opened: string;
-  chests: { key: string; id: string }[]; debut?: boolean; fled?: string };
+  chests: { key: string; id: string }[]; fled?: string };
 export type Progress = {
   // Both absent before V2.20. Trophies hold the wins over each boss: they set
-  // the grade of its frame, and 首殺 is only for the first visit.
+  // the grade of its frame.
   boss?: BossRun;
-  trophies?: Record<string, { kills: number; last: string; first?: boolean }>;
+  trophies?: Record<string, { kills: number; last: string }>;
   // Finished matches against each AI opponent, for what it says afterwards.
   rivals?: Record<string, { met: number; won: number }>;
   // Absent before V2.19: those saves start from their lifetime counters.

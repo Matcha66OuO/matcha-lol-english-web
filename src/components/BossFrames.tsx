@@ -120,12 +120,6 @@ const FRAMES: Record<string, (tier: FrameTier, uid: string) => BossFrame> = {
   "frame-boss-hydra": Hydra, "frame-boss-shade": Shade, "frame-boss-alarm": Alarm, "frame-boss-chrono": Chrono,
 };
 
-// The seal says the boss fell in its very first week. Reruns never give it.
-export const FirstSeal = () => <g transform="translate(2 97) rotate(-8)">
-  <path d="M-10-10H10V10H-10Z" fill="#d9293a" stroke="#fff1d6" strokeWidth="1.8" strokeLinejoin="round"/>
-  <path d="M-10-10H10V10H-10Z" fill="none" stroke={ink} strokeWidth=".6"/>
-  <text y="5.4" textAnchor="middle" fontSize="15" fontWeight="900" fill="#fff1d6" fontFamily="system-ui,sans-serif">首</text></g>;
-
 export function bossFrame(id: string | undefined, tier: FrameTier, uid: string): BossFrame | null {
   return id && Object.hasOwn(FRAMES, id) ? FRAMES[id](tier, uid) : null;
 }

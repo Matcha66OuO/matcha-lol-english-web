@@ -23,8 +23,11 @@ const effective = (raw: number) => Math.min(raw, DAILY_FULL) + Math.floor(Math.m
 
 const WEEKS = BOSSES.length;
 const weekNumber = (day: string) => Math.floor((dayNumber(day) - dayNumber(SEASON_START)) / 7);
+// The opening boss is already waiting for anyone who arrives before its week.
+const SEASON_KEY = weekKey(new Date(SEASON_START.replaceAll("-", "/")).getTime());
+const runKey = (at: number) => { const key = weekKey(at); return key > SEASON_KEY ? key : SEASON_KEY; };
 function weekAt(at: number) {
-  const week = weekNumber(localDay(at));
+  const week = Math.max(0, weekNumber(localDay(at)));
   return { week, id: BOSSES[((week % WEEKS) + WEEKS) % WEEKS].id };
 }
 // The Monday, as [month, day], on which this boss is next due after this week.
@@ -40,14 +43,17 @@ const whole = (value: unknown): value is number => typeof value === "number" && 
 const WEEK = /^[1-9]\d{3}-W(0[1-9]|[1-4]\d|5[0-3])$/;
 const DAY = /^\d{4}-\d{1,2}-\d{1,2}$/;
 
-// A week that was already running when this version arrived keeps its worth.
-function carried(p: Progress, key: string) {
+// A week of the old goals that was still running when this version arrived is
+// worth almost half a boss: opening the app pays nothing by itself, the next
+// right answer reaches the half-way gold. A chest already opened has paid.
+export const CARRY = BOSS_HP / 2 - HIT.right;
+function carried(p: Progress, at: number) {
   const week = p.weekly;
-  if (week?.key !== key) return 0;
+  if (week?.key !== weekKey(at) || week.chest) return 0;
   const since = (now: number, then: number) => Math.max(0, now - then);
-  return since(p.wins + (p.casualWins ?? 0), week.wins) * HIT.right + since(p.duelStats?.matches ?? 0, week.matches) * HIT.match
+  return Math.min(CARRY, since(p.wins + (p.casualWins ?? 0), week.wins) * HIT.right + since(p.duelStats?.matches ?? 0, week.matches) * HIT.match
     + since(p.campaigns ?? 0, week.campaigns) * HIT.campaign + since(p.weakSteps, week.steps) * HIT.step
-    + since(p.masteredWeakPoints, week.mastered) * HIT.mastery;
+    + since(p.masteredWeakPoints, week.mastered) * HIT.mastery);
 }
 
 const chestsOf = (run?: BossRun) => (run?.chests ?? []).filter(chest => chest.key > run!.opened);
@@ -57,18 +63,17 @@ function fell(p: Progress, run: BossRun): Progress {
   // One win a week at most, whatever two devices or a restored backup say.
   if (old && old.last >= run.key) return { ...p, boss: run };
   return { ...p, boss: { ...run, chests: [...chestsOf(run), { key: run.key, id: run.id }].slice(-4) },
-    trophies: { ...p.trophies, [run.id]: { kills: (old?.kills ?? 0) + 1, last: run.key, ...((old?.first || run.debut) && { first: true }) } } };
+    trophies: { ...p.trophies, [run.id]: { kills: (old?.kills ?? 0) + 1, last: run.key, } } };
 }
 
 // Brings this week's boss in. The clock can only move it forward.
 export function startBoss(p: Progress, at = Date.now()): Progress {
-  const key = weekKey(at), run = p.boss;
+  const key = runKey(at), run = p.boss;
   if (run && run.key >= key) return p;
-  const { week, id } = weekAt(at);
-  const hurt = run ? 0 : Math.min(BOSS_HP, carried(p, key));
-  const next: BossRun = { key, id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run),
-    ...(week < WEEKS && { debut: true }), ...(run && run.hurt < BOSS_HP && run.hurt > 0 && { fled: run.id }) };
-  return hurt >= BOSS_HP ? fell(p, next) : { ...p, boss: next };
+  const hurt = run ? 0 : carried(p, at);
+  const boss: BossRun = { key, id: weekAt(at).id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run),
+    ...(run && run.hurt < BOSS_HP && run.hurt > 0 && { fled: run.id }) };
+  return { ...p, boss };
 }
 
 export const themed = (id: string, boss: string) => ITEM_BY_ID.get(id)?.topic === BOSS_BY_ID.get(boss)?.topic;
@@ -90,9 +95,9 @@ export function creditBoss(before: Progress, after: Progress, at = Date.now()): 
     + gain(p => p.campaigns ?? 0) * HIT.campaign + gain(p => p.weakSteps) * HIT.step + gain(p => p.masteredWeakPoints) * HIT.mastery;
   if (!raw) return after;
   const today = localDay(at);
-  const next = { ...after, boss: started, trophies: startBoss(before, at).trophies ?? after.trophies };
+  const next = { ...after, boss: started };
   // Behind a day this save has already seen, nothing lands.
-  if (started.key !== weekKey(at) || dayNumber(today) < Math.max(latestDay(before), started.day ? dayNumber(started.day) : 0) || started.hurt >= BOSS_HP) return next;
+  if (started.key !== runKey(at) || dayNumber(today) < Math.max(latestDay(before), started.day ? dayNumber(started.day) : 0) || started.hurt >= BOSS_HP) return next;
   const spent = started.day === today ? started.today : 0;
   const run: BossRun = { ...started, day: today, today: spent + raw,
     hurt: Math.min(BOSS_HP, started.hurt + effective(spent + raw) - effective(spent)) };
@@ -112,9 +117,9 @@ export function bossStatus(p: Progress, at = Date.now()) {
   const chest = chestsOf(run)[0] as { key: string; id: string } | undefined;
   return { run, boss, dead, line, chest, left: BOSS_HP - run.hurt, percent: 100 * (BOSS_HP - run.hurt) / BOSS_HP,
     today: run.day === localDay(at) ? effective(run.today) : 0, tired: run.day === localDay(at) && run.today >= DAILY_FULL,
-    days: 7 - (new Date(at).getDay() + 6) % 7, active: run.key === weekKey(at),
+    days: 7 - (new Date(at).getDay() + 6) % 7 + 7 * Math.max(0, -weekNumber(localDay(at))), active: run.key === runKey(at),
     // What beating it this week turns the frame into.
-    next: Math.min(3, met + 1) as 1 | 2 | 3, met, first: !!run.debut, fled: run.fled ? BOSS_BY_ID.get(run.fled) : undefined };
+    next: Math.min(3, met + 1) as 1 | 2 | 3, met, fled: run.fled ? BOSS_BY_ID.get(run.fled) : undefined };
 }
 
 // The weekly chest. It waits for as long as it takes to come back for it.
@@ -133,10 +138,9 @@ const sane = (key: unknown): key is string => typeof key === "string" && WEEK.te
 
 export function cleanTrophies(value: unknown): Trophies {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  return Object.fromEntries(Object.entries(value as Record<string, { kills?: unknown; last?: unknown; first?: unknown } | null>)
+  return Object.fromEntries(Object.entries(value as Record<string, { kills?: unknown; last?: unknown } | null>)
     .filter(([id, entry]) => BOSS_BY_ID.has(id) && entry && whole(entry.kills) && entry.kills > 0)
-    .map(([id, entry]) => [id, { kills: entry!.kills as number, last: sane(entry!.last) ? entry!.last : "",
-      ...(entry!.first === true && { first: true }) }]));
+    .map(([id, entry]) => [id, { kills: entry!.kills as number, last: sane(entry!.last) ? entry!.last : "" }]));
 }
 
 export function cleanBoss(value: unknown): BossRun | undefined {
@@ -150,7 +154,7 @@ export function cleanBoss(value: unknown): BossRun | undefined {
     .slice(-4).map(chest => ({ key: chest.key, id: chest.id }));
   return { key, id: raw.id, hurt: whole(raw.hurt) ? Math.min(BOSS_HP, raw.hurt) : 0, day, today: day && whole(raw.today) ? raw.today : 0,
     opened: sane(raw.opened) ? raw.opened : "", chests,
-    ...(raw.debut === true && { debut: true }), ...(typeof raw.fled === "string" && BOSS_BY_ID.has(raw.fled) && { fled: raw.fled }) };
+    ...(typeof raw.fled === "string" && BOSS_BY_ID.has(raw.fled) && { fled: raw.fled }) };
 }
 
 // Two devices: the later week counts, the harder hit counts, and a chest
@@ -159,8 +163,7 @@ export function mergeBoss(a: Progress, b: Progress): Pick<Progress, "boss" | "tr
   const trophies: Trophies = { ...a.trophies };
   for (const [id, entry] of Object.entries(b.trophies ?? {})) {
     const mine = trophies[id];
-    trophies[id] = !mine ? entry : { kills: Math.max(mine.kills, entry.kills), last: mine.last > entry.last ? mine.last : entry.last,
-      ...((mine.first || entry.first) && { first: true }) };
+    trophies[id] = !mine ? entry : { kills: Math.max(mine.kills, entry.kills), last: mine.last > entry.last ? mine.last : entry.last };
   }
   const x = a.boss, y = b.boss;
   if (!x || !y) return { trophies, ...((x ?? y) && { boss: x ?? y }) };
@@ -176,5 +179,5 @@ export function mergeBoss(a: Progress, b: Progress): Pick<Progress, "boss" | "tr
 
 export const frameTier = (trophies: Progress["trophies"], frame?: string) => {
   const id = frame?.startsWith("frame-boss-") ? frame.slice(11) : "";
-  return { tier: Math.max(1, tierOf(trophies, id)) as 1 | 2 | 3, first: !!trophies?.[id]?.first };
+  return Math.max(1, tierOf(trophies, id)) as 1 | 2 | 3;
 };

@@ -58,7 +58,7 @@ try {
   };
   const campaign = (p, at) => play(p, { casualPlayed: p.casualPlayed + 5, casualWins: p.casualWins + 4, weakSteps: p.weakSteps + 3,
     campaigns: (p.campaigns ?? 0) + 1, quests: quests(p, at) }, at);
-  const kill = (p, at) => { for (let i = 0; i < 30 && p.boss.hurt < b.BOSS_HP || p.boss.key !== weekKey(at); i++) p = match(p, at); return p; };
+  const kill = (p, at) => { p = b.startBoss(p, at); for (let i = 0; i < 40 && p.boss.hurt < b.BOSS_HP; i++) p = match(p, at); return p; };
 
   // --- The pace ----------------------------------------------------------
   let seed = 7;
@@ -152,7 +152,7 @@ try {
     const won = kill(start, monday);
     assert.equal(won.boss.hurt, b.BOSS_HP);
     assert.equal(won.coins, b.HALF_GOLD);
-    assert.deepEqual(won.trophies, { [id]: { kills: 1, last: weekKey(monday), first: true } });
+    assert.deepEqual(won.trophies, { [id]: { kills: 1, last: weekKey(monday) } });
     const owned = unlockedCollectibles(won).map(item => item.id);
     assert.ok(owned.includes(`frame-boss-${id}`) && owned.includes(`badge-boss-${id}`));
     const more = match(won, monday + DAY);
@@ -180,7 +180,7 @@ try {
     assert.deepEqual([away.coins, away.rank, away.trophies], [tried.coins, tried.rank, tried.trophies]);
     assert.equal(b.bossStatus(b.startBoss(base(), monday + WEEK), monday + WEEK).fled, undefined, "one never fought did not flee");
   });
-  await check("twelve weeks, then reruns: bronze, silver, gold, and the first-kill seal only once", () => {
+  await check("twelve weeks, then reruns: bronze, silver, gold", () => {
     let p = base();
     const seen = [];
     for (let week = 0; week < 48; week++) {
@@ -189,16 +189,15 @@ try {
       seen.push(p.boss.id);
       const due = b.nextVisit(p.boss.id, at);
       assert.equal(due.weeks, 12);
-      // Storm is missed the first time round, so its seal is gone for good.
+      // Storm is missed the first time round and simply comes back.
       if (week === 1) continue;
       p = b.openBossChest(kill(p, at), at);
     }
     assert.equal(new Set(seen.slice(0, 12)).size, 12);
     assert.deepEqual(seen.slice(12, 24), seen.slice(0, 12));
     assert.equal(p.trophies[seen[0]].kills, 4);
-    assert.deepEqual(b.frameTier(p.trophies, `frame-boss-${seen[0]}`), { tier: 3, first: true });
-    assert.deepEqual(b.frameTier(p.trophies, `frame-boss-${seen[1]}`), { tier: 3, first: false });
-    for (const kills of [1, 2, 3, 9]) assert.equal(b.frameTier({ lava: { kills, last: "" } }, "frame-boss-lava").tier, Math.min(3, kills));
+    assert.equal(p.trophies[seen[1]].kills, 3);
+    for (const kills of [1, 2, 3, 9]) assert.equal(b.frameTier({ lava: { kills, last: "" } }, "frame-boss-lava"), Math.min(3, kills));
     for (const id of ["title-boss-office", "title-boss-arena", ...BOSSES.map(boss => `badge-boss-${boss.id}`)])
       assert.ok(unlockedCollectibles(p).some(item => item.id === id), id);
     for (const item of GEAR.filter(gear => gear.bosses)) {
@@ -212,18 +211,36 @@ try {
   });
 
   // --- Saves ---------------------------------------------------------------
-  await check("a V2.19 week in progress carries over, and one already paid is not paid twice", () => {
+  await check("a V2.19 week in progress is worth almost half a boss, unless its chest already paid", () => {
     const { boss, trophies, rivals, ...old } = base();
-    const busy = { ...old, wins: old.wins + 25, duelStats: { ...old.duelStats, matches: old.duelStats.matches + 4 }, campaigns: 2 };
-    const carried = b.startBoss(busy, monday + 3 * DAY);
-    assert.equal(carried.boss.hurt, 25 * b.HIT.right + 4 * b.HIT.match + 2 * b.HIT.campaign);
-    const paid = { ...busy, wins: old.wins + 90, weekly: { ...old.weekly, claimed: [0, 1, 2], chest: true } };
-    const done = b.startBoss(paid, monday + 3 * DAY);
-    assert.equal(done.trophies[done.boss.id].kills, 1);
-    assert.equal(b.bossStatus(done, monday + 3 * DAY).chest, undefined);
+    const thursday = monday + 3 * DAY;
+    const busy = { ...old, wins: old.wins + 10, duelStats: { ...old.duelStats, matches: old.duelStats.matches + 2 }, campaigns: 1 };
+    const carried = b.startBoss(busy, thursday);
+    assert.equal(carried.boss.hurt, 10 * b.HIT.right + 2 * b.HIT.match + b.HIT.campaign);
+    assert.equal(carried.coins, old.coins);
+    const eager = { ...busy, wins: old.wins + 90 }, half = b.startBoss(eager, thursday);
+    assert.equal(half.boss.hurt, b.CARRY);
+    assert.equal(half.coins, old.coins, "opening the app pays nothing");
+    const next = play(half, { played: half.played + 1, wins: half.wins + 1 }, thursday);
+    assert.equal(next.coins, old.coins + b.HALF_GOLD, "the next right answer does");
+    const paid = b.startBoss({ ...eager, weekly: { ...old.weekly, claimed: [0, 1, 2], chest: true } }, thursday);
+    assert.deepEqual([paid.boss.hurt, paid.boss.opened, paid.coins], [0, old.weekly.key, old.coins]);
     assert.equal(b.startBoss({ ...busy, weekly: { ...old.weekly, key: "2026-W40" } }, monday).boss.hurt, 0);
     const now = reload(old);
     for (const key of ["coins", "rank", "abilities", "weakPoints", "inventory", "played", "wins", "growth"]) assert.deepEqual(now[key], old[key], key);
+  });
+  await check("arriving the day before the season starts meets the first boss, with days to spare", () => {
+    const sunday = monday - DAY, p = base(sunday);
+    const status = b.bossStatus(p, sunday);
+    assert.deepEqual([status.boss.id, status.days, status.active], [BOSSES[0].id, 8, true]);
+    const hit = match(p, sunday), next = match(openDay(hit, monday), monday);
+    assert.equal(next.boss.key, p.boss.key);
+    assert.equal(next.boss.hurt, 2 * hit.boss.hurt, "both days count against the same boss");
+    assert.equal(b.bossStatus(next, monday).days, 7);
+    assert.equal(b.nextVisit(BOSSES[1].id, sunday).label, b.nextVisit(BOSSES[1].id, monday).label);
+    const won = kill(next, monday + DAY);
+    assert.equal(won.trophies[BOSSES[0].id].kills, 1);
+    assert.equal(b.startBoss(won, monday + 6 * DAY).boss, won.boss);
   });
   await check("reload, save code and damaged fields", async () => {
     const now = Date.now(), p = creditRival(base(now), match(base(now), now));
@@ -235,7 +252,7 @@ try {
     }
     for (const junk of [7, "x", null, [], {}, { key: "9999-W01", id: "lava", hurt: 5 }, { key: "2026-W53", id: "nobody" }, { key: weekKey(now), id: "lava", hurt: -3, today: "x", chests: [null, 4, { key: "z" }], opened: 3 }]) {
       const safe = b.startBoss(reload({ ...won, boss: junk, trophies: junk, rivals: junk }), now);
-      assert.equal(safe.boss.key, weekKey(now));
+      assert.ok(safe.boss.key >= weekKey(now));
       assert.ok(safe.boss.hurt >= 0 && Array.isArray(safe.boss.chests));
       assert.equal(safe.coins, won.coins);
     }
@@ -298,13 +315,12 @@ try {
   });
   await check("twelve frames, twelve shapes, twelve ways of moving", () => {
     const css = readFileSync("src/arena.css", "utf8");
-    const draw = (id, tier, first = false) => renderToStaticMarkup(createElement(AvatarSkin, { id: "avatar-matcha", frame: `frame-boss-${id}`, tier, first }))
+    const draw = (id, tier) => renderToStaticMarkup(createElement(AvatarSkin, { id: "avatar-matcha", frame: `frame-boss-${id}`, tier }))
       .replaceAll(/_[A-Za-z0-9]+_/g, "").replaceAll(/«[^»]+»|:[A-Za-z0-9]+:/g, "");
     const art = new Set(), moves = new Map();
     for (const { id } of BOSSES) {
       const tiers = [1, 2, 3].map(tier => draw(id, tier));
       assert.equal(new Set(tiers).size, 3, `${id}: every tier looks different`);
-      assert.notEqual(draw(id, 1, true), tiers[0], `${id}: the seal shows`);
       tiers.forEach(tier => art.add(tier));
       const own = [...new Set(tiers[0].match(/bf-[a-z]+/g))].filter(name => name !== "bf-blink" && name !== "bf-spin");
       moves.set(id, own);
@@ -328,7 +344,7 @@ try {
     assert.match(text(render(BossStrip, { p, at: monday + 6 * DAY })), /最後一天/);
     assert.match(text(render(BossHit, { p, at: monday, hit: 3000 })), /−3,000.*還剩/);
     assert.equal(render(BossHit, { p: b.openBossChest(won, monday + DAY), at: monday + DAY }), "", "nothing more to say once it is down");
-    assert.match(text(render(BossPage, { p, at: monday, close() {} })), /銅.*首殺印章.*100 金幣.*練本週主題「職場辦公」/s);
+    assert.match(text(render(BossPage, { p, at: monday, close() {} })), /銅.*100 金幣.*練本週主題「職場辦公」/s);
     assert.match(text(render(BossDown, { p: won, win: { id: boss.id, coins: 250 }, close() {}, onEquip() {} })), /最後一擊/);
     const lobby = progress => render(BattleLobby, { progress, at: monday, onBattle() {}, onPlacement() {}, onRevenge() {}, onWarmup() {}, onCasual() {}, onProfile() {}, onCards() {}, onNavigate() {} });
     assert.ok(lobby(p).includes("boss-strip"));

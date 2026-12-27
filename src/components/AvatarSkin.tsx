@@ -3,7 +3,7 @@ import { frameTier } from "../engine/boss";
 import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
-import { bossFrame, FirstSeal } from "./BossFrames";
+import { bossFrame } from "./BossFrames";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
@@ -749,10 +749,10 @@ function effects(frame: string, tone: string, light: string) {
 // The player's boss wins, which set the grade of every boss frame on screen.
 export const TrophyContext = createContext<Progress["trophies"]>(undefined);
 
-type Props = { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string; tier?: FrameTier; first?: boolean };
-export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline, ...forced }: Props) {
+type Props = { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string; tier?: FrameTier };
+export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline, tier: shown }: Props) {
   const won = frameTier(useContext(TrophyContext), frame);
-  const tier = forced.tier ?? won.tier, first = forced.first ?? won.first;
+  const tier = shown ?? won;
   const uid = useId();
   const skin = SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
   const item = COLLECTIBLES.find(c => c.id === id);
@@ -812,7 +812,6 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
       <path d="M47 6 50 3 53 6 50 9Z" fill={light}/>
     </g>}
     {front && <g className="frame-fx">{front}</g>}
-    {boss && first && <FirstSeal/>}
   </svg>;
   return inline ? art : <span className="avatar-frame" data-frame={frame ?? "frame-blackgold"} style={{ width: size, height: size, ...(boss && { "--rim-glow": boss.glow }) }}>{art}</span>;
 });

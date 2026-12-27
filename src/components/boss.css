@@ -66,8 +66,6 @@
 .boss-prize { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:22px; padding:20px 14px 20px 24px; border:1px solid #ffc83d55; border-radius:12px; background:#ffffff0a }
 .boss-prize strong { font-size:15px; color:var(--ivory) }
 .boss-prize small { display:block; margin-top:3px }
-.boss-page .boss-first { display:flex; align-items:center; gap:6px; color:#ffc9b8 }
-.boss-first i { display:grid; flex:none; place-items:center; width:20px; height:20px; font:900 13px/1 system-ui; color:#fff1d6; border:1px solid #fff1d6; background:#d9293a; transform:rotate(-7deg) }
 .boss-loot { display:grid; gap:0; margin:0; padding:0; list-style:none; border:1px solid var(--control-edge,#53678272); border-radius:10px }
 .boss-loot li { display:grid; grid-template-columns:76px 1fr; gap:8px; padding:10px 12px; font-size:13px }
 .boss-loot li+li { border-top:1px solid var(--control-edge,#53678272) }

@@ -38,10 +38,9 @@ export const BOSSES: Boss[] = [
 ];
 export const BOSS_BY_ID = new Map(BOSSES.map(boss => [boss.id, boss]));
 
-// The Monday on which 加班魔王 first appears. Set it to the week of the public
-// release: every boss's first visit counts from here, and only that visit can
-// give the 首殺 seal.
-export const SEASON_START = "2027-1-4";
+// The Monday from which the twelve take turns, starting with 加班魔王. Never move
+// it once released: it would shuffle the calendar players already see.
+export const SEASON_START = "2026-12-28";
 
 export const TIERS = ["", "銅", "銀", "金"] as const;
 export type Trophies = NonNullable<Progress["trophies"]>;
