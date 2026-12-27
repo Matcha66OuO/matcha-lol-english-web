@@ -5,7 +5,7 @@
 
 ## 目前線上版
 
-**V2.15.1**（2026-12-27 發佈）：https://matcha66ouo.github.io/matcha-lol-english-web/
+**V2.16**（2026-12-27 發佈）：https://matcha66ouo.github.io/matcha-lol-english-web/
 
 已經有的東西：
 
@@ -26,8 +26,8 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.16（[PR 27](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/27)）：修好 #5 到 #12、定級後前兩場放緩、試玩回饋檔加每日紀錄。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `src/engine/`（出題、存檔、寶箱、日期、回饋檔）、`PlacementView.tsx`、手機樣式、`g156` 和 `p34_300501`～`03` |
 | V2.17（[PR 28](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/28)，疊在 V2.16 上面）：今天的收穫、首頁精簡、段位和預測分的說明、每週任務替代路線。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `harvest.ts`（新）、`srsEngine.ts`、`campaign.ts`、`weekly.ts`、`predictedScore.ts`、`storage.ts`、`saveMerge.ts`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Journey.tsx`、`StudyTools.tsx`、`arena.css` |
+| V2.18（PR 30）、V2.19（PR 29）：已寫好，等檢查和業主決定 | Claude | 見各 PR |
 
 ## 接下來
 
@@ -66,6 +66,7 @@
 
 ## 版本紀錄
 
+- **V2.16**（[PR 27](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/27)）：修好 V2.15 的 8 個問題（#5 到 #12）、定級後前兩場放緩、試玩回饋檔加每日與每場紀錄。業主決定先上線，別家 AI 的檢查之後補。
 - **V2.15.1**（[PR 26](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/26)）：首頁顯示頭像和特效框，分享名片的特效框不再被切邊。
 - **V2.15**（[PR 4](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/4)）：難度緩升緩降、10 題定級、長篇題組、寶箱與特效框。
 - **V2.14**（[PR 2](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/2)）：今日戰役、題目不重複、獎勵節奏、畫面瘦身、試玩回饋。
