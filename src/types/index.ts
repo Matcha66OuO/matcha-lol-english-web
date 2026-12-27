@@ -118,7 +118,15 @@ export type Skill = "vocabulary" | "grammar" | "workplace" | "context";
 export type Skills = Record<Skill, Counts>;
 export type CustomCard = { word: string; meaning: string; example: string; srs?: Srs };
 export type Ability = "vocab" | "grammar" | "reading" | "listening" | "paraphrase";
+// Play diary for the trial: answers per local day, and [time, correct,
+// questions, 1 win / 0 draw / -1 loss] per match. See engine/playLog.ts.
+export type PlayLog = { since: number; whole: boolean; placed: [started: number, finished: number];
+  days: Record<string, number>; matches: [at: number, correct: number, length: number, result: number][] };
 export type Progress = {
+  // Fixed when the save is created: free chests draw from it, never from the
+  // nickname. Optional for saves from before V2.16.
+  giftSeed?: number;
+  log?: PlayLog;
   onboarded: boolean; targetScore: number;
   currentStreak: number; longestStreak: number; lastActiveDate: string; streakShield: boolean;
   weekly?: Weekly;

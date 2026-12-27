@@ -1168,7 +1168,7 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
   .practice-bar{padding:7px;gap:6px}
   .practice-bar span{font-size:11px}
   .practice{gap:8px}
-  .training-column .answer-option{min-height:46px}
+  .training-column .answer-option{min-height:48px}
   .training-column .queue-toggle{min-height:42px}
   .training-column .question-tags{gap:4px}
   .training-column .question-tags .level-tag{font-size:10px}
@@ -1214,7 +1214,7 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
     .question-head { padding-block: 7px; }
     .question-options { padding-block: 6px 10px; }
     .answer-list { gap: 5px; }
-    .answer-option { min-height: 46px; padding-block: 4px; }
+    .answer-option { min-height: 48px; padding-block: 4px; }
     .reading-passage { max-height: 96px; padding: 8px 11px; margin-bottom: 7px; line-height: 1.5; }
     .question-prompt.passage-prompt { max-height: 125px; overflow: auto; }
     .question-prompt.sentence-prompt, .passage-question { font-size: clamp(17px, 2vw, 22px); line-height: 1.32; }
@@ -1227,7 +1227,7 @@ html,body{overflow-x:clip}.backup-dialog,.rank-dialog,.match-dialog{overflow-y:a
 }
 @media (max-width: 640px) {
   .practice .sources button { min-height: 30px; }
-  .practice .answer-option { min-height: 44px; padding-block: 3px; }
+  .practice .answer-option { min-height: 48px; padding-block: 3px; }
   .practice .reading-passage { max-height: 84px; }
   .practice[data-compact] {
     gap: 3px;

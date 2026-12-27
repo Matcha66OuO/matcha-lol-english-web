@@ -45,7 +45,7 @@ export function TesterFeedback({ p, close }: { p: Progress; close: () => void })
       {invalid && <small role="alert">請輸入 10 到 990 的分數</small>}
       <textarea aria-label="哪裡卡住或不想繼續玩？（選填）" maxLength={500} placeholder="哪裡卡住、看不懂，或不想繼續玩？（選填）"
         value={note} onChange={e => setNote(e.target.value)} />
-      <small>檔案包含你的暱稱、上面填的內容、每題對錯紀錄與題目回報，只會傳給你選的人。</small>
+      <small>檔案包含你的暱稱、上面填的內容、每題對錯、每天作答數、每場對戰的時間和勝負，以及題目回報，只會傳給你選的人。</small>
       <Action className="action-primary" disabled={!feel || invalid} onClick={() => void send()}><Send size={17} />傳送回饋</Action>
       {status && <small role="status" className="journey-reward">{status}</small>}
     </div>

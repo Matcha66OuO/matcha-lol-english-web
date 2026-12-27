@@ -24,8 +24,8 @@ function placementAxes(answers: PlacementAnswer[]) {
   });
 }
 
-// The first tap is about the player, not a question. It only picks where the
-// run opens.
+// The first tap is about the player, not a question. It picks where the run
+// opens and is weighed into the first estimate.
 function LevelPicker({ onStart }: { onStart: (prior?: number) => void }) {
   return <fieldset className="placement-levels">
     <legend className="sr-only">你現在的英文大概在哪裡？</legend>
@@ -51,6 +51,8 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
   const result = progress.placements[0];
   const [again, setAgain] = useState(false);
   const step = active ? active.answers.length + Number(active.picked === null) : 0;
+  // Runs started before V2.15 had 15 questions and now end with this one.
+  const legacy = step > PLACEMENT_LENGTH;
   return (
     <>
       <div className="view-intro">
@@ -61,12 +63,12 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
       {active ? (
         <div className="focused-layout">
           <section className="panel framed placement-progress">
-            <div><span><ScanLine size={17} />{pace(active.answers)}</span><span className="mono">{step} / {PLACEMENT_LENGTH}</span></div>
-            <Meter value={step / PLACEMENT_LENGTH * 100} label="定級賽進度" className="meter-cyan" />
+            <div><span><ScanLine size={17} />{pace(active.answers)}</span>{legacy ? <span>舊版定級賽 · 最後一題</span> : <span className="mono">{step} / {PLACEMENT_LENGTH}</span>}</div>
+            <Meter value={Math.min(100, step / PLACEMENT_LENGTH * 100)} label="定級賽進度" className="meter-cyan" />
           </section>
           <QuestionCard onMute={onMute} key={active.question.id} question={active.question} picked={active.picked} accent={progress.accent}
             marked={progress.bookmarks.includes(active.question.id)} onAccent={onAccent} onStar={() => onStar(active.question.id)}
-            onPick={onPick} onNext={onNext} nextLabel={step === PLACEMENT_LENGTH ? "揭曉定級結果" : "下一題"} />
+            onPick={onPick} onNext={onNext} nextLabel={step >= PLACEMENT_LENGTH ? "揭曉定級結果" : "下一題"} />
         </div>
       ) : result ? (
         <motion.div className="placement-results" key={result.date} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
@@ -94,7 +96,7 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
           <div className="placement-welcome-content">
             <div className="placement-sigil" aria-hidden="true"><Target size={56} strokeWidth={.9} /><i /></div>
             <h2>你現在的英文大概在哪裡？</h2>
-            <p>選一個最像你的，題目會從那附近開始。選錯沒關係，答幾題就會自己調整。</p>
+            <p>選一個最像你的，題目會從那附近開始，也會影響第一次估計。選錯沒關係，之後會依作答持續校正。</p>
             <LevelPicker onStart={onStart} />
           </div>
         </section>
