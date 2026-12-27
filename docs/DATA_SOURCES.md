@@ -13,3 +13,7 @@ wordfreq 的程式碼採 Apache-2.0，資料採 CC BY-SA 4.0，因此這個檔�
 ## 長聽力錄音（V2.15）
 
 `public/audio/listening/p34_30NNii.mp3`（10 組 30 個檔）由 `scripts/generate-long-audio.py` 以 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（Apache-2.0）產生。腳本文字為自編。
+
+入門題的錄音（`p2_30NN.mp3` 24 個、`p34_5000NN.mp3` 16 個，V2.18）用同一支腳本加 `--starter` 產生，語速較慢，文字為自編。以語音辨識（Whisper small.en）和原文核對過，還沒有人逐題聽過。V2.18 也重錄了 `p34_3008` 和 `p34_3010` 兩組，因為原本把 Ms. 念成字母。
+
+`toeicStarter.json` 和 `toeicMid.json` 的題目、例句與翻譯都是自編。

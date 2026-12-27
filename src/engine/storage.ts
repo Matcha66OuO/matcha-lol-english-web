@@ -10,12 +10,17 @@ import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank"
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { issues, scores } from "./daily";
 import { emptyQuests, localDay } from "./activity";
-import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
+import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, PROBE_MIN, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { giftSeedOf } from "./gifts";
+import { cleanBoss, cleanTrophies } from "./boss";
+import { beaten } from "./bosses";
+import { cleanRivals } from "./rivals";
+import { cleanGrowth, newGrowth, pastXp } from "./growth";
 import { cleanLog, emptyLog } from "./playLog";
 import { peakStep } from "./rankRewards";
+import { LESSON_SIZE } from "./village";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
 import { ACCENTS } from "./speech";
 import { learningRewards, ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
@@ -48,7 +53,8 @@ function upgradedFields() {
 
 export function initialProgress(at = Date.now()): Progress {
   return startWeek(enqueue({
-    ...upgradedFields(), claimed: [], giftSeed: at, log: emptyLog(at, true),
+    // Matcha is the cat now; saves from before keep the name they had.
+    ...upgradedFields(), playerName: "新玩家", claimed: [], giftSeed: at, log: emptyLog(at, true), growth: newGrowth(),
     onboarded: false, targetScore: 700, reports: [], quests: emptyQuests(localDay(at)),
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
@@ -68,7 +74,7 @@ function sanitizeWeek(p: Progress, raw: unknown) {
     || raw.key > weekKey(new Date(Number(raw.key.slice(0,4)), 11, 28).getTime())) return fallback;
   const result = { ...fallback, key: raw.key, chest: raw.chest === true,
     claimed: [0,1,2].filter(id => Array.isArray(raw.claimed) && raw.claimed.includes(id)) };
-  for (const key of ["wins","played","mastered","matches","recall"] as const)
+  for (const key of ["wins","played","mastered","matches","recall","campaigns"] as const)
     if (integer(raw[key])) result[key] = raw[key];
   // Weeks started before V2.13 counted masteries, one per correct review.
   result.steps = integer(raw.steps) ? raw.steps : result.mastered;
@@ -156,12 +162,16 @@ function rankedRound(value: unknown) {
     typeof feedback.promotion === "string" && feedback.promotion.length <= 20);
 }
 
+// Entering the beginner village records a placement without questions.
+const placementLengthOk = (answers: unknown[]) => !answers.length
+  || (answers.length >= PLACEMENT_LENGTH && answers.length <= MAX_PLACEMENT_LENGTH);
+
 function placementRun(value: unknown) {
   if (value === null) return true;
   // Accept every question mode: a run saved by an older build may be on a
   // mode the current PLACEMENT_MODES no longer asks, and rejecting it would
   // silently drop the whole placement on reload.
-  if (!record(value) || !integer(value.probe, MMR_MIN, MMR_MAX) || !challenge(value.question) ||
+  if (!record(value) || !integer(value.probe, PROBE_MIN, MMR_MAX) || !challenge(value.question) ||
     !member(QUESTION_MODES, value.question.mode) ||
     !Array.isArray(value.answers) ||
     !value.answers.every((entry) => answer(entry) && member(QUESTION_MODES, entry.mode))) return false;
@@ -214,7 +224,7 @@ function validProgress(value: unknown): value is Progress {
     ) &&
     Array.isArray(placements) && placements.length <= 20 && placements.every((result) =>
       record(result) && integer(result.date, 0, MAX_TIMESTAMP) && integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-      Array.isArray(result.answers) && result.answers.length >= PLACEMENT_LENGTH && result.answers.length <= MAX_PLACEMENT_LENGTH && result.answers.every(answer),
+      Array.isArray(result.answers) && placementLengthOk(result.answers) && result.answers.every(answer),
     ) && placementRun(value.active);
 }
 
@@ -313,6 +323,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const matchRun = record(value.matchRun) ? { ...value.matchRun } : value.matchRun;
   const round = record(value.round) ? { ...value.round } : value.round;
   if (record(round) && !(round.listeningPlays === undefined || integer(round.listeningPlays, 0, 99))) delete round.listeningPlays;
+  if (record(round) && round.hinted !== true) delete round.hinted;
   // A pausedAt earlier than the round start (clock skew, hand-edited or
   // cross-device save) would shift both anchors far into the future on
   // resume, granting unlimited time. Drop the pause instead of the round.
@@ -325,11 +336,15 @@ function sanitizeOptional(value: Record<string, unknown>) {
     if (!record(e) || !integer(e.coins,0,1000) || !integer(e.score,-990,990) ||
         !Array.isArray(e.unlocks) || e.unlocks.length > 200 ||
         !e.unlocks.every(id => typeof id === "string" && id.length <= 60)) delete matchRun.earnings;
-    else matchRun.earnings = { coins:e.coins, score:e.score, unlocks:e.unlocks };
+    else matchRun.earnings = { coins:e.coins, score:e.score, unlocks:e.unlocks, ...(integer(e.xp,0,100000) ? { xp:e.xp } : {}), ...(integer(e.hit,0,100000) ? { hit:e.hit } : {}) };
     if (matchRun.length !== 5 || (Array.isArray(matchRun.answers) && matchRun.answers.length > 5)) matchRun.length = 7;
     if (typeof matchRun.pendingLp !== "boolean" || (matchRun.pendingLp && (!Array.isArray(matchRun.answers) || matchRun.answers.length !== matchRun.length))) delete matchRun.pendingLp;
     if (!(typeof matchRun.opponentId === "string" && matchRun.opponentId.length <= 40)) delete matchRun.opponentId;
     if (!(typeof matchRun.nonce === "string" && matchRun.nonce.length <= 40)) delete matchRun.nonce;
+    if (matchRun.village !== true) delete matchRun.village;
+    // Without its lesson a village match simply plays on.
+    if (!matchRun.village || !Array.isArray(matchRun.lesson) || matchRun.lesson.length > LESSON_SIZE || !matchRun.lesson.every(itemId)) delete matchRun.lesson;
+    if (matchRun.lessonDone !== true) delete matchRun.lessonDone;
     if (typeof matchRun.mock !== "boolean") delete matchRun.mock;
     if (typeof matchRun.mockValid !== "boolean") delete matchRun.mockValid;
     // An in-progress mock is only valid on the blueprint queue: a save
@@ -374,7 +389,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { trophies: cleanTrophies(value.trophies), growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -429,7 +444,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const placements = Array.isArray(value.placements) ? value.placements.filter((result) =>
     record(result) && integer(result.date, 0, MAX_TIMESTAMP) &&
     integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-    Array.isArray(result.answers) && result.answers.length >= PLACEMENT_LENGTH && result.answers.length <= MAX_PLACEMENT_LENGTH &&
+    Array.isArray(result.answers) && placementLengthOk(result.answers) &&
     result.answers.every(answer)).slice(0, 20) : [];
   for (const result of placements) {
     if (!integer(result.answered)) delete result.answered;
@@ -448,6 +463,9 @@ function sanitizeOptional(value: Record<string, unknown>) {
       delete matchRun.nonce;
       delete matchRun.mock;
       delete matchRun.mockValid;
+      delete matchRun.village;
+      delete matchRun.lesson;
+      delete matchRun.lessonDone;
     }
   }
   // Preference/queue values a newer build may extend (a fifth tab, a new
@@ -500,6 +518,9 @@ function sanitizeOptional(value: Record<string, unknown>) {
     ...value,
     giftSeed: integer(value.giftSeed) ? value.giftSeed : giftSeedOf(placements as Progress["placements"]),
     log: cleanLog(value.log),
+    campaigns: count(value.campaigns),
+    ...(value.gains === undefined ? {} : { gains: record(value.gains) && Array.isArray(value.gains.ids)
+      ? { day: dateKey(value.gains.day), ids: [...new Set(value.gains.ids.filter(studyId))].slice(-200) } : { day: "", ids: [] } }),
     onboarded: value.onboarded === true, targetScore: member(scores, value.targetScore) ? value.targetScore : 700,
     currentStreak, longestStreak: Math.max(currentStreak, clampCount(value.longestStreak, 3650000)),
     lastActiveDate, streakShield: value.streakShield === true,
@@ -586,6 +607,12 @@ function sanitizeOptional(value: Record<string, unknown>) {
     achievements: cleanAchievements,
     claimed: Object.keys(cleanAchievements).filter(id => !Array.isArray(value.claimed) || value.claimed.includes(id) || id === RETIRED.id),
   };
+  // Needs the repaired counters: an older save turns them into experience once.
+  repaired.rivals = cleanRivals(value.rivals);
+  repaired.trophies = cleanTrophies(value.trophies);
+  const boss = cleanBoss(value.boss);
+  if (boss) repaired.boss = boss; else delete repaired.boss;
+  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]));
   // The reveal marker rides along untouched at legitimate sizes (a
   // newer build's extra marker fields survive), but past the unknown-
   // field budget it gets the bounded whitelist rebuild: as a known key
@@ -669,7 +696,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
   if (record(repaired.queue))
     repaired.queue = pick(repaired.queue, ["difficulty", "mode", "topic", "grammarCat", "revengeIds", "weaknessLabel"]);
   if (record(repaired.round))
-    repaired.round = { ...pick(repaired.round, ["startedAt", "timedFrom", "pausedAt", "listeningPlays"]),
+    repaired.round = { ...pick(repaired.round, ["startedAt", "timedFrom", "pausedAt", "listeningPlays", "hinted"]),
       question: questionOnly(repaired.round.question),
       feedback: record(repaired.round.feedback)
         ? pick(repaired.round.feedback, ["picked", "timedOut", "responseMs", "delta", "shieldUsed", "bonusStreak", "protected", "promotion"])
@@ -679,7 +706,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
       question: questionOnly(repaired.active.question),
       answers: answersOnly(repaired.active.answers, ["id", "mode", "correct"]) };
   if (record(repaired.matchRun))
-    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid"]),
+    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid", "village", "lesson", "lessonDone"]),
       answers: answersOnly(repaired.matchRun.answers, ["id", "mode", "correct", "delta", "responseMs", "cat"]) };
   repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at", "responseMs"]);
   if (Array.isArray(repaired.placements))
@@ -699,7 +726,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "giftSeed", "log",
+  "boss", "trophies", "rivals", "growth", "giftSeed", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

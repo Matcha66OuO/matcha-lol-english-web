@@ -1,10 +1,11 @@
 import { ITEM_BY_ID } from "../data/wordBank";
 import type { Progress, Earnings } from "../types";
 import { rankTimeLimit } from "./adaptiveEngine";
+import { growthOf } from "./growth";
 import { predictedScore } from "./study";
 import { tracks, ACHIEVEMENT_GROUPS, COLLECTIBLES, ACHIEVEMENTS, unlockedCollectibles } from "./duel";
 
-export type Drill = { source:number; weaknessLabel?:string; ids?:string[]; campaign?:boolean };
+export type Drill = { source:number; weaknessLabel?:string; ids?:string[]; campaign?:boolean; label?:string };
 export function radarStats(p:Progress) {
   const axes = ["字彙","文法","聽力","閱讀","同義替換","答題速度"].map((label,i) =>
     ({ label, source:[1,2,4,3,6,0][i], total:0, wins:0, score:0 }));
@@ -98,7 +99,11 @@ export function achievementProgress(p:Progress,id:string) {
 
 export function earningsBetween(before: Progress, after: Progress, prior?: Earnings): Earnings {
   const owned = new Set(unlockedCollectibles(before).map(item => item.id));
+  const xp = (prior?.xp ?? 0) + Math.max(0, growthOf(after).xp - growthOf(before).xp);
+  // A new week brings a fresh boss, so compare within one week only.
+  const hit = (prior?.hit ?? 0) + Math.max(0, (after.boss?.hurt ?? 0) - (before.boss?.key === after.boss?.key ? before.boss?.hurt ?? 0 : 0));
   return {
+    ...xp ? { xp } : {}, ...hit ? { hit } : {},
     coins: (prior?.coins ?? 0) + (after.coins ?? 0) - (before.coins ?? 0),
     score: (prior?.score ?? 0) + predictedScore(after.abilities).total - predictedScore(before.abilities).total,
     unlocks: [...new Set([...(prior?.unlocks ?? []),

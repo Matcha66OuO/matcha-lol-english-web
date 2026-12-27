@@ -2,11 +2,15 @@ import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { RankStage } from "./RankDisplay";
 import { AvatarSkin } from "./AvatarSkin";
 import { achievementProgress } from "../engine/profile";
-import { campaign, CAMPAIGN_REVIEWS, dueTomorrow } from "../engine/campaign";
+import { campaign } from "../engine/campaign";
+import { Harvest } from "./Harvest";
+import { BossHit } from "./Boss";
+import { rivalSays } from "../engine/rivals";
+import { MatchaGain } from "./Matcha";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { ACHIEVEMENTS, CHEST_COST, chestPool } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
-import { Check, Crosshair, Flame, Shield, X } from "lucide-react";
+import { Crosshair, Flame, Shield, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useContext, useEffect, useRef, useState } from "react";
 import { JourneyActions } from "./journeyActions";
@@ -15,7 +19,9 @@ import { SaveExpression, Transcript } from "./StudyTools";
 import { fixedQuestionChoices, questionPrompt, isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
 import { playSound } from "../engine/sfx";
 import { DIAMOND_STEP, MAX_RANK_STEP, rankName, rankView, signedLp } from "../engine/rankSystem";
-import type { Counts, MatchRun, Progress, Rank } from "../types";
+import { villageLevel } from "../engine/village";
+import "./beginner.css";
+import type { Counts, Earnings, MatchRun, Progress, Rank } from "../types";
 import { duelMockMode, duelReward, duelScores } from "../engine/duel";
 import { averageResponseLabel } from "./presentation";
 import { Action } from "./ui";
@@ -125,9 +131,9 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
   const openable = Math.min(pool.length, Math.floor(coins / CHEST_COST));
   const chest = openable > 0;
   const credited = progress.duelStats?.lastMatchKey === (match.nonce ?? match.answers.map(a => a.id).join("|"));
-  const earned = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
+  const earned: Earnings = match.earnings ?? { coins: credited ? duelReward(duel.player, duel.ai) : 0, score:0, unlocks:[] };
   const today = campaign(progress, at);
-  const tomorrow = dueTomorrow(progress, at);
+  const says = rivalSays(progress, duel.opponent.id, victory);
   const missed = match.answers.length - wins;
   const gift = dailyChest(progress, at).ready;
   // The estimate has already moved; say which way before the next match.
@@ -154,6 +160,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               <b><em className="vs-seal">VS</em>{duel.player} : {duel.ai}</b>
               <div><OpponentAvatar opponent={duel.opponent} size={60}/><span>AI · {duel.opponent.name}</span></div>
             </div>
+            {says && <p className="rival-says"><q>{says.line}</q><small>第 {says.met} 次交手 · 你贏了 {says.won} 場</small></p>}
           </header>
           <div className="result-accuracy"><b>正確率 {Math.round(wins / match.answers.length * 100)}%</b>
             <span>{wins} / {match.answers.length} 題</span><span>{averageResponseLabel(responseMs, match.answers.length)}</span></div>
@@ -174,10 +181,12 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               : <span className="training-chip"><Shield size={15} />
                 {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
           </div>}
+          {match.village && (villageLevel(progress) ? !victory && <p className="village-note">{draw ? "新手村：平手不加也不扣分" : "新手村：輸了不扣分，不會的字下一場會先教"}</p>
+            : <p className="village-note">🎓 新手村畢業！下一場開始會混入一般題目</p>)}
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
-          <p className="match-learning">{today.credited && <strong><Check size={16} />今日戰役完成</strong>}
-            <span>{missed ? `答錯的 ${missed} 題已排入複習` : "全部答對，沒有新的弱點"}{tomorrow ? ` · 明天有 ${Math.min(tomorrow, CAMPAIGN_REVIEWS)} 題熱身等你` : ""}</span></p>
-          {outlook && <p className="next-level">{outlook}</p>}
+          <BossHit p={progress} at={at} hit={earned.hit} />
+          <MatchaGain p={progress} xp={earned.xp} />
+          <Harvest p={progress} at={at} missed={missed} complete={today.credited} />
           <RewardRoad p={progress} compact/>
           <details className="recap"><summary>回顧本場答題與段位進度</summary>
             <dl className="match-details">
@@ -185,6 +194,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               <div><dt>本場錯題類別</dt><dd>{weakest ?? "本場全答對"}</dd></div>
             </dl>
             <div className="match-progression">
+              {outlook && <p>{outlook}</p>}
               <p>{rank.step === MAX_RANK_STEP ? "已達最高段位" : rank.promo?.active
                 ? `三戰兩勝晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} LP`}</p>
               <p>{rank.step >= DIAMOND_STEP ? "已達鑽石（多益金色 860+）"

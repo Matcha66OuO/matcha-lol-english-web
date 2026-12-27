@@ -1,8 +1,10 @@
 export type Tier = 1 | 2 | 3 | 4 | 5 | 6;
-export type Cefr = "A2" | "B1" | "B2" | "C1" | "C2";
+// "A1" marks the starter questions, rated below the 450 bank (V2.18).
+export type Cefr = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type Topic = "職場辦公" | "商務合約" | "財務金融" | "行銷營運" | "人資管理" | "旅遊交通" | "日常溝通" | "文法搭配";
 export type Triple = [string, string, string];
-type Explanation = { optionNotes?: Record<string, string>; completed?: string; gloss?: string };
+// promptZh: the sentence in Chinese, shown when a beginner asks for a hint.
+type Explanation = { optionNotes?: Record<string, string>; completed?: string; gloss?: string; promptZh?: string };
 export type Grammar = Explanation & { prompt: string; answer: string; distractors: Triple; note: string };
 export type GrammarItem = Grammar & { id: string; term: string; cefr: Cefr; tier: Tier; cat: string; topic: Topic; part: 5 | 6 };
 export type Part2Item = Explanation & {
@@ -23,6 +25,8 @@ export type PassageItem = Explanation & {
   groupId?: string; questionIndex?: number; questionCount?: number;
   // Full exam-length set. Served only once the estimate reaches gold level.
   long?: boolean;
+  // One paragraph longer than a short notice, for platinum to diamond readers.
+  medium?: boolean;
 };
 export type VocabRow = [word: string, ipa: string, pos: string, zh: string, cefr: Cefr, topic: Topic, src: string, tier: Tier];
 export type StudyItem = Explanation & {
@@ -50,6 +54,8 @@ export type StudyItem = Explanation & {
   passage?: PassageItem;
   part?: 5 | 6;
   archived?: true;
+  // Starter phrases and short sentences: read the English, pick the Chinese.
+  phrase?: "phrase" | "sentence";
 };
 
 export type RankId = "iron" | "bronze" | "silver" | "gold" | "platinum" | "emerald" | "diamond" | "master" | "grandmaster" | "challenger";
@@ -80,7 +86,8 @@ export type DailyGoal = 10 | 15 | 20 | 30;
 export type Counts = { wins: number; total: number };
 export type Srs = { due: number; ease: number; interval: number; reps: number; reviews: number };
 export type ItemProgress = Counts & { run: number; srs?: Srs };
-export type Challenge = { practiceTurn?: number; tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
+// hinted: answered with help, so it says less about the player's level.
+export type Challenge = { hinted?: boolean; practiceTurn?: number; tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
 export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
 // prior: the level the player picked before starting; absent = not sure.
 export type PlacementRun = { prior?: number; startedAt?: number; probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
@@ -98,7 +105,7 @@ export type RankedFeedback = {
 // listeningPlays is optional for old saves: it persists the 990 mock's
 // two-play listening budget across tab switches and PWA relaunches, which
 // component state alone reset every time QuestionCard unmounted.
-export type RankedRound = { question: Challenge; feedback: RankedFeedback | null; startedAt: number | null; timedFrom: number | null; pausedAt?: number | null; listeningPlays?: number };
+export type RankedRound = { question: Challenge; feedback: RankedFeedback | null; startedAt: number | null; timedFrom: number | null; pausedAt?: number | null; listeningPlays?: number; hinted?: boolean };
 // weaknessLabel is optional for old saves: it targets one diagnosed
 // weakness (grammar point, question type or topic) in revenge drills.
 export type Queue = { difficulty: Difficulty; mode: Mode; topic: Topic | "all"; grammarCat?: string | "all"; revengeIds?: string[]; weaknessLabel?: string };
@@ -106,8 +113,10 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 // nonce/mock are optional for old saves: nonce seeds the AI's per-match
 // rolls, mock snapshots whether this match was a 990 mock at completion so
 // toggling the mode afterwards cannot relabel the summary.
-export type Earnings = { coins: number; score: number; unlocks: string[] };
-export type MatchRun = { earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
+export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number };
+// village: this match is played in the beginner village (engine/village.ts).
+// lesson: the words shown before its first question, lessonDone once read.
+export type MatchRun = { village?: boolean; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
 export type Equipped = { title: string; frame: string; badges: string[];
@@ -122,11 +131,33 @@ export type Ability = "vocab" | "grammar" | "reading" | "listening" | "paraphras
 // questions, 1 win / 0 draw / -1 loss] per match. See engine/playLog.ts.
 export type PlayLog = { since: number; whole: boolean; placed: [started: number, finished: number];
   days: Record<string, number>; matches: [at: number, correct: number, length: number, result: number][] };
+// Matcha the cat, who is also the account level. `claimed` is the highest level
+// whose reward was taken; `today` is the experience earned on `day` before the
+// daily limit. See engine/growth.ts.
+export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
+export type Growth = { xp: number; claimed: number; day: string; today: number; wear: GrowthWear };
+// The weekly boss in progress. `today` is the damage dealt on `day` before the
+// daily limit, `chests` the wins not opened yet, `opened` the last week whose
+// chest was. See engine/boss.ts.
+export type BossRun = { key: string; id: string; hurt: number; day: string; today: number; opened: string;
+  chests: { key: string; id: string }[]; fled?: string };
 export type Progress = {
+  // Both absent before V2.20. Trophies hold the wins over each boss: they set
+  // the grade of its frame.
+  boss?: BossRun;
+  trophies?: Record<string, { kills: number; last: string }>;
+  // Finished matches against each AI opponent, for what it says afterwards.
+  rivals?: Record<string, { met: number; won: number }>;
+  // Absent before V2.19: those saves start from their lifetime counters.
+  growth?: Growth;
   // Fixed when the save is created: free chests draw from it, never from the
   // nickname. Optional for saves from before V2.16.
   giftSeed?: number;
   log?: PlayLog;
+  // Weak points answered correctly on one day. Display only, never paid.
+  gains?: { day: string; ids: string[] };
+  // Days on which the daily campaign was finished. Absent before V2.17.
+  campaigns?: number;
   onboarded: boolean; targetScore: number;
   currentStreak: number; longestStreak: number; lastActiveDate: string; streakShield: boolean;
   weekly?: Weekly;
@@ -210,6 +241,7 @@ export type Weekly = {
   steps: number;
   matches: number;
   recall: number;
+  campaigns: number;
   score: number;
   step: number;
   claimed: number[];

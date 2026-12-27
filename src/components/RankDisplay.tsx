@@ -1,7 +1,7 @@
 import { Flame, Shield, Target, Trophy } from "lucide-react";
 import type { CSSProperties } from "react";
 import { dailyCount, localDay } from "../engine/activity";
-import { scoreRange, targetGap } from "../engine/predictedScore";
+import { scoreGoal, scoreRange } from "../engine/predictedScore";
 import { streakStatus } from "../engine/daily";
 import { rankName, rankView } from "../engine/rankSystem";
 import type { Progress, RankView } from "../types";
@@ -37,7 +37,7 @@ export function RankStrip({ progress, masked = false }: { progress: Progress; ma
             return <span key={index} aria-hidden="true" data-outcome={mark}>{mark}</span>;
           })}
         </div>}
-        <div className="strip-toeic"><span>預測多益 {score.label}{!score.needed && score.preliminary && "（初估）"}</span><span>{targetGap(progress)}</span></div>
+        <div className="strip-toeic"><span>預測多益 {score.label}{!score.needed && score.preliminary && "（初估）"}</span><span>{scoreGoal(progress)}</span></div>
       </div>
       <div className={`streak-stat ${progress.streak >= 3 ? "on-fire" : ""}`}>
         <div><Flame size={18} /><strong>{progress.streak}</strong></div>

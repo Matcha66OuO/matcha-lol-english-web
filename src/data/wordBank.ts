@@ -1,4 +1,4 @@
-import type { GrammarItem, ParaphraseItem, Part2Item, PassageItem, Progress, WordSkillItem, StudyItem, Topic, VocabRow } from "../types";
+import type { GrammarItem, ParaphraseItem, Part2Item, PassageItem, Progress, WordSkillItem, StudyItem, Topic, Triple, VocabRow } from "../types";
 import { LEGACY_ITEMS } from "./legacyWordBank";
 import grammarData from "./toeicGrammar.json";
 import vocabData from "./toeicVocab.json";
@@ -11,10 +11,12 @@ import listeningAdvancedData from "./toeicListeningAdvanced.json";
 import readingFoundationData from "./toeicReadingFoundation.json";
 import readingAdvancedData from "./toeicReadingAdvanced.json";
 import longData from "./toeicLong.json";
+import midData from "./toeicMid.json";
+import starterData from "./toeicStarter.json";
 import wordSkillData from "./toeicWordSkills.json";
 
 export const TIERS = [1, 2, 3, 4, 5, 6] as const;
-export const CEFR_LEVELS = ["A2", "B1", "B2", "C1", "C2"] as const;
+export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 export const TOPICS = ["職場辦公", "商務合約", "財務金融", "行銷營運", "人資管理", "旅遊交通", "日常溝通", "文法搭配"] as const;
 export const GRAMMAR_CATEGORIES = [
   "詞性變化", "時態語態", "主詞動詞一致", "關係子句", "分詞構句",
@@ -37,7 +39,13 @@ for (const { term, cat, answer, prompt } of grammarData) {
 const frequency: Record<string, number> = wordFrequency;
 const examples = new Map(Object.entries(recallExamples));
 
-export const WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, zh, cefr, topic, src, tier]) => {
+// Starter vocabulary (V2.18) carries its own example and translation, because
+// a beginner sees the word taught before it is asked.
+type StarterRow = [...VocabRow, exampleEn: string, exampleZh: string];
+const STARTER_WORDS: StudyItem[] = (starterData.words as StarterRow[]).map(([term, ipa, pos, zh, cefr, topic, , tier, exampleEn, exampleZh]) =>
+  ({ id: `v:${term}`, term, ipa, pos, zh, cefr, topic, tier, frequency: frequency[term], exampleEn, exampleZh }));
+
+const BANK_WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, zh, cefr, topic, src, tier]) => {
   const id = `v:${term}`;
   // Oxford-only rows are general English (sacred, regime); the TOEIC and
   // business service lists are what a test taker needs first.
@@ -45,19 +53,29 @@ export const WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos
   return { id, term, ipa, pos, zh, cefr, topic, tier, general, frequency: frequency[term], exampleEn: exampleByTerm.get(term), ...examples.get(term) };
 });
 
-export const GRAMMAR_ITEMS: StudyItem[] = (grammarData as GrammarItem[]).map((grammar) => ({
+// Starters come last so nothing that walks the bank in order changes for
+// players who are past them.
+export const WORDS: StudyItem[] = [...BANK_WORDS, ...STARTER_WORDS];
+export const isStarter = (item: Pick<StudyItem, "cefr">) => item.cefr === "A1";
+
+// Phrases and short sentences only run English to Chinese: several English
+// wordings could be right the other way round.
+type PhraseRow = Pick<StudyItem, "id" | "term" | "zh" | "cefr" | "topic" | "tier"> & { kind: "phrase" | "sentence"; distractorsZh: Triple };
+export const PHRASE_ITEMS: StudyItem[] = (starterData.phrases as PhraseRow[]).map(({ kind, ...row }) => ({ ...row, phrase: kind }));
+
+export const GRAMMAR_ITEMS: StudyItem[] = ([...grammarData, ...starterData.grammar] as GrammarItem[]).map((grammar) => ({
   id: grammar.id, term: grammar.term, zh: grammar.cat, cefr: grammar.cefr, topic: grammar.topic,
   tier: grammar.tier, grammar, part: grammar.part,
   exampleEn: grammar.prompt.replace("_____", () => grammar.answer), tip: grammar.note,
 }));
 
-export const PART2_ITEMS: StudyItem[] = (part2Data as Part2Item[]).map((part2) => ({
+export const PART2_ITEMS: StudyItem[] = ([...part2Data, ...starterData.part2] as Part2Item[]).map((part2) => ({
   id: part2.id, term: part2.question, zh: part2.questionZh, cefr: part2.cefr, topic: part2.topic,
   tier: part2.tier, part2, exampleEn: part2.question,
   exampleZh: part2.questionZh, tip: part2.note,
 }));
 
-export const PARAPHRASE_ITEMS: StudyItem[] = (paraphraseData as ParaphraseItem[]).map((paraphrase) => ({
+export const PARAPHRASE_ITEMS: StudyItem[] = ([...paraphraseData, ...starterData.paraphrase] as ParaphraseItem[]).map((paraphrase) => ({
   id: paraphrase.id, term: paraphrase.term, zh: paraphrase.answer, cefr: paraphrase.cefr, topic: paraphrase.topic,
   tier: paraphrase.tier, paraphrase, exampleEn: paraphrase.prompt, tip: paraphrase.note,
 }));
@@ -67,7 +85,7 @@ export const PARAPHRASE_ITEMS: StudyItem[] = (paraphraseData as ParaphraseItem[]
 // instead of one ~500 kB monolith; IDs and save data are unaffected.
 const passageData = [
   ...listeningFoundationData, ...listeningAdvancedData,
-  ...readingFoundationData, ...readingAdvancedData, ...longData,
+  ...readingFoundationData, ...readingAdvancedData, ...midData, ...longData, ...starterData.passages,
 ] as PassageItem[];
 const passageBaseByGroup = new Map(passageData
   .filter((row) => (row.questionIndex ?? 1) === 1)
@@ -85,17 +103,17 @@ export const PASSAGE_ITEMS: StudyItem[] = passageData.map((row) => {
     tier: passage.tier, passage, exampleEn: [passage.passage, passage.passage2].filter(Boolean).join("\n\n"), exampleZh: passage.passageZh, tip: passage.note,
   };
 });
-export const WORD_SKILL_ITEMS: StudyItem[] = (wordSkillData as WordSkillItem[]).map((wordSkill) => ({
+export const WORD_SKILL_ITEMS: StudyItem[] = ([...wordSkillData, ...starterData.wordSkill] as WordSkillItem[]).map((wordSkill) => ({
   id: wordSkill.id, term: wordSkill.term, zh: wordSkill.skill, cefr: wordSkill.cefr, topic: wordSkill.topic,
   tier: wordSkill.tier, wordSkill, exampleEn: wordSkill.prompt.replace("_____", () => wordSkill.answer), tip: wordSkill.note,
 }));
 export const LISTENING34_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "listening");
 export const READING7_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "reading");
 
-const wordsPerGrammar = Math.ceil(WORDS.length / GRAMMAR_ITEMS.length);
-export const ITEMS = GRAMMAR_ITEMS.flatMap((grammar, index) => [
-  ...WORDS.slice(index * wordsPerGrammar, (index + 1) * wordsPerGrammar), grammar,
-]);
+const wordsPerGrammar = Math.ceil(BANK_WORDS.length / grammarData.length);
+export const ITEMS = [...GRAMMAR_ITEMS.slice(0, grammarData.length).flatMap((grammar, index) => [
+  ...BANK_WORDS.slice(index * wordsPerGrammar, (index + 1) * wordsPerGrammar), grammar,
+]), ...STARTER_WORDS, ...PHRASE_ITEMS, ...GRAMMAR_ITEMS.slice(grammarData.length)];
 export const ITEM_BY_ID = new Map([...ITEMS, ...LEGACY_ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS, ...PASSAGE_ITEMS, ...WORD_SKILL_ITEMS].map((item) => [item.id, item]));
 const numberFormat = new Intl.NumberFormat("zh-TW");
 export const BANK_LABEL = `${numberFormat.format(WORDS.length)} 字庫・${numberFormat.format(GRAMMAR_ITEMS.length)} 文法・${LISTENING34_ITEMS.length} 情境聽力・${READING7_ITEMS.length} 短文閱讀・${WORD_SKILL_ITEMS.length} 單字文法專練`;

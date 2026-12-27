@@ -1,5 +1,8 @@
 import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { ReportButton } from "../components/Journey";
+import { BossHit } from "../components/Boss";
+import { MatchaGain } from "../components/Matcha";
+import { Harvest } from "../components/Harvest";
 import { fitWords } from "../components/fitWords";
 import { Combo, CombatFlash } from "../components/Combo";
 import { answerSound } from "../engine/sfx";
@@ -10,13 +13,14 @@ import { ITEM_BY_ID } from "../data/wordBank";
 import { draw, mistakeMode, type Exercise } from "../engine/practice";
 import { makeQuestion, requiresListening, tagged } from "../engine/adaptiveEngine";
 import { stopSpeech } from "../engine/speech";
+import { hintsAllowed } from "../engine/village";
 import type { Accent, Progress, Earnings } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
-export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, progress: p, onMute, onStar, onAccent }: {
+export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, at, progress: p, onMute, onStar, onAccent }: {
   onCampaignNext?: () => void;
   onPracticeAnswer: (q: Exercise, correct: boolean, combo: number) => Earnings;
-  drill?: import("../engine/profile").Drill; casual: boolean; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
+  drill?: import("../engine/profile").Drill; casual: boolean; at: number; progress: Progress; onMute: () => void; onStar: (id:string) => void; onAccent: (accent:Accent) => void;
 }) {
   const [remaining, setRemaining] = useState(drill?.ids);
   const [earned, setEarned] = useState<Earnings>({coins:0,score:0,unlocks:[]});
@@ -26,6 +30,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
   const [q, setQuestion] = useState<Exercise|null>(null);
   const [earlier, setEarlier] = useState<Record<string, boolean>>({});
   const [picked, pick] = useState<number|null>(null);
+  const [hinted, setHinted] = useState(false);
   const [score, update] = useState({ right:0, wrong:0, streak:0, misses:0 });
   const turns = score.right + score.wrong;
   const summary = useRef<HTMLDialogElement>(null);
@@ -39,6 +44,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
     select(type);
     if (reset) { setCat(undefined); setRemaining(undefined); }
     pick(null);
+    setHinted(false);
     // Verdicts are kept only while the same passage set continues.
     setEarlier(!reset && q && picked !== null && ITEM_BY_ID.get(q.id)?.passage
       ? { ...earlier, [q.id]: q.options[picked] === q.answer } : {});
@@ -59,7 +65,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
     if (source === 4 && picked === null) next(source);
   }
   if (remaining && !q && !remaining.length) return <section className="panel empty-panel">
-    <h2>錯題特訓完成</h2><p>答對 {score.right} 題 · 答錯 {score.wrong} 題</p>
+    <h2>{drill?.label ?? "錯題特訓"}完成</h2><p>答對 {score.right} 題 · 答錯 {score.wrong} 題</p>
     <button className="training-chip" onClick={() => next(0,true)}>回自由練習</button></section>;
   if (remaining && q && p.muted && requiresListening(q)) return <button className="quiet-pill" onClick={onMute}>開啟聽力，繼續錯題特訓</button>;
   if ((!q && source !== 5) || (q && p.muted && requiresListening(q))) {
@@ -71,11 +77,11 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
     stopSpeech();
     pick(i);
     const ok = q.options[i] === q.answer;
-    const receipt = onPracticeAnswer(q, ok, ok ? score.streak + 1 : 0);
+    const receipt = onPracticeAnswer(hinted ? { ...q, hinted } : q, ok, ok ? score.streak + 1 : 0);
     setLast(receipt.coins);
     setEarned(turns % 7 === 0 ? receipt : {
       coins:earned.coins + receipt.coins, score:earned.score + receipt.score,
-      unlocks:[...earned.unlocks,...receipt.unlocks],
+      unlocks:[...earned.unlocks,...receipt.unlocks], xp:(earned.xp ?? 0) + (receipt.xp ?? 0), hit:(earned.hit ?? 0) + (receipt.hit ?? 0),
     });
     answerSound(ok ? score.streak + 1 : 0);
     update({misses:ok ? 0 : score.misses+1, right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
@@ -85,11 +91,13 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
     <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={32}/>
       <strong>{p.playerName}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
     {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
-    {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
+    {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : drill?.label ?? "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>
-      {drill?.campaign && !remaining?.length ? <p>答對的題目會隔更久再考你，答錯的會再排進來。接著打一場對戰，完成今日戰役。</p>
+      {drill?.campaign && !remaining?.length ? <><Harvest p={p} at={at} missed={score.wrong}/><p>接著打一場對戰，完成今日戰役。</p></>
         : <><MatchRewards p={p} earned={earned}/><RewardRoad p={p} compact/></>}
+      <BossHit p={p} at={at} hit={earned.hit}/>
+      <MatchaGain p={p} xp={earned.xp}/>
       <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>
         <button className="action action-primary" onClick={()=>drill?.campaign && !remaining?.length && onCampaignNext ? onCampaignNext() : next(source)}>{remaining?.length!==0 ? "繼續練習" : drill?.campaign ? "進入主戰" : "完成特訓"}</button></footer>
     </dialog>}
@@ -103,7 +111,7 @@ export function Practice({ onCampaignNext, onPracticeAnswer, drill, casual, prog
             <span className="answer-letter">{"ABCD"[i]}</span><span className="answer-text">{option}</span></button>)}</div>
           {picked!==null && <div className="deck-tools"><b>{q.options[picked]===q.answer ? "答對了" : "正解 · "+q.answer}</b>{q.card.example}<button className="export-card" onClick={() => next(source)}>下一題</button></div>}
         </div></section>
-      : <QuestionCard earlier={earlier} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
+      : <QuestionCard helpful={hintsAllowed(p, ITEM_BY_ID.get(q.id))} hinted={hinted} onHint={() => setHinted(true)} earlier={earlier} standalone={!!remaining} key={q.id} question={q} picked={picked} onPick={answer} onNext={() => { stopSpeech(); next(source); }} onMute={onMute}
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
     {!remaining && source !== 5 && <small className="practice-pay" role="status">
         {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +4 · 連對 3 題起每題再 +1 · 每 7 題 +5（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}

@@ -93,7 +93,7 @@ export class ErrorBoundary extends Component<Props, State> {
         background: "#0a1428", color: "#f0e6d2",
         fontFamily: "Inter, 'Noto Sans TC', system-ui, sans-serif",
       }}>
-        <p style={{ margin: 0, color: "#e8c778", fontSize: 12, letterSpacing: 2 }}>MATCHA</p>
+        <p style={{ margin: 0, color: "#e8c778", fontSize: 12, letterSpacing: 2 }}>喵上王者</p>
         <h2 style={{ margin: 0, fontSize: 18 }}>{this.props.label ?? "這個畫面載入失敗"}</h2>
         <p style={{ margin: 0, color: "#a4afc1", fontSize: 13, lineHeight: 1.6 }}>
           可能目前離線、快取不完整，或網站剛更新。你的本機進度沒有遺失，連上網路後重試即可。

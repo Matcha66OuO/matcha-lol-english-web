@@ -56,6 +56,15 @@ export function scoreRange(p: Progress) {
   };
 }
 
+// What to aim for next. A beginner's distance to the final target is only
+// discouraging, so name the next 50 points until the target is in range.
+export function scoreGoal(p: Progress) {
+  const { low, high, needed } = scoreRange(p);
+  if (needed || high >= p.targetScore) return targetGap(p);
+  return low <= 5 ? `下一個小目標：突破 ${high} 分`
+    : `下一個小目標：站穩 ${Math.min(p.targetScore, 50 * Math.floor(low / 50) + 50)} 分`;
+}
+
 export function targetGap(p: Progress) {
   const { low, high, needed } = scoreRange(p);
   const target = p.targetScore;

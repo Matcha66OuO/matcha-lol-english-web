@@ -13,7 +13,7 @@ try {
   const { predictedScore, scoreRange, targetGap, MIN_EVIDENCE } = await load("engine/predictedScore");
   const { reviewWeakPoint, masteryOf, MASTERY_STEPS } = await load("engine/srsEngine");
   const { creditStreak, openDay, streakStatus } = await load("engine/daily");
-  const { weeklyStatus } = await load("engine/weekly");
+  const { snapshot } = await load("engine/weekly");
   const { seedAbilities, startPlacement, scorePlacement, advancePlacement } = await load("engine/adaptiveEngine");
   const { ACHIEVEMENTS } = await load("engine/duel");
   const { localDay } = await load("engine/activity");
@@ -88,8 +88,9 @@ try {
   for (const word of [WORDS[1], WORDS[2]]) assert.equal(masteryOf(next, word.id), "已攻克");
   const kept = reviewWeakPoint(next, WORDS[2].id, true, now);
   assert.deepEqual([kept.weakPoints[WORDS[2].id].box, kept.masteredWeakPoints], [3, 6]);
-  // This week's three masteries stay on the reworded weekly goal.
-  assert.equal(weeklyStatus(next, now).goals[1].paths[0].value, 3);
+  // This week's three masteries still count (towards the boss since V2.20).
+  const mastered = p => snapshot(p, now).mastered - p.weekly.mastered;
+  assert.equal(mastered(next), 3);
   // The streak survives opening, and only an earned day extends it.
   const opened = openDay(next, now);
   assert.deepEqual([opened.currentStreak, streakStatus(opened, now).days, opened.coins], [9, 9, next.coins]);
@@ -106,7 +107,7 @@ try {
   assert.deepEqual((await decodeSaveCode(await encodeSaveCode(next))).weakPoints, next.weakPoints);
   for (const merged of [mergeSaves(next, reload(old)), mergeSaves(reload(old), next)]) {
     assert.equal(merged.masteredWeakPoints, 6);
-    assert.equal(weeklyStatus(merged, now).goals[1].paths[0].value, 3);
+    assert.equal(mastered(merged), 3);
   }
 
   // --- Question bank -----------------------------------------------------

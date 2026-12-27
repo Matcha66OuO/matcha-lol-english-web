@@ -11,6 +11,8 @@ import { aiTurn, duelPoints, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores }
 import { AvatarSkin } from "../components/AvatarSkin";
 import type { Accent, Challenge, Difficulty, Mode, Progress, Queue, Topic } from "../types";
 import { QuestionCard } from "../components/QuestionCard";
+import { LessonPanel } from "../components/Beginner";
+import { hintsAllowed, lessonPending, villageMatch } from "../engine/village";
 import { DailyOverview, RankShowcase, RankStrip, TrainingBadges } from "../components/RankDisplay";
 import { Action, SectionTitle, SelectField } from "../components/ui";
 import { spring } from "../components/presentation";
@@ -32,6 +34,7 @@ type RankedProps = {
   progress: Progress; at: number; onQueue: (queue: Queue) => void;
   onAccent: (accent: Accent) => void; onStar: (id: string) => void;
   onPick: (question: Challenge, option: number) => void; onNext: () => void; onTimedMode: () => void; onMockMode: () => void;
+  onLesson: () => void; onHint: () => void;
   onListeningPlay: () => void; onListeningPlayFailed: (questionId: string) => void;
   // Reports the final AI reveal to App, which owns the pending-reveal
   // gate (profile mask, deferred achievements, summary). Keyed by the
@@ -45,7 +48,7 @@ export function RankedView(props: RankedProps) {
   return <>
     <div className="battle-bar">
       {onLeave && <button type="button" className="quiet-pill lobby-back" onClick={onLeave}>← 大廳</button>}
-      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : "排位對戰"}</strong>
+      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : villageMatch(progress) ? "新手村" : "排位對戰"}</strong>
       {!casual && <button type="button" className="quiet-pill" aria-expanded={expanded} aria-controls="match-filters" aria-label="對戰設定"
         onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={14} /><span>設定</span></button>}
       <button type="button" className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 靜音" : "🔊 聽力"}</button>
@@ -54,7 +57,7 @@ export function RankedView(props: RankedProps) {
   </>;
 }
 
-function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onDuelReveal, expanded, setExpanded }: RankedProps & {
+function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onLesson, onHint, onDuelReveal, expanded, setExpanded }: RankedProps & {
   expanded: boolean; setExpanded: (open: boolean) => void;
 }) {
   const { round, queue } = progress;
@@ -94,7 +97,9 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
   // hidden or restarting it from zero.
   const aiClock = useRef({ key: "", remaining: 0 });
   const aiResponseMs = ai?.responseMs ?? 0;
-  const roundPaused = round?.pausedAt != null;
+  // Nobody plays against the clock while reading the words of the day.
+  const lesson = lessonPending(progress.matchRun);
+  const roundPaused = round?.pausedAt != null || lesson;
   useEffect(() => {
     if (!round || round.feedback || !aiKey) return;
     if (aiClock.current.key !== aiKey) {
@@ -216,14 +221,16 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
             <div className="duel-player"><AvatarSkin id={progress.equipped?.avatar} frame={progress.equipped?.frame} size={52} label="你的頭像造型" /><strong>{progress.playerName}</strong><small>{title}</small><b>{companionPending ? "—" : duel.player}</b>{bar(duel.player)}</div>
             <div className="duel-center">{streak < 2 && <em className="vs-seal">VS</em>}
               <Combo count={streak} /><span>第 {Math.min(MATCH_LENGTH, progress.matchRun.answers.length + Number(!round?.feedback))} / {MATCH_LENGTH} 題{index === MATCH_LENGTH - 1 ? "・決勝加倍 ×2" : ""}</span>
-              <small>{!companionPending && round?.feedback && ai ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
+              <small>{!companionPending && round?.feedback && ai ? `對手${ai.correct ? "答對" : "答錯"} +${ai.points}` : lesson ? "先學再打" : aiAnswered ? "對手已作答" : "對手思考中…"}</small></div>
             <div className="duel-player duel-rival"><OpponentAvatar opponent={duel.opponent} /><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : duel.ai}</b>{bar(duel.ai)}</div>
           </DuelHud>
-          {round ? (
+          {villageMatch(progress) && !lesson && <p className="village-note">新手村：輸了不扣分，答穩了就畢業</p>}
+          {round && lesson ? <LessonPanel progress={progress} onDone={onLesson} /> : round ? (
             <QuestionCard onMute={onMute} key={`${round.question.id}-${round.question.mode}-${progress.played - Number(!!round.feedback)}`}
               question={round.question} picked={round.feedback?.picked ?? null} feedback={round.feedback} lpPending={!completed || progress.matchRun.pendingLp}
               accent={progress.accent} marked={progress.bookmarks.includes(round.question.id)}
               timedFrom={(progress.timedMode || duelMockMode(progress)) && round.pausedAt == null ? round.timedFrom : null} deferStudy={!completed} mockMode={duelMockMode(progress)} examMode={progress.timedMode || duelMockMode(progress)} diagnosedWeaknesses={diagnosedWeaknesses}
+              helpful={hintsAllowed(progress, roundItem)} hinted={!!round.hinted} onHint={onHint}
               listeningPlays={round.listeningPlays ?? 0} onListeningPlay={onListeningPlay} onListeningPlayFailed={onListeningPlayFailed} earlier={earlier}
               onAccent={onAccent} onStar={() => onStar(round.question.id)} onPick={(option) => onPick(round.question, option)}
               onNext={onNext} nextLabel={completed ? "查看賽後結算" : "下一題"} />

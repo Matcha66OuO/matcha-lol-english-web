@@ -88,13 +88,13 @@ function Boot() {
   const buttonStyle = { minHeight: 44, padding: '0 18px', borderRadius: 8, font: 'inherit', fontWeight: 700, fontSize: 14, cursor: 'pointer' } as const
   return (
     <main id={failed ? undefined : 'matcha-boot-loading'} role="status" style={{ position: 'fixed', inset: 0, display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 10, boxSizing: 'border-box', padding: 'max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))', textAlign: 'center', background: 'radial-gradient(ellipse at 65% -3%, #172237 0, transparent 55%), #050912', color: '#f0e6d2', fontFamily: 'Inter, "Noto Sans TC", system-ui, sans-serif' }}>
-      <strong style={{ color: '#e8c778', letterSpacing: 3, fontSize: 20 }}>MATCHA</strong>
+      <strong style={{ color: '#e8c778', letterSpacing: 3, fontSize: 20 }}>喵上王者</strong>
       <p style={{ margin: 0, color: '#a4afc1', fontSize: 13, lineHeight: 1.6, maxWidth: 320 }}>
         {failed
           ? '題庫載入失敗，可能目前離線且快取不完整。你的本機進度沒有遺失，連上網路後重新載入即可。'
           : slow
             ? '載入時間較久，可能網路不穩或快取不完整。你的本機進度沒有遺失，可以再等一下，或重新載入。'
-            : '英文排位訓練機載入中…'}
+            : 'Matcha 正在準備題目…'}
       </p>
       {(failed || slow) && (
         <button type="button" onClick={() => window.location.reload()} style={{ ...buttonStyle, border: '1px solid #c89b3c', color: '#0a1428', background: 'linear-gradient(140deg, #f9e1a3, #dfb358 65%, #c89b3c)' }}>

@@ -1,8 +1,15 @@
 import { BattleLobby } from "./views/BattleLobby";
-import { claimWeekly, weekKey } from "./engine/weekly";
+import { bossStatus, creditBoss, openBossChest } from "./engine/boss";
+import { themeSet } from "./engine/bossDrill";
+import { BOSS_BY_ID } from "./engine/bosses";
+import { creditRival } from "./engine/rivals";
+import { BossDown, BossPage, type BossWin } from "./components/Boss";
+import { TrophyContext } from "./components/AvatarSkin";
 import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
 import { ChestCeremony } from "./components/ChestCeremony";
+import { LevelUp, MatchaPage } from "./components/Matcha";
+import { claimLevels, creditGrowth, dress, waitingRewards, type LevelReward } from "./engine/growth";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
 import { track } from "./services/analyticsService";
@@ -19,7 +26,7 @@ import { RankUpOverlay } from "./components/RankUpOverlay";
 import { MatchSummaryModal } from "./components/MatchSummaryModal";
 import { spring } from "./components/presentation";
 import {
-  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
+  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, enterVillage, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
 import { answerSound, comboCount, controlSound, finishControlSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
@@ -410,6 +417,10 @@ export default function App() {
     () => progress.matchRun.answers.length >= MATCH_LENGTH);
   const [toast, setToast] = useState<string | string[]>("");
   const [gift, setGift] = useState<{ item?: Collectible; coins: number; title: string } | null>(null);
+  const [matcha, setMatcha] = useState(false);
+  const [bossOpen, setBossOpen] = useState(false);
+  const [slain, setSlain] = useState<BossWin | null>(null);
+  const [grown, setGrown] = useState<LevelReward[] | null>(null);
   const [canInstall, setCanInstall] = useState(() => !!deferredInstallPrompt());
   const [installDismissedAt, setInstallDismissedAt] = useState(installBannerDismissedAt);
   const [standalone, setStandalone] = useState(() =>
@@ -678,7 +689,8 @@ export default function App() {
       setPromotion(true);
       if (settled.sound) void playSound("rankUp");
     }
-    let enriched = quietAchievements ? settled : creditCampaign(creditStreak(milestones(before, settled, now), now), now);
+    let enriched = quietAchievements ? settled
+      : creditRival(before, creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now));
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -1071,6 +1083,17 @@ export default function App() {
       : old);
   }
 
+  function finishLesson() {
+    stopSpeech();
+    void playSound("battle");
+    commit(old => startRankedClock({ ...old, matchRun: { ...old.matchRun, lessonDone: true } }, Date.now()));
+    scrollToQuestion();
+  }
+
+  function noteHint() {
+    commit(old => old.round && !old.round.feedback && !old.round.hinted ? { ...old, round: { ...old.round, hinted: true } } : old);
+  }
+
   // TTS failure refund: only the same still-unanswered round gets its
   // counted play back, so a late speech error cannot grant an extra
   // play on the next question.
@@ -1312,17 +1335,44 @@ export default function App() {
   function openGift(kind: "daily" | "weekly") {
     if (duelRevealBlocked()) return;
     const before = current.current;
-    const next = commit(old => kind === "daily" ? openDailyChest(old) : claimWeekly(old, weekKey(Date.now()), "chest"));
+    const chest = kind === "weekly" ? bossStatus(before).chest : undefined;
+    const next = commit(old => kind === "daily" ? openDailyChest(old) : openBossChest(old));
     const item = COLLECTIBLES.find(entry => next.inventory?.includes(entry.id) && !before.inventory?.includes(entry.id));
     const coins = (next.coins ?? 0) - (before.coins ?? 0);
     if (!item && coins <= 0) return;
     if (next.sound) void playSound("shake");
     track("chest_opened");
-    setGift({ item, coins, title: kind === "daily" ? "每日寶箱" : "每週寶箱" });
+    if (chest) setSlain({ id: chest.id, coins, item });
+    else setGift({ item, coins, title: "每日寶箱" });
+  }
+
+  function startDrill(next: Drill) {
+    if (setVerdictPending(current.current)) return showToast("題組還沒完成，先答完下一題再開始專練");
+    if (formalMatchActive(current.current) || placementInProgress(current.current) ||
+        duelRevealBlocked() || current.current.matchRun.pendingLp) return showToast("請先完成目前的對戰與結算");
+    setBattleScreen("match");
+    stopSpeech();
+    void playSound("battle");
+    setDrill(next);
+    practicing.current = true;
+    setCasual(true);
+    setSummaryDismissed(true);
+    commit(old => pauseRankedClock({ ...old, tab: "ranked" }, Date.now()));
+    scrollPageToTop();
+    main.current?.focus({ preventScroll: true });
+  }
+
+  // Matcha's level rewards. The save is paid first, then the ceremony plays.
+  function levelUp() {
+    if (duelRevealBlocked()) return false;
+    const rewards = waitingRewards(current.current);
+    if (!rewards.length || commit(claimLevels).growth?.claimed !== rewards.at(-1)!.level) return false;
+    setGrown(rewards);
+    return true;
   }
 
   return (
-    <MotionConfig reducedMotion="user" transition={spring}>
+    <MotionConfig reducedMotion="user" transition={spring}><TrophyContext value={progress.trophies}>
       <JourneyActions value={{
         cards: progress.customCards,
         weakPoints: progress.weakPoints,
@@ -1335,14 +1385,15 @@ export default function App() {
           showToast("已加入題目回報紀錄");
           void playSound("spark");
         },
-        claimWeekly: (key, id) => {
-          const before = current.current;
-          const next = commit(old => claimWeekly(old, key, id));
-          const amount = (next.coins ?? 0) - (before.coins ?? 0);
-          if (amount > 0) void playSound("achievement");
-          return amount;
-        },
         openGift,
+        openBoss: () => setBossOpen(true),
+        themeDrill: boss => {
+          setBossOpen(false);
+          startDrill({ source: 0, ids: themeSet(current.current, boss), label: `本週主題・${BOSS_BY_ID.get(boss)?.topic}` });
+        },
+        openMatcha: claim => { if (!claim || !levelUp()) setMatcha(true); },
+        claimLevels: levelUp,
+        dress: (slot, choice) => commit(old => dress(old, slot, choice)),
         claim: date => {
           const before = current.current;
           const next = commit(old => claimDaily(old, date));
@@ -1379,9 +1430,9 @@ export default function App() {
         }}/>}
         <header className="top-bar">
           <div className="top-inner">
-            <button type="button" className="brand" aria-label="Matcha 英文排位訓練機，回到對戰" onClick={() => navigate("ranked")}>
+            <button type="button" className="brand" aria-label="喵上王者，回到對戰" onClick={() => navigate("ranked")}>
               <img src={iconPath} alt="" width="48" height="48" />
-              <span><strong lang="en">MATCHA</strong><small>英文排位訓練機</small></span>
+              <span><strong>喵上王者</strong><small>對戰學英文</small></span>
             </button>
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
@@ -1409,7 +1460,7 @@ export default function App() {
             // placement or an unfinished duel.
             ((progress.tab === "ranked" && installBreakReady && progress.matchRun.answers.length >= MATCH_LENGTH && !setVerdictPending(progress) && !duelReveal) || progress.tab === "cards") &&
             (canInstall || iosInstall) && at - installDismissedAt >= INSTALL_BANNER_SNOOZE_MS && (
-            <section className="install-banner" aria-label="安裝 Matcha">
+            <section className="install-banner" aria-label="安裝喵上王者">
               <img src={iconPath} alt="" width="44" height="44" />
               <div>
                 <strong>安裝到主畫面，離線也能練</strong>
@@ -1442,7 +1493,7 @@ export default function App() {
                 return updated;
               });
             }} onQueue={queue} onAccent={setAccent} onStar={star}
-              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} onMockMode={toggleMockMode} onListeningPlay={noteListeningPlay} onListeningPlayFailed={refundListeningPlay} onDuelReveal={revealDuel} />
+              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} onMockMode={toggleMockMode} onLesson={finishLesson} onHint={noteHint} onListeningPlay={noteListeningPlay} onListeningPlayFailed={refundListeningPlay} onDuelReveal={revealDuel} />
             </>}
             {/* Keyed by tab + chunk generation: switching tabs or retrying
                 clears a failed chunk instead of pinning the fallback. */}
@@ -1463,6 +1514,20 @@ export default function App() {
                 void playSound("battle");
                 commit((old) => openPlacement(old, prior));
                 scrollPageToTop();
+              }} onVillage={() => {
+                if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
+                  showToast("正式場次進行中，先完成這場再進新手村");
+                  return;
+                }
+                if (duelRevealBlocked()) {
+                  showToast("本場 1v1 結算還沒揭曉，先回排位等對手作答揭曉");
+                  return;
+                }
+                stopSpeech();
+                void playSound("battle");
+                commit(old => enterVillage(old, Date.now()));
+                setBattleScreen("match");
+                navigate("ranked");
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
                 onReview={(id, rating, recall) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now(), recall)); }} />}
@@ -1481,27 +1546,7 @@ export default function App() {
                   void playSound("achievement");
                   showToast(`已領取全部獎勵 · +${after - before} 金幣`);
                 }}
-                onDrill={(source,cat,ids) => {
-                  if (setVerdictPending(current.current)) {
-                    showToast("題組還沒完成，先答完下一題再開始專練");
-                    return;
-                  }
-                  if (formalMatchActive(current.current) || placementInProgress(current.current) ||
-                      duelRevealBlocked() || current.current.matchRun.pendingLp) {
-                    showToast("請先完成目前的對戰與結算");
-                    return;
-                  }
-                  setBattleScreen("match");
-                  stopSpeech();
-                  void playSound("battle");
-                  setDrill(ids ? {source, ids} : cat ? {source, weaknessLabel: `文法：${cat}`} : {source});
-                  practicing.current = true;
-                  setCasual(true);
-                  setSummaryDismissed(true);
-                  commit(old => pauseRankedClock({...old,tab:"ranked"},Date.now()));
-                  scrollPageToTop();
-                  main.current?.focus({preventScroll:true});
-                }}
+                onDrill={(source,cat,ids) => startDrill(ids ? {source, ids} : cat ? {source, weaknessLabel: `文法：${cat}`} : {source})}
                 onImport={(imported) => {
                   // Wholesale state replacement: narration from the replaced
                   // save must not play over the imported round.
@@ -1600,6 +1645,12 @@ export default function App() {
 
         {gift && !promotion && <ChestCeremony title={gift.title} item={gift.item} coins={gift.coins} progress={progress} closeLabel="收下"
           onEquip={gift.item && (() => equip(gift.item!.id, gift.item!.kind))} onClose={() => setGift(null)} />}
+        {bossOpen && !slain && <BossPage p={progress} at={at} close={() => setBossOpen(false)}/>}
+        {slain && !promotion && <BossDown win={slain} p={progress} close={() => setSlain(null)}
+          onEquip={() => { equip(`frame-boss-${slain.id}`, "frame"); setSlain(null); }}/>}
+        {matcha && <MatchaPage p={progress} at={at} close={() => setMatcha(false)}/>}
+        {grown && !promotion && <LevelUp rewards={grown} p={progress} close={() => setGrown(null)}
+          onWardrobe={() => { setGrown(null); setMatcha(true); }}/>}
         {promotion && <RankUpOverlay rank={rankView(progress.rank)} onClose={() => {
           setPromotion(false);
           requestAnimationFrame(() => {
@@ -1621,6 +1672,6 @@ export default function App() {
           }} onReward={page => { navigate("profile"); setPage(page); }} onHome={returnToLobby} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
       </div>
       </JourneyActions>
-    </MotionConfig>
+    </TrophyContext></MotionConfig>
   );
 }

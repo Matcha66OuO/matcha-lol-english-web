@@ -774,7 +774,7 @@ function offlineShellResponse() {
   return new Response(
     '<!doctype html><html lang="zh-Hant-TW"><head><meta charset="UTF-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '<title>Matcha · 英文排位訓練機</title><style>' +
+    '<title>喵上王者 · 對戰學英文</title><style>' +
     'body{margin:0;background:#050912;color:#f0e6d2;font-family:system-ui,sans-serif}' +
     'main{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;' +
     'padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) ' +
@@ -783,7 +783,7 @@ function offlineShellResponse() {
     'p{margin:0;color:#a4afc1;font-size:13px;line-height:1.6;max-width:320px}' +
     'button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #c89b3c;' +
     'color:#0a1428;background:#dfb358;font:700 14px system-ui,sans-serif}' +
-    '</style></head><body><main><strong>MATCHA</strong>' +
+    '</style></head><body><main><strong>喵上王者</strong>' +
     '<p>目前離線，且裝置上的快取已被系統回收。你的本機進度沒有遺失，連上網路後重新載入即可。</p>' +
     '<button type="button" onclick="location.reload()">重新載入</button>' +
     '</main></body></html>',

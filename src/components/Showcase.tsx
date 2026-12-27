@@ -5,12 +5,12 @@ import { rankName } from "../engine/rankSystem";
 import { AvatarSkin } from "./AvatarSkin";
 import { RankCrest } from "./RankCrest";
 
-export function Showcase({ playerName, rank, avatar, frame, title, badges, wins, matches, average, completion }: {
+export function Showcase({ playerName, rank, avatar, frame, title, badges, wins, matches, average, completion, level }: {
   playerName: string; rank: RankView; avatar?: string; frame?: string; title: string; badges: string;
-  wins: number; matches: number; average: string; completion: number;
+  wins: number; matches: number; average: string; completion: number; level: number;
 }) {
   const svg = useRef<SVGSVGElement>(null);
-  const key = JSON.stringify([playerName, rank.info.id, rank.division, rank.lp, avatar, frame, title, badges, wins, matches, average, completion]);
+  const key = JSON.stringify([playerName, rank.info.id, rank.division, rank.lp, avatar, frame, title, badges, wins, matches, average, completion, level]);
   const [preview, setPreview] = useState<{ key: string; file?: File }>();
   const file = preview?.key === key ? preview.file : undefined;
   const error = preview?.key === key && !file;
@@ -29,7 +29,7 @@ export function Showcase({ playerName, rank, avatar, frame, title, badges, wins,
       ctx.drawImage(image, 0, 0);
       canvas.toBlob(blob => {
         if (!active) return;
-        if (blob) setPreview({ key, file: new File([blob], "Matcha-戰績.png", { type: "image/png" }) });
+        if (blob) setPreview({ key, file: new File([blob], "喵上王者-戰績.png", { type: "image/png" }) });
         else setPreview({ key });
       }, "image/png");
     };
@@ -70,6 +70,7 @@ export function Showcase({ playerName, rank, avatar, frame, title, badges, wins,
       <svg x="36" y="80" width="146" height="146" overflow="visible"><AvatarSkin inline size={146} id={avatar} frame={frame}/></svg>
       <text x="211" y="135" fontSize="29" fill="#e8c77b">{title}</text>
       <text x="209" y="195" fontSize="43" fontWeight="800">{rankName(rank)}</text>
+      <text x="211" y="234" fontSize="22" fill="#b9f08d">Matcha Lv.{level}</text>
       <svg x="482" y="72" width="198" height="158"><RankCrest tier={rank.info.id}/></svg>
       <text x="582" y="263" textAnchor="middle" fontSize="28" fill="#f5d898" fontWeight="700">{rank.lp} LP</text>
       {badges ? badges.split("|").slice(0, 3).map((name, i) =>
@@ -82,6 +83,7 @@ export function Showcase({ playerName, rank, avatar, frame, title, badges, wins,
           <text fontSize="23" fill="#b5c4d9">{label}</text>
           <text y="52" fontWeight="800" fontSize="38" fill={i === 1 ? "#72eadd" : "#ffe4a1"}>{value}</text>
         </g>)}
+      <text x="686" y="406" textAnchor="end" fontSize="14" fill="#b99a5c">喵上王者 · 對戰學英文</text>
     </svg>
     <button type="button" className="export-card" disabled={!file} onClick={exportCard}>
       <Download size={17}/>{error ? "圖片產生失敗，請重新載入" : "匯出分享圖"}
