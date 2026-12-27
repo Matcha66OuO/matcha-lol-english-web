@@ -27,7 +27,7 @@
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
 | V2.16（[PR 27](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/27)）：修好 #5 到 #12、定級後前兩場放緩、試玩回饋檔加每日紀錄。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `src/engine/`（出題、存檔、寶箱、日期、回饋檔）、`PlacementView.tsx`、手機樣式、`g156` 和 `p34_300501`～`03` |
-| V2.17（PR_LINK，疊在 V2.16 上面）：今天的收穫、首頁精簡、段位和預測分的說明、每週任務替代路線。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `harvest.ts`（新）、`srsEngine.ts`、`campaign.ts`、`weekly.ts`、`predictedScore.ts`、`storage.ts`、`saveMerge.ts`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Journey.tsx`、`StudyTools.tsx`、`arena.css` |
+| V2.17（[PR 28](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/28)，疊在 V2.16 上面）：今天的收穫、首頁精簡、段位和預測分的說明、每週任務替代路線。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `harvest.ts`（新）、`srsEngine.ts`、`campaign.ts`、`weekly.ts`、`predictedScore.ts`、`storage.ts`、`saveMerge.ts`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Journey.tsx`、`StudyTools.tsx`、`arena.css` |
 
 ## 接下來
 
