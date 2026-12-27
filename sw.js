@@ -1,6 +1,6 @@
 const prefix = `matcha-english:${self.registration.scope}:`;
-const cacheName = `${prefix}1dd2fe5fb528a638`;
-const assets = {"shell":["index.html","assets/index-Cp4SI484.js","assets/App-Bt_F-v4E.js","assets/CardsView-CA4LLcVU.js","assets/HexRadar-Cdl2RKzP.js","assets/PlacementView-CgduqOyI.js","assets/ProfileView-CFig-wuV.js","assets/dist-CxbayDaX.js","assets/fitWords-hhjbAm64.js","assets/listening-manifest-Bf_C_oxv.js","assets/recall-examples-7gMuX41d.js","assets/rolldown-runtime-BLXQ4ufn.js","assets/saved-legacy-items-Ciohmoax.js","assets/toeic-grammar-DnVp5iB0.js","assets/toeic-listening-advanced-CsLi5mvc.js","assets/toeic-listening-foundation-DsYK7LPA.js","assets/toeic-long-C2u6WGm0.js","assets/toeic-paraphrase-BfDP-X1M.js","assets/toeic-part2-CAxuT3Ea.js","assets/toeic-reading-advanced-DB80cvNS.js","assets/toeic-reading-foundation-DgNlGOCi.js","assets/toeic-vocab-CSvbgxct.js","assets/toeic-word-skills--lLUQ_N-.js","assets/vendor-icons-DeKTKe1r.js","assets/vendor-motion-DPlETYY7.js","assets/vendor-react-CZzIithV.js","assets/word-frequency-CerNfuAf.js","assets/App-Cz1fJRVC.css","assets/ProfileView-B9avf2hz.css","assets/fitWords-DUFlAbLU.css","assets/index-BtHIbfQ8.css","apple-touch-icon.png","icon-192.png","icon.svg","manifest.webmanifest"],"deferred":["assets/hextech-citadel-DB9_xb5F.webp","icon-512.png","icon-maskable.png"]};
+const cacheName = `${prefix}12d04e27f3faf88f`;
+const assets = {"shell":["index.html","assets/index-Cq3P_EWN.js","assets/App-CA_bvB6T.js","assets/CardsView-D-8sfc6n.js","assets/HexRadar-Cdl2RKzP.js","assets/PlacementView-DcjsaTw7.js","assets/ProfileView-CGEwxYqV.js","assets/dist-CxbayDaX.js","assets/fitWords-5wHY93EW.js","assets/listening-manifest-ZbteBVcD.js","assets/recall-examples-7gMuX41d.js","assets/rolldown-runtime-BLXQ4ufn.js","assets/saved-legacy-items-Ciohmoax.js","assets/toeic-grammar-DnVp5iB0.js","assets/toeic-listening-advanced-CsLi5mvc.js","assets/toeic-listening-foundation-DsYK7LPA.js","assets/toeic-long-C2u6WGm0.js","assets/toeic-mid-O3OBz-Pm.js","assets/toeic-paraphrase-BfDP-X1M.js","assets/toeic-part2-CAxuT3Ea.js","assets/toeic-reading-advanced-DB80cvNS.js","assets/toeic-reading-foundation-DgNlGOCi.js","assets/toeic-starter-ByM8fnfI.js","assets/toeic-vocab-CSvbgxct.js","assets/toeic-word-skills--lLUQ_N-.js","assets/vendor-icons-_8QS4Vjy.js","assets/vendor-motion-DPlETYY7.js","assets/vendor-react-CZzIithV.js","assets/word-frequency-BgmDLldf.js","assets/App-CKII7e41.css","assets/ProfileView-B9avf2hz.css","assets/fitWords-I4AiRcTk.css","assets/index-CzUKEwVi.css","apple-touch-icon.png","icon-192.png","icon.svg","manifest.webmanifest"],"deferred":["assets/hextech-citadel-DB9_xb5F.webp","icon-512.png","icon-maskable.png"]};
 const shellAssets = assets.shell;
 const deferredAssets = assets.deferred;
 const base = self.registration.scope;
@@ -774,7 +774,7 @@ function offlineShellResponse() {
   return new Response(
     '<!doctype html><html lang="zh-Hant-TW"><head><meta charset="UTF-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '<title>Matcha · 英文排位訓練機</title><style>' +
+    '<title>喵上王者 · 對戰學英文</title><style>' +
     'body{margin:0;background:#050912;color:#f0e6d2;font-family:system-ui,sans-serif}' +
     'main{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;' +
     'padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) ' +
@@ -783,7 +783,7 @@ function offlineShellResponse() {
     'p{margin:0;color:#a4afc1;font-size:13px;line-height:1.6;max-width:320px}' +
     'button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #c89b3c;' +
     'color:#0a1428;background:#dfb358;font:700 14px system-ui,sans-serif}' +
-    '</style></head><body><main><strong>MATCHA</strong>' +
+    '</style></head><body><main><strong>喵上王者</strong>' +
     '<p>目前離線，且裝置上的快取已被系統回收。你的本機進度沒有遺失，連上網路後重新載入即可。</p>' +
     '<button type="button" onclick="location.reload()">重新載入</button>' +
     '</main></body></html>',

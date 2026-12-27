@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Matcha 英文排位訓練機",
-  "short_name": "Matcha 英文排位",
-  "description": "自適應排位、定級賽與單字卡，讓每一題都算數。",
+  "name": "喵上王者 · 對戰學英文",
+  "short_name": "喵上王者",
+  "description": "打排位、養貓升級，讓英文跟著變好。",
   "lang": "zh-Hant-TW",
   "start_url": "./",
   "scope": "./",
