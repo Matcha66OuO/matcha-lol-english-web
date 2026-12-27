@@ -1,5 +1,5 @@
 import { learningRewards } from "./duel";
-import { WORDS, savedLegacyItems } from "../data/wordBank";
+import { WORDS, isStarter, savedLegacyItems } from "../data/wordBank";
 import type { Difficulty, Progress, Rating, Srs, StudyItem } from "../types";
 import { localDay, newActivity } from "./activity";
 import { rankView } from "./rankSystem";
@@ -72,11 +72,14 @@ export function deckOverview(progress: Progress, filter: Difficulty, now: number
     }
   }
   const personal = new Set(filter === "auto" ? progress.customCards.map(c => c.word.trim().toLowerCase()) : []);
-  for (const item of [...savedLegacyItems(progress), ...WORDS]) {
+  // The most basic words open the deck, but only for someone who needs them.
+  const basics = progress.placements.length > 0 && progress.abilities.vocab.rating < 660;
+  const bank = basics ? [...WORDS.filter(isStarter), ...WORDS.filter(item => !isStarter(item))] : WORDS;
+  for (const item of [...savedLegacyItems(progress), ...bank]) {
     if (personal.has(item.term.toLowerCase())) continue;
     if (item.part || (filter !== "auto" && item.tier !== filter)) continue;
     const srs = progress.items[item.id]?.srs;
-    const isNew = item.archived ? progress.bookmarks.includes(item.id) : filter !== "auto" || item.tier === group;
+    const isNew = item.archived ? progress.bookmarks.includes(item.id) : (basics || !isStarter(item)) && (filter !== "auto" || item.tier === group);
     if (!srs && !isNew && !(item.id in progress.mistakes)) continue;
     add(srs ? { ...item, srs } : item, isNew);
   }

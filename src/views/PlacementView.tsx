@@ -26,11 +26,13 @@ function placementAxes(answers: PlacementAnswer[]) {
 
 // The first tap is about the player, not a question. It picks where the run
 // opens and is weighed into the first estimate.
-function LevelPicker({ onStart }: { onStart: (prior?: number) => void }) {
+function LevelPicker({ onStart, onVillage, confirm = false }: { onStart: (prior?: number) => void; onVillage: () => void; confirm?: boolean }) {
+  // Someone who already has a rank gives it up here, so ask once more.
+  const [sure, setSure] = useState(!confirm);
   return <fieldset className="placement-levels">
     <legend className="sr-only">你現在的英文大概在哪裡？</legend>
-    {SELF_LEVELS.map(level => <button type="button" key={level.rating} onClick={() => onStart(level.rating)}>
-      <span><strong>{level.label}</strong><small>{level.hint}</small></span><ChevronRight size={18} /></button>)}
+    {SELF_LEVELS.map(level => <button type="button" key={level.rating} onClick={() => !level.village ? onStart(level.rating) : sure ? onVillage() : setSure(true)}>
+      <span><strong>{level.label}</strong><small>{level.village && confirm && sure ? "段位會回到鐵牌 IV，再按一次確定" : level.hint}</small></span><ChevronRight size={18} /></button>)}
     <button type="button" className="placement-skip" onClick={() => onStart()}>不確定，直接開始</button>
   </fieldset>;
 }
@@ -43,8 +45,8 @@ function pace(answers: PlacementAnswer[]) {
   return last.correct ? "很好，慢慢往上試" : "沒關係，下一題會簡單一點";
 }
 
-export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onNext, onAccent, onStar }: {
-  progress: Progress; onMute: () => void; onStart: (prior?: number) => void; onRanked: () => void; onPick: (index: number) => void;
+export function PlacementView({ progress, onMute, onStart, onVillage, onRanked, onPick, onNext, onAccent, onStar }: {
+  progress: Progress; onMute: () => void; onStart: (prior?: number) => void; onVillage: () => void; onRanked: () => void; onPick: (index: number) => void;
   onNext: () => void; onAccent: (value: Accent) => void; onStar: (id: string) => void;
 }) {
   const { active } = progress;
@@ -81,12 +83,13 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
               <div><span>CEFR 練習分級</span><strong>{rankView(result.rank).info.cefr}</strong></div>
             </div>
             <ScoreEstimate p={progress} />
-            <HexRadar axes={placementAxes(result.answers)} />
+            {result.answers.length ? <HexRadar axes={placementAxes(result.answers)} />
+              : <p>你從新手村開始，沒有做定級題。難度會照你的作答慢慢調整，想知道自己大概在哪裡，隨時可以重新定級。</p>}
             <div className="results-actions">
               <Action className="action-primary" onClick={onRanked}>開始排位爬分<ArrowRight size={17} /></Action>
               <Action aria-expanded={again} onClick={() => setAgain(!again)}><RotateCcw size={16} />重新定級</Action>
             </div>
-            {again && <LevelPicker onStart={prior => { setAgain(false); onStart(prior); }} />}
+            {again && <LevelPicker confirm={result.rank.step > 3 || progress.rank.step > 3} onVillage={onVillage} onStart={prior => { setAgain(false); onStart(prior); }} />}
             <p className="panel-note">10 題只抓大方向，前 4 場對戰會繼續微調難度和段位。</p>
           </section>
         </motion.div>
@@ -97,7 +100,7 @@ export function PlacementView({ progress, onMute, onStart, onRanked, onPick, onN
             <div className="placement-sigil" aria-hidden="true"><Target size={56} strokeWidth={.9} /><i /></div>
             <h2>你現在的英文大概在哪裡？</h2>
             <p>選一個最像你的，題目會從那附近開始，也會影響第一次估計。選錯沒關係，之後會依作答持續校正。</p>
-            <LevelPicker onStart={onStart} />
+            <LevelPicker onStart={onStart} onVillage={onVillage} />
           </div>
         </section>
       )}

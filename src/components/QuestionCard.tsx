@@ -13,6 +13,8 @@ import type { Accent, Challenge, RankedFeedback, StudyItem } from "../types";
 import { listeningClip } from "../engine/listeningClip";
 import { resolveAccent, speakListening, speechAvailable, speechBusy, stopSpeech } from "../engine/speech";
 import { AccentPicker, Action, AudioControls, StarButton } from "./ui";
+import { GlossLine, HintBar, TapText, type Gloss } from "./Beginner";
+import { hintRemoves, hintText } from "../engine/village";
 import { spring } from "./presentation";
 
 const instructions = {
@@ -113,7 +115,10 @@ function LongPassage({ text }: { text: string }) {
   </div>;
 }
 
-export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, earlier }: {
+export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, earlier, helpful = false, hinted = false, onHint }: {
+  // helpful: words can be tapped for their Chinese and a hint is offered.
+  // hinted: help was already used on this question (kept in the save).
+  helpful?: boolean; hinted?: boolean; onHint?: () => void;
   standalone?: boolean; deferStudy?: boolean; onMute?: () => void; question: Challenge; picked: number | null; feedback?: RankedFeedback | null; lpPending?: boolean; accent: Accent; marked: boolean;
   onAccent: (accent: Accent) => void; onStar: () => void; onPick: (option: number) => void;
   onNext: () => void; nextLabel?: string; timedFrom?: number | null; mockMode?: boolean;
@@ -136,7 +141,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   onListeningPlayFailed?: (questionId: string) => void;
 }) {
   const item = ITEM_BY_ID.get(question.id)!;
-  const cardRef = useBattleFit(question.id, picked === null && !ITEM_BY_ID.get(question.id)?.passage?.long);
+  const cardRef = useBattleFit(question.id, picked === null && !ITEM_BY_ID.get(question.id)?.passage?.long && !ITEM_BY_ID.get(question.id)?.passage?.medium);
   const mode = question.mode;
   const listening = mode === "part2" ? item.part2 : undefined;
   const passage = mode === "part34" || mode === "reading7" ? item.passage : undefined;
@@ -161,6 +166,19 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const setSoFar = !standalone && passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
     ? (passage.kind === "listening" ? LISTENING34_ITEMS : READING7_ITEMS).filter(entry =>
       entry.passage?.groupId === passage.groupId && (entry.passage?.questionIndex ?? 1) < (passage.questionIndex ?? 1)) : [];
+  const extended = !!(passage?.long || passage?.medium);
+  const [gloss, setGloss] = useState<Gloss | null>(null);
+  const [asked, setAsked] = useState(false);
+  const translation = hintText(item);
+  // Tapping a word is help too, but only the button takes options away.
+  const removed = helpful && asked && hinted && !translation ? hintRemoves(question.id, question.options, question.answer) : [];
+  function tapped(next: Gloss) {
+    setGloss(next);
+    if (picked === null) onHint?.();
+  }
+  // A single word is the question itself; tapping it would give the answer.
+  const tappable = helpful && (!!item.phrase || (mode !== "enZh" && mode !== "zhEn"));
+  const text = (value: string) => tappable ? <TapText text={value} active={gloss?.word} onTap={tapped} /> : value;
   const feedbackRef = useRef<HTMLDivElement>(null);
   const scrollFeedback = useRef(false);
   const [prefix, suffix] = prompt.split("_____");
@@ -203,7 +221,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const reviewReady = picked !== null && !companionPending;
   const peek = reviewReady && deferStudy;
   const studyReady = (reviewReady && !deferStudy) || (peek && !formalListening);
-  const gloss = detail.gloss && <span className="feedback-gloss" lang="en">[={detail.gloss}]</span>;
+  const answerGloss = detail.gloss && <span className="feedback-gloss" lang="en">[={detail.gloss}]</span>;
   // A passage set's non-final question must not be replayable from its
   // feedback screen, formal or general: the companion shares the
   // passage, so feedback replays leaked extra listening before Q2 (and
@@ -261,13 +279,17 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   // block a later formal play of this same card -- e.g. a cross-tab
   // sync adopting this question unanswered again -- for up to the 30s
   // anti-brick expiry, with taps silently ignored.
+  const removedRef = useRef<readonly string[]>([]);
+  useEffect(() => { removedRef.current = removed; });
   const pick = useCallback((option: number) => {
+    // The keyboard must respect an option the hint took away.
+    if (removedRef.current.includes(question.options[option])) return;
     pendingRef.current = null;
     playingRef.current = null;
     setPendingKey("");
     setPlayingKey("");
     onPick(option);
-  }, [onPick]);
+  }, [onPick, question.options]);
   const timeout = () => pick(-1);
   function playListening(text: string, main = false) {
     if (replayLocked) return;
@@ -460,19 +482,21 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   }, [picked, feedback?.timedOut]);
 
   return (
-    <motion.section ref={cardRef} className="question-card panel framed" data-long={passage?.long || undefined} aria-label="目前題目" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+    <motion.section ref={cardRef} className="question-card panel framed" data-long={extended || undefined} aria-label="目前題目" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
       {timedFrom != null && picked === null && <Countdown key={timedFrom} from={timedFrom} duration={rankTimeLimit(question, mockMode)} onTimeout={timeout} />}
       <div className="question-head">
         <div className="question-glyph" aria-hidden="true"><i /><i /><i /><Swords size={89} strokeWidth={0.65} /></div>
         <div className="question-meta">
           <div className="question-tags">
             <span className="mode-tag"><span className="tag-diamond" />{MODE_LABEL[mode]}{question.tag && <small>{question.tag === "review" ? "🔁 弱點複習" : "⚡ 進階挑戰"}</small>}</span>
-            <span className="level-tag" title={`TOEIC 訓練區間 ${TIER_TOEIC[item.tier]}`}><span className="tag-extra">{item.cefr} · </span>難度 {item.tier} · {TIER_TOEIC[item.tier]}</span>
+            <span className="level-tag" title={item.cefr === "A1" ? "從最基本的單字和短句開始" : `TOEIC 訓練區間 ${TIER_TOEIC[item.tier]}`}>{item.cefr === "A1" ? "入門"
+              : <><span className="tag-extra">{item.cefr} · </span>難度 {item.tier} · {TIER_TOEIC[item.tier]}</>}</span>
             <span className="topic-tag tag-extra">{item.topic}</span>
             {item.part && <span className="topic-tag tag-extra">Part {item.part}</span>}
             {mode === "paraphrase" && <span className="topic-tag tag-extra">Part 7</span>}
             {passage && picked !== null && !companionPending && <span className="topic-tag">{passage.skill}</span>}
             {passage?.long && <span className="topic-tag long-tag">金色長篇</span>}
+            {passage?.medium && <span className="topic-tag">中篇</span>}
             {passage && (passage.questionCount ?? 1) > 1 && <span className="topic-tag">題組 {passage.questionIndex ?? 1}/{passage.questionCount}</span>}
             {item.wordSkill && !(formalListening && picked === null) && <span className="topic-tag">{item.wordSkill.skill}</span>}
           </div>
@@ -514,7 +538,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
                 {setIncomplete && <span className="training-chip">題組完成後公布逐字稿與解析</span>}
               </>}
           </div>
-          {passage && <h2 className="passage-question" lang="en">{prompt}</h2>}
+          {passage && <h2 className="passage-question" lang="en">{text(prompt)}</h2>}
           {(audioError || !available) && <p className="audio-error" role="status">{formalListening && (picked === null || companionPending)
             // Mid-match the mock toggle is locked, so "turn the mock off
             // first" was an action the UI itself refuses. A play that
@@ -530,21 +554,23 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
           <div className="question-stem">
             {mode === "reading7" && passage && (passage.passage2
               ? <ReadingPair key={passage.groupId} first={passage.passage ?? ""} second={passage.passage2} />
-              : passage.long ? <LongPassage text={passage.passage ?? ""} />
-              : <div className="reading-passage" lang="en">{passage.passage}</div>)}
+              : extended ? <LongPassage text={passage.passage ?? ""} />
+              : <div className="reading-passage" lang="en">{text(passage.passage ?? "")}</div>)}
             <h2 ref={fitWords} className={`question-prompt ${isSentence ? "sentence-prompt" : ""} ${mode === "zhEn" ? "chinese-prompt" : ""} ${item.part === 6 ? "passage-prompt" : ""}`}
               lang={mode === "zhEn" ? "zh-Hant" : "en"}>
               {termStart >= 0
-                ? <>{prompt.slice(0, termStart)}<mark className="target-phrase">{item.term}</mark>{prompt.slice(termStart + item.term.length)}</>
-                : <>{prefix}{suffix !== undefined && <><span className="cloze-blank" aria-label="空格">_____</span>{suffix}</>}</>}
+                ? <>{text(prompt.slice(0, termStart))}<mark className="target-phrase">{text(item.term)}</mark>{text(prompt.slice(termStart + item.term.length))}</>
+                : <>{text(prefix)}{suffix !== undefined && <><span className="cloze-blank" aria-label="空格">_____</span>{text(suffix)}</>}</>}
             </h2>
-            {mode === "enZh" && <div className="prompt-ipa"><span>{item.ipa}</span><span>{item.pos}</span></div>}
+            {mode === "enZh" && item.ipa && <div className="prompt-ipa"><span>{item.ipa}</span><span>{item.pos}</span></div>}
           </div>
           {mode !== "reading7" && <AudioControls text={prompt.replace("_____", " … ")} accent={accent} onAccent={onAccent} chinese={mode === "zhEn"} />}
         </div>}
       </div>
 
       <div className="question-options">
+        {tappable && !listening && <GlossLine gloss={gloss} />}
+        {helpful && picked === null && <HintBar used={asked && hinted} text={translation} onHint={() => { setAsked(true); onHint?.(); }} />}
         <div className="answers-heading"><span>選擇答案</span><span className="keyboard-hint"><kbd>1</kbd>–<kbd>{question.options.length}</kbd> / <kbd>A</kbd>–<kbd>{String.fromCharCode(64 + question.options.length)}</kbd> 快速作答</span></div>
         <div className="answer-list">
           {question.options.map((option, index) => {
@@ -552,7 +578,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             return (
               <div className={listening ? "listening-option" : undefined} key={option}>
                 <motion.button type="button" whileTap={picked === null ? { scale: .985 } : undefined} transition={spring}
-                  className={`answer-option ${outcome}`} disabled={picked !== null}
+                  className={`answer-option ${outcome}${picked === null && removed.includes(option) ? " removed" : ""}`} disabled={picked !== null || removed.includes(option)}
                   onClick={() => { scrollFeedback.current = true; pick(index); }}>
                   <span className="answer-letter">{String.fromCharCode(65 + index)}</span>
                   <span ref={fitWords} className="answer-text" lang={mode === "enZh" ? "zh-Hant" : "en"}>{formalListening && listening && picked === null ? `選項 ${String.fromCharCode(65 + index)}（按上方播放聽選項）` : option}</span>
@@ -580,11 +606,12 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
               ? <p className="feedback-answer">題組還有 {(passage!.questionCount ?? 1) - (passage!.questionIndex ?? 1)} 題，完整{mode === "part34" ? "逐字稿" : "短文重點"}與解析會在最後一題後顯示，避免先洩題。</p>
               : listening || mode === "part34"
               ? studyReady && <Transcript item={item}/>
-              : passage?.long
+              : extended && passage
               ? <details className="listening-reveal"><summary>中文翻譯</summary><p>{passage.passageZh}</p></details>
               : passage
               ? <div className="listening-reveal">{!passage.passage2 && <p lang="en">{passage.passage}</p>}<p>{passage.passageZh}</p></div>
               : <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
+            {!companionPending && detail.promptZh && <p className="feedback-answer">{detail.promptZh}</p>}
             {!companionPending && <p className="feedback-answer">正解 <strong>{question.answer}</strong>{feedback?.bonusStreak ? <span> · {feedback.bonusStreak} 連對</span> : null}</p>}
             {example && !listening && !companionPending && <>
               <div className="feedback-caption"><BookOpen size={14} />{item.part === 6 ? "完整短文" : "例句"}</div>
@@ -597,14 +624,14 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
                 題組第 {entry.passage!.questionIndex ?? 1} 題{entry.id in (earlier ?? {}) ? (earlier![entry.id] ? "答對了" : "答錯了") + "，" : ""}正解「{entry.passage!.answer}」。
                 {entry.tip && entry.tip !== note && <>解析：{entry.tip}</>}
               </span>)}
-              {gloss}
+              {answerGloss}
               <span className="weakness-tags">{weaknessLabels(item).map((label) => {
                 const diagnosed = diagnosedWeaknesses.includes(label);
                 return <span key={label} className={`topic-tag${diagnosed ? " weakness-diagnosed" : ""}`}>
                   {diagnosed ? `弱點・${label}` : label}</span>;
               })}</span>
             </span></div>}
-            {!companionPending && !note && gloss}
+            {!companionPending && !note && answerGloss}
             {!companionPending && !correct && selected && (optionNote || meaning) &&
               <p className="option-feedback"><strong>你選的「{selected}」</strong>{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
             {studyReady && !setIncomplete && [...setSoFar.map(entry => entry.passage), passage].map(row =>

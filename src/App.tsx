@@ -19,7 +19,7 @@ import { RankUpOverlay } from "./components/RankUpOverlay";
 import { MatchSummaryModal } from "./components/MatchSummaryModal";
 import { spring } from "./components/presentation";
 import {
-  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
+  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, enterVillage, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
 import { answerSound, comboCount, controlSound, finishControlSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
@@ -1071,6 +1071,17 @@ export default function App() {
       : old);
   }
 
+  function finishLesson() {
+    stopSpeech();
+    void playSound("battle");
+    commit(old => startRankedClock({ ...old, matchRun: { ...old.matchRun, lessonDone: true } }, Date.now()));
+    scrollToQuestion();
+  }
+
+  function noteHint() {
+    commit(old => old.round && !old.round.feedback && !old.round.hinted ? { ...old, round: { ...old.round, hinted: true } } : old);
+  }
+
   // TTS failure refund: only the same still-unanswered round gets its
   // counted play back, so a late speech error cannot grant an extra
   // play on the next question.
@@ -1442,7 +1453,7 @@ export default function App() {
                 return updated;
               });
             }} onQueue={queue} onAccent={setAccent} onStar={star}
-              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} onMockMode={toggleMockMode} onListeningPlay={noteListeningPlay} onListeningPlayFailed={refundListeningPlay} onDuelReveal={revealDuel} />
+              onPick={pickRanked} onNext={nextRanked} onTimedMode={toggleTimedMode} onMockMode={toggleMockMode} onLesson={finishLesson} onHint={noteHint} onListeningPlay={noteListeningPlay} onListeningPlayFailed={refundListeningPlay} onDuelReveal={revealDuel} />
             </>}
             {/* Keyed by tab + chunk generation: switching tabs or retrying
                 clears a failed chunk instead of pinning the fallback. */}
@@ -1463,6 +1474,20 @@ export default function App() {
                 void playSound("battle");
                 commit((old) => openPlacement(old, prior));
                 scrollPageToTop();
+              }} onVillage={() => {
+                if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
+                  showToast("正式場次進行中，先完成這場再進新手村");
+                  return;
+                }
+                if (duelRevealBlocked()) {
+                  showToast("本場 1v1 結算還沒揭曉，先回排位等對手作答揭曉");
+                  return;
+                }
+                stopSpeech();
+                void playSound("battle");
+                commit(old => enterVillage(old, Date.now()));
+                setBattleScreen("match");
+                navigate("ranked");
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
                 onReview={(id, rating, recall) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now(), recall)); }} />}

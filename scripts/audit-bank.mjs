@@ -2542,6 +2542,98 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   console.log(`Long sets: ${groups.size}, ${rows.length} questions; answer strictly longest in ${longest}`);
 }
 
+// Starter bank (toeicStarter.json, V2.18): for people who know only a few
+// words, so sentences stay short and every question keeps exactly four options
+// (Part 2: three). test-v218 checks that every word can be tapped for Chinese.
+{
+  const bank = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
+  const audio = JSON.parse(readFileSync(new URL("../src/data/listeningAudioManifest.json", import.meta.url), "utf8"));
+  const starterIds = new Set(ids);
+  const starterPrompts = new Set(prompts);
+  const terms = new Set(vocab.map(([word]) => canonical(word)));
+  const wordCount = text => text.split(/\s+/).filter(Boolean).length;
+  const zhOptions = (label, options) => {
+    if (options.length !== 4 || new Set(options).size !== 4) errors.push(`${label}: expected four distinct options`);
+    options.forEach(option => auditText(label, option));
+  };
+  for (const row of bank.words) {
+    const [word, , pos, zh, cefr, topic, , tier, exampleEn, exampleZh] = row;
+    const label = `Starter word ${word}`;
+    if (row.length !== 10 || cefr !== "A1" || tier !== 1 || !positions.includes(pos) || !topics.includes(topic)) errors.push(`${label}: malformed row`);
+    if (terms.has(canonical(word))) errors.push(`${label}: already in the bank`);
+    terms.add(canonical(word));
+    [zh, exampleZh].forEach(text => auditText(label, text));
+    if (wordCount(exampleEn) > 9) errors.push(`${label}: the example has ${wordCount(exampleEn)} words, expected at most 9`);
+  }
+  for (const row of bank.phrases) {
+    const label = `Starter ${row.id}`;
+    unique(starterIds, row.id, label);
+    unique(starterPrompts, row.term, label);
+    zhOptions(label, [row.zh, ...row.distractorsZh]);
+    const [min, max] = row.kind === "phrase" ? [2, 4] : [4, 8];
+    if (wordCount(row.term) < min || wordCount(row.term) > max) errors.push(`${label}: ${wordCount(row.term)} words, expected ${min}-${max}`);
+  }
+  const kinds = [["grammar", /^g3\d{3}$/, 3], ["wordSkill", /^ws_3\d{3}$/, 3], ["paraphrase", /^pp_3\d{3}$/, 3], ["part2", /^p2_3\d{3}$/, 2], ["passages", /^p(34|7)_5\d{5}$/, 3]];
+  for (const [kind, idPattern, distractors] of kinds) {
+    const rows = bank[kind];
+    for (const row of rows) {
+      const label = `Starter ${row.id}`;
+      const text = row.passage ?? row.question ?? row.prompt;
+      if (!idPattern.test(row.id)) errors.push(`${label}: invalid ID`);
+      unique(starterIds, row.id, label);
+      unique(starterPrompts, text, label);
+      if (row.cefr !== "A1" || row.tier !== 1 || !topics.includes(row.topic)) errors.push(`${label}: starters are A1, tier 1 and need a known topic`);
+      for (const value of [row.note, row.passageZh ?? row.questionZh ?? row.promptZh]) auditText(label, value);
+      auditOptions(row, distractors, label);
+      const words = wordCount(text.replaceAll("Woman: ", "").replaceAll("Man: ", ""));
+      if (words > (row.passage ? 32 : 16)) errors.push(`${label}: ${words} words is too long for a starter`);
+      if ((kind === "grammar" || kind === "wordSkill" && row.skill !== "同義反義") && text.split("_____").length !== 2) errors.push(`${label}: expected exactly one blank`);
+      if (row.passage) {
+        const quote = row.note.match(/「([^「」]*[A-Za-z0-9][^「」]*)」/)?.[1];
+        if (!quote || !row.passage.includes(quote)) errors.push(`${label}: the evidence must be quoted from the passage`);
+      }
+      if ((kind === "part2" || row.kind === "listening") && (!audio[row.id] || !existsSync(new URL(`../public/audio/listening/${row.id}.mp3`, import.meta.url))))
+        errors.push(`${label}: listening needs a recording`);
+    }
+    const longest = rows.filter(row => row.answer.length > Math.max(...row.distractors.map(option => option.length))).length;
+    if (longest / rows.length > .4) errors.push(`Starter ${kind}: the answer is the longest option in ${longest}/${rows.length}`);
+  }
+  for (const text of Object.values(bank.gloss)) auditText("Starter gloss", text);
+  if (bank.words.length < 200) errors.push("Expected at least 200 starter words");
+  console.log(`Starter bank: ${bank.words.length} words, ${bank.phrases.length} phrases and sentences, ${kinds.reduce((sum, [kind]) => sum + bank[kind].length, 0)} questions`);
+}
+// Medium readings (toeicMid.json, V2.18): between a notice and an exam-length page.
+{
+  const rows = loadBank("toeicMid.json");
+  const groups = new Map();
+  const mediumIds = new Set(ids);
+  let longest = 0;
+  for (const row of rows) {
+    groups.set(row.groupId, [...(groups.get(row.groupId) ?? []), row]);
+    unique(mediumIds, row.id, row.id);
+    if (!row.medium || row.kind !== "reading" || !/^p7_4\d{5}$/.test(row.id) || ![["B2", 4], ["C1", 5]].some(([cefr, tier]) => row.cefr === cefr && row.tier === tier))
+      errors.push(`${row.id}: medium rows are flagged readings, B2 tier 4 or C1 tier 5`);
+    if (!topics.includes(row.topic) || !passageSkills.has(row.skill)) errors.push(`${row.id}: unknown topic or skill`);
+    auditOptions(row, 3, row.id);
+    auditText(row.id, row.note);
+    const text = groups.get(row.groupId)[0].passage ?? "";
+    const quote = row.note.match(/「([^「」]*[A-Za-z][^「」]*)」/)?.[1];
+    if (!quote || !text.replace(/\s+/g, " ").includes(quote)) errors.push(`${row.id}: the evidence must be quoted from the passage`);
+    if (row.answer.length > Math.max(...row.distractors.map(option => option.length))) longest++;
+  }
+  for (const [id, set] of groups) {
+    const words = (set[0].passage ?? "").split(/\s+/).filter(Boolean).length;
+    const [min, max] = set[0].tier === 5 ? [150, 230] : set.length === 2 ? [80, 115] : [110, 175];
+    if (id !== set[0].id || set.length < 2 || set.length > 3 || set.some((row, i) => row.questionIndex !== i + 1 || row.questionCount !== set.length || row.tier !== set[0].tier))
+      errors.push(`${id}: a medium set is one passage with two or three questions in order`);
+    if (words < min || words > max) errors.push(`${id}: ${words} words, expected ${min}-${max}`);
+    auditText(id, set[0].passageZh);
+  }
+  if (groups.size < 12) errors.push("Expected at least 12 medium reading sets");
+  if (longest / rows.length > .4) errors.push(`medium: the answer is the longest option in ${longest}/${rows.length}`);
+  console.log(`Medium sets: ${groups.size}, ${rows.length} questions; answer strictly longest in ${longest}`);
+}
+
 if (errors.length) {
   for (const error of errors) console.error(error);
   console.error(`\nAudit failed with ${errors.length} error(s).`);

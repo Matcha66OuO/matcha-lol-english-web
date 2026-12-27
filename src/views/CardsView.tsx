@@ -218,7 +218,7 @@ function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onA
           aria-label="搜尋題庫" onChange={(event) => { setQuery(event.target.value); resetPage(); }} /></label>
         <div className="vault-selects">
           <SelectField label="CEFR" value={cefr} onChange={(event) => { setCefr(event.target.value as Cefr | "all"); resetPage(); }}>
-            <option value="all">全部</option>{CEFR_LEVELS.map((value) => <option key={value}>{value}</option>)}
+            <option value="all">全部</option>{CEFR_LEVELS.map((value) => <option key={value} value={value}>{value === "A1" ? "A1 入門" : value}</option>)}
           </SelectField>
           <SelectField label="主題" value={topic} onChange={(event) => { setTopic(event.target.value as Topic | "all"); resetPage(); }}>
             <option value="all">全部主題</option>{TOPICS.map((value) => <option key={value}>{value}</option>)}

@@ -103,6 +103,9 @@ try {
   Date.now=()=>clock;
   Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
   const mean = values => Math.round(values.reduce((a,b)=>a+b)/values.length);
+  // Eight players swung between 0 and 2 per player by chance alone (V2.18 measured
+  // 240 before and after: 1.68 and 1.65), so the same bar now takes twenty.
+  const RUNS=20;
   for(const skew of [true,false]){
     const counts=Object.fromEntries(e.abilities.map(key=>[key,0]));
     const before=[], after=[], mastery=[];
@@ -112,7 +115,7 @@ try {
       const ok=Math.random()<.25+.73/(1+Math.exp((e.itemMmr(ITEM_BY_ID.get(q.id))-theta)/185));
       return q.options.findIndex(o=>(o===q.answer)===ok);
     }
-    for(let i=0;i<8;i++){
+    for(let i=0;i<RUNS;i++){
       seed=900+i;
       let state=initialProgress();
       state.active=e.startPlacement(state);
@@ -142,7 +145,7 @@ try {
         assert.ok(end.vocab-end[key]>750 && Math.abs(end[key]-1000)<200);
       }
     }
-    for(const n of Object.values(counts)) assert.ok(n/1600>=.12 && n/1600<=.28);
+    for(const n of Object.values(counts)) assert.ok(n/(RUNS*200)>=.12 && n/(RUNS*200)<=.28);
     assert.ok(mastery.reduce((a,b)=>a+b)>=mastery.length,String(mastery));
   }
 } finally {await server.close()}

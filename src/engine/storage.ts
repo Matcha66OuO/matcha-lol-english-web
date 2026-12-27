@@ -10,12 +10,13 @@ import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank"
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { issues, scores } from "./daily";
 import { emptyQuests, localDay } from "./activity";
-import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
+import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, PROBE_MIN, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { giftSeedOf } from "./gifts";
 import { cleanLog, emptyLog } from "./playLog";
 import { peakStep } from "./rankRewards";
+import { LESSON_SIZE } from "./village";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
 import { ACCENTS } from "./speech";
 import { learningRewards, ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
@@ -156,12 +157,16 @@ function rankedRound(value: unknown) {
     typeof feedback.promotion === "string" && feedback.promotion.length <= 20);
 }
 
+// Entering the beginner village records a placement without questions.
+const placementLengthOk = (answers: unknown[]) => !answers.length
+  || (answers.length >= PLACEMENT_LENGTH && answers.length <= MAX_PLACEMENT_LENGTH);
+
 function placementRun(value: unknown) {
   if (value === null) return true;
   // Accept every question mode: a run saved by an older build may be on a
   // mode the current PLACEMENT_MODES no longer asks, and rejecting it would
   // silently drop the whole placement on reload.
-  if (!record(value) || !integer(value.probe, MMR_MIN, MMR_MAX) || !challenge(value.question) ||
+  if (!record(value) || !integer(value.probe, PROBE_MIN, MMR_MAX) || !challenge(value.question) ||
     !member(QUESTION_MODES, value.question.mode) ||
     !Array.isArray(value.answers) ||
     !value.answers.every((entry) => answer(entry) && member(QUESTION_MODES, entry.mode))) return false;
@@ -214,7 +219,7 @@ function validProgress(value: unknown): value is Progress {
     ) &&
     Array.isArray(placements) && placements.length <= 20 && placements.every((result) =>
       record(result) && integer(result.date, 0, MAX_TIMESTAMP) && integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-      Array.isArray(result.answers) && result.answers.length >= PLACEMENT_LENGTH && result.answers.length <= MAX_PLACEMENT_LENGTH && result.answers.every(answer),
+      Array.isArray(result.answers) && placementLengthOk(result.answers) && result.answers.every(answer),
     ) && placementRun(value.active);
 }
 
@@ -313,6 +318,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const matchRun = record(value.matchRun) ? { ...value.matchRun } : value.matchRun;
   const round = record(value.round) ? { ...value.round } : value.round;
   if (record(round) && !(round.listeningPlays === undefined || integer(round.listeningPlays, 0, 99))) delete round.listeningPlays;
+  if (record(round) && round.hinted !== true) delete round.hinted;
   // A pausedAt earlier than the round start (clock skew, hand-edited or
   // cross-device save) would shift both anchors far into the future on
   // resume, granting unlimited time. Drop the pause instead of the round.
@@ -330,6 +336,10 @@ function sanitizeOptional(value: Record<string, unknown>) {
     if (typeof matchRun.pendingLp !== "boolean" || (matchRun.pendingLp && (!Array.isArray(matchRun.answers) || matchRun.answers.length !== matchRun.length))) delete matchRun.pendingLp;
     if (!(typeof matchRun.opponentId === "string" && matchRun.opponentId.length <= 40)) delete matchRun.opponentId;
     if (!(typeof matchRun.nonce === "string" && matchRun.nonce.length <= 40)) delete matchRun.nonce;
+    if (matchRun.village !== true) delete matchRun.village;
+    // Without its lesson a village match simply plays on.
+    if (!matchRun.village || !Array.isArray(matchRun.lesson) || matchRun.lesson.length > LESSON_SIZE || !matchRun.lesson.every(itemId)) delete matchRun.lesson;
+    if (matchRun.lessonDone !== true) delete matchRun.lessonDone;
     if (typeof matchRun.mock !== "boolean") delete matchRun.mock;
     if (typeof matchRun.mockValid !== "boolean") delete matchRun.mockValid;
     // An in-progress mock is only valid on the blueprint queue: a save
@@ -429,7 +439,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const placements = Array.isArray(value.placements) ? value.placements.filter((result) =>
     record(result) && integer(result.date, 0, MAX_TIMESTAMP) &&
     integer(result.mmr, MMR_MIN, MMR_MAX) && rank(result.rank) &&
-    Array.isArray(result.answers) && result.answers.length >= PLACEMENT_LENGTH && result.answers.length <= MAX_PLACEMENT_LENGTH &&
+    Array.isArray(result.answers) && placementLengthOk(result.answers) &&
     result.answers.every(answer)).slice(0, 20) : [];
   for (const result of placements) {
     if (!integer(result.answered)) delete result.answered;
@@ -448,6 +458,9 @@ function sanitizeOptional(value: Record<string, unknown>) {
       delete matchRun.nonce;
       delete matchRun.mock;
       delete matchRun.mockValid;
+      delete matchRun.village;
+      delete matchRun.lesson;
+      delete matchRun.lessonDone;
     }
   }
   // Preference/queue values a newer build may extend (a fifth tab, a new
@@ -672,7 +685,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
   if (record(repaired.queue))
     repaired.queue = pick(repaired.queue, ["difficulty", "mode", "topic", "grammarCat", "revengeIds", "weaknessLabel"]);
   if (record(repaired.round))
-    repaired.round = { ...pick(repaired.round, ["startedAt", "timedFrom", "pausedAt", "listeningPlays"]),
+    repaired.round = { ...pick(repaired.round, ["startedAt", "timedFrom", "pausedAt", "listeningPlays", "hinted"]),
       question: questionOnly(repaired.round.question),
       feedback: record(repaired.round.feedback)
         ? pick(repaired.round.feedback, ["picked", "timedOut", "responseMs", "delta", "shieldUsed", "bonusStreak", "protected", "promotion"])
@@ -682,7 +695,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
       question: questionOnly(repaired.active.question),
       answers: answersOnly(repaired.active.answers, ["id", "mode", "correct"]) };
   if (record(repaired.matchRun))
-    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid"]),
+    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid", "village", "lesson", "lessonDone"]),
       answers: answersOnly(repaired.matchRun.answers, ["id", "mode", "correct", "delta", "responseMs", "cat"]) };
   repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at", "responseMs"]);
   if (Array.isArray(repaired.placements))

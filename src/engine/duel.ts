@@ -13,6 +13,8 @@ export const OPPONENTS: Opponent[] = [
   { id: "listener", name: "聽力狙擊手", title: "白金／翡翠級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 4 },
   { id: "gatekeeper", name: "金色證書守門員", title: "鑽石 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 5, boss: true },
   { id: "final-990", name: "990 終極魔王", title: "王者 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.65, tier: 6, boss: true },
+  // The village sparring partner. Kept last: opponentFor picks by position.
+  { id: "sprout", name: "茶園小芽", title: "新手村陪練 AI", minMs: 15000, maxMs: 20000, accuracy: 0.42, tier: 1 },
 ];
 export function opponentFor(progress: Progress): Opponent {
   // Live preferences and MMR may change during a duel. The saved
@@ -21,6 +23,7 @@ export function opponentFor(progress: Progress): Opponent {
   if (locked) return locked;
   const selected = OPPONENTS.find(o => o.id === progress.preferredOpponent);
   if (selected) return selected;
+  if (progress.matchRun.village) return OPPONENTS.find(o => o.id === "sprout")!;
   // New matches blend the visible rank with hidden MMR (which drives the
   // question level): LP alone can lag or lead real ability after placement,
   // promo series or demotion shields, and either signal alone mismatches.
@@ -64,7 +67,7 @@ function duelTimeMs(mode: MatchAnswer["mode"], id?: string, mockMode = false) {
   if (mode === "reading7") {
     // Mirror of longReadingMs in adaptiveEngine.
     const passage = item?.passage;
-    const extra = !passage?.long ? 0 : (passage.questionIndex ?? 1) > 1 ? 15
+    const extra = !(passage?.long || passage?.medium) ? 0 : (passage.questionIndex ?? 1) > 1 ? 15
       : Math.ceil((passage.passage ?? "").split(/\s+/).length * .36);
     return 45000 + extra * 1000;
   }

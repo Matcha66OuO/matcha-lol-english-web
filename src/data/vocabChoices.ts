@@ -163,6 +163,14 @@ for (const group of [
   // share no exact sense string.
   ["分配", "分攤"], ["自由裁量", "自行裁量"], ["獨佔", "專有"],
   ["承包商", "分包商"], ["最終", "終於", "終究"],
+  // Starter words (V2.18): study/read, road/street, evening/night, desk/table,
+  // see/look and the like are one answer to someone learning them.
+  ["學習", "讀書", "念書", "閱讀"], ["馬路", "街道", "路"], ["夜晚", "傍晚", "晚間", "深夜"],
+  ["桌子", "書桌", "辦公桌", "餐桌"], ["城市", "都市", "城鎮"], ["看見", "看到", "看", "注視"],
+  ["喜歡", "熱愛", "愛"], ["拿", "搬", "提", "帶來"], ["家", "家庭", "住處", "家人"],
+  ["小孩", "孩子", "寶寶", "嬰兒"], ["說", "講"], ["結束", "停止", "停下"], ["老闆", "上司"],
+  ["煮飯", "烹煮", "製作", "做"], ["來", "抵達", "到達"], ["離開", "出發", "去", "前往"], ["工作", "職業", "差事"],
+  ["肉", "肉類", "雞肉", "魚"], ["米飯", "米", "食物"], ["水果", "蘋果"], ["人們", "男人", "女人"],
 ]) for (const sense of group) SENSE_SYNONYMS.set(sense, group[0]);
 
 function senses(gloss: string) {
@@ -197,7 +205,9 @@ function sensesOverlap(a: string, b: string) {
 
 function nearbyWords(item: StudyItem) {
   const index = CEFR_LEVELS.indexOf(item.cefr);
-  const adjacent = CEFR_LEVELS.slice(Math.max(0, index - 1), index + 2);
+  // A beginner is only tested against other starter words, and nobody else is
+  // offered "eat" as a wrong answer.
+  const adjacent = item.cefr === "A1" ? ["A1"] : CEFR_LEVELS.slice(Math.max(1, index - 1), index + 2);
   const nearby = adjacent.flatMap((level) => byPosAndLevel.get(`${item.pos}:${level}`) ?? []);
   // Small POS pools (pronouns, numerals) must still yield four options.
   return nearby.length >= 8 ? nearby
@@ -241,7 +251,7 @@ export function vocabChoices(item: StudyItem, mode: "enZh" | "zhEn") {
   const stages = [
     nearby.filter((word) => "topic" in word && word.topic === item.topic && Math.abs(senses(word.zh).length - senseCount) <= 1),
     nearby,
-    WORDS.filter((word) => word.pos === item.pos),
+    WORDS.filter((word) => word.pos === item.pos && (word.cefr !== "A1" || item.cefr === "A1")),
   ];
   for (const stage of stages) {
     const pool = [...stage];

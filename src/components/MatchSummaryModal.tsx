@@ -16,6 +16,8 @@ import { SaveExpression, Transcript } from "./StudyTools";
 import { fixedQuestionChoices, questionPrompt, isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
 import { playSound } from "../engine/sfx";
 import { DIAMOND_STEP, MAX_RANK_STEP, rankName, rankView, signedLp } from "../engine/rankSystem";
+import { villageLevel } from "../engine/village";
+import "./beginner.css";
 import type { Counts, MatchRun, Progress, Rank } from "../types";
 import { duelMockMode, duelReward, duelScores } from "../engine/duel";
 import { averageResponseLabel } from "./presentation";
@@ -174,6 +176,8 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               : <span className="training-chip"><Shield size={15} />
                 {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
           </div>}
+          {match.village && (villageLevel(progress) ? !victory && <p className="village-note">{draw ? "新手村：平手不加也不扣分" : "新手村：輸了不扣分，不會的字下一場會先教"}</p>
+            : <p className="village-note">🎓 新手村畢業！下一場開始會混入一般題目</p>)}
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip} />
           <Harvest p={progress} at={at} missed={missed} complete={today.credited} />
           <RewardRoad p={progress} compact/>

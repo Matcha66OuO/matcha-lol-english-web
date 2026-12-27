@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Record the long listening sets (src/data/toeicLong.json) with Kokoro-82M.
+"""Record the long and the starter listening questions with Kokoro-82M.
+
+Long sets come from src/data/toeicLong.json. With --starter it records the
+Part 2 questions and short talks of src/data/toeicStarter.json instead, more
+slowly, for people who know only a few words.
 
 Kokoro is Apache-2.0, so these recordings carry no service terms. Each
 question gets one MP3: the whole passage, a pause, then the question, the
@@ -9,7 +13,9 @@ once and reused by its questions.
 Needs: pip install kokoro-onnx soundfile, ffmpeg, and from the kokoro-onnx
 "model-files-v1.0" release: kokoro-v1.0.onnx, voices-v1.0.bin.
 
-Usage: python scripts/generate-long-audio.py <model-dir> [group-id ...]
+The entries go to /tmp/long-audio-*.json; --merge adds them to the manifest.
+
+Usage: python scripts/generate-long-audio.py <model-dir> [--starter] [--merge] [group-id ...]
 """
 import json, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -21,6 +27,9 @@ OUT = ROOT / "public" / "audio" / "listening"
 MANIFEST = ROOT / "src" / "data" / "listeningAudioManifest.json"
 VOICES = {"US": {"F": "af_heart", "M": "am_michael"}, "UK": {"F": "bf_emma", "M": "bm_george"}}
 LANG = {"US": "en-us", "UK": "en-gb"}
+SPOKEN = {"Ms.": "Miz", "Mr.": "Mister", "Dr.": "Doctor"}
+# Checked by speech recognition; these came out clearer in the other accent.
+SWITCHED = {"p2_3007", "p2_3018", "p34_500008"}
 TURN = re.compile(r"(?:^|(?<=[.!?]\s))(Woman|Man|Announcement|Speaker): ")
 
 
@@ -30,40 +39,54 @@ def turns(passage):
 
 
 def main():
-    models, only = Path(sys.argv[1]), set(sys.argv[2:])
-    rows = [r for r in json.loads((ROOT / "src/data/toeicLong.json").read_text()) if r["kind"] == "listening"]
+    models, args = Path(sys.argv[1]), sys.argv[2:]
+    starter, merge = "--starter" in args, "--merge" in args
+    only = {arg for arg in args if not arg.startswith("--")}
+    if starter:
+        bank = json.loads((ROOT / "src/data/toeicStarter.json").read_text())
+        rows = bank["part2"] + [r for r in bank["passages"] if r["kind"] == "listening"]
+    else:
+        rows = [r for r in json.loads((ROOT / "src/data/toeicLong.json").read_text()) if r["kind"] == "listening"]
+    speed = .85 if starter else .97
     groups = {}
     for row in rows:
-        groups.setdefault(row["groupId"], []).append(row)
+        groups.setdefault(row.get("groupId", row["id"]), []).append(row)
     options = ort.SessionOptions()
     options.intra_op_num_threads = 1
     kokoro = Kokoro.from_session(ort.InferenceSession(str(models / "kokoro-v1.0.onnx"), options),
                                  str(models / "voices-v1.0.bin"))
     entries = {}
     for index, (group, questions) in enumerate(groups.items()):
-        accent = "US" if index % 2 == 0 else "UK"
+        accent = "US" if (index % 2 == 0) != (group in SWITCHED) else "UK"
         if only and group not in only:
             continue
-        script = turns(questions[0]["passage"])
+        # A Part 2 question is a single line with no speaker label.
+        text = questions[0].get("passage")
+        script = turns(text) if text else [("Speaker", questions[0]["question"])]
         solo = "F" if index % 4 < 2 else "M"
         voice = lambda label: VOICES[accent][{"Woman": "F", "Man": "M"}.get(label, solo)]
 
-        def say(text, name):
+        def say(line, name):
             # Sentence by sentence: long inputs are cut off by the model.
+            # Kokoro spells out "Ms." letter by letter and pauses after "Dr.".
+            for written, spoken in SPOKEN.items():
+                line = line.replace(written, spoken)
             clips = []
-            for sentence in re.split(r"(?<=[.!?])\s+", text):
-                audio, rate = kokoro.create(sentence, voice=name, speed=0.97, lang=LANG[accent])
+            for sentence in re.split(r"(?<=[.!?])\s+", line):
+                audio, rate = kokoro.create(sentence, voice=name, speed=speed, lang=LANG[accent])
                 clips += [audio, np.zeros(int(rate * .18), np.float32)]
             return np.concatenate(clips), rate
 
         pieces = []
-        for label, text in script:
-            audio, rate = say(text, voice(label))
+        for label, line in script:
+            audio, rate = say(line, voice(label))
             pieces += [audio, np.zeros(int(rate * .22), np.float32)]
         passage = np.concatenate(pieces)
         for row in questions:
-            asked, rate = say(row["question"], voice(script[0][0]))
-            full = np.concatenate([passage, np.zeros(int(rate * .7), np.float32), asked])
+            full = passage
+            if text:
+                asked, rate = say(row["question"], voice(script[0][0]))
+                full = np.concatenate([passage, np.zeros(int(rate * .7), np.float32), asked])
             with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
                 sf.write(wav.name, full, rate)
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav.name, "-ac", "1", "-ar", "24000",
@@ -71,7 +94,11 @@ def main():
             entries[row["id"]] = {"accent": accent, "voices": sorted({voice(label) for label, _ in script}),
                                   "duration": round(len(full) / rate, 2)}
         print(group, accent, round(len(passage) / rate, 1), "s", flush=True)
-    print(json.dumps(entries), file=open(f"/tmp/long-audio-{'-'.join(sorted(only)) or 'all'}.json", "w"))
+    name = "-".join(sorted(only)) or ("starter" if starter else "all")
+    Path(f"/tmp/long-audio-{name}.json").write_text(json.dumps(entries))
+    if merge:
+        manifest = json.loads(MANIFEST.read_text()) | entries
+        MANIFEST.write_text(json.dumps(manifest, separators=(",", ":")))
 
 
 if __name__ == "__main__":
