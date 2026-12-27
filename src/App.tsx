@@ -332,6 +332,8 @@ export default function App() {
   const current = useRef(progress);
   const [replay, setReplay] = useState(false);
   const [page, setPage] = useState(0);
+  // Set by the lobby avatar: the profile page opens at the avatar and frame list.
+  const [wardrobe, setWardrobe] = useState(false);
   const [drill, setDrill] = useState<Drill>();
   const [casual, setCasual] = useState(false);
   const [battleScreen, setBattleScreen] = useState<"auto" | "lobby" | "match">("auto");
@@ -1424,7 +1426,8 @@ export default function App() {
             {lobby && <BattleLobby progress={progress} at={at}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
-              onReview={beginReview} onPlacement={() => navigate("placement")} />}
+              onReview={beginReview} onPlacement={() => navigate("placement")}
+              onWardrobe={() => { navigate("profile"); if (current.current.tab === "profile") { setPage(1); setWardrobe(true); } }} />}
             {progress.tab === "ranked" && !lobby && <>
               <RankedView onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
@@ -1463,7 +1466,7 @@ export default function App() {
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}
                 onReview={(id, rating, recall) => { stopSpeech(); commit((old) => reviewCard(old, id, rating, Date.now(), recall)); }} />}
-              {progress.tab === "profile" && <ProfileView onPlacement={() => navigate("placement")} page={page} setPage={setPage} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
+              {progress.tab === "profile" && <ProfileView onPlacement={() => navigate("placement")} page={page} setPage={setPage} wardrobe={wardrobe} onWardrobeShown={() => setWardrobe(false)} progress={progress} at={at} saved={saved} duelReveal={duelReveal}
                 onGoal={(goal) => commit((old) => ({ ...old, goal }))}
                 onClaim={id => {
                   if (duelRevealBlocked()) return;

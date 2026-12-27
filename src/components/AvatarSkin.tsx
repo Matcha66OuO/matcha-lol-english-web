@@ -717,7 +717,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const { behind, front } = effects(frame ?? "", tone, light);
   const [sky, glow, silhouette, lights] = stages[skin.kind];
   const fill = (name:string) => `url(#${uid}${name})`;
-  const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
+  const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
     <defs>
       <clipPath id={uid+"crop"}><rect x="2" y="2" width="96" height="96" rx="14"/></clipPath>
       <linearGradient id={uid+"sky"} x2=".2" y2="1"><stop stopColor={sky}/><stop offset=".59" stopColor={glow}/><stop offset="1" stopColor={skin.bg}/></linearGradient>

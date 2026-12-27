@@ -1,6 +1,8 @@
 // V2.15: gentler difficulty, ten-question placement, exam-length sets,
 // free chests, animated frames and collection sets.
 import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
 const server = await createServer({ configFile: false, logLevel: "error",
@@ -199,5 +201,14 @@ try {
     assert.equal(reload(worn).equipped.frame, set.frame);
   }
   assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 28);
+
+  // The lobby shows what the player wears, not only the rank.
+  const { BattleLobby } = await server.ssrLoadModule("/src/views/BattleLobby.tsx");
+  const dressed = { ...initialProgress(), playerName: "Tester", played: 20 };
+  dressed.equipped = { ...dressed.equipped, avatar: "avatar-fox", frame: "frame-set-forest" };
+  const lobby = renderToStaticMarkup(createElement(BattleLobby, { progress: dressed, at: Date.now() }));
+  const hero = lobby.slice(lobby.indexOf('class="today-rank"'), lobby.indexOf("today-crest"));
+  assert.match(hero, /data-frame="frame-set-forest"/);
+  assert.ok(hero.includes(COLLECTIBLES.find(item => item.id === "avatar-fox").name) && hero.includes("Tester"));
   console.log("V2.15 difficulty, placement, long sets, chests, frames and sets passed.");
 } finally { await server.close(); }

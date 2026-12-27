@@ -1,5 +1,6 @@
 import { useContext, useState } from "react";
-import { Check, ChevronRight, Crosshair, Gift, MessageCircle, Repeat2, Swords, Trophy } from "lucide-react";
+import { Check, ChevronRight, Crosshair, Gift, MessageCircle, Palette, Repeat2, Swords, Trophy } from "lucide-react";
+import { AvatarSkin } from "../components/AvatarSkin";
 import { DailyEntry } from "../components/Journey";
 import { RankCrest } from "../components/RankCrest";
 import { RewardRoad } from "../components/RewardRoad";
@@ -18,13 +19,14 @@ const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
 
 // App keeps unrevealed settlements in the duel, including legacy saves
 // without a snapshot. No credited card or export mounts until reveal.
-export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacement }: {
+export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacement, onWardrobe }: {
   progress: Progress;
   at: number;
   onName: (name: string) => void;
   onMode: (casual: boolean) => void;
   onReview: () => void;
   onPlacement: () => void;
+  onWardrobe: () => void;
 }) {
   const [draft, rename] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(false);
@@ -46,12 +48,16 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
     <div className="battle-lobby">
       <section className="panel framed today" aria-label="今日戰役" data-done={today.complete || undefined}>
         <div className="today-rank">
-          <RankCrest tier={rank.info.id} className="today-crest" />
+          <button type="button" className="today-avatar" onClick={onWardrobe} aria-label="更換頭像和特效框">
+            <AvatarSkin id={equipped?.avatar} frame={equipped?.frame} size={84} /><Palette aria-hidden="true" />
+          </button>
           <div>
+            <p className="today-player">{progress.playerName}<span>{equippedTitle}</span></p>
             <strong>{fresh ? "還沒定級" : rankName(rank)}</strong>
             {fresh ? <small>先找出你的起點，題目才會剛好適合你</small>
               : <><Meter value={rank.lp} label="段位積分" /><small>{progress.rank.promo?.active ? "晉級賽進行中" : `${rank.lp} / 100 LP`}</small></>}
           </div>
+          <RankCrest tier={rank.info.id} className="today-crest" />
         </div>
         {!fresh && <ScoreEstimate p={progress} />}
         {!fresh && <ol className="today-steps">

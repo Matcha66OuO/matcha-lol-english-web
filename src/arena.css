@@ -556,8 +556,12 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 
 /* Home: one card that always names the single next thing to do. */
 .today { display:grid; gap:14px; padding:16px 14px; background:radial-gradient(ellipse at 14% 0,#916e354d,transparent 50%),linear-gradient(150deg,var(--control-glow,#17293a),var(--control-base,#081320) 75%) }
-.today-rank { display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; gap:14px }
-.today-crest { width:72px; height:72px }
+.today-rank { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px }
+.today-avatar { position:relative; display:grid; padding:0; border:0; background:none; cursor:pointer }
+.today-avatar > svg { position:absolute; right:-6px; bottom:-6px; width:26px; height:26px; padding:5px; border-radius:50%; color:var(--ivory); background:#17263a; border:1px solid #4d6684 }
+.today-player { margin:0 0 2px; overflow:hidden; color:var(--ivory); font-size:15px; font-weight:700; white-space:nowrap; text-overflow:ellipsis }
+.today-player span { margin-left:8px; color:#c5d3e4; font-size:12px; font-weight:400 }
+.today-crest { width:52px; height:52px }
 .today-rank strong { display:block; color:var(--ivory); font:800 24px/1.3 var(--display) }
 .today-rank small { display:block; margin-top:5px; color:#c5d3e4; font-size:13px }
 .today-rank .meter { margin-top:6px }
