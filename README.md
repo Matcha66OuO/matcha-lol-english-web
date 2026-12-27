@@ -18,7 +18,7 @@ node scripts/test-duel.mjs    # 對決結算、舊存檔、晉級賽與成就測
 node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、各類題數下限、正確答案長度線索（嚴格最長不得超過 40%）
 ```
 
-改完請至少跑 `npm run build`、`npm run lint`、`node scripts/audit-bank.mjs`，三個都要通過。
+改完請跑 `npm run check`，會一次執行建置、lint、題庫檢查和全部測試，要全部通過。
 
 ## 難度與定級（V2.15）
 
@@ -90,10 +90,9 @@ src/types/index.ts            共用型別
 
 ## 協作方式（給其他 AI 工具）
 
-1. `git clone https://github.com/Matcha66OuO/matcha-lol-english-web.git`
-2. 從 `main` 開自己的分支（例如 `muse/improve-cards`），改完推分支。
-3. 不要直接改 `gh-pages` 分支，它只放 build 出來的靜態檔。
-4. 部署：在 `main` 合併後執行 `npm run build`，把 `dist/` 內容推到 `gh-pages` 分支（保留 `.nojekyll`），GitHub Pages 會自動更新。
+先讀 [AGENTS.md](AGENTS.md)（分工、檢查方式、不能踩的線）和 [docs/STATUS.md](docs/STATUS.md)（目前進度與接下來的順序）。
+
+部署：業主同意並合併到 `main` 後，執行 `npm run build`，把 `dist/` 內容推到 `gh-pages` 分支（保留 `.nojekyll`），GitHub Pages 會自動更新。不要手動修改 `gh-pages`。
 
 ## 設計要求
 
