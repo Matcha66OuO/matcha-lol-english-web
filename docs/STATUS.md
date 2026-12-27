@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | V2.16（[PR 27](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/27)）：修好 #5 到 #12、定級後前兩場放緩、試玩回饋檔加每日紀錄。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `src/engine/`（出題、存檔、寶箱、日期、回饋檔）、`PlacementView.tsx`、手機樣式、`g156` 和 `p34_300501`～`03` |
 | V2.17（[PR 28](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/28)，疊在 V2.16 上面）：今天的收穫、首頁精簡、段位和預測分的說明、每週任務替代路線。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `harvest.ts`（新）、`srsEngine.ts`、`campaign.ts`、`weekly.ts`、`predictedScore.ts`、`storage.ts`、`saveMerge.ts`、`BattleLobby.tsx`、`MatchSummaryModal.tsx`、`Practice.tsx`、`Journey.tsx`、`StudyTools.tsx`、`arena.css` |
-| V2.18（疊在 V2.17 上面）：入門題、新手村、中篇閱讀，並修正長篇題難度算錯。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `village.ts`（新）、`gloss.ts`（新）、`Beginner.tsx`（新）、`toeicStarter.json`（新）、`toeicMid.json`（新）、`adaptiveEngine.ts`、`wordBank.ts`、`vocabChoices.ts`、`duel.ts`、`practice.ts`、`study.ts`、`srsEngine.ts`、`storage.ts`、`QuestionCard.tsx`、`RankedView.tsx`、`PlacementView.tsx`、`MatchSummaryModal.tsx`、`App.tsx` |
+| V2.18（[PR 30](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/30)，疊在 V2.17 上面）：入門題、新手村、中篇閱讀，並修正長篇題難度算錯。已寫好，等別家 AI 檢查，再由業主決定合併和上線 | Claude | `village.ts`（新）、`gloss.ts`（新）、`Beginner.tsx`（新）、`toeicStarter.json`（新）、`toeicMid.json`（新）、`adaptiveEngine.ts`、`wordBank.ts`、`vocabChoices.ts`、`duel.ts`、`practice.ts`、`study.ts`、`srsEngine.ts`、`storage.ts`、`QuestionCard.tsx`、`RankedView.tsx`、`PlacementView.tsx`、`MatchSummaryModal.tsx`、`App.tsx` |
 
 ## 接下來
 
