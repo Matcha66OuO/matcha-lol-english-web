@@ -11,9 +11,13 @@ export const DAILY_ITEM_CHANCE = .15;
 export const DAILY_COINS = [[30, .55], [50, .33], [100, .12]] as const;
 export const WEEKLY_FALLBACK = 150;
 
+// Saves from before V2.16 have no seed of their own. Everything it is derived
+// from is already in the backup, so restoring that backup cannot reroll.
+export const giftSeedOf = (placements: Progress["placements"]) => placements.at(-1)?.date ?? 0;
+
 export function seeded(p: Progress, key: string) {
   let state = 2166136261;
-  for (const char of `${key}:${p.placements.at(-1)?.date ?? p.playerName}`)
+  for (const char of `${key}:${p.giftSeed ?? giftSeedOf(p.placements)}`)
     state = Math.imul(state ^ char.codePointAt(0)!, 16777619);
   return () => {
     state = Math.imul(state ^ state >>> 15, 2246822507) + 0x6d2b79f5 | 0;

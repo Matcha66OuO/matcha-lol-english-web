@@ -1,3 +1,4 @@
+import { logAnswer } from "./playLog";
 import { startWeek } from "./weekly";
 import type { Progress } from "../types";
 
@@ -20,26 +21,33 @@ export function latestDay(progress: Progress) {
   return Math.max(...[progress.lastActiveDate, progress.quests.date].map(day => day ? dayNumber(day) : 0));
 }
 
+// False while the clock is behind a day this save has already opened.
+export function questsOpen(progress: Progress, at: number) {
+  const day = localDay(at);
+  return progress.quests.date === day && dayNumber(day) >= latestDay(progress);
+}
+
 export function dailyCount(progress: Progress, at = Date.now()) {
   return progress.day === localDay(at) ? progress.daily : 0;
 }
 
 export function newActivity(progress: Progress, at: number, review = false, combo = 0) {
   const weekly = startWeek(progress, at).weekly;
+  const log = logAnswer(progress, at);
   const day = localDay(at);
   const yesterday = new Date(at);
   yesterday.setDate(yesterday.getDate() - 1);
   const dailyStreak = progress.lastPlayedDay === day ? progress.dailyStreak
     : progress.lastPlayedDay === localDay(yesterday.getTime()) ? progress.dailyStreak + 1 : 1;
   if (dayNumber(day) < latestDay(progress)) {
-    return { weekly, quests: progress.quests, day: progress.day, daily: progress.daily, dailyStreak: progress.dailyStreak, lastPlayedDay: progress.lastPlayedDay };
+    return { weekly, log, quests: progress.quests, day: progress.day, daily: progress.daily, dailyStreak: progress.dailyStreak, lastPlayedDay: progress.lastPlayedDay };
   }
   const previous = progress.quests;
   const base = previous.date === day ? previous : emptyQuests(day);
   const quests = {
     ...base, reviews: base.reviews + Number(review), bestCombo: Math.max(base.bestCombo, combo),
   };
-  return { weekly, quests, day, daily: dailyCount(progress, at) + 1, dailyStreak, lastPlayedDay: day };
+  return { weekly, log, quests, day, daily: dailyCount(progress, at) + 1, dailyStreak, lastPlayedDay: day };
 }
 
 export function comboCount(answers: readonly { correct: boolean }[]) {

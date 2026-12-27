@@ -165,7 +165,7 @@ try {
   assert.equal(openDailyChest(merged, clock), merged, "a synced device cannot open it again");
   let items = 0, coins = 0;
   for (let i = 0; i < 2000; i++) {
-    const p = { ...credited, placements: [], playerName: `p${i}`, inventory: [] };
+    const p = { ...credited, placements: [], giftSeed: i, inventory: [] };
     const next = openDailyChest(p, clock);
     items += next.inventory.length;
     coins += next.coins - p.coins;

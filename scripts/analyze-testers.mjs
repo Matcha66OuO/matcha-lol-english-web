@@ -15,6 +15,7 @@ try {
   const { mistakeMode } = await server.ssrLoadModule("/src/engine/practice.ts");
   const { initialProgress } = await server.ssrLoadModule("/src/engine/storage.ts");
   const { ITEM_BY_ID } = await server.ssrLoadModule("/src/data/wordBank.ts");
+  const { playMetrics, cleanLog } = await server.ssrLoadModule("/src/engine/playLog.ts");
   const blank = initialProgress();
   // One file per tester: keep the latest when someone sends several.
   const latest = new Map();
@@ -33,6 +34,20 @@ try {
   })));
   const comments = reports.filter(r => r.note);
   if (comments.length) console.log("\n留言\n" + comments.map(r => `- ${r.name}：${r.note}`).join("\n"));
+
+  // Files from before V2.16 carry no diary, and saves older than the diary
+  // cannot tell what happened in their first match: both show "—".
+  const told = reports.filter(r => r.log).map(r => ({ name: r.name, ...playMetrics(cleanLog(r.log, r.at), r.at) }));
+  const yes = value => value === null ? "—" : value ? "是" : "否";
+  console.log(`\n回訪（${told.length} 份回饋檔有每日紀錄；「—」代表還不能判斷）`);
+  if (told.length) {
+    console.table(told.map(t => ({ 暱稱: t.name, 玩過天數: t.days, 完成定級: yes(t.placed), 一天內再打第二場: yes(t.replayed),
+      連輸兩場後離開: yes(t.leftAfterLosses), 第七天後回來: yes(t.weekReturn) })));
+    for (const [label, key] of [["定級完成率", "placed"], ["第一場後一天內再玩", "replayed"], ["連輸兩場後離開", "leftAfterLosses"], ["第七天後回來", "weekReturn"]]) {
+      const known = told.filter(t => t[key] !== null);
+      console.log(`- ${label}：${known.filter(t => t[key]).length} / ${known.length} 人`);
+    }
+  }
 
   // Compare how often each question was answered correctly with what the
   // testers' ability predicts. Few answers per question: treat as leads.

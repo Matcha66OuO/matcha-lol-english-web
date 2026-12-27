@@ -1,5 +1,7 @@
 import { peakStep, roadStep } from "../engine/rankRewards";
 import { dayNumber } from "../engine/activity";
+import { giftSeedOf } from "../engine/gifts";
+import { mergeLogs } from "../engine/playLog";
 import type { Progress, Counts, Srs } from "../types";
 
 const dateValue = (s: string) => (s ? dayNumber(s) : 0);
@@ -53,6 +55,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     "totalResponseMs",
   ] as const)
     p[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
+  p.log = mergeLogs(a.log, b.log);
+  p.giftSeed = Math.min(a.giftSeed ?? giftSeedOf(a.placements), b.giftSeed ?? giftSeedOf(b.placements));
   p.masteredIds = union(a.masteredIds, b.masteredIds);
   p.masteredWeakPoints = Math.max(p.masteredWeakPoints, p.masteredIds.length);
   p.duelStreak = a.duelStreak ?? 0;

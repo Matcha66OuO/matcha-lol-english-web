@@ -19,7 +19,7 @@ import { RankUpOverlay } from "./components/RankUpOverlay";
 import { MatchSummaryModal } from "./components/MatchSummaryModal";
 import { spring } from "./components/presentation";
 import {
-  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, startPlacement, startRankedClock,
+  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
 import { answerSound, comboCount, controlSound, finishControlSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
@@ -1461,7 +1461,7 @@ export default function App() {
                   return;
                 }
                 void playSound("battle");
-                commit((old) => ({ ...old, active: startPlacement(old, prior) }));
+                commit((old) => openPlacement(old, prior));
                 scrollPageToTop();
               }} onPick={pickPlacement} onNext={nextPlacement} onAccent={setAccent} onStar={star} />}
               {progress.tab === "cards" && <CardsView onCards={customCards => commit(old => ({ ...old, customCards }))} progress={progress} at={at} onAccent={setAccent} onStar={star}

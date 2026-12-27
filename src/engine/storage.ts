@@ -10,9 +10,11 @@ import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank"
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { issues, scores } from "./daily";
 import { emptyQuests, localDay } from "./activity";
-import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
+import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
+import { giftSeedOf } from "./gifts";
+import { cleanLog, emptyLog } from "./playLog";
 import { peakStep } from "./rankRewards";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
 import { ACCENTS } from "./speech";
@@ -46,7 +48,7 @@ function upgradedFields() {
 
 export function initialProgress(at = Date.now()): Progress {
   return startWeek(enqueue({
-    ...upgradedFields(), claimed: [],
+    ...upgradedFields(), claimed: [], giftSeed: at, log: emptyLog(at, true),
     onboarded: false, targetScore: 700, reports: [], quests: emptyQuests(localDay(at)),
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
@@ -148,7 +150,7 @@ function rankedRound(value: unknown) {
   if (!(value.listeningPlays === undefined || integer(value.listeningPlays, 0, 99))) return false;
   const feedback = value.feedback;
   return feedback === null || (record(feedback) && integer(feedback.picked, -1, value.question.options.length - 1) &&
-    feedback.timedOut === (feedback.picked === -1) && integer(feedback.responseMs, 0, MAX_RESPONSE_MS) &&
+    feedback.timedOut === (feedback.picked === -1) && integer(feedback.responseMs, 0, MAX_SAVED_RESPONSE_MS) &&
     integer(feedback.delta, -100, 100) && typeof feedback.shieldUsed === "boolean" &&
     integer(feedback.bonusStreak) && typeof feedback.protected === "boolean" &&
     typeof feedback.promotion === "string" && feedback.promotion.length <= 20);
@@ -173,7 +175,7 @@ function placementRun(value: unknown) {
 function validMatch(value: unknown) {
   if (!record(value) || !Array.isArray(value.answers) || value.answers.length > MATCH_LENGTH) return false;
   return value.answers.every((entry) => answer(entry) && integer(entry.delta, -100, 100) &&
-    integer(entry.responseMs, 0, MAX_RESPONSE_MS) &&
+    integer(entry.responseMs, 0, MAX_SAVED_RESPONSE_MS) &&
     (entry.cat === undefined || member(GRAMMAR_CATEGORIES, entry.cat))) &&
     (value.firstWinBonus === 0 || (value.firstWinBonus === 15 && value.answers.length === (value.length ?? MATCH_LENGTH))) &&
     // Optional locked duel opponent; unknown IDs fall back in opponentFor
@@ -197,7 +199,7 @@ function validProgress(value: unknown): value is Progress {
     [value.lastPlayedDay, value.firstWinDay].every((day) => typeof day === "string" && (day === "" || DAY_FORMAT.test(day))) &&
     integer(value.dailyStreak) && integer(value.demotionShield) && integer(value.pendingDailyLp) &&
     typeof value.timedMode === "boolean" && (value.mockMode === undefined || typeof value.mockMode === "boolean") && integer(value.timedCount, 0, value.played) &&
-    integer(value.totalResponseMs, 0, value.timedCount * MAX_RESPONSE_MS) && validMatch(value.matchRun) &&
+    integer(value.totalResponseMs, 0, value.timedCount * MAX_SAVED_RESPONSE_MS) && validMatch(value.matchRun) &&
     member([10, 15, 20, 30], value.goal) && member(ACCENTS, value.accent) && typeof value.sound === "boolean" &&
     member(["ranked", "placement", "cards", "profile"], value.tab) &&
     record(queue) && member(["auto", ...TIERS], queue.difficulty) &&
@@ -416,7 +418,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     answer(entry) && typeof entry.revenge === "boolean" &&
     integer(entry.delta, -100, 100) && integer(entry.at, 0, MAX_TIMESTAMP)).slice(0, 30) : [];
   for (const entry of history) {
-    if (!integer(entry.responseMs, 0, MAX_RESPONSE_MS)) delete entry.responseMs;
+    if (!integer(entry.responseMs, 0, MAX_SAVED_RESPONSE_MS)) delete entry.responseMs;
   }
   // Same prune-don't-invalidate rule for placement records and the live
   // match: one answer referencing a retired/future item (or a grammar
@@ -436,7 +438,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     const answersOk = Array.isArray(matchRun.answers) &&
       matchRun.answers.length <= MATCH_LENGTH &&
       matchRun.answers.every((entry) => answer(entry) &&
-        integer(entry.delta, -100, 100) && integer(entry.responseMs, 0, MAX_RESPONSE_MS) &&
+        integer(entry.delta, -100, 100) && integer(entry.responseMs, 0, MAX_SAVED_RESPONSE_MS) &&
         (entry.cat === undefined || member(GRAMMAR_CATEGORIES, entry.cat)));
     if (!answersOk) {
       matchRun.answers = [];
@@ -496,6 +498,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const q = record(value.quests) ? value.quests : {};
   const repaired: Record<string, unknown> = {
     ...value,
+    giftSeed: integer(value.giftSeed) ? value.giftSeed : giftSeedOf(placements as Progress["placements"]),
+    log: cleanLog(value.log),
     onboarded: value.onboarded === true, targetScore: member(scores, value.targetScore) ? value.targetScore : 700,
     currentStreak, longestStreak: Math.max(currentStreak, clampCount(value.longestStreak, 3650000)),
     lastActiveDate, streakShield: value.streakShield === true,
@@ -540,7 +544,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     demotionShield: clampCount(value.demotionShield),
     pendingDailyLp: clampCount(value.pendingDailyLp),
     timedCount,
-    totalResponseMs: clampCount(value.totalResponseMs, timedCount * MAX_RESPONSE_MS),
+    totalResponseMs: clampCount(value.totalResponseMs, timedCount * MAX_SAVED_RESPONSE_MS),
     duelLength: value.duelLength === 5 ? 5 : 7,
     preferredOpponent: typeof value.preferredOpponent === "string" && value.preferredOpponent.length <= 40 ? value.preferredOpponent : "",
     queue: cleanQueue, round, grammarCats, skills, items, mistakes, bookmarks, recent, history, placements,
@@ -695,6 +699,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
+  "giftSeed", "log",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

@@ -2637,14 +2637,14 @@
   {
     "id": "g156",
     "term": "which",
-    "prompt": "Charter passengers may check one extra bag for free, a benefit _____ does not apply to regular fares.",
+    "prompt": "The extra baggage allowance, _____ does not apply to regular fares, is available to charter passengers.",
     "answer": "which",
     "distractors": [
       "that",
       "what",
       "whose"
     ],
-    "note": "逗號後的非限定關係子句修飾 a benefit，用 which 作 does not apply 的主詞；that 不能用在逗號後的非限定子句。",
+    "note": "兩個逗號框住的是補充說明，拿掉後主句仍完整，所以是非限定關係子句，用 which 代替 the extra baggage allowance 作主詞。這種子句不能用 that；what 前面不能有先行詞；whose 後面要接名詞。",
     "cefr": "B2",
     "tier": 4,
     "cat": "關係子句",

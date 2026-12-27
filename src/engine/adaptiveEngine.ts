@@ -3,7 +3,8 @@ import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAP
 import { vocabChoices } from "../data/vocabChoices";
 import { reviewWeakPoint } from "./srsEngine";
 import type { Ability, Challenge, Counts, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
-import { comboCount, newActivity } from "./activity";
+import { comboCount, newActivity, questsOpen } from "./activity";
+import { logMatch, logPlacement } from "./playLog";
 import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { predictedScore } from "./predictedScore";
 import { changeLp, clamp, MAX_RANK_STEP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
@@ -84,7 +85,11 @@ export function setVerdictPending(progress: Progress): boolean {
     entry?.passage?.groupId === passage.groupId
     && (entry?.passage?.questionIndex ?? 1) === index - 1);
 }
-export const MAX_RESPONSE_MS = 60_000;
+// Response times are recorded up to a minute, or up to the question's own
+// limit when that is longer: exam-length sets allow about two.
+const MAX_RESPONSE_MS = 60_000;
+// Ceiling a saved time may have, above every limit in the bank.
+export const MAX_SAVED_RESPONSE_MS = 180_000;
 
 // Ratings subdivide each rank band so the placement probe can move within
 // a tier. The position inside the band comes from content difficulty
@@ -245,6 +250,15 @@ export function cushion(skill: number, form: number) {
   if (form <= -3) return base + 280;
   if (form === -2) return base + 150;
   return form >= 3 && skill >= 920 ? base - 90 : base;
+}
+
+// Ten placement answers are a rough guess, and nothing ends a first evening
+// like a match with one right answer. Until the player has two matches behind
+// them, or three hits in a row say otherwise, questions start further below.
+const WARM_UP = 120;
+const WARM_UP_ANSWERS = 14;
+export function warmingUp(p: Progress) {
+  return p.placements.length > 0 && !p.active && answersSincePlacement(p) < WARM_UP_ANSWERS && recentRun(p) < 3;
 }
 
 // Exam-length sets start once the estimate is at gold level.
@@ -761,7 +775,7 @@ function fewest(band: StudyItem[], p: Progress) {
 export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode, form: number, now = Date.now(), roll = Math.random()) {
   const skill = p.abilities[abilityFor(mode)].rating;
   const beginner = skill < 920;
-  const rating = Math.max(450, skill - cushion(skill, form));
+  const rating = Math.max(450, skill - cushion(skill, form) - (warmingUp(p) ? WARM_UP : 0));
   const current = rankView(rankFromMmr(rating)).group;
   const groups = mode === "reading7" || mode === "part34" ? reviewGroups(p, now) : null;
   const due = (item: StudyItem) => p.weakPoints[item.id]?.due <= now
@@ -1208,8 +1222,8 @@ export function enqueue(progress: Progress, queue = progress.queue): Progress {
 const START_PROBE = 650;
 export const PLACEMENT_GOLD = 200;
 // What a player can say about themselves before the first question. It sets
-// where the run starts and how the answers are weighed, never the result:
-// ten answers outweigh a wrong pick.
+// where the run starts and is weighed into the first estimate, so the same
+// ten answers can land a division or two apart. Play corrects it from there.
 export const SELF_LEVELS = [
   { rating: 560, label: "剛起步", hint: "基本單字還不太熟" },
   { rating: 950, label: "看得懂簡單英文", hint: "大約多益 400–600" },
@@ -1675,9 +1689,9 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   // scored before startRankedClock's clamp effect ran) is the same
   // unmeasurable case: clamping the negative span to 0 credited max
   // speed points and the fast-answer achievement for free.
+  const limit = rankTimeLimit(question, duelMockMode(progress));
   const responseMs = round.startedAt == null || round.startedAt > answeredAt
-    ? Math.min(MAX_RESPONSE_MS, rankTimeLimit(question, duelMockMode(progress)))
-    : clamp(answeredAt - round.startedAt, 0, MAX_RESPONSE_MS);
+    ? limit : clamp(answeredAt - round.startedAt, 0, Math.max(MAX_RESPONSE_MS, limit));
   const item = ITEM_BY_ID.get(question.id)!;
   const correct = question.options[picked] === question.answer;
   const streak = correct ? progress.streak + 1 : 0;
@@ -1743,7 +1757,8 @@ export function scoreRanked(progress: Progress, option: number, at: number): Pro
   return learningRewards({
     ...progress, duelStreak, bestDuelStreak: Math.max(progress.bestDuelStreak, duelStreak), ...activity, ...itemAfterAnswer(progress, question, correct, at, true),
     duelStats, achievements, inventory, coins,
-    quests: { ...activity.quests, duels: (activity.quests.duels ?? 0) + Number(completedDuel) },
+    quests: { ...activity.quests, duels: (activity.quests.duels ?? 0) + Number(completedDuel && questsOpen({ ...progress, ...activity }, at)) },
+    ...(duel ? { log: logMatch(activity.log, at, answers.filter(entry => entry.correct).length, answers.length, duelWin ? 1 : duelDraw ? 0 : -1) } : {}),
     // Blueprint slots do not consume the general mixed rotation, so leaving
     // the mock resumes mixed exactly where it left off.
     mixedIndex: progress.queue.mode === "mixed" && !duelMockMode(progress) && (item.passage?.questionIndex ?? 1) === 1 ? (progress.mixedIndex + 1) % MIXED_MODES.length : progress.mixedIndex,
@@ -1777,6 +1792,10 @@ export function scorePlacement(progress: Progress, picked: number, at: number): 
   };
 }
 
+export function openPlacement(progress: Progress, prior?: number, at = Date.now()): Progress {
+  return { ...progress, active: startPlacement(progress, prior), log: logPlacement(progress, at, "start") };
+}
+
 export function advancePlacement(progress: Progress, at: number): Progress {
   if (!progress.active || progress.active.picked === null) return progress;
   const { probe, answers, prior } = progress.active;
@@ -1794,7 +1813,8 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     calibrated[key] = estimate(unanimous ? mmr : Math.round((2 * mmr + n * estimateAbility(evidence, mmr)) / (n + 2)));
   }
   return enqueue({
-    ...progress, peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
+    ...progress, log: logPlacement(progress, at, "finish"),
+    peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
     // The first chest is on the house, so the reward loop shows itself.
     coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD), abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
     // Placement answers join `recent` so the first ranked draw after
