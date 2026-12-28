@@ -45,7 +45,7 @@ function Flashcard({ item, progress, at, onAccent, onStar, onReview }: CardProps
               <span className="mode-tag"><span className="tag-diamond" />{item.custom ? "自訂單字卡" : item.pos}</span>
               <div className="flashcard-term" lang="zh-Hant">{answer}</div>
               {item.exampleEn && <p lang="en">{item.exampleEn}</p>}
-              {(item.exampleZh || item.tip) && <p>{item.exampleZh || item.tip}</p>}
+              {(item.exampleZh || item.sentenceZh || item.tip) && <p>{item.exampleZh || item.sentenceZh || item.tip}</p>}
               {item.collocation && <p>常用搭配｜{item.collocation}</p>}
               <span className="flip-hint"><ArrowLeftRight size={15} />翻回正面</span>
             </div>
@@ -140,7 +140,7 @@ function Deck(props: CardProps) {
         {result.rating === 1 && <p>你的答案｜{result.input}</p>}
         <p>{result.card.term} · {result.card.zh}</p>
         <p lang="en">{result.card.exampleEn}</p>
-        {result.card.exampleZh && <p>{result.card.exampleZh}</p>}
+        {(result.card.exampleZh ?? result.card.sentenceZh) && <p>{result.card.exampleZh ?? result.card.sentenceZh}</p>}
         {result.card.collocation && <p>常用搭配｜{result.card.collocation}</p>}
         <AudioControls text={result.answer} accent={progress.accent} onAccent={props.onAccent} />
         <Action autoFocus onClick={() => { stopSpeech(); setResult(null); }}>下一張</Action>

@@ -158,6 +158,7 @@ src/data/toeicStarter.json    入門題：236 個單字、88 個片語與短句�
 src/data/toeicMid.json        中篇閱讀 16 組 42 題
 src/data/toeicLong.json       長篇題組 20 組 60 題（長閱讀 208–270 字、長聽力 137–163 字；錄音由 scripts/generate-long-audio.py 以 Kokoro 產生）
 src/data/toeicWordSkills.json 單字文法專練 656 題，依 CEFR 與難度 1–6 分級
+src/data/sentenceZh.json      答題後顯示的中文翻譯：sentences（文法、同義替換、單字專練）、replies（Part 2 的回答）。改英文句子時要一起改
 src/data/wordFrequency.json   單字常用程度，決定同級單字的難易順序
 src/data/legacyWordBank.ts    舊題庫（保留給已存進度）
 src/data/wordBank.ts, vocabChoices.ts  題庫整合與選項產生

@@ -39,6 +39,7 @@ export default defineConfig({
             { name: 'toeic-mid', test: /\/toeicMid\.json$/ },
             { name: 'toeic-starter', test: /\/toeicStarter\.json$/ },
             { name: 'toeic-word-skills', test: /\/toeicWordSkills\.json$/ },
+            { name: 'sentence-zh', test: /\/sentenceZh\.json$/ },
             { name: 'brawl-sets', test: /\/brawlSets\.json$/ },
             { name: 'recall-examples', test: /\/recallExamples\.json$/ },
           ],

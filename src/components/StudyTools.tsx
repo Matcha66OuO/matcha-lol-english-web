@@ -25,7 +25,6 @@ export function Transcript({item}: {item: StudyItem}) {
     : text.split(/(?<=[.!?])\s+/);
   return <details className="listening-reveal"><summary>答後逐句逐字稿</summary>
     {sentences.map((segment,index) => <p key={index} lang="en">{segment}</p>)}
-    <p>{item.part2?.questionZh ?? item.passage?.passageZh}</p>
   </details>;
 }
 

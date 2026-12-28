@@ -82,11 +82,21 @@ function Countdown({ from, duration, onTimeout }: { from: number; duration: numb
   </div>;
 }
 
-export function WordExample({ item, accent, text = item.exampleEn }: { item: StudyItem; accent: Accent; text?: string }) {
+// The question's sentence in Chinese, right or wrong, before any explanation.
+function SentenceZh({ item, label }: { item: StudyItem; label: string }) {
+  const lines = item.passage ? [item.passage.passageZh] : item.part2 ? [item.part2.questionZh, item.replyZh] : [item.sentenceZh ?? item.exampleZh];
+  if (!lines[0]) return null;
+  return <div className="sentence-zh"><small>{label}</small>
+    {lines.map((line, index) => line && <p key={index}>{item.part2 && <b>{index ? "答" : "問"}</b>}{line}</p>)}</div>;
+}
+
+export function WordExample({ item, accent, text = item.exampleEn, translated = false }: { item: StudyItem; accent: Accent; text?: string; translated?: boolean }) {
+  // translated: the Chinese is already on screen, above the explanation.
+  const zh = !translated && text === item.exampleEn && (item.exampleZh ?? item.sentenceZh);
   if (!text) return null;
   return (
     <div className="example-block">
-      <div><p lang="en">{text}</p>{text === item.exampleEn && item.exampleZh && <p>{item.exampleZh}</p>}</div>
+      <div><p lang="en">{text}</p>{zh && <p>{zh}</p>}</div>
       <AudioControls text={text} accent={accent} simple />
     </div>
   );
@@ -267,6 +277,8 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const reviewReady = picked !== null && !companionPending;
   const peek = reviewReady && deferStudy;
   const studyReady = (reviewReady && !deferStudy) || (peek && !formalListening);
+  // Exam-length readings keep theirs folded: it is a page of its own.
+  const translated = !companionPending && (listening || mode === "part34" ? studyReady : passage ? !extended : isSentence);
   const answerGloss = detail.gloss && <span className="feedback-gloss" lang="en">[={detail.gloss}]</span>;
   // A passage set's non-final question must not be replayable from its
   // feedback screen, formal or general: the companion shares the
@@ -517,7 +529,15 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
       if (!report) return;
       // The end of a set reveals the earlier answers too; bring them into view.
       const setDone = !!report.querySelector(".set-answer") && window.innerWidth <= 640;
-      if (!setDone && top <= Math.min(window.innerHeight, pageBottom) - 140) return;
+      if (!setDone && top <= Math.min(window.innerHeight, pageBottom) - 140) {
+        // On a phone the next button floats over the panel: lift the
+        // translation clear of it, but never push the verdict off the top.
+        const zh = report.querySelector(".sentence-zh")?.getBoundingClientRect().bottom ?? 0;
+        const edge = Math.min(window.innerHeight, report.querySelector(".next-action")?.getBoundingClientRect().top ?? window.innerHeight);
+        const lift = Math.min(zh + 20 - edge, top - Number.parseFloat(getComputedStyle(report).scrollMarginTop));
+        if (zh && lift > 0) window.scrollBy({ top: lift, behavior: "auto" });
+        return;
+      }
       // Keep the marked answers with the explanation whenever both fit
       // between the pinned score strip and the bottom navigation.
       const answers = report.closest(".training-column")?.querySelector(".answer-list");
@@ -648,6 +668,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
               {feedback && !companionPending && <span className="lp-badge">{lpPending ? "賽後結算 LP" : feedback.protected
                 ? <><Shield size={14} />{feedback.shieldUsed ? "保級護盾已使用" : "掉段保護"}</> : signedLp(feedback.delta)}</span>}
             </div>
+            {translated && <SentenceZh item={item} label={passage ? "中文大意" : listening ? "中文翻譯" : "句子翻譯"} />}
             {setSoFar.length > 0 && <>
               <SetAnswers items={setSoFar} verdicts={earlier} />
               <h3 className="set-current" data-correct={correct}>{correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
@@ -661,13 +682,12 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
               : extended && passage
               ? <details className="listening-reveal"><summary>中文翻譯</summary><p>{passage.passageZh}</p></details>
               : passage
-              ? <div className="listening-reveal">{!passage.passage2 && <p lang="en">{passage.passage}</p>}<p>{passage.passageZh}</p></div>
+              ? !passage.passage2 && <div className="listening-reveal"><p lang="en">{passage.passage}</p></div>
               : <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
-            {!companionPending && detail.promptZh && <p className="feedback-answer">{detail.promptZh}</p>}
             {!companionPending && <p className="feedback-answer">正解 <strong>{question.answer}</strong>{feedback?.bonusStreak ? <span> · {feedback.bonusStreak} 連對</span> : null}</p>}
             {example && !listening && !companionPending && <>
               <div className="feedback-caption"><BookOpen size={14} />{item.part === 6 ? "完整短文" : "例句"}</div>
-              <WordExample item={item} accent={accent} text={example} />
+              <WordExample item={item} accent={accent} text={example} translated={translated} />
             </>}
             {note && !companionPending && <div className="usage-tip"><Lightbulb size={17} /><span>
               <strong>{passage ? "證據與解析" : listening ? "聽力解析" : "為什麼是這個答案"}</strong>

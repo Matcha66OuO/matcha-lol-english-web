@@ -611,6 +611,11 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 
 .score-estimate small { flex-basis:100%; color:#b2c3d8 }
 .score-estimate .score-early { margin-inline-start:8px; padding:2px 8px; border:1px solid #c8a05b88; border-radius:99px; color:#ffe1a0; font-size:11px }
+/* The question's sentence in Chinese: the first thing under the verdict. */
+.sentence-zh { margin-top:10px; padding:8px 11px; border-left:2px solid #6cc9c4; border-radius:0 5px 5px 0; background:var(--control-glass,#050b168c) }
+.sentence-zh small { display:block; margin-bottom:2px; color:#a4e6e7; font-size:12px }
+.sentence-zh p { margin:0; color:var(--ivory); font-size:15px; line-height:1.6 }
+.sentence-zh b { margin-right:8px; color:var(--pale-gold) }
 .review-step { display:flex; align-items:center; gap:8px; margin:8px 0 0; color:#a4e6e7; font-size:13px }
 .review-step span { display:inline-flex; gap:4px }
 .review-step i { width:9px; height:9px; border:1px solid #6cc9c4; border-radius:50% }
