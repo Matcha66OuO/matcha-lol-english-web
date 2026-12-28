@@ -34,6 +34,12 @@ try {
   // Any level, with a finished placement and an empty match.
   const at = (mmr, extra = {}) => ({ ...newcomer(), mmr, abilities: seedAbilities(mmr), matchRun: { answers: [], firstWinBonus: 0 }, round: null, ...extra });
   let clock = NOW;
+  // The same draws every run. Unseeded, about one run in sixteen failed by chance:
+  // the opponent also scored nothing, or an article came back because the harder
+  // ones were still out of reach.
+  let seed = 218;
+  Math.random = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 2 ** 32);
+  Date.now = () => clock;
   const answer = (p, correct, ms = 5000) => {
     const { question } = p.round;
     p = startRankedClock({ ...p, matchRun: { ...p.matchRun, ...(p.matchRun.lesson ? { lessonDone: true } : {}) } }, clock);
