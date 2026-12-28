@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import simplifiedToTraditional from "opencc-js/dict/STCharacters";
 import traditionalToSimplified from "opencc-js/dict/TSCharacters";
 import taiwanVariants from "opencc-js/dict/TWVariants";
@@ -2668,6 +2669,38 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
     for (const id of Object.keys(lines)) if (!wanted.has(id)) errors.push(`${name} translation ${id}: no such question`);
     console.log(`${name} translations: ${wanted.size}`);
   }
+}
+
+// Option meanings shown with the answer (optionZh.json, V2.24): one per option,
+// in the order [answer, ...distractors]. option-zh.lock.json remembers which
+// English each meaning was written for, so an edited or reordered option cannot
+// silently keep the old Chinese. After updating optionZh.json, accept the new
+// English with: node scripts/audit-bank.mjs --accept-options
+{
+  const read = name => JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url), "utf8"));
+  const starter = read("toeicStarter.json");
+  const meanings = read("optionZh.json");
+  const lockUrl = new URL("./option-zh.lock.json", import.meta.url);
+  const rows = [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json"), ...starter.wordSkill, ...part2, ...starter.part2,
+    ...["toeicListeningFoundation.json", "toeicListeningAdvanced.json", "toeicReadingFoundation.json", "toeicReadingAdvanced.json", "toeicMid.json", "toeicLong.json"].flatMap(loadBank), ...starter.passages];
+  const byId = new Map([...starter.grammar, ...starter.paraphrase, ...rows].map(row => [row.id, row]));
+  const lock = Object.fromEntries([...byId].map(([id, row]) => [id,
+    createHash("sha256").update(JSON.stringify([row.answer, ...row.distractors])).digest("hex").slice(0, 8)]));
+  if (process.argv.includes("--accept-options")) writeFileSync(lockUrl, JSON.stringify(lock).replaceAll(",", ",\n") + "\n");
+  const accepted = JSON.parse(readFileSync(lockUrl, "utf8"));
+  const mainland = /視頻|軟件|硬件|信息|網絡|打印|默認|質量|短信|出租車|優化|激活|酒店|用戶/;
+  for (const [id, row] of byId) {
+    const zh = meanings[id];
+    if (zh?.length !== row.distractors.length + 1) { errors.push(`Option meanings ${id}: expected ${row.distractors.length + 1}, got ${zh?.length ?? 0}`); continue; }
+    if (new Set(zh).size !== zh.length) errors.push(`Option meanings ${id}: two options read the same in Chinese`);
+    for (const line of zh) {
+      auditText(`Option meanings ${id}`, line);
+      if (mainland.test(line)) errors.push(`Option meanings ${id}: use Taiwan wording, got ${line}`);
+    }
+    if (accepted[id] !== lock[id]) errors.push(`Option meanings ${id}: the English options changed; update optionZh.json, then run node scripts/audit-bank.mjs --accept-options`);
+  }
+  for (const id of Object.keys(meanings)) if (!byId.has(id)) errors.push(`Option meanings ${id}: no such question`);
+  console.log(`Option meanings: ${byId.size}`);
 }
 
 if (errors.length) {

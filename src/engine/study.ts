@@ -1,10 +1,28 @@
 import type { StudyItem, CustomCard } from "../types";
+import type { QuestionMode } from "../types";
 import { ITEM_BY_ID, WORDS, isStarter } from "../data/wordBank";
+import { TRAP_GLOSSES } from "../data/vocabChoices";
+import optionZh from "../data/optionZh.json";
 const dictionary = new Map(WORDS.map(w => [w.term.toLowerCase(), w.zh]));
 // Later entries win, and a starter must not take over an existing gloss.
 const reverse = new Map([...WORDS.filter(isStarter), ...WORDS.filter(w => !isStarter(w))].map(w => [w.zh, w.term]));
-export function optionMeaning(text: string) {
-  return dictionary.get(text.trim().toLowerCase()) ?? reverse.get(text);
+const trapZh = new Map(TRAP_GLOSSES.map(({ term, zh }) => [term, zh]));
+const trapTerm = new Map(TRAP_GLOSSES.map(({ term, zh }) => [zh, term]));
+const optionsZh: Record<string, string[] | undefined> = optionZh;
+
+// What an option means, for the answer screen: Chinese for an English option,
+// the English word for a Chinese one. Sentence questions carry their own
+// Chinese in the order [answer, ...distractors], because the same words can
+// mean something else in another sentence.
+export function optionGloss(item: StudyItem, mode: QuestionMode, option: string): string | undefined {
+  const own = item.grammar ?? item.wordSkill ?? item.paraphrase ?? item.part2 ?? item.passage;
+  if (own) return optionsZh[item.id]?.[[own.answer, ...own.distractors].indexOf(option)];
+  if (mode === "enZh") {
+    if (option === item.zh) return item.term;
+    return item.distractorsEn?.[item.distractorsZh?.indexOf(option) ?? -1] ?? trapTerm.get(option) ?? reverse.get(option);
+  }
+  if (option === item.term) return item.zh;
+  return item.distractorsZh?.[item.distractorsEn?.indexOf(option) ?? -1] ?? trapZh.get(option) ?? dictionary.get(option.toLowerCase());
 }
 
 export { predictedScore, scoreRange, scoreGoal, targetGap } from "./predictedScore";
