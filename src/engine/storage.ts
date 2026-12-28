@@ -23,7 +23,8 @@ import { cleanGrowth, newGrowth, pastXp } from "./growth";
 import { cleanLog, emptyLog } from "./playLog";
 import { peakStep } from "./rankRewards";
 import { LESSON_SIZE } from "./village";
-import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, PROMOTION_STEPS, rankFromMmr } from "./rankSystem";
+import { cleanRoute, STAR_WORDS, themeOf } from "./route";
+import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, MMR_START, PROMOTION_STEPS, rankFromMmr, RANKS } from "./rankSystem";
 import { ACCENTS } from "./speech";
 import { learningRewards, ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
 
@@ -59,7 +60,7 @@ export function initialProgress(at = Date.now()): Progress {
     ...upgradedFields(), playerName: "新玩家", claimed: [], giftSeed: at, log: emptyLog(at, true), growth: newGrowth(),
     onboarded: false, targetScore: 700, reports: [], quests: emptyQuests(localDay(at)),
     currentStreak: 0, longestStreak: 0, lastActiveDate: "", streakShield: false,
-    version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
+    version: 3, mmr: MMR_START, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0, casualWins: 0, casualPlayed: 0,
     abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0, weakSteps: 0, masteredIds: [], lastStudyId: "",
     doubleSets: 0, articlesRead: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
@@ -214,7 +215,7 @@ function validProgress(value: unknown): value is Progress {
     integer(value.totalResponseMs, 0, value.timedCount * MAX_SAVED_RESPONSE_MS) && validMatch(value.matchRun) &&
     member([10, 15, 20, 30], value.goal) && member(ACCENTS, value.accent) && typeof value.sound === "boolean" &&
     member(["ranked", "placement", "cat", "cards", "profile"], value.tab) &&
-    record(queue) && member(["auto", ...TIERS], queue.difficulty) &&
+    record(queue) && member(DIFFICULTIES, queue.difficulty) &&
     typeof queue.mode === "string" && Object.hasOwn(MODE_LABEL, queue.mode) &&
     (queue.grammarCat === undefined || queue.grammarCat === "all" || member(GRAMMAR_CATEGORIES, queue.grammarCat)) &&
     (queue.revengeIds === undefined || (Array.isArray(queue.revengeIds) && queue.revengeIds.length <= MATCH_LENGTH && queue.revengeIds.every(itemId))) &&
@@ -344,6 +345,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     if (!(typeof matchRun.opponentId === "string" && matchRun.opponentId.length <= 40)) delete matchRun.opponentId;
     if (!(typeof matchRun.nonce === "string" && matchRun.nonce.length <= 40)) delete matchRun.nonce;
     if (matchRun.village !== true) delete matchRun.village;
+    if (!matchRun.village || !themeOf(typeof matchRun.theme === "string" ? matchRun.theme : "")) delete matchRun.theme;
+    if (!matchRun.theme || !integer(matchRun.stars, 1, STAR_WORDS.length)) delete matchRun.stars;
     if (!integer(matchRun.catchUp, 1, 100)) delete matchRun.catchUp;
     if (!integer(matchRun.readingLp, 1, MAX_READING_LP)) delete matchRun.readingLp;
     if (matchRun.shortOnly !== true) delete matchRun.shortOnly;
@@ -471,6 +474,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
       delete matchRun.shortOnly;
       delete matchRun.readingLp;
       delete matchRun.village;
+      delete matchRun.theme;
+      delete matchRun.stars;
       delete matchRun.lesson;
       delete matchRun.lessonDone;
     }
@@ -479,7 +484,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   // goal/accent/queue mode or topic) fall back to defaults instead of
   // invalidating the save; valid values pass through untouched.
   if (record(queue)) {
-    if (!member(["auto", ...TIERS], queue.difficulty)) queue.difficulty = "auto";
+    if (!member(DIFFICULTIES, queue.difficulty)) queue.difficulty = "auto";
     if (!(typeof queue.mode === "string" && Object.hasOwn(MODE_LABEL, queue.mode))) queue.mode = "mixed";
     if (!(queue.topic === "all" || member(TOPICS, queue.topic))) queue.topic = "all";
   }
@@ -508,7 +513,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const streak = clampCount(value.streak);
   const timedCount = clampCount(value.timedCount, played);
   const mmr = typeof value.mmr === "number" && Number.isFinite(value.mmr)
-    ? Math.min(MMR_MAX, Math.max(MMR_MIN, Math.floor(value.mmr))) : MMR_MIN;
+    ? Math.min(MMR_MAX, Math.max(MMR_MIN, Math.floor(value.mmr))) : MMR_START;
   const momentum = typeof value.momentum === "number" && Number.isFinite(value.momentum)
     ? Math.min(0, Math.max(-4, Math.floor(value.momentum))) : 0;
   const dateKey = (key: unknown) => {
@@ -624,6 +629,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (boss) repaired.boss = boss; else delete repaired.boss;
   const brawl = cleanBrawl(value.brawl);
   if (brawl) repaired.brawl = brawl; else delete repaired.brawl;
+  const route = cleanRoute(value.route);
+  if (route) repaired.route = route; else delete repaired.route;
   const exams = cleanExams(value.exams);
   if (exams) repaired.exams = exams; else delete repaired.exams;
   repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]));
@@ -695,7 +702,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
         promo: record(value.promo) ? pick(value.promo, ["active", "lostFirst", "targetStep", "wins", "losses"]) : value.promo }
     : value;
   const questionOnly = (value: unknown) =>
-    record(value) ? pick(value, ["id", "mode", "options", "answer", "tag"]) : value;
+    record(value) ? pick(value, ["id", "mode", "options", "answer", "tag", "view"]) : value;
   const answersOnly = (value: unknown, keys: string[]) =>
     Array.isArray(value) ? value.map((entry) => record(entry) ? pick(entry, keys) : entry) : value;
   if (record(repaired.items))
@@ -720,7 +727,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
       question: questionOnly(repaired.active.question),
       answers: answersOnly(repaired.active.answers, ["id", "mode", "correct"]) };
   if (record(repaired.matchRun))
-    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid", "shortOnly", "readingLp", "village", "lesson", "lessonDone"]),
+    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid", "shortOnly", "readingLp", "village", "theme", "stars", "lesson", "lessonDone"]),
       answers: answersOnly(repaired.matchRun.answers, ["id", "mode", "correct", "delta", "responseMs", "cat"]) };
   repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at", "responseMs"]);
   if (Array.isArray(repaired.placements))
@@ -740,7 +747,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "boss", "trophies", "rivals", "brawl", "exams", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
+  "boss", "trophies", "rivals", "brawl", "exams", "route", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
@@ -759,6 +766,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "duelRevealPending",
 ]);
 
+const DIFFICULTIES: readonly Difficulty[] = ["auto", ...TIERS, ...RANKS.map(({ id }) => id)];
 const LEGACY_DIFFICULTIES: Record<1 | 2 | 3 | 4, Difficulty> = { 1: 1, 2: 2, 3: 4, 4: 5 };
 
 function migrateLegacyQueue(value: unknown) {

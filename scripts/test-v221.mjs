@@ -122,7 +122,7 @@ try {
   await check("V2.22.1: a finished match leads to its results once, then to a new match", () => {
     const done = A.settleDuel(play(placed(1100), () => true));
     assert.match(text(lobby(done, { owed: true })), /積分對戰上一場打完了，先看結算/);
-    assert.match(text(lobby(done)), /積分對戰1v1 對戰，贏了加 LP/);
+    assert.match(text(lobby(done)), /積分對戰1v1 對戰，贏了加喵力/);
     // The note that the results were shown has to outlive a reload.
     assert.equal(reload({ ...done, resultsSeen: "match#1" }).resultsSeen, "match#1");
     for (const bad of [7, null, {}, "x".repeat(301)]) assert.equal(reload({ ...done, resultsSeen: bad }).resultsSeen, undefined);

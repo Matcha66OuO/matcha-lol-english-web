@@ -4,17 +4,19 @@ import { catItems } from "./cat";
 import { setDone } from "./sets";
 import type { Equipped, MatchAnswer, Progress, Tier } from "../types";
 import { ITEM_BY_ID } from "../data/wordBank";
+import { RANKS, rankOfRating } from "./rankSystem";
+import { routeFinished } from "./route";
 
 export type Opponent = { id: string; name: string; title: string; minMs: number; maxMs: number; accuracy: number; tier: Tier; boss?: boolean };
 export const OPPONENTS: Opponent[] = [
-  { id: "lost-minion", name: "迷路小兵", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.54, tier: 1 },
-  { id: "coffee", name: "咖啡還沒醒", title: "鐵／銅級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 1 },
-  { id: "commuter", name: "多益通勤客", title: "銀／金級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.57, tier: 2 },
-  { id: "grammar-patrol", name: "文法糾察隊", title: "銀／金級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 3 },
-  { id: "presenter", name: "外商簡報王", title: "白金／翡翠級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.55, tier: 4 },
-  { id: "listener", name: "聽力狙擊手", title: "白金／翡翠級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 4 },
-  { id: "gatekeeper", name: "金色證書守門員", title: "鑽石 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 5, boss: true },
-  { id: "final-990", name: "990 終極魔王", title: "王者 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.65, tier: 6, boss: true },
+  { id: "lost-minion", name: "迷路小兵", title: "奶貓／街貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.54, tier: 1 },
+  { id: "coffee", name: "咖啡還沒醒", title: "獵貓／劍貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 1 },
+  { id: "commuter", name: "多益通勤客", title: "騎士貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.57, tier: 2 },
+  { id: "grammar-patrol", name: "文法糾察隊", title: "將軍貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 3 },
+  { id: "presenter", name: "外商簡報王", title: "傳奇貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.55, tier: 4 },
+  { id: "listener", name: "聽力狙擊手", title: "傳奇貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 4 },
+  { id: "gatekeeper", name: "金色證書守門員", title: "大師貓 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 5, boss: true },
+  { id: "final-990", name: "990 終極魔王", title: "喵上王者 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.65, tier: 6, boss: true },
   // The village sparring partner. Kept last: opponentFor picks by position.
   { id: "sprout", name: "茶園小芽", title: "新手村陪練 AI", minMs: 15000, maxMs: 20000, accuracy: 0.42, tier: 1 },
 ];
@@ -32,11 +34,11 @@ export function opponentFor(progress: Progress): Opponent {
   const rankIndex = progress.rank.step < 28
     ? Math.floor(progress.rank.step / 4)
     : progress.rank.step - 21;
-  const mmrIndex = progress.mmr >= 2670 ? 9 : progress.mmr >= 2460 ? 8 : progress.mmr >= 2240 ? 7
-    : progress.mmr >= 2000 ? 6 : progress.mmr >= 1760 ? 5 : progress.mmr >= 1480 ? 4
-    : progress.mmr >= 1200 ? 3 : progress.mmr >= 920 ? 2 : progress.mmr >= 660 ? 1 : 0;
+  const mmrIndex = RANKS.indexOf(rankOfRating(progress.mmr));
   const blended = Math.round((rankIndex + mmrIndex) / 2);
-  const opponentIndex = [0, 1, 2, 3, 4, 5, 6, 6, 7, 7][blended] ?? 0;
+  // Each rank meets an opponent of the tier its questions come from; two take
+  // turns at the seventh.
+  const opponentIndex = [0, 0, 1, 1, 2, 3, 4 + progress.rank.step % 2, 6, 6, 7][blended] ?? 0;
   return OPPONENTS[opponentIndex];
 }
 function hash(text: string) { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0) / 4294967295; }
@@ -140,6 +142,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"frame-reader",limited:true,kind:"frame",name:"書頁翻飛框",rarity:"史詩",condition:"閱讀模式讀懂 20 篇",...achievementItem("read-20") },
   { id:"title-librarian",limited:true,kind:"title",name:"閱覽室長",rarity:"傳說",condition:"閱讀模式讀懂 50 篇",...achievementItem("read-50") },
   { id:"title-scribe",limited:true,kind:"title",name:"符文書寫者",rarity:"史詩",condition:"語境拼字答對 25 次",...achievementItem("spell-25") },
+  { id:"title-route",limited:true,kind:"title",name:"生活英文通",rarity:"稀有",condition:"12 個生活主題都拿到星星",test:routeFinished },
   { id:"title-rookie",kind:"title",name:"初出茅廬",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單場平均 12 秒內且最多錯 1 題",...achievementItem("fast-answer") },
   { id:"title-comeback",limited:true,kind:"title",name:"決勝翻盤王",rarity:"史詩",condition:"決勝加倍題逆轉勝",...achievementItem("final-comeback") },
@@ -275,7 +278,7 @@ export const ACHIEVEMENT_GROUPS = {
     ["wins-10","累計 10 勝"],["wins-25","累計 25 勝"],
   ],
   "排位與 Boss": [
-    ["gold","晉級金牌"],["platinum","晉級白金"],["diamond","晉級鑽石"],
+    ["gold","晉級劍貓"],["platinum","晉級騎士貓"],["diamond","晉級傳奇貓"],
     ["promo-comeback","晉級賽先敗再連勝兩場"],["boss-win","擊敗 AI Boss"],
     ["gatekeeper","擊敗金色證書守門員"],["final-990","擊敗 990 終極魔王"],
   ],

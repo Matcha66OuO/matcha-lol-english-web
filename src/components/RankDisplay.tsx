@@ -25,7 +25,7 @@ export function RankStrip({ progress, masked = false }: { progress: Progress; ma
     <section className={`rank-strip panel framed${masked ? " companion-masked" : ""}`} aria-label="目前排位">
       <div className="strip-crest"><RankStage rank={rank} /></div>
       <div className="strip-rank">
-        <div className="strip-heading"><span>目前段位</span><span className="strip-lp"><strong>{rank.lp}</strong> / 100 LP</span></div>
+        <div className="strip-heading"><span>目前段位</span><span className="strip-lp"><strong>{rank.lp}</strong> / 100 喵力</span></div>
         <div className="strip-rank-name">{rankName(rank)}<span>{rank.info.en}</span></div>
         <Meter value={rank.lp} label="段位積分" />
         {promo?.active && <div className="promotion-pips"
@@ -68,7 +68,7 @@ export function RankShowcase({ rank, title = "目前段位", detail }: { rank: R
         <div lang="en" className="showcase-english">{rank.info.en}{rank.division && ` ${rank.division}`}</div>
         <div className="showcase-toeic">練習分級 {rank.info.cefr}</div>
         <div className="showcase-meter">
-          <div><span>聯盟積分</span><span><strong>{rank.lp}</strong> / 100 LP</span></div>
+          <div><span>聯盟積分</span><span><strong>{rank.lp}</strong> / 100 喵力</span></div>
           <Meter value={rank.lp} label="聯盟積分" />
         </div>
       </div>

@@ -169,7 +169,8 @@ try {
     assert.ok(!html.includes("reward-road"));
     const owed = openDay(fresh(), monday);
     assert.match(lobby({ ...owed, quests: { ...owed.quests, bestCombo: 3 } }), /每日任務/, "a waiting reward is never hidden");
-    const veteran = lobby(placed(1000));
+    // V2.29: the lowest rank sees its themes here instead of a score.
+    const veteran = lobby({ ...placed(1000), mmr: 1200 });
     for (const shown of ["每日任務", "預測多益", "下一個小目標", "和段位差在哪"]) assert.ok(veteran.includes(shown), shown);
     // V2.21: Matcha has a tab of its own. The road stays in the settlement and the collection.
     assert.ok(!veteran.includes("reward-road") && !veteran.includes("cat-strip"));

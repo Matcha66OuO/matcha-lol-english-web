@@ -73,7 +73,7 @@ export function Showcase({ playerName, rank, avatar, frame, title, badge, wins, 
       <text x="209" y="195" fontSize="43" fontWeight="800">{rankName(rank)}</text>
       <text x="211" y="234" fontSize="22" fill="#b9f08d">Matcha Lv.{level}</text>
       <svg x="482" y="72" width="198" height="158"><RankCrest tier={rank.info.id}/></svg>
-      <text x="582" y="263" textAnchor="middle" fontSize="28" fill="#f5d898" fontWeight="700">{rank.lp} LP</text>
+      <text x="582" y="263" textAnchor="middle" fontSize="28" fill="#f5d898" fontWeight="700">{rank.lp} 喵力</text>
       {badge ? <><BadgeArt id={badge} x={30} y={238} size={46}/><text x="86" y="269" fontSize="23">{badgeName(badge)}</text></>
         : <text x="34" y="267" fill="#a7b5ca" fontSize="22">還沒有戴徽章</text>}
       {[["1v1 勝率", matches ? Math.round(wins / matches * 100) + "%" : "—"], ["平均答題", average + " 秒"], ["圖鑑完成度", completion + "%"]].map(([label, value], i) =>

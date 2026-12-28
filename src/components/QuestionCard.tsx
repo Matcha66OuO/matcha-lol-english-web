@@ -7,13 +7,14 @@ import { ArrowRight, AudioLines, BookOpen, Check, ChevronDown, CircleHelp, ListT
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ITEM_BY_ID, LISTENING34_ITEMS, READING7_ITEMS } from "../data/wordBank";
-import { MODE_LABEL, questionPrompt, rankTimeLimit, weaknessLabels } from "../engine/adaptiveEngine";
-import { signedLp, TIER_TOEIC } from "../engine/rankSystem";
+import { itemRank, MODE_LABEL, questionPrompt, rankTimeLimit, weaknessLabels } from "../engine/adaptiveEngine";
+import { pictureOptions } from "../engine/route";
+import { POINTS, signedLp } from "../engine/rankSystem";
 import type { Accent, Challenge, QuestionMode, RankedFeedback, StudyItem } from "../types";
 import { listeningClip } from "../engine/listeningClip";
 import { resolveAccent, speakListening, speechAvailable, speechBusy, stopSpeech } from "../engine/speech";
 import { AccentPicker, Action, AudioControls, StarButton } from "./ui";
-import { GlossLine, HintBar, TapText, type Gloss } from "./Beginner";
+import { GlossLine, HeardWord, HintBar, TapText, type Gloss } from "./Beginner";
 import { hintRemoves, hintText } from "../engine/village";
 import { spring } from "./presentation";
 
@@ -228,6 +229,12 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const extended = !!(passage?.long || passage?.medium);
   const [gloss, setGloss] = useState<Gloss | null>(null);
   const [asked, setAsked] = useState(false);
+  // A beginner word shown as pictures or only heard; without pictures or a
+  // voice the plain question is asked instead.
+  const pictures = pictureOptions(question, item);
+  const [shown, showWord] = useState(false);
+  const heard = question.view === "sound" && speechAvailable() && !shown && picked === null;
+  const rank = itemRank(item);
   const translation = hintText(item);
   // Tapping a word is help too, but only the button takes options away.
   const removed = helpful && asked && hinted && !translation ? hintRemoves(question.id, question.options, question.answer) : [];
@@ -563,8 +570,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
         <div className="question-meta">
           <div className="question-tags">
             <span className="mode-tag"><span className="tag-diamond" />{MODE_LABEL[mode]}{question.tag && <small>{question.tag === "review" ? "🔁 弱點複習" : "⚡ 進階挑戰"}</small>}</span>
-            <span className="level-tag" title={item.cefr === "A1" ? "從最基本的單字和短句開始" : `TOEIC 訓練區間 ${TIER_TOEIC[item.tier]}`}>{item.cefr === "A1" ? "入門"
-              : <><span className="tag-extra">{item.cefr} · </span>難度 {item.tier} · {TIER_TOEIC[item.tier]}</>}</span>
+            <span className="level-tag" title={`這題是${rank.zh}的程度，多益約 ${rank.toeic} 分`}>{rank.zh} · {rank.toeic}</span>
             <span className="topic-tag tag-extra">{item.topic}</span>
             {item.part && <span className="topic-tag tag-extra">Part {item.part}</span>}
             {mode === "paraphrase" && <span className="topic-tag tag-extra">Part 7</span>}
@@ -574,7 +580,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
           </div>
           <div className="journey-tools"><StarButton marked={marked} onClick={onStar} /><ReportButton question={question}/></div>
         </div>
-        <p className="question-instructions">{instructions[mode]}</p>
+        <p className="question-instructions">{heard ? "聽發音，選出中文意思" : pictures ? "看單字，選出對的圖片" : instructions[mode]}</p>
         {listening || mode === "part34" ? <div className="listening-player">
           {/* Not disabled while pending/playing: the second formal play
               charges at onStarted, so plays>=2 disabled the button
@@ -622,7 +628,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             : setIncomplete
               ? `目前無法播放發音；逐字稿與解析會在題組完成後公布${available ? "，可再按一次播放" : "，請換支援語音播放的瀏覽器"}。`
               : "目前無法播放發音，請稍後重試。"}</p>}
-        </div> : <div className="prompt-row">
+        </div> : heard ? <HeardWord text={prompt} accent={accent} onShow={() => showWord(true)} /> : <div className="prompt-row">
           <div className="question-stem">
             {mode === "reading7" && passage && (passage.passage2
               ? <ReadingPair key={passage.groupId} first={passage.passage ?? ""} second={passage.passage2} />
@@ -644,7 +650,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
         {tappable && !listening && <GlossLine gloss={gloss} />}
         {helpful && picked === null && <HintBar used={asked && hinted} text={translation} onHint={() => { setAsked(true); onHint?.(); }} />}
         <div className="answers-heading"><span>選擇答案</span><span className="keyboard-hint"><kbd>1</kbd>–<kbd>{question.options.length}</kbd> / <kbd>A</kbd>–<kbd>{String.fromCharCode(64 + question.options.length)}</kbd> 快速作答</span></div>
-        <div className="answer-list">
+        <div className={pictures ? "answer-list pictures" : "answer-list"}>
           {question.options.map((option, index) => {
             const outcome = picked === null ? "" : companionPending ? "dimmed" : option === question.answer ? "right" : picked === index ? "wrong" : "dimmed";
             return (
@@ -653,7 +659,8 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
                   className={`answer-option ${outcome}${picked === null && removed.includes(option) ? " removed" : ""}`} disabled={picked !== null || removed.includes(option)}
                   onClick={() => { scrollFeedback.current = true; pick(index); }}>
                   <span className="answer-letter">{String.fromCharCode(65 + index)}</span>
-                  <span ref={fitWords} className="answer-text" lang={mode === "enZh" ? "zh-Hant" : "en"}>{formalListening && listening && picked === null ? `選項 ${String.fromCharCode(65 + index)}（按上方播放聽選項）` : option}</span>
+                  <span ref={fitWords} className="answer-text" lang={mode === "enZh" ? "zh-Hant" : "en"}>{formalListening && listening && picked === null ? `選項 ${String.fromCharCode(65 + index)}（按上方播放聽選項）`
+                    : pictures ? <><i role="img" aria-label={`圖片 ${index + 1}`}>{pictures[index]}</i>{picked !== null && option}</> : option}</span>
                   <span className="answer-indicator">
                     {outcome === "right" ? <Check size={17} aria-label="正解" /> : outcome === "wrong" ? <X size={17} aria-label="選錯" /> : <i />}
                   </span>
@@ -671,7 +678,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
               <strong>{companionPending ? <BookOpen size={20} /> : correct ? <Check size={20} /> : feedback?.timedOut ? <Timer size={20} /> : <CircleHelp size={20} />}
                 {companionPending ? "已記下你的答案" : correct ? "答對了" : feedback?.timedOut ? "作答逾時" : "再接再厲"}
                 {!companionPending && !!feedback?.bonusStreak && <small>{feedback.bonusStreak} 連對</small>}</strong>
-              {feedback && !companionPending && <span className="lp-badge">{lpPending ? "賽後結算 LP" : feedback.protected
+              {feedback && !companionPending && <span className="lp-badge">{lpPending ? `賽後結算${POINTS}` : feedback.protected
                 ? <><Shield size={14} />{feedback.shieldUsed ? "保級護盾已使用" : "掉段保護"}</> : signedLp(feedback.delta)}</span>}
             </div>
             {translated && <SentenceZh item={item} label={passage ? "中文大意" : listening ? "中文翻譯" : "句子翻譯"} />}

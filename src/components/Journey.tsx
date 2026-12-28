@@ -29,7 +29,7 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         : <div className="journey-crest">{step === 1 ? <Radar/> : <Swords/>}</div>}
       <h3>{["嗨，我是 Matcha！","每一戰，都有收穫","選擇你的第一戰"][step]}</h3>
       {step === 0 && <>
-        <p className="cat-hello-line">你練得越多，我就長得越大，<br/>從茶碗裡的小貓一路變成喵上王者。</p>
+        <p className="cat-hello-line">你練得越多，我就長得越大，<br/>從茶碗裡的小貓一路變成茶園貓王。</p>
         <strong>多益目標分數</strong>
         <div className="journey-options">{scores.map(n => <button key={n} aria-pressed={score === n} onClick={() => target(n)}>{n}{n===990 && <small> 滿分</small>}</button>)}</div>
         <strong>每日訓練目標</strong>

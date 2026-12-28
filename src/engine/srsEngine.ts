@@ -2,7 +2,8 @@ import { learningRewards } from "./duel";
 import { WORDS, isStarter, savedLegacyItems } from "../data/wordBank";
 import type { Difficulty, Progress, Rating, Srs, StudyItem } from "../types";
 import { localDay, newActivity } from "./activity";
-import { rankView } from "./rankSystem";
+import { tierOfRating } from "./rankSystem";
+import { fitsDifficulty } from "./adaptiveEngine";
 
 const DAY_MS = 86_400_000;
 
@@ -54,7 +55,8 @@ export type DeckCard = Pick<StudyItem, "id" | "term" | "zh"> & Partial<Pick<Stud
 };
 
 export function deckOverview(progress: Progress, filter: Difficulty, now: number) {
-  const group = rankView(progress.rank).group;
+  // New words match what the player can read, not what the rank is called.
+  const group = tierOfRating(progress.abilities.vocab.rating);
   const due: DeckCard[] = [], mistakes: DeckCard[] = [], fresh: DeckCard[] = [];
   let scheduled = 0;
   function add(card: DeckCard, isNew: boolean) {
@@ -77,7 +79,7 @@ export function deckOverview(progress: Progress, filter: Difficulty, now: number
   const bank = basics ? [...WORDS.filter(isStarter), ...WORDS.filter(item => !isStarter(item))] : WORDS;
   for (const item of [...savedLegacyItems(progress), ...bank]) {
     if (personal.has(item.term.toLowerCase())) continue;
-    if (item.part || (filter !== "auto" && item.tier !== filter)) continue;
+    if (item.part || !fitsDifficulty(item, filter)) continue;
     const srs = progress.items[item.id]?.srs;
     const isNew = item.archived ? progress.bookmarks.includes(item.id) : (basics || !isStarter(item)) && (filter !== "auto" || item.tier === group);
     if (!srs && !isNew && !(item.id in progress.mistakes)) continue;

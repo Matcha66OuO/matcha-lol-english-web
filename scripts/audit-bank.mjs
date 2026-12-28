@@ -540,7 +540,8 @@ for (const [label, quantity, minimum] of tier6Minimums) {
 {
   const preposition = new Set("to for of in on at by with from about into over off against through between among upon".split(" "));
   const starter = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
-  for (const row of [...grammar, ...starter.grammar, ...wordSkills, ...starter.wordSkill]) {
+  const bridge = JSON.parse(readFileSync(new URL("../src/data/toeicBridge.json", import.meta.url), "utf8"));
+  for (const row of [...grammar, ...starter.grammar, ...bridge.grammar, ...wordSkills, ...starter.wordSkill, ...bridge.wordSkill]) {
     const beside = String(row.prompt).match(/([\w'-]*) ?_____ ?([\w'-]*)/);
     if (!beside) continue;
     const [before, after] = beside.slice(1).map(word => word.toLowerCase());
@@ -2562,18 +2563,23 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
 // Starter bank (toeicStarter.json, V2.18): for people who know only a few
 // words, so sentences stay short and every question keeps exactly four options
 // (Part 2: three). test-v218 checks that every word can be tapped for Chinese.
-{
-  const bank = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
+// The bridge bank (toeicBridge.json, V2.29) follows the same rules one step up:
+// the questions between the lowest rank and the ordinary bank.
+const starterIds = new Set(ids);
+const starterPrompts = new Set(prompts);
+for (const { name, file, cefr, digit, sentence, short, passage } of [
+  { name: "Starter", file: "toeicStarter.json", cefr: "A1", digit: "3", sentence: [4, 8], short: 16, passage: 32 },
+  { name: "Bridge", file: "toeicBridge.json", cefr: "A2", digit: "6", sentence: [5, 11], short: 20, passage: 50 },
+]) {
+  const { words: bankWords = [], gloss = {}, ...bank } = JSON.parse(readFileSync(new URL(`../src/data/${file}`, import.meta.url), "utf8"));
   const audio = JSON.parse(readFileSync(new URL("../src/data/listeningAudioManifest.json", import.meta.url), "utf8"));
-  const starterIds = new Set(ids);
-  const starterPrompts = new Set(prompts);
   const terms = new Set(vocab.map(([word]) => canonical(word)));
   const wordCount = text => text.split(/\s+/).filter(Boolean).length;
   const zhOptions = (label, options) => {
     if (options.length !== 4 || new Set(options).size !== 4) errors.push(`${label}: expected four distinct options`);
     options.forEach(option => auditText(label, option));
   };
-  for (const row of bank.words) {
+  for (const row of bankWords) {
     const [word, , pos, zh, cefr, topic, , tier, exampleEn, exampleZh] = row;
     const label = `Starter word ${word}`;
     if (row.length !== 10 || cefr !== "A1" || tier !== 1 || !positions.includes(pos) || !topics.includes(topic)) errors.push(`${label}: malformed row`);
@@ -2583,27 +2589,29 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
     if (wordCount(exampleEn) > 9) errors.push(`${label}: the example has ${wordCount(exampleEn)} words, expected at most 9`);
   }
   for (const row of bank.phrases) {
-    const label = `Starter ${row.id}`;
+    const label = `${name} ${row.id}`;
+    if (row.cefr !== cefr || row.tier !== 1) errors.push(`${label}: expected ${cefr}, tier 1`);
     unique(starterIds, row.id, label);
     unique(starterPrompts, row.term, label);
     zhOptions(label, [row.zh, ...row.distractorsZh]);
-    const [min, max] = row.kind === "phrase" ? [2, 4] : [4, 8];
+    const [min, max] = row.kind === "phrase" ? [2, 4] : sentence;
     if (wordCount(row.term) < min || wordCount(row.term) > max) errors.push(`${label}: ${wordCount(row.term)} words, expected ${min}-${max}`);
   }
-  const kinds = [["grammar", /^g3\d{3}$/, 3], ["wordSkill", /^ws_3\d{3}$/, 3], ["paraphrase", /^pp_3\d{3}$/, 3], ["part2", /^p2_3\d{3}$/, 2], ["passages", /^p(34|7)_5\d{5}$/, 3]];
+  const kinds = [["grammar", `^g${digit}\\d{3}$`, 3], ["wordSkill", `^ws_${digit}\\d{3}$`, 3], ["paraphrase", `^pp_${digit}\\d{3}$`, 3], ["part2", `^p2_${digit}\\d{3}$`, 2],
+    ["passages", `^p(34|7)_${cefr === "A1" ? 5 : 6}\\d{5}$`, 3]];
   for (const [kind, idPattern, distractors] of kinds) {
     const rows = bank[kind];
     for (const row of rows) {
-      const label = `Starter ${row.id}`;
+      const label = `${name} ${row.id}`;
       const text = row.passage ?? row.question ?? row.prompt;
-      if (!idPattern.test(row.id)) errors.push(`${label}: invalid ID`);
+      if (!new RegExp(idPattern).test(row.id)) errors.push(`${label}: invalid ID`);
       unique(starterIds, row.id, label);
       unique(starterPrompts, text, label);
-      if (row.cefr !== "A1" || row.tier !== 1 || !topics.includes(row.topic)) errors.push(`${label}: starters are A1, tier 1 and need a known topic`);
+      if (row.cefr !== cefr || row.tier !== 1 || !topics.includes(row.topic)) errors.push(`${label}: expected ${cefr}, tier 1 and a known topic`);
       for (const value of [row.note, row.passageZh ?? row.questionZh ?? row.promptZh]) auditText(label, value);
       auditOptions(row, distractors, label);
       const words = wordCount(text.replaceAll("Woman: ", "").replaceAll("Man: ", ""));
-      if (words > (row.passage ? 32 : 16)) errors.push(`${label}: ${words} words is too long for a starter`);
+      if (words > (row.passage ? passage : short)) errors.push(`${label}: ${words} words is too long`);
       if ((kind === "grammar" || kind === "wordSkill" && row.skill !== "同義反義") && text.split("_____").length !== 2) errors.push(`${label}: expected exactly one blank`);
       if (row.passage) {
         const quote = row.note.match(/「([^「」]*[A-Za-z0-9][^「」]*)」/)?.[1];
@@ -2613,11 +2621,11 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
         errors.push(`${label}: listening needs a recording`);
     }
     const longest = rows.filter(row => row.answer.length > Math.max(...row.distractors.map(option => option.length))).length;
-    if (longest / rows.length > .4) errors.push(`Starter ${kind}: the answer is the longest option in ${longest}/${rows.length}`);
+    if (longest / rows.length > .4) errors.push(`${name} ${kind}: the answer is the longest option in ${longest}/${rows.length}`);
   }
-  for (const text of Object.values(bank.gloss)) auditText("Starter gloss", text);
-  if (bank.words.length < 200) errors.push("Expected at least 200 starter words");
-  console.log(`Starter bank: ${bank.words.length} words, ${bank.phrases.length} phrases and sentences, ${kinds.reduce((sum, [kind]) => sum + bank[kind].length, 0)} questions`);
+  for (const text of Object.values(gloss)) auditText("Starter gloss", text);
+  if (cefr === "A1" && bankWords.length < 450) errors.push("Expected at least 450 starter words");
+  console.log(`${name} bank: ${bankWords.length} words, ${bank.phrases.length} phrases and sentences, ${kinds.reduce((sum, [kind]) => sum + bank[kind].length, 0)} questions`);
 }
 // Medium readings (toeicMid.json, V2.18): between a notice and an exam-length page.
 {
@@ -2655,8 +2663,9 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
 {
   const { sentences, replies } = JSON.parse(readFileSync(new URL("../src/data/sentenceZh.json", import.meta.url), "utf8"));
   const starter = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
+  const bridge = JSON.parse(readFileSync(new URL("../src/data/toeicBridge.json", import.meta.url), "utf8"));
   const mainland = /視頻|軟件|硬件|信息|網絡|打印|默認|質量|短信|出租車|地鐵站台|優化|激活/;
-  for (const [name, lines, rows] of [["Sentence", sentences, [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json")]], ["Reply", replies, [...part2, ...starter.part2]]]) {
+  for (const [name, lines, rows] of [["Sentence", sentences, [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json")]], ["Reply", replies, [...part2, ...starter.part2, ...bridge.part2]]]) {
     const wanted = new Set(rows.map(row => row.id));
     for (const id of wanted) {
       const zh = lines[id];
@@ -2679,11 +2688,12 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
 {
   const read = name => JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url), "utf8"));
   const starter = read("toeicStarter.json");
+  const bridge = read("toeicBridge.json");
   const meanings = read("optionZh.json");
   const lockUrl = new URL("./option-zh.lock.json", import.meta.url);
-  const rows = [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json"), ...starter.wordSkill, ...part2, ...starter.part2,
-    ...["toeicListeningFoundation.json", "toeicListeningAdvanced.json", "toeicReadingFoundation.json", "toeicReadingAdvanced.json", "toeicMid.json", "toeicLong.json"].flatMap(loadBank), ...starter.passages];
-  const byId = new Map([...starter.grammar, ...starter.paraphrase, ...rows].map(row => [row.id, row]));
+  const rows = [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json"), ...starter.wordSkill, ...bridge.wordSkill, ...part2, ...starter.part2, ...bridge.part2,
+    ...["toeicListeningFoundation.json", "toeicListeningAdvanced.json", "toeicReadingFoundation.json", "toeicReadingAdvanced.json", "toeicMid.json", "toeicLong.json"].flatMap(loadBank), ...starter.passages, ...bridge.passages];
+  const byId = new Map([...starter.grammar, ...starter.paraphrase, ...bridge.grammar, ...bridge.paraphrase, ...rows].map(row => [row.id, row]));
   const lock = Object.fromEntries([...byId].map(([id, row]) => [id,
     createHash("sha256").update(JSON.stringify([row.answer, ...row.distractors])).digest("hex").slice(0, 8)]));
   if (process.argv.includes("--accept-options")) writeFileSync(lockUrl, JSON.stringify(lock).replaceAll(",", ",\n") + "\n");
