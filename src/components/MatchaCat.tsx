@@ -111,11 +111,11 @@ const blade = (turn: number, x: number, y: number, royal = false) => <g transfor
 const foot = (x: number, fill: string) => <ellipse cx={x} cy="194" rx="16" ry="9" fill={fill} />;
 const TORSO = "M71 122C61 148 60 176 68 194H132C140 176 139 148 129 122Z";
 
-type Layers = { back?: ReactNode; body: ReactNode; front?: ReactNode; plain: "leaf" | "circlet" | "crown"; head: string };
+type Layers = { back?: ReactNode; body: ReactNode; front?: ReactNode; plain: "leaf" | "circlet" | "crown" };
 function figure(form: number, coat: Coat): Layers {
   const { base, shade } = coat;
   const tail = <g className="cat-tail">{limb("M126 184C168 192 178 158 164 138", base, 13)}{line("M167 150Q168 142 164 138", coat.mark, 13)}</g>;
-  if (form === 0) return { plain: "leaf", head: "translate(100 102) scale(1.02)",
+  if (form === 0) return { plain: "leaf",
     back: <g className="cat-tail">{limb("M146 172C176 172 178 146 170 130", base, 11)}{line("M171 140Q172 134 170 130", coat.mark, 11)}</g>,
     body: solid("M58 140H142V170H58Z", base),
     front: <>{solid("M32 152H168C166 186 148 200 126 202H74C52 200 34 186 32 152Z", "#2f7f59")}
@@ -123,24 +123,24 @@ function figure(form: number, coat: Coat): Layers {
       {solid("M29 146H171Q175 146 174 151 173 157 168 157H32Q27 157 26 151 25 146 29 146Z", "#54b07c")}
       {line("M58 180Q66 172 74 180T90 180M112 181Q120 173 128 181T144 181", jadeLight, 3)}
       {[74, 126].map(x => <g key={x}><path d={`M${x - 13} 158V148Q${x - 13} 137 ${x} 137T${x + 13} 148V158Q${x} 166 ${x - 13} 158Z`} fill={base} />{line(`M${x - 4} 160V154M${x + 4} 160V154`, ink, 2.2)}</g>)}</> };
-  if (form === 1) return { plain: "leaf", head: "translate(100 80)", back: tail,
+  if (form === 1) return { plain: "leaf", back: tail,
     body: <>{foot(82, base)}{foot(118, base)}{solid(TORSO, base)}<path d="M126 128C134 150 135 172 130 191H116Q128 160 122 126Z" fill={shade} stroke="none" />
       {solid("M75 134H125L131 184Q100 196 69 184Z", jade)}{line("M75 136 86 120M125 136 114 120", jadeDeep, 5)}{solid("M84 158H116V174Q100 182 84 174Z", "#2f8f52")}{leaf(100, 176, 0, .42, jadeLight)}</>,
     front: <>{whisk(-24, 47, 128, 1.05)}{limb("M72 138Q56 152 50 146", base, 13)}{limb("M128 138Q146 152 139 160", base, 13)}{cup(150, 160, .9)}</> };
-  if (form === 2) return { plain: "leaf", head: "translate(100 80)",
+  if (form === 2) return { plain: "leaf",
     back: <>{tail}{solid("M66 118C38 144 26 180 34 200Q50 192 62 199 80 190 100 198 120 190 138 199 150 192 166 200C174 180 162 144 134 118Z", "#23624a")}<path d="M40 192C40 170 50 146 66 126L74 194Q56 188 40 192Z" fill="#184838" stroke="none" /></>,
     body: <>{foot(82, "#7a4a28")}{foot(118, "#7a4a28")}{solid(TORSO, "#b67a42")}<path d="M124 128C133 150 134 172 130 191H114Q127 160 121 126Z" fill="#8d5829" stroke="none" />
       {solid("M66 164H134L135 176H65Z", "#4c2f1c")}<rect x="91" y="161" width="18" height="18" rx="3" fill={gold} />{line("M74 132 126 164", ink, 11)}{line("M74 132 126 164", "#e8c78a", 6)}</>,
     front: <>{blade(-28, 45, 148)}{limb("M72 138Q54 146 47 154", base, 13)}{limb("M128 138Q142 150 134 166", base, 13)}
       {solid("M64 122Q100 154 136 122L140 136Q100 168 60 136Z", "#2f8060")}<circle cx="100" cy="149" r="9" fill={gold} />{leaf(100, 156, 0, .34, jadeLight)}</> };
-  if (form === 3) return { plain: "circlet", head: "translate(100 80)",
+  if (form === 3) return { plain: "circlet",
     back: <>{tail}{solid("M70 120C46 146 40 178 46 198Q74 188 100 196 126 188 154 198C160 178 154 146 130 120Z", "#2c4a8f")}</>,
     body: <>{foot(82, "#b8c9d8")}{foot(118, "#b8c9d8")}{solid(TORSO, "#d5e4ee")}<path d="M122 126C132 148 134 172 130 191H113Q126 160 119 126Z" fill="#93a9bf" stroke="none" />
       {solid("M66 172H134L138 192 118 186 100 196 82 186 62 192Z", "#7fb7a0")}{line("M66 173H134", gold, 5)}{solid("M78 132H122L116 160 100 170 84 160Z", jade)}{solid("M100 138 109 150 100 163 91 150Z", jadeLight)}</>,
     front: <>{blade(-24, 42, 146, true)}{limb("M70 140Q54 150 45 154", base, 13)}
       {solid("M54 128Q62 114 82 122L78 142Q62 146 52 140Z", "#e7f1f7")}{solid("M146 128Q138 114 118 122L122 142Q138 146 148 140Z", "#e7f1f7")}{line("M54 138Q64 144 78 140M146 138Q136 144 122 140", gold, 4)}
       {solid("M124 142Q146 144 168 136 172 176 146 196 122 180 124 142Z", "#2f8f63")}<path d="M146 143Q158 142 166 139 168 172 146 191Z" fill="#1f6b4a" stroke="none" />{line("M124 142Q146 144 168 136 172 176 146 196 122 180 124 142Z", gold, 3)}{leaf(146, 184, 0, .95, jadeLight)}</> };
-  return { plain: "crown", head: "translate(100 82)",
+  return { plain: "crown",
     back: <><g className="cat-aura" stroke="none">{Array.from({ length: 16 }, (_, i) => <path key={i} transform={`rotate(${i * 22.5} 100 98)`} d="M93 40 100-8 107 40Z" fill={i % 2 ? gold : "#fff3bd"} opacity={i % 2 ? .5 : .75} />)}</g>
       {solid("M66 118C32 142 12 178 16 200Q40 206 60 198 80 206 100 199 120 206 140 198 160 206 184 200C188 178 168 142 134 118Z", "#a32343")}<path d="M22 196C24 172 42 146 66 126L72 194Q46 200 22 196ZM178 196C176 172 158 146 134 126L128 194Q154 200 178 196Z" fill="#7a1734" stroke="none" />
       {line("M17 199Q40 206 60 198 80 206 100 199 120 206 140 198 160 206 183 199", "#fff6e4", 7)}</>,
@@ -153,33 +153,40 @@ function figure(form: number, coat: Coat): Layers {
       {spark(40, 22, .9)}{spark(174, 74, 1.1)}{spark(166, 26, .7)}{spark(180, 130, .6)}</> };
 }
 
+// How big the head is drawn, standing and curled up. The whole cat then grows by
+// form, so a smaller head does not leave a smaller cat; wide forms grow less.
+const HEAD = .74, NAP_HEAD = .66;
+const GROW = [1.12, 1.18, 1.1, 1.1, 1.08];
+
 // Asleep, a cat that can stand curls up with its clothes as a blanket.
 const BLANKETS = [["#3fae6a", "#2f8f52"], ["#23624a", "#184838"], ["#2c4a8f", "#1f3670"], ["#a32343", "#7a1734"]];
 function Curled({ form, coat, wear }: { form: number; coat: Coat; wear: GrowthWear }) {
-  const [cloth, fold] = BLANKETS[form - 1], king = form === 4;
+  const [cloth, fold] = BLANKETS[form - 1], king = form === 4, size = NAP_HEAD;
   return <>
-    {solid("M28 170C28 134 62 122 106 122 160 122 186 146 184 176 182 196 166 202 146 202H60C38 202 28 192 28 170Z", coat.base)}
-    {solid("M104 122C152 114 188 138 186 178 184 192 176 200 164 203 150 196 136 196 120 202 128 172 122 144 104 122Z", cloth)}
-    <path d="M172 144C186 162 185 186 166 200 156 197 148 196 140 197 164 190 174 170 172 144Z" fill={fold} stroke="none" />
-    {king ? <>{line("M110 122C152 115 186 138 184 176", ink, 13)}{line("M110 122C152 115 186 138 184 176", "#fff6e4", 7)}</>
-      : form === 1 ? leaf(156, 176, 0, .8, jadeLight) : <><circle cx="158" cy="160" r="9" fill={gold} />{leaf(158, 167, 0, .34, jadeLight)}</>}
-    {limb("M172 184C178 204 134 206 100 195", coat.base, 14)}{line("M113 198Q106 197 100 195", coat.mark, 14)}
-    {wear.neck && <g transform="translate(134 160) rotate(-60) scale(.8) translate(-100 -140)">{NECKS[wear.neck]}</g>}
-    <g className="cat-head"><g transform="translate(74 152) rotate(-8)"><Head coat={coat} mood="asleep" hat={wear.hat} plain={form === 3 ? "circlet" : king ? "crown" : "leaf"} /></g></g>
-    <g className="cat-float">{[[148, 88, 9], [161, 73, 12], [178, 55, 16]].map(([x, y, size]) => <g key={x}>{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, ink, 7)}{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, "#d9f1ff", 3.4)}</g>)}</g></>;
+    {solid("M12 172C10 136 48 104 108 102 164 100 194 130 194 166 194 192 174 203 144 203H50C26 203 13 192 12 172Z", coat.base)}
+    {solid("M84 105C146 90 196 118 195 168 194 190 180 200 164 203 148 196 132 197 116 203 122 168 112 130 84 105Z", cloth)}
+    <path d="M178 126C194 146 198 182 166 201 156 197 146 196 138 197 168 188 182 164 178 126Z" fill={fold} stroke="none" />
+    {line("M164 142C142 138 124 154 126 180", fold, 3.4)}
+    {king ? <>{line("M88 105C146 92 194 120 193 166", ink, 14)}{line("M88 105C146 92 194 120 193 166", "#fff6e4", 8)}{[[112, 101], [138, 102], [162, 112], [181, 130]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill={ink} stroke="none" />)}</>
+      : form === 1 ? leaf(150, 134, 0, .8, jadeLight) : <><circle cx="146" cy="122" r="9" fill={gold} />{leaf(146, 129, 0, .34, jadeLight)}</>}
+    {limb("M184 182C186 206 140 206 92 196", coat.base, 14)}{line("M106 199Q98 198 92 196", coat.mark, 14)}
+    {wear.neck && <g transform={`translate(${62 + 47 * size} ${166 - 6 * size}) rotate(-52) scale(${size}) translate(-100 -138)`}>{NECKS[wear.neck]}</g>}
+    <g className="cat-head"><g transform={`translate(62 ${200 - 47 * size}) rotate(-8) scale(${size})`}><Head coat={coat} mood="asleep" hat={wear.hat} plain={form === 3 ? "circlet" : king ? "crown" : "leaf"} /></g></g>
+    <g className="cat-float">{[[128, 78, 9], [142, 62, 12], [160, 43, 16]].map(([x, y, size]) => <g key={x}>{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, ink, 7)}{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, "#d9f1ff", 3.4)}</g>)}</g></>;
 }
 
 export function CatArt({ form, wear = {}, mood = "calm" }: { form: number; wear?: GrowthWear; mood?: CatMood }) {
   const coat = COATS[wear.fur ?? ""] ?? COATS.plain;
   const pen = { stroke: ink, strokeWidth: 3, strokeLinejoin: "round", strokeLinecap: "round" } as const;
   if (mood === "asleep" && form > 0) return <g {...pen}><Curled form={form} coat={coat} wear={wear} /></g>;
-  const { back, body, front, plain, head } = figure(form, coat);
-  return <g {...pen}>
+  const { back, body, front, plain } = figure(form, coat);
+  const grow = GROW[form], at = `translate(100 ${(form === 0 ? 148 : 126) - 46 * HEAD}) scale(${HEAD})`;
+  return <g {...pen} strokeWidth={3 / grow} transform={`translate(100 203) scale(${grow}) translate(-100 -203)`}>
     {back}{body}
-    {form === 0 ? <><g className="cat-head"><g transform={head}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>{front}</>
-      : <>{front}</>}
+    {form === 0 && <g className="cat-head"><g transform={at}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>}
+    {front}
     {wear.neck && <g transform={form === 0 ? "translate(20 40) scale(.8)" : undefined}>{NECKS[wear.neck]}</g>}
-    {form > 0 && <g className="cat-head"><g transform={head}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>}
+    {form > 0 && <g className="cat-head"><g transform={at}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>}
   </g>;
 }
 
