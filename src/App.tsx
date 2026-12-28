@@ -100,6 +100,12 @@ function hasPartialRun(progress: Progress) {
   const count = progress.matchRun.answers.length;
   return count > 0 && count < matchLength(progress);
 }
+function matchFinished(progress: Progress) {
+  return progress.matchRun.answers.length >= matchLength(progress);
+}
+function resultsSeen(progress: Progress) {
+  return progress.resultsSeen === matchKeyOf(progress);
+}
 // Placement likewise locks until the result is revealed (active cleared):
 // browsing the vault or playing ranked between probes -- including after
 // the final probe's feedback, whose items are not in `recent` yet --
@@ -348,6 +354,8 @@ export default function App() {
   const [casual, setCasual] = useState(false);
   const [battleScreen, setBattleScreen] = useState<"auto" | "lobby" | "match">("auto");
   const practicing = useRef(false);
+  // Results opened from the lobby close back to it, not onto the last question.
+  const openedFromLobby = useRef(false);
   const inLobby = useRef(false);
   const [brawling, setBrawling] = useState(false);
   function switchBattle(practice: boolean) {
@@ -358,9 +366,20 @@ export default function App() {
     }
     stopSpeech();
     setBattleScreen("match");
-    if (battleScreen !== "match" || practice !== practicing.current) void playSound("battle");
+    // A finished match has no question left to return to: show its results
+    // once, and from then on the way in starts the next match.
+    const done = !practice && matchFinished(current.current) && !setVerdictPending(current.current);
     practicing.current = practice;
     setCasual(practice);
+    if (done && resultsSeen(current.current)) return startNextMatch(false);
+    if (battleScreen !== "match" || practice !== practicing.current) void playSound("battle");
+    if (done) {
+      const pending = duelRevealBlocked();
+      if (pending) revealDuel(pending.key);
+      setInstallBreakReady(true);
+      openedFromLobby.current = true;
+      return setSummaryDismissed(false);
+    }
     commit(old => practice ? pauseRankedClock(old, Date.now()) : resumeRankedClock(old, Date.now()));
   }
   function toggleListening() {
@@ -400,6 +419,9 @@ export default function App() {
     setDrill(undefined);
     switchBattle(false);
     scrollPageToTop();
+  }
+  function noteResultsSeen() {
+    commit(old => matchFinished(old) ? { ...old, resultsSeen: matchKeyOf(old) } : old);
   }
   function returnToLobby() {
     stopSpeech();
@@ -461,7 +483,7 @@ export default function App() {
       setProgress(current.current);
     } else if (requestedTab === "ranked" || requestedTab === "placement" || requestedTab === "cards" || requestedTab === "profile") {
       if (!rankedLockedTab(current.current, requestedTab)) {
-        if (requestedTab === "ranked" && params.get("mode") === "ranked") setBattleScreen("match");
+        if (requestedTab === "ranked" && params.get("mode") === "ranked" && !matchFinished(current.current)) setBattleScreen("match");
         current.current = { ...current.current, tab: requestedTab };
         setProgress(current.current);
       } else {
@@ -1033,6 +1055,7 @@ export default function App() {
       }
       if (pending) revealDuel(pending.key);
       setInstallBreakReady(true);
+      openedFromLobby.current = false;
       setSummaryDismissed(false);
       return;
     }
@@ -1137,6 +1160,7 @@ export default function App() {
         return;
       }
       setInstallBreakReady(true);
+      openedFromLobby.current = false;
       setSummaryDismissed(false);
       return;
     }
@@ -1479,7 +1503,7 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {lobby && !brawl && <BattleLobby progress={progress} at={at} onBrawl={() => { stopSpeech(); setBrawling(true); }}
+            {lobby && !brawl && <BattleLobby progress={progress} at={at} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
               onReview={beginReview} onPlacement={() => navigate("placement")}
@@ -1506,7 +1530,7 @@ export default function App() {
             <ErrorBoundary key={`${progress.tab}:${chunkGeneration}`} label="這個分頁載入失敗"
               onRetry={() => setChunkGeneration((generation) => generation + 1)}>
             <Suspense fallback={<p className="loading-view" role="status">讀取中…</p>}>
-              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => { setBattleScreen("match"); void playSound("battle"); navigate("ranked"); }} onStart={prior => {
+              {progress.tab === "placement" && <PlacementView onMute={toggleListening} progress={progress} onRanked={() => { navigate("ranked"); switchBattle(false); }} onStart={prior => {
                 if (setVerdictPending(current.current) || formalMatchActive(current.current)) {
                   showToast("正式場次進行中，先完成這場再定級");
                   return;
@@ -1674,13 +1698,15 @@ export default function App() {
           <MatchSummaryModal match={progress.matchRun}
             startingRank={preSettlement?.match === progress.matchRun ? preSettlement.rank : undefined}
             rank={progress.rank} progress={progress} duelMasked={!!duelReveal} onClose={() => {
+            noteResultsSeen();
+            if (openedFromLobby.current) return returnToLobby();
             setSummaryDismissed(true);
             requestAnimationFrame(() => {
               const feedback = document.querySelector<HTMLElement>(".feedback-panel");
               feedback?.focus({ preventScroll: true });
               feedback?.scrollIntoView({ block: "nearest" });
             });
-          }} onReward={page => { navigate("profile"); setPage(page); }} onHome={returnToLobby} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
+          }} onReward={page => { noteResultsSeen(); navigate("profile"); setPage(page); }} onHome={() => { noteResultsSeen(); returnToLobby(); }} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
       </div>
       </JourneyActions>
     </TrophyContext></MotionConfig>

@@ -23,9 +23,11 @@ const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
 
 // App keeps unrevealed settlements in the duel, including legacy saves
 // without a snapshot. No credited card or export mounts until reveal.
-export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl }: {
+export function BattleLobby({ progress, at, owed = false, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl }: {
   progress: Progress;
   at: number;
+  // The last match is over but its results have not been shown yet.
+  owed?: boolean;
   onName: (name: string) => void;
   onMode: (casual: boolean) => void;
   onReview: () => void;
@@ -57,7 +59,7 @@ export function BattleLobby({ progress, at, onName, onMode, onReview, onPlacemen
   // The three ways in keep their names all day. Only the small line under the
   // big one says what is waiting behind it.
   const battle = fresh ? onPlacement : () => onMode(false);
-  const hint = fresh ? "先用 10 題找出你的起點" : partial ? "上一場還沒打完，接著打"
+  const hint = fresh ? "先用 10 題找出你的起點" : partial ? "上一場還沒打完，接著打" : owed ? "上一場打完了，先看結算"
     : progress.rank.promo?.active ? "晉級賽 · 三戰兩勝" : "1v1 對戰，贏了加 LP";
   return (
     <div className="battle-lobby">
