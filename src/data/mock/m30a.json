@@ -1,0 +1,1223 @@
+{
+ "id": "m30a",
+ "minutes": 30,
+ "name": "第 1 回",
+ "units": [
+  {
+   "part": 1,
+   "art": "bikes",
+   "alt": "幾輛腳踏車靠牆停成一排",
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "Look at the picture.",
+     "askZh": "看圖，選出最符合的描述。",
+     "o": [
+      "A man is repairing a bicycle wheel.",
+      "Some bicycles are parked along a wall.",
+      "Some bicycles are being loaded onto a truck.",
+      "A wall is being painted."
+     ],
+     "zh": [
+      "一名男子正在修腳踏車輪。",
+      "有幾輛腳踏車沿著牆停放。",
+      "有幾輛腳踏車正被搬上卡車。",
+      "有人正在粉刷牆壁。"
+     ],
+     "note": "圖裡只有靠牆停的腳踏車，沒有人，也沒有卡車。看到圖中沒有人，就可以先刪掉有人在做動作的選項。",
+     "r": 750,
+     "id": "m30a-01",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-M",
+   "q": [
+    {
+     "ask": "Where did you put the extra chairs?",
+     "askZh": "多的椅子你放在哪裡？",
+     "o": [
+      "In the storage room.",
+      "Yes, they're comfortable.",
+      "About twenty of them."
+     ],
+     "zh": [
+      "在儲藏室。",
+      "對，椅子很舒服。",
+      "大概二十張。"
+     ],
+     "note": "問 Where（哪裡），要回答地點。Where 開頭的問題不能用 Yes 回答，另一個答的是數量。",
+     "r": 650,
+     "id": "m30a-02",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "Who's leading the training session tomorrow?",
+     "askZh": "明天的訓練課由誰帶？",
+     "o": [
+      "At nine o'clock.",
+      "The train was late.",
+      "Ms. Alvarez, I believe."
+     ],
+     "zh": [
+      "九點。",
+      "火車誤點了。",
+      "我想是 Alvarez 女士。"
+     ],
+     "note": "問 Who（誰），要回答人。九點是時間；train 只是和 training 聽起來像。",
+     "r": 800,
+     "id": "m30a-03",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-F",
+   "q": [
+    {
+     "ask": "Would you like me to print the agenda for you?",
+     "askZh": "要我幫你把議程印出來嗎？",
+     "o": [
+      "The printer is on the left.",
+      "Thanks, but I have it on my tablet.",
+      "Eight people attended."
+     ],
+     "zh": [
+      "印表機在左邊。",
+      "謝謝，不過我平板裡有了。",
+      "有八個人參加。"
+     ],
+     "note": "對方主動要幫忙，這句是客氣地說不用。另一句只是用 printer 和 print 混淆你。",
+     "r": 1050,
+     "id": "m30a-04",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "US-M",
+   "q": [
+    {
+     "ask": "Why hasn't the shipment arrived yet?",
+     "askZh": "貨怎麼還沒到？",
+     "o": [
+      "The roads are closed because of snow.",
+      "To the Denver warehouse.",
+      "No, I haven't met him."
+     ],
+     "zh": [
+      "因為下雪，路封了。",
+      "送到丹佛的倉庫。",
+      "沒有，我還沒見過他。"
+     ],
+     "note": "問 Why（為什麼），下雪封路就是原因。送到哪裡是在回答地點。",
+     "r": 1200,
+     "id": "m30a-05",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-M",
+   "q": [
+    {
+     "ask": "The new scheduling software is a lot easier to use, isn't it?",
+     "askZh": "新的排班軟體好用多了，對吧？",
+     "o": [
+      "It's scheduled for Monday.",
+      "No, a smaller size, please.",
+      "I still get lost in the menus."
+     ],
+     "zh": [
+      "排在星期一。",
+      "不，請給我小一點的尺寸。",
+      "我到現在還是會在選單裡迷路。"
+     ],
+     "note": "沒有直接說 No，但「還是找不到功能」就是不覺得好用。scheduled 只是重複題目的字。",
+     "r": 1550,
+     "id": "m30a-06",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "Should we order lunch now or wait for the clients?",
+     "askZh": "我們現在就訂午餐，還是等客戶來？",
+     "o": [
+      "Their flight just landed.",
+      "The chicken was delicious.",
+      "Yes, I ordered it online."
+     ],
+     "zh": [
+      "他們的飛機剛降落。",
+      "雞肉很好吃。",
+      "對，我在網路上訂的。"
+     ],
+     "note": "二選一的問題。飛機剛落地，表示客戶還要一陣子才到，等於把判斷的依據告訴你。二選一不能用 Yes 回答。",
+     "r": 1900,
+     "id": "m30a-07",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "M: Hi, this is Kevin Park in accounting. My computer won't connect to the shared printer, and I need to print a report for a ten o'clock meeting.\nW: I'm sorry about that, Kevin. We updated the network last night, so some computers have lost their printer settings. I can fix it from here, but I'll need about fifteen minutes.\nM: That's cutting it close. The meeting starts in twenty.\nW: In that case, why don't you e-mail the report to me? I'll print it on our printer, and you can pick it up on your way to the meeting.\nM: That would be great. We're meeting on the third floor, so I'll walk right past your office. I'll send the file now.",
+   "zh": "會計部的 Kevin 電腦連不上共用印表機，但十點開會要用報告。女士說昨晚更新了網路，修好要十五分鐘。時間太趕，她請 Kevin 把檔案寄過去，由她代印。",
+   "voice": "US",
+   "q": [
+    {
+     "ask": "What problem does the man have?",
+     "askZh": "男士遇到什麼問題？",
+     "o": [
+      "He lost a report.",
+      "He is late for work.",
+      "He forgot a password.",
+      "He cannot use a printer."
+     ],
+     "zh": [
+      "他弄丟了報告。",
+      "他上班遲到。",
+      "他忘了密碼。",
+      "他沒辦法用印表機。"
+     ],
+     "note": "一開頭就說電腦連不上共用印表機。",
+     "r": 800,
+     "id": "m30a-08",
+     "k": 3
+    },
+    {
+     "ask": "What happened last night?",
+     "askZh": "昨晚發生了什麼事？",
+     "o": [
+      "A meeting was moved.",
+      "A network was updated.",
+      "A printer was sold.",
+      "An office was painted."
+     ],
+     "zh": [
+      "會議改期。",
+      "更新了網路。",
+      "賣掉一台印表機。",
+      "粉刷辦公室。"
+     ],
+     "note": "女士說 We updated the network last night。",
+     "r": 900,
+     "id": "m30a-09",
+     "k": 1
+    },
+    {
+     "ask": "What will the man do next?",
+     "askZh": "男士接下來會做什麼？",
+     "o": [
+      "Send a file",
+      "Call a client",
+      "Restart his computer",
+      "Go to the third floor"
+     ],
+     "zh": [
+      "寄檔案",
+      "打電話給客戶",
+      "重新開機",
+      "去三樓"
+     ],
+     "note": "最後一句 I'll send the file now。三樓是等一下開會的地方，不是馬上要做的事。",
+     "r": 1100,
+     "id": "m30a-10",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "W: Thanks for meeting with me, Daniel and Marcus. As you know, our bakery is opening a second location in May, and we'd like your firm to design the interior.\nM: Congratulations! We looked at the photos you sent. The large front windows will let in a lot of light.\nM2: Yes, and we'd suggest putting the seating area there, so people walking by can see customers enjoying your cakes.\nW: I like that. My only concern is the budget. At our first shop, the final cost was almost double the estimate.\nM2: We hear that a lot. That's why we send an updated cost report every Friday, so there are no surprises.\nW: That would make me feel much better. When could you show me some drawings?\nM: We'll need to measure the space first. Could we get in this Thursday?\nW: Sure. I'll ask the property manager to leave a key for you at the front desk.",
+   "zh": "女士的烘焙坊五月要開第二家店，請兩位設計師做室內設計。她擔心預算，因為第一家店最後花了將近兩倍。設計師說每週五會寄費用報告，並約好這週四去量尺寸。",
+   "voice": "UK",
+   "q": [
+    {
+     "ask": "What is the woman planning to do?",
+     "askZh": "女士打算做什麼？",
+     "o": [
+      "Sell her bakery",
+      "Move to a smaller space",
+      "Open another shop",
+      "Take new photographs"
+     ],
+     "zh": [
+      "賣掉烘焙坊",
+      "搬到比較小的地方",
+      "再開一家店",
+      "重新拍照"
+     ],
+     "note": "opening a second location 就是開第二家店。",
+     "r": 1000,
+     "id": "m30a-11",
+     "k": 2
+    },
+    {
+     "ask": "Why does the woman mention her first shop?",
+     "askZh": "女士為什麼提到她的第一家店？",
+     "o": [
+      "She is worried about overspending.",
+      "She liked its large windows.",
+      "She wants to use the same firm.",
+      "She plans to close it soon."
+     ],
+     "zh": [
+      "她擔心花太多錢。",
+      "她喜歡那裡的大窗戶。",
+      "她想找同一家公司。",
+      "她打算不久後關掉它。"
+     ],
+     "note": "她先說唯一擔心的是預算，再舉第一家店花了快兩倍的例子。",
+     "r": 1500,
+     "id": "m30a-12",
+     "k": 0
+    },
+    {
+     "ask": "What will the property manager be asked to do?",
+     "askZh": "女士會請物業管理員做什麼？",
+     "o": [
+      "Measure a room",
+      "Repair some windows",
+      "Lower the rent",
+      "Provide a key"
+     ],
+     "zh": [
+      "量房間尺寸",
+      "修理窗戶",
+      "調降租金",
+      "提供鑰匙"
+     ],
+     "note": "女士最後說會請管理員把鑰匙留在櫃檯。量尺寸的是設計師。",
+     "r": 1300,
+     "id": "m30a-13",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "W: Omar, I'm booking a room for Thursday's product demonstration. We have fourteen people coming from Lindell Foods, plus the four of us.\nM: Eighteen altogether. Then we should take the one that holds twenty.\nW: That was my plan, but it's getting new carpet all week.\nM: Oh, right, I saw the notice. Well, the only larger room is usually kept for executives, but nobody has booked it on Thursday. I can ask Ms. Hale for permission.\nW: Would you? And could you also ask whether the wall screen has been repaired? The last time I was in there, it kept going dark.\nM: Sure. If it hasn't, I can bring the portable projector from the sales department.\nW: Perfect. I'll hold off on sending the invitations until I hear from you.",
+   "zh": "兩人要替星期四的產品展示訂會議室，共十八人。二十人的那間整週在換地毯，只剩更大的主管用會議室。男士會去問能不能借，也問螢幕修好了沒；女士等他回覆再寄邀請。",
+   "voice": "US",
+   "graphic": {
+    "title": "Meeting Rooms",
+    "rows": [
+     [
+      "Room",
+      "Seats"
+     ],
+     [
+      "Maple",
+      "8"
+     ],
+     [
+      "Cedar",
+      "12"
+     ],
+     [
+      "Birch",
+      "20"
+     ],
+     [
+      "Oak",
+      "40"
+     ]
+    ]
+   },
+   "q": [
+    {
+     "ask": "Look at the graphic. Which room will the speakers probably use?",
+     "askZh": "看表格，他們大概會用哪一間？",
+     "o": [
+      "Maple",
+      "Oak",
+      "Cedar",
+      "Birch"
+     ],
+     "zh": [
+      "Maple",
+      "Oak",
+      "Cedar",
+      "Birch"
+     ],
+     "note": "二十人的 Birch 在換地毯，只剩更大的 Oak（四十人）。",
+     "r": 1550,
+     "id": "m30a-14",
+     "k": 1
+    },
+    {
+     "ask": "What does the woman say about the screen?",
+     "askZh": "女士說螢幕怎麼了？",
+     "o": [
+      "It is too small.",
+      "It was moved to another room.",
+      "It belongs to the sales team.",
+      "It was not working well."
+     ],
+     "zh": [
+      "太小了。",
+      "被搬到別的房間。",
+      "是業務部的。",
+      "之前不太正常。"
+     ],
+     "note": "kept going dark 是一直變黑，表示螢幕有問題。業務部的是投影機。",
+     "r": 1500,
+     "id": "m30a-15",
+     "k": 3
+    },
+    {
+     "ask": "What will the woman wait to do?",
+     "askZh": "女士會先等一等，再做什麼？",
+     "o": [
+      "Order refreshments",
+      "Print some handouts",
+      "Send invitations",
+      "Cancel a reservation"
+     ],
+     "zh": [
+      "訂茶點",
+      "印講義",
+      "寄邀請",
+      "取消預約"
+     ],
+     "note": "hold off on 是「先不要做」。她要等男士回覆才寄邀請。",
+     "r": 1750,
+     "id": "m30a-16",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "kind": "announcement",
+   "text": "Attention, shoppers. Thank you for visiting Greenfield Garden Center. This weekend only, all outdoor furniture is thirty percent off, including tables, chairs, and sun umbrellas. If the item you want is too large for your car, we can deliver it to your home. Delivery is free for customers who live within ten miles of the store. Also, don't miss our free class on growing vegetables in small spaces. It begins at two o'clock this afternoon near the greenhouse. Seats are limited, so please sign up at the customer service desk. Thank you for shopping with us.",
+   "zh": "園藝店廣播：這個週末戶外家具七折，住在十英里內免費送貨。下午兩點有免費的種菜課，座位有限，請到服務台報名。",
+   "voice": "UK-F",
+   "q": [
+    {
+     "ask": "What is on sale this weekend?",
+     "askZh": "這個週末什麼在特價？",
+     "o": [
+      "Outdoor furniture",
+      "Vegetable seeds",
+      "Garden tools",
+      "Potted flowers"
+     ],
+     "zh": [
+      "戶外家具",
+      "蔬菜種子",
+      "園藝工具",
+      "盆栽花卉"
+     ],
+     "note": "thirty percent off 的是 outdoor furniture。",
+     "r": 750,
+     "id": "m30a-17",
+     "k": 0
+    },
+    {
+     "ask": "Who can receive free delivery?",
+     "askZh": "誰可以免費送貨？",
+     "o": [
+      "First-time customers",
+      "People who buy two items",
+      "People who live nearby",
+      "Members of a garden club"
+     ],
+     "zh": [
+      "第一次來的客人",
+      "買兩件的人",
+      "住在附近的人",
+      "園藝社團的會員"
+     ],
+     "note": "within ten miles of the store 就是住在附近。",
+     "r": 1000,
+     "id": "m30a-18",
+     "k": 2
+    },
+    {
+     "ask": "Why should listeners go to the customer service desk?",
+     "askZh": "聽眾為什麼要去服務台？",
+     "o": [
+      "To pick up a map",
+      "To register for a class",
+      "To return an item",
+      "To pay for parking"
+     ],
+     "zh": [
+      "拿地圖",
+      "報名課程",
+      "退貨",
+      "付停車費"
+     ],
+     "note": "sign up 是報名，register 是同樣的意思。",
+     "r": 1150,
+     "id": "m30a-19",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "kind": "telephone message",
+   "text": "Hello, Ms. Tran. This is Victor Hale from Brightway Movers. I'm calling about your office move on Saturday, March fourteenth. You asked us to start at noon, but I've just learned that the elevator in your new building will be turned off for maintenance from two to six that afternoon. Carrying forty desks up the stairs isn't something we'd recommend. We could start at seven in the morning instead and finish before the elevator stops. There wouldn't be any extra charge. Our trucks are filling up quickly, though, so please let me know by the end of today. You can reach me at this number until six.",
+   "zh": "搬家公司留言：Tran 女士原本約中午開始搬，但新大樓的電梯下午兩點到六點停用。對方建議改成早上七點，不加價，請她今天之內回覆。",
+   "voice": "US-M",
+   "q": [
+    {
+     "ask": "Why is the speaker calling?",
+     "askZh": "說話的人為什麼打電話？",
+     "o": [
+      "To confirm a payment",
+      "To apologize for some damage",
+      "To ask for a new address",
+      "To suggest a schedule change"
+     ],
+     "zh": [
+      "確認付款",
+      "為損壞道歉",
+      "詢問新地址",
+      "建議改時間"
+     ],
+     "note": "他建議從中午改成早上七點開始。",
+     "r": 1150,
+     "id": "m30a-20",
+     "k": 3
+    },
+    {
+     "ask": "What problem does the speaker mention?",
+     "askZh": "說話的人提到什麼問題？",
+     "o": [
+      "An elevator will not be available.",
+      "A truck has broken down.",
+      "Some desks were damaged.",
+      "Some workers are sick."
+     ],
+     "zh": [
+      "電梯到時不能用。",
+      "卡車拋錨。",
+      "有些桌子壞了。",
+      "有些工人生病。"
+     ],
+     "note": "elevator will be turned off for maintenance，就是維修停用。",
+     "r": 1250,
+     "id": "m30a-21",
+     "k": 0
+    },
+    {
+     "ask": "What is Ms. Tran asked to do today?",
+     "askZh": "對方請 Tran 女士今天做什麼？",
+     "o": [
+      "Pack some boxes",
+      "Contact the speaker",
+      "Sign a contract",
+      "Visit a building"
+     ],
+     "zh": [
+      "打包箱子",
+      "聯絡說話的人",
+      "簽合約",
+      "去看大樓"
+     ],
+     "note": "let me know by the end of today，就是今天之內回覆他。",
+     "r": 1400,
+     "id": "m30a-22",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "kind": "excerpt from a meeting",
+   "text": "Before we finish, let's look at the results of our customer survey. More than two thousand people answered, which is our best response yet. The good news is that nine out of ten customers are happy with the quality of our luggage. Where we fell short is repairs. Customers told us that they waited an average of three weeks to get a suitcase back, and several said they simply bought one from another company instead. Now, we could hire more technicians, but training takes months. What I'd like to try first is sending customers a replacement wheel or handle, along with a short video showing how to attach it. Most of our repairs involve just those two parts. Rosa's team has already filmed a sample, so let's watch it now.",
+   "zh": "行李箱公司的會議：問卷有兩千多人回覆，大多滿意品質，但維修平均要等三週。說話的人想先試著把輪子或把手寄給客人，附上教學影片讓客人自己換。",
+   "voice": "UK-M",
+   "q": [
+    {
+     "ask": "What does the speaker say about the survey?",
+     "askZh": "說話的人怎麼說這份問卷？",
+     "o": [
+      "It was sent only to staff.",
+      "It took three weeks.",
+      "It received many responses.",
+      "It will be repeated soon."
+     ],
+     "zh": [
+      "只寄給員工。",
+      "花了三週。",
+      "收到很多回覆。",
+      "不久後會再做一次。"
+     ],
+     "note": "超過兩千人回答，是歷來最多。三週是維修的時間。",
+     "r": 1400,
+     "id": "m30a-23",
+     "k": 2
+    },
+    {
+     "ask": "What problem did customers mention?",
+     "askZh": "客人反映什麼問題？",
+     "o": [
+      "Handles are hard to find.",
+      "Luggage is poorly made.",
+      "Prices have gone up.",
+      "Repairs take too long."
+     ],
+     "zh": [
+      "把手很難找。",
+      "行李箱品質差。",
+      "價格漲了。",
+      "維修太久。"
+     ],
+     "note": "平均等三週，有人乾脆買別家的。品質反而有九成的人滿意。",
+     "r": 1600,
+     "id": "m30a-24",
+     "k": 3
+    },
+    {
+     "ask": "What does the speaker want to try first?",
+     "askZh": "說話的人想先試什麼？",
+     "o": [
+      "Having customers replace parts",
+      "Hiring more technicians",
+      "Opening a new repair center",
+      "Offering full refunds"
+     ],
+     "zh": [
+      "讓客人自己換零件",
+      "多請技師",
+      "開新的維修中心",
+      "全額退費"
+     ],
+     "note": "寄零件和教學影片給客人，就是讓客人自己換。請技師是他提到但先不做的方法。",
+     "r": 1950,
+     "id": "m30a-25",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The museum is closed _____ Mondays during the winter.",
+     "askZh": "博物館冬天每週一休館。",
+     "o": [
+      "at",
+      "on",
+      "in",
+      "of"
+     ],
+     "zh": [
+      "在（某時刻）",
+      "在（某天）",
+      "在（月份、年）",
+      "……的"
+     ],
+     "note": "星期幾前面用 on。at 用在幾點，in 用在月份或年份。",
+     "r": 700,
+     "id": "m30a-26",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "Mr. Okada asked the staff to read the contract _____ before signing it.",
+     "askZh": "Okada 先生請員工簽約前仔細看合約。",
+     "o": [
+      "careful",
+      "care",
+      "cared",
+      "carefully"
+     ],
+     "zh": [
+      "仔細的",
+      "照顧、注意",
+      "照顧（過去式）",
+      "仔細地"
+     ],
+     "note": "要說明「怎麼讀」，修飾動詞 read 用副詞，字尾是 -ly。",
+     "r": 850,
+     "id": "m30a-27",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The number of online orders _____ sharply since the company redesigned its Web site.",
+     "askZh": "公司重新設計網站之後，網路訂單大幅增加。",
+     "o": [
+      "has increased",
+      "increase",
+      "will increase",
+      "is increasing"
+     ],
+     "zh": [
+      "（從那時到現在）已經增加",
+      "增加（原形）",
+      "將會增加",
+      "正在增加"
+     ],
+     "note": "看到 since（自從），表示從過去持續到現在，用 have/has 加過去分詞。",
+     "r": 1150,
+     "id": "m30a-28",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The hotel offers a special _____ for guests who stay three nights or more.",
+     "askZh": "飯店提供連住三晚以上的客人優惠房價。",
+     "o": [
+      "fare",
+      "wage",
+      "rate",
+      "toll"
+     ],
+     "zh": [
+      "車資、票價",
+      "工資",
+      "（住宿、服務的）價格",
+      "過路費"
+     ],
+     "note": "住宿的價格叫 rate。fare 是交通票價，wage 是工資，toll 是過路費。",
+     "r": 1300,
+     "id": "m30a-29",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "_____ the heavy rain, the outdoor concert drew a record crowd.",
+     "askZh": "儘管下大雨，戶外音樂會的人數還是創了紀錄。",
+     "o": [
+      "Although",
+      "Because",
+      "Unless",
+      "Despite"
+     ],
+     "zh": [
+      "雖然（後面接句子）",
+      "因為（後面接句子）",
+      "除非（後面接句子）",
+      "儘管（後面接名詞）"
+     ],
+     "note": "空格後面是名詞 the heavy rain，不是完整句子，所以用 Despite。Although 意思對，但後面要接有主詞和動詞的句子。",
+     "r": 1400,
+     "id": "m30a-30",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "Employees _____ laptops are more than four years old may request a new one.",
+     "askZh": "筆電用超過四年的員工，可以申請換新。",
+     "o": [
+      "who",
+      "whose",
+      "which",
+      "their"
+     ],
+     "zh": [
+      "（指人，後接動詞）",
+      "（那些人）的",
+      "（指事物）",
+      "他們的"
+     ],
+     "note": "「員工的筆電」，表示誰的東西用 whose。用 their 的話，兩個句子之間就少了連接。",
+     "r": 1550,
+     "id": "m30a-31",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The committee will _____ its final decision until the audit is complete.",
+     "askZh": "委員會要等查帳完成後，才做最後決定。",
+     "o": [
+      "defer",
+      "refer",
+      "infer",
+      "confer"
+     ],
+     "zh": [
+      "延後",
+      "參考、轉介",
+      "推論",
+      "商議、授予"
+     ],
+     "note": "until 是「直到」，表示先延後。四個字長得很像，只有 defer 是延後。",
+     "r": 1950,
+     "id": "m30a-32",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "Had the supplier notified us sooner, we _____ another vendor.",
+     "askZh": "要是供應商早點通知，我們就能聯絡別家了。",
+     "o": [
+      "can contact",
+      "had contacted",
+      "could have contacted",
+      "will have contacted"
+     ],
+     "zh": [
+      "可以聯絡",
+      "已經聯絡過",
+      "當時就能聯絡（但沒有）",
+      "將會已經聯絡"
+     ],
+     "note": "Had ... notified 等於 If ... had notified，說的是和過去事實相反的事，後半句用 could have 加過去分詞。",
+     "r": 2100,
+     "id": "m30a-33",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 6,
+   "docs": [
+    {
+     "kind": "notice",
+     "text": "To: All residents\nFrom: Harbor View Apartments\nSubject: Parking area\n\nThe parking area behind the building will be repaved next week. Work will begin on Tuesday, May 5, and is expected (1) _____ three days. During this time, the rear entrance will be closed. (2) _____, please use the main entrance on Dale Street.\n\nAll vehicles must be removed by 7 A.M. on Tuesday. Any cars left in the area will be moved at the owner's (3) _____. Free parking is available at the city lot on Fifth Avenue. (4) _____\n\nThank you for your patience."
+    }
+   ],
+   "zh": "公寓通知：大樓後面的停車場 5 月 5 日起重鋪，預計三天。後門會關閉，請改走 Dale 街的大門。星期二早上七點前要把車開走，沒開走的會被拖走，費用由車主付。第五大道的市立停車場可以免費停。",
+   "q": [
+    {
+     "ask": "(1)",
+     "askZh": "第 1 格",
+     "o": [
+      "last",
+      "lasting",
+      "to last",
+      "lasted"
+     ],
+     "zh": [
+      "持續（原形）",
+      "持續（-ing）",
+      "持續",
+      "持續（過去式）"
+     ],
+     "note": "be expected to 加原形動詞，意思是「預計會」。",
+     "r": 950,
+     "id": "m30a-34",
+     "k": 2
+    },
+    {
+     "ask": "(2)",
+     "askZh": "第 2 格",
+     "o": [
+      "Likewise",
+      "Instead",
+      "Even so",
+      "For example"
+     ],
+     "zh": [
+      "同樣地",
+      "改為",
+      "即使如此",
+      "例如"
+     ],
+     "note": "後門關了，所以「改走」大門，用 Instead。",
+     "r": 1300,
+     "id": "m30a-35",
+     "k": 1
+    },
+    {
+     "ask": "(3)",
+     "askZh": "第 3 格",
+     "o": [
+      "price",
+      "payment",
+      "purchase",
+      "expense"
+     ],
+     "zh": [
+      "價格",
+      "付款",
+      "購買",
+      "費用"
+     ],
+     "note": "at one's expense 是固定說法，意思是「由某人出錢」。",
+     "r": 1700,
+     "id": "m30a-36",
+     "k": 3
+    },
+    {
+     "ask": "(4)",
+     "askZh": "第 4 格",
+     "o": [
+      "Simply show your resident card at the gate.",
+      "The rent will increase next month.",
+      "We hope you enjoyed the event.",
+      "The new elevator is much faster."
+     ],
+     "zh": [
+      "只要在入口出示住戶卡就可以。",
+      "下個月房租會調漲。",
+      "希望你們喜歡這次活動。",
+      "新電梯快多了。"
+     ],
+     "note": "前一句說那裡可以免費停車，接著說怎麼進去最通順。其他三句都和停車無關。",
+     "r": 1450,
+     "id": "m30a-37",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "notice",
+     "text": "Lakeside Dental Clinic\nAppointment Reminder\n\nPatient: Grace Lin\nDate: Wednesday, April 8\nTime: 3:30 P.M.\nDentist: Dr. Paul Neumann\n\nPlease arrive 15 minutes early to complete a short health form. If you cannot keep this appointment, call us at least 24 hours in advance. Patients who cancel later than that may be charged a fee of $25."
+    }
+   ],
+   "zh": "牙醫診所的看診提醒：Grace Lin，4 月 8 日星期三下午 3:30。請提早 15 分鐘到，填健康表。不能來要在 24 小時前通知，太晚取消可能收 25 元。",
+   "q": [
+    {
+     "ask": "When should Ms. Lin arrive at the clinic?",
+     "askZh": "Lin 女士應該幾點到診所？",
+     "o": [
+      "At 3:00 P.M.",
+      "At 3:15 P.M.",
+      "At 3:30 P.M.",
+      "At 3:45 P.M."
+     ],
+     "zh": [
+      "下午 3:00",
+      "下午 3:15",
+      "下午 3:30",
+      "下午 3:45"
+     ],
+     "note": "約 3:30，提早 15 分鐘就是 3:15。",
+     "r": 750,
+     "id": "m30a-38",
+     "k": 1
+    },
+    {
+     "ask": "Why might Ms. Lin have to pay $25?",
+     "askZh": "Lin 女士什麼情況要付 25 元？",
+     "o": [
+      "She loses a form.",
+      "She brings a guest.",
+      "She changes dentists.",
+      "She cancels too late."
+     ],
+     "zh": [
+      "弄丟表格。",
+      "帶人一起來。",
+      "換牙醫。",
+      "太晚取消。"
+     ],
+     "note": "看診前不到 24 小時才取消，可能要付 25 元。",
+     "r": 900,
+     "id": "m30a-39",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "text-message chain",
+     "text": "Nadia Brooks (9:12 A.M.)\nHi, Leo. I'm at the convention center, but our display boards aren't here.\n\nLeo Grant (9:14 A.M.)\nThat's strange. The delivery company says they were dropped off at 8:05.\n\nNadia Brooks (9:15 A.M.)\nDid someone sign for them?\n\nLeo Grant (9:17 A.M.)\nYes, \"T. Mills.\" Is that anyone on our team?\n\nNadia Brooks (9:18 A.M.)\nNo. Hold on, the company at the booth across from us is Mills Textiles.\n\nLeo Grant (9:19 A.M.)\nThat must be it.\n\nNadia Brooks (9:26 A.M.)\nFound them! They were behind their table, still wrapped.\n\nLeo Grant (9:27 A.M.)\nWhat a relief. Do you have enough time to set up before the doors open at 10?\n\nNadia Brooks (9:28 A.M.)\nIt'll be close. Could you come down and give me a hand?\n\nLeo Grant (9:28 A.M.)\nI'm already in the taxi."
+    }
+   ],
+   "zh": "Nadia 在會展中心找不到展示板。Leo 查到簽收人是 T. Mills，原來被送到對面的 Mills Textiles 攤位。找到之後，Leo 正搭計程車過去幫忙布置。",
+   "q": [
+    {
+     "ask": "What is Ms. Brooks's problem?",
+     "askZh": "Brooks 女士遇到什麼問題？",
+     "o": [
+      "A booth is too small.",
+      "She is in the wrong building.",
+      "Some materials are missing.",
+      "A delivery was damaged."
+     ],
+     "zh": [
+      "攤位太小。",
+      "她跑錯大樓。",
+      "有些東西不見了。",
+      "送來的東西壞了。"
+     ],
+     "note": "她說展示板不在現場。",
+     "r": 950,
+     "id": "m30a-40",
+     "k": 2
+    },
+    {
+     "ask": "At 9:19 A.M., what does Mr. Grant most likely mean when he writes, \"That must be it\"?",
+     "askZh": "9:19 時，Grant 先生寫 That must be it，最可能是什麼意思？",
+     "o": [
+      "Another company received the boards.",
+      "The boards have just arrived.",
+      "The event will start late.",
+      "A coworker signed the form."
+     ],
+     "zh": [
+      "展示板被另一家公司收走了。",
+      "展示板剛送到。",
+      "活動會晚點開始。",
+      "是同事簽收的。"
+     ],
+     "note": "簽收人叫 T. Mills，對面攤位正好是 Mills Textiles，所以他猜就是送錯到那裡。",
+     "r": 1550,
+     "id": "m30a-41",
+     "k": 0
+    },
+    {
+     "ask": "What will Mr. Grant probably do next?",
+     "askZh": "Grant 先生接下來大概會做什麼？",
+     "o": [
+      "Call the delivery company",
+      "Help set up a display",
+      "Order new boards",
+      "Open the front doors"
+     ],
+     "zh": [
+      "打電話給貨運公司",
+      "幫忙布置展示",
+      "訂新的展示板",
+      "打開大門"
+     ],
+     "note": "對方請他來 give me a hand（幫忙），他說已經在計程車上了。",
+     "r": 1300,
+     "id": "m30a-42",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "article",
+     "text": "RIVERTON (August 3)—When the Riverton Ferry stopped running in 1998, most people assumed it was gone for good. —[1]—. Next month, however, boats will once again carry passengers across the river, this time powered entirely by electricity.\n\nThe service is the idea of Helen Marsh, a former bus driver who spent six years raising money for the project. —[2]—. \"The bridge is jammed every morning,\" she said. \"I kept looking at the river and thinking, that's an empty road.\"\n\nEach of the two boats holds 60 passengers and 20 bicycles. —[3]—. The crossing takes eight minutes, compared with about 35 minutes by car at busy times. A one-way ticket will cost $2, and bus pass holders will ride free through December.\n\nCity officials will review passenger numbers in the spring before deciding whether to pay for a third boat. —[4]—."
+    }
+   ],
+   "zh": "Riverton 的渡輪 1998 年停駛，下個月要用電動船重新開航。發起人 Helen Marsh 以前是公車司機，花六年募款，因為橋上每天早上都塞車。過河只要八分鐘，票價 2 美元。市府明年春天再決定要不要加第三艘。",
+   "q": [
+    {
+     "ask": "What is indicated about the ferry service?",
+     "askZh": "關於渡輪，文中提到什麼？",
+     "o": [
+      "It was started by city officials.",
+      "It uses gasoline engines.",
+      "It will replace a bridge.",
+      "It is returning after many years."
+     ],
+     "zh": [
+      "是市府官員發起的。",
+      "用汽油引擎。",
+      "會取代一座橋。",
+      "停了很多年後要重新開航。"
+     ],
+     "note": "1998 年停駛，下個月重新載客。發起人是 Marsh，船用電力。",
+     "r": 1400,
+     "id": "m30a-43",
+     "k": 3
+    },
+    {
+     "ask": "Why does Ms. Marsh call the river \"an empty road\"?",
+     "askZh": "Marsh 女士為什麼說河是「一條空的路」？",
+     "o": [
+      "It could help people avoid traffic.",
+      "Its water level is too low.",
+      "Few people know its history.",
+      "It is closed in winter."
+     ],
+     "zh": [
+      "可以讓大家避開塞車。",
+      "水位太低。",
+      "很少人知道它的歷史。",
+      "冬天會關閉。"
+     ],
+     "note": "她先說橋每天早上塞車，再說河像一條沒人用的路，意思是可以走水路避開塞車。",
+     "r": 1800,
+     "id": "m30a-44",
+     "k": 0
+    },
+    {
+     "ask": "In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong? \"Their batteries can be charged in ten minutes between trips.\"",
+     "askZh": "下面這句放在 [1] 到 [4] 哪個位置最適合？「它們的電池可以在兩趟之間用十分鐘充好。」",
+     "o": [
+      "[1]",
+      "[2]",
+      "[3]",
+      "[4]"
+     ],
+     "zh": [
+      "[1]",
+      "[2]",
+      "[3]",
+      "[4]"
+     ],
+     "note": "Their（它們的）要指前面剛提到的東西。[3] 前面正好在介紹那兩艘船。",
+     "r": 1950,
+     "id": "m30a-45",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "advertisement",
+     "text": "Corner Table Cooking School\nEvening Classes in June\n\nFresh Pasta: Mondays, June 1 and 8, $70\nThai Favorites: Tuesdays, June 2 and 9, $65\nBread for Beginners: Wednesdays, June 3 and 10, $55\nCakes and Frosting: Thursdays, June 4 and 11, $60\n\nAll classes run from 6:30 to 8:30 P.M. The price covers both sessions and all ingredients. Sign up with a friend, and each of you will receive $10 off."
+    },
+    {
+     "kind": "e-mail",
+     "text": "To: Corner Table Cooking School\nFrom: Priya Raman\nDate: May 20\nSubject: June class\n\nHello,\n\nMy coworker Ben Ito and I would like to sign up together for one of your June classes. Neither of us is free on Mondays or Thursdays. We also need something without fish or peanuts, because Ben is allergic to both. Would the Wednesday class suit us?\n\nAlso, Ben finishes work across town at 6:15, so he may be a few minutes late. Would that be a problem?\n\nPriya Raman"
+    },
+    {
+     "kind": "e-mail",
+     "text": "To: Priya Raman\nFrom: Carla Ruiz\nDate: May 21\nSubject: RE: June class\n\nDear Ms. Raman,\n\nThe class you asked about uses no fish or nuts of any kind, so it would be a good choice. I should mention one change, though. The instructor will be away on June 10, so the second session has been moved to June 17. The time is the same.\n\nAs for arriving late, the first ten minutes are only a welcome and a tour of the kitchen, so please don't worry.\n\nI have saved two places for you until Friday. To keep them, please pay through our Web site.\n\nCarla Ruiz, Manager"
+    }
+   ],
+   "zh": "烹飪學校六月晚間課程的廣告。Priya 想和同事 Ben 一起報名，Ben 對魚和花生過敏，也可能遲到幾分鐘，她問星期三的麵包課適不適合。經理回信說適合，但第二堂從 6 月 10 日改到 17 日，前十分鐘只是歡迎和參觀，晚到沒關係。",
+   "q": [
+    {
+     "ask": "What is included in the price of each class?",
+     "askZh": "每堂課的價格包含什麼？",
+     "o": [
+      "A cookbook",
+      "Ingredients",
+      "An apron",
+      "Parking"
+     ],
+     "zh": [
+      "食譜書",
+      "食材",
+      "圍裙",
+      "停車"
+     ],
+     "note": "廣告寫 The price covers both sessions and all ingredients。",
+     "r": 1000,
+     "id": "m30a-46",
+     "k": 1
+    },
+    {
+     "ask": "How much will Ms. Raman probably pay for her class?",
+     "askZh": "Raman 女士大概要付多少錢？",
+     "o": [
+      "$45",
+      "$55",
+      "$60",
+      "$65"
+     ],
+     "zh": [
+      "45 美元",
+      "55 美元",
+      "60 美元",
+      "65 美元"
+     ],
+     "note": "星期三的麵包課是 55 元，和朋友一起報名每人減 10 元，所以是 45 元。要對照廣告和第一封信。",
+     "r": 1750,
+     "id": "m30a-47",
+     "k": 0
+    },
+    {
+     "ask": "Why does Ms. Raman ask about the Wednesday class?",
+     "askZh": "Raman 女士為什麼詢問星期三的課？",
+     "o": [
+      "Her coworker has taken it before.",
+      "It is the shortest class.",
+      "It is close to her office.",
+      "Her coworker cannot eat certain foods."
+     ],
+     "zh": [
+      "她同事上過這門課。",
+      "那是最短的課。",
+      "離她公司很近。",
+      "她同事有些東西不能吃。"
+     ],
+     "note": "Ben 對魚和花生過敏，所以她要確認這門課有沒有用到。",
+     "r": 1350,
+     "id": "m30a-48",
+     "k": 3
+    },
+    {
+     "ask": "When will the second session of the bread class be held?",
+     "askZh": "麵包課的第二堂是哪一天？",
+     "o": [
+      "On June 17",
+      "On June 3",
+      "On June 10",
+      "On June 11"
+     ],
+     "zh": [
+      "6 月 17 日",
+      "6 月 3 日",
+      "6 月 10 日",
+      "6 月 11 日"
+     ],
+     "note": "廣告寫 6 月 10 日，但經理回信說改到 6 月 17 日。以比較新的信為準。",
+     "r": 1450,
+     "id": "m30a-49",
+     "k": 0
+    },
+    {
+     "ask": "What does Ms. Ruiz suggest about Mr. Ito?",
+     "askZh": "Ruiz 女士的意思是 Ito 先生怎麼樣？",
+     "o": [
+      "He should take a different class.",
+      "He will not miss anything important.",
+      "He needs to leave work early.",
+      "He must pay an extra fee."
+     ],
+     "zh": [
+      "他應該換一門課。",
+      "他不會錯過重要的內容。",
+      "他得提早下班。",
+      "他得多付費用。"
+     ],
+     "note": "前十分鐘只是歡迎和參觀廚房，晚幾分鐘到不會漏掉重要的教學。",
+     "r": 2050,
+     "id": "m30a-50",
+     "k": 1
+    }
+   ]
+  }
+ ]
+}
