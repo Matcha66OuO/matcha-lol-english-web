@@ -94,7 +94,8 @@ export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, cas
     {picked !== null && <CombatFlash points={Number(score.streak > 0)} streak={score.streak} />}
     <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={32}/>
       <strong className="name-badge"><span>{p.playerName}</span>{badge && <BadgeArt id={badge} size={20}/>}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
-    {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
+    {/* Reading has a mode of its own on the main screen; the tab stays only for a drill that starts on it. */}
+    {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => i === 3 && source !== 3 ? null : <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
     {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : drill?.label ?? "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>

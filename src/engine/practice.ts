@@ -12,9 +12,11 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
     return p ? tagged(q, p) : q;
   }
   function pick(bank: StudyItem[], mode: QuestionMode) {
-    // One draw in five goes to a full-length text once they are unlocked.
-    const long = !!p && longUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.long);
-    const medium = !!p && !long && mediumUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.medium);
+    // One draw in five goes to a full-length text once they are unlocked. The
+    // mixed set keeps to short texts: the reading mode has the longer ones.
+    const texts = source !== 0 || mode !== "reading7";
+    const long = texts && !!p && longUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.long);
+    const medium = texts && !!p && !long && mediumUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.medium);
     const pool = bank.filter(item => !!item.passage?.long === long && !!item.passage?.medium === medium);
     const eligible = pool.filter(item => item.id !== p?.active?.question.id && item.id !== p?.round?.question.id);
     const allowed = eligible.length ? eligible : pool;

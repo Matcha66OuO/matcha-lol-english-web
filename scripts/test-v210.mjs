@@ -145,7 +145,12 @@ try {
         assert.ok(end.vocab-end[key]>750 && Math.abs(end[key]-1000)<200);
       }
     }
-    for(const n of Object.values(counts)) assert.ok(n/(RUNS*200)>=.12 && n/(RUNS*200)<=.28);
+    // V2.27: below master no match serves a text, so four skills share its turns.
+    // A run that climbs to master still meets a few.
+    for(const [key,n] of Object.entries(counts)){
+      const [low,high]=key==="reading"?[0,.06]:[.18,.32];
+      assert.ok(n/(RUNS*200)>=low && n/(RUNS*200)<=high,`${key} ${n}`);
+    }
     assert.ok(mastery.reduce((a,b)=>a+b)>=mastery.length,String(mastery));
   }
 } finally {await server.close()}

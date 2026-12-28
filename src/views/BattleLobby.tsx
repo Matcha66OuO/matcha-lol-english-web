@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import { Check, ClipboardCheck, Crosshair, Gift, MessageCircle, Palette, Repeat2, Swords, Trophy, Zap } from "lucide-react";
+import { BookOpen, Check, ClipboardCheck, Crosshair, Gift, MessageCircle, Palette, Repeat2, Swords, Trophy, Zap } from "lucide-react";
 import { AvatarSkin } from "../components/AvatarSkin";
 import { BadgeArt } from "../components/BadgeArt";
 import { DailyEntry } from "../components/Journey";
@@ -23,7 +23,7 @@ const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
 
 // App keeps unrevealed settlements in the duel, including legacy saves
 // without a snapshot. No credited card or export mounts until reveal.
-export function BattleLobby({ progress, at, owed = false, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl, onExam }: {
+export function BattleLobby({ progress, at, owed = false, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl, onReading, onExam }: {
   progress: Progress;
   at: number;
   // The last match is over but its results have not been shown yet.
@@ -35,6 +35,7 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
   onWardrobe: (kind: "avatar" | "badge") => void;
   // The word brawl shows its button only once there is a brawl to open.
   onBrawl?: () => void;
+  onReading?: () => void;
   onExam?: () => void;
 }) {
   const [draft, rename] = useState<string | null>(null);
@@ -85,7 +86,8 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
           <button type="button" className="mode-ranked" onClick={battle}><Swords /><span><strong>積分對戰</strong><small>{hint}</small></span></button>
           <button type="button" onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong></button>
           {onBrawl && <button type="button" onClick={onBrawl}><Zap /><strong>單字亂鬥</strong></button>}
-          {onExam && <button type="button" className="mode-exam" onClick={onExam}><ClipboardCheck /><strong>模擬考</strong></button>}
+          {onReading && <button type="button" onClick={onReading}><BookOpen /><strong>閱讀模式</strong></button>}
+          {onExam && <button type="button" onClick={onExam}><ClipboardCheck /><strong>模擬考</strong></button>}
         </div>
         {!fresh && <section className="today-quest" aria-label="今日戰役">
           <h2>今日戰役<small>{today.complete ? "完成了" : "打完三格，今天就夠了"}</small></h2>

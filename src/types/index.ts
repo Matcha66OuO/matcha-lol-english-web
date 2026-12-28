@@ -121,7 +121,9 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number };
 // village: this match is played in the beginner village (engine/village.ts).
 // lesson: the words shown before its first question, lessonDone once read.
-export type MatchRun = { village?: boolean; catchUp?: number; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
+// shortOnly: the player passed on a text, so the rest of the match is short.
+// readingLp: the LP its reading answers added.
+export type MatchRun = { shortOnly?: boolean; readingLp?: number; village?: boolean; catchUp?: number; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
 export type Equipped = { title: string; frame: string; badges: string[];
@@ -189,6 +191,10 @@ export type Progress = {
   practiceTurns?: number;
   practicePaid?: Record<string, number>;
   doubleSets: number;
+  // Texts in the reading mode with every question right, and the last day its
+  // double gold was paid (V2.27). See engine/reading.ts.
+  articlesRead: number;
+  readingDay?: string;
   talkCorrect: number;
   recallCorrect: number;
   duelStreak: number;

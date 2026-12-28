@@ -8,7 +8,7 @@ import { comboCount, newActivity, questsOpen } from "./activity";
 import { logMatch, logPlacement } from "./playLog";
 import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { predictedScore } from "./predictedScore";
-import { CATCH_UP, changeLp, clamp, MAX_RANK_STEP, MAX_WIN_LP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
+import { CATCH_UP, changeLp, clamp, MASTER_STEP, MAX_RANK_STEP, MAX_WIN_LP, MMR_MAX, MMR_MIN, playPromotion, rankFromMmr, rankName, rankView } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
   mixed: "綜合排位", enZh: "英翻中", zhEn: "中翻英", cloze: "情境填空", grammar: "文法搭配",
@@ -25,6 +25,15 @@ export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase",
 // Three slots per skill except reading, where two starts also serve ordered companions.
 export const MIXED_MODES = ["enZh", "grammar", "part34", "reading7", "paraphrase",
   "zhEn", "wordSkill", "part2", "reading7", "paraphrase", "enZh", "cloze", "part34", "paraphrase"] as const;
+// Below master a match is for quick answers, so other short questions take the
+// two reading turns (V2.27). Same length as MIXED_MODES: both share mixedIndex.
+export const SHORT_MODES: readonly QuestionMode[] = MIXED_MODES.map((mode, index) => mode !== "reading7" ? mode : index < 7 ? "enZh" : "grammar");
+// Reading texts wait for master, and for a player who has not passed on one in
+// this match. The reading mode (engine/reading.ts) has them at every level.
+export const articlesOpen = (p: Progress) => p.rank.step >= MASTER_STEP && !p.matchRun.shortOnly;
+// One or two sentences. Longer Part 6 texts are read like an article.
+const SHORT_WORDS = 30;
+const wordy = (item: StudyItem) => item.part === 6 && item.grammar!.prompt.split(/\s+/).length > SHORT_WORDS;
 // 990 mock blueprint: one fixed slot per match position, so every 7-question
 // mock contains Part 2 and Part 3/4 listening, Part 7 reading, grammar
 // (Part 5 + Part 6 cloze), vocabulary and a word-skill drill. The slot is
@@ -986,8 +995,13 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
 
   if (mode === "revenge") {
     const recent = new Set(previous);
-    const mistakeItems = (revengeIds ?? Object.keys(progress.mistakes)).filter((id) => Object.hasOwn(progress.mistakes, id))
+    const allMistakes = (revengeIds ?? Object.keys(progress.mistakes)).filter((id) => Object.hasOwn(progress.mistakes, id))
       .map((id) => ITEM_BY_ID.get(id)!).filter(Boolean);
+    // Missed texts wait for the warm-up and the reading mode, unless reading
+    // is the weakness the player asked for or all there is to go over.
+    const quick = allMistakes.filter((item) => item.passage?.kind !== "reading");
+    const short = !articlesOpen(progress) && !queue.weaknessLabel && quick.length > 0;
+    const mistakeItems = short ? quick : allMistakes;
     // Historical weakness can outlive the mistake notebook: once every
     // current mistake is cleared, the profile still offers weakness drills,
     // so fall back to the diagnosed labels instead of an empty queue.
@@ -1026,6 +1040,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
       .map((item) => item.passage?.groupId).filter(Boolean));
     const recentSeen = seenKeys(exclusionIds);
     const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !extended(item) && !(item.id in progress.mistakes)
+      && !(short && item.passage?.kind === "reading")
       // Similar drills must not re-serve what was just seen (same ID, same
       // headword in another bank, its confusable mate, or a set-mate whose
       // reveal leaked it): the 85-point recent penalty was outweighed by
@@ -1154,7 +1169,9 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
   }
 
   const blueprint = blueprintActive ? mockBlueprintMode(progress) : null;
-  const firstMode = blueprint ?? (mode === "mixed" ? MIXED_MODES[progress.mixedIndex] : mode);
+  // Picking a question type by hand, or the 990 mock, still serves everything.
+  const quick = !blueprint && mode === "mixed" && !articlesOpen(progress);
+  const firstMode = blueprint ?? (mode === "mixed" ? (quick ? SHORT_MODES : MIXED_MODES)[progress.mixedIndex] : mode);
   // A blueprint slot has no cross-section fallback: swapping in another mode
   // when its pool is filtered empty would break the fixed composition.
   const modes = blueprint ? [blueprint] as const
@@ -1192,7 +1209,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
         if (set) return makeQuestion(set, candidateMode);
       }
       const pool = bank.filter((item) =>
-        !extended(item) &&
+        !extended(item) && !(quick && wordy(item)) &&
         // "Difficulty 1" is a bronze player's choice; starters only join it
         // for someone still in iron.
         (attempt.difficulty === "auto" || !isStarter(item) || progress.mmr < 660) &&
@@ -1272,6 +1289,32 @@ function villageQuestion(p: Progress, exclusionIds: string[], hardIds: string[])
     && (!item.passage || (item.passage.questionCount ?? 1) === 1));
   const item = chooseRanked(pool, slot, p.queue, p.mmr, exclusionIds, p, true, hardIds);
   return item ? makeQuestion(item, item.part ? (item.part === 6 ? "cloze" : "grammar") : slot) : null;
+}
+
+// --- Passing on a text (V2.27) ---------------------------------------------
+// A text in a master match is a chance for extra LP, never a chore: it can be
+// swapped for a short question at no cost, and the rest of the match is short
+// too. Exam conditions keep every question as drawn.
+export const READING_LP = 4;
+export const MAX_READING_LP = 12;
+const bonusMatch = (p: Progress) => p.queue.mode === "mixed" && p.rank.step >= MASTER_STEP && !duelMockMode(p);
+export function canSkipArticle(p: Progress) {
+  const { round } = p;
+  return !!round && !round.feedback && round.question.mode === "reading7" && !p.timedMode && articlesOpen(p) && bonusMatch(p)
+    && (ITEM_BY_ID.get(round.question.id)?.passage?.questionIndex ?? 1) === 1;
+}
+export function skipArticle(p: Progress): Progress {
+  if (!canSkipArticle(p)) return p;
+  const next = { ...p, matchRun: { ...p.matchRun, shortOnly: true } };
+  const question = rankedQuestion(next, next.queue);
+  if (!question) return p;
+  return { ...next, round: { question, feedback: null, startedAt: null, timedFrom: null },
+    recent: [question.id, ...p.recent.filter(id => id !== question.id)].slice(0, 12) };
+}
+// Extra LP for the reading questions answered right in this match.
+export function readingLp(p: Progress) {
+  if (!bonusMatch(p)) return 0;
+  return Math.min(MAX_READING_LP, READING_LP * p.matchRun.answers.filter(answer => answer.correct && answer.mode === "reading7").length);
 }
 
 export function enqueue(progress: Progress, queue = progress.queue): Progress {
@@ -1983,9 +2026,12 @@ export function settleDuel(p: Progress): Progress {
   const settling = p.placements.length > 0 && answersSincePlacement(p) <= SETTLING;
   const adjustment = settling ? clamp(Math.trunc(gap / 4), -14, 80) : clamp(Math.trunc(gap / 8), -12, 50);
   const catchUp = Math.min(CATCH_UP, adjustment);
-  const base = win ? 14 + catchUp + opponent.tier + (opponent.boss ? 3 : 0) + margin
+  // Reading pays on top of a win or a draw and softens a defeat, down to zero.
+  const plain = win ? 14 + catchUp + opponent.tier + (opponent.boss ? 3 : 0) + margin
     : player === ai || (p.rank.lp === 0 && target.step >= p.rank.step) ? 0
     : Math.min(0, -12 - margin + adjustment);
+  const reading = player < ai ? Math.min(-plain, readingLp(p)) : readingLp(p);
+  const base = plain + reading;
   // In-flight saves from the per-answer engine already banked these LP.
   const banked = run.answers.reduce((sum, a) => sum + a.delta, 0);
   const points = Math.max(0, p.rank.step * 100 + p.rank.lp - banked);
@@ -2012,6 +2058,7 @@ export function settleDuel(p: Progress): Progress {
     demotionShield: first ? Math.max(1, p.demotionShield) : p.demotionShield - Number(changed.shieldUsed),
     matchRun: { ...run, pendingLp: false, firstWinBonus: first ? 15 : 0,
       ...(win && !promo && catchUp > 0 && { catchUp }),
+      ...(reading > 0 && !promo && { readingLp: reading }),
       answers: run.answers.map((a, i) => ({ ...a, delta: i === run.answers.length - 1 ? delta : 0 })) },
     history: p.history.map((h, i) => i === 0 ? { ...h, delta } : h),
     round: p.round?.feedback ? { ...p.round, feedback: { ...p.round.feedback, delta, promotion,
