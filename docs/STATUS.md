@@ -34,7 +34,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| 貓咪的睡姿和難過表情（業主看過畫面、同意後才上線） | Claude | `src/components/MatchaCat.tsx`、`src/views/Brawl.tsx` 一行 |
+| V2.28 貓咪的睡姿和難過表情（業主看過畫面、同意後才上線） | Claude | `src/components/MatchaCat.tsx`、`src/views/Brawl.tsx` 一行 |
 
 ## 接下來
 
@@ -101,7 +101,7 @@
 
 ## 版本紀錄
 
-- **貓咪的睡姿和難過表情**（[PR 39](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/39)，還沒上線，版本號合併時再定）：今天還沒練習時，Matcha 會蜷起來蓋著披風睡；單字亂鬥答錯會難過。長相不變。
+- **V2.28**（[PR 39](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/39)，還沒上線）：今天還沒練習時，Matcha 會蜷起來蓋著披風睡；單字亂鬥答錯會難過。長相不變。
 - **V2.27**（[PR 38](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/38)）：大師以下的積分對戰只出短題；大師以上才出文章，可以跳過，讀完答對多加 LP。閱讀另開「閱讀模式」，金幣較多，有專屬稱號和特效框。
 - **V2.26**（[PR 40](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/40)）：模擬考，照多益的題型比例和速度縮短成 15 或 30 分鐘，全新 175 題，考完估分數落點、離 860 多遠、最該補哪一項。
 - **V2.24**（[PR 37](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/37)）：解答分兩步。先只顯示「你選的」和「正解」各是什麼意思；點「看詳解」才出現全部選項的中文、為什麼和例句。答對也能點。補齊 3,662 題的選項中文。
