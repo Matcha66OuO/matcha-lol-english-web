@@ -16,12 +16,12 @@ import { HexRadar } from "../components/HexRadar";
 import { tierFor, exclusiveFor, achievementProgress, rewardFor, radarStats, weakDrills } from "../engine/profile";
 import { Action, Meter, SectionTitle, SelectField } from "../components/ui";
 import { accuracyLabel, dateLabel } from "../components/presentation";
-import { BANK_LABEL, ITEM_BY_ID, TIERS, TOPICS, matchesTopic } from "../data/wordBank";
+import { BANK_LABEL, ITEM_BY_ID, TOPICS, matchesTopic } from "../data/wordBank";
 import { dailyCount } from "../engine/activity";
 import { mistakeMode } from "../engine/practice";
-import { abilities, abilityLabels, abilityFor, aggregate, matchLength, MODE_LABEL, percentage, setVerdictPending } from "../engine/adaptiveEngine";
+import { abilities, abilityLabels, abilityFor, aggregate, itemRank, matchLength, MODE_LABEL, percentage, setVerdictPending } from "../engine/adaptiveEngine";
 import { scoreRange, targetGap } from "../engine/predictedScore";
-import { signedLp, TIER_LABEL } from "../engine/rankSystem";
+import { RANKS, signedLp } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
 import type { SaveSlotId, SaveSlotInfo } from "../engine/storage";
@@ -474,7 +474,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
 
   // Tier/topic accuracy in one pass over answered items instead of
   // rescanning the whole item record for every row on each render.
-  const tierCounts = useMemo(() => TIERS.map((tier) => aggregate(progress, (item) => item.tier === tier)),
+  const tierCounts = useMemo(() => RANKS.map((rank) => aggregate(progress, (item) => itemRank(item) === rank)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress.items]);
   const shownCollectibles = visibleCollectibles.slice(0, collectionLimit);
@@ -602,7 +602,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
 
           <section className="panel profile-section">
             <SectionTitle title="分級正確率" icon={<Trophy size={17} />} />
-            {TIERS.map((tier, index) => <AccuracyRow key={tier} label={TIER_LABEL[tier]} counts={tierCounts[index]} />)}
+            {RANKS.map(({ id, zh, toeic }, index) => <AccuracyRow key={id} label={`${zh} ${toeic}`} counts={tierCounts[index]} />)}
           </section>
           <section className="panel profile-section">
             <SectionTitle title="主題正確率" icon={<Crosshair size={18} />} />

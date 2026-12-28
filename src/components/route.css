@@ -1,0 +1,47 @@
+/* Everyday themes for beginners, and questions with pictures or sound (V2.29). */
+.route-emoji { font-size:32px; line-height:1; flex:none }
+.route-strip {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 12px; text-align:left; color:var(--ivory);
+  background:linear-gradient(110deg,#12323a,#0b1828); border:1px solid #4d9a8c99; border-radius:12px;
+}
+.route-strip>span:nth-child(2) { display:grid; flex:1; min-width:0; gap:3px }
+.route-strip strong { font-size:18px; line-height:1.25 }
+.route-strip small { color:#b9d6cf; font-size:13px; line-height:1.4 }
+.route-strip progress { width:100%; height:7px; accent-color:#8fe0a4 }
+.route-lead { margin:0 0 12px; color:#c5d3e4; font-size:15px; line-height:1.6 }
+.route-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:0; padding:0; list-style:none }
+.route-grid button {
+  display:grid; justify-items:center; gap:4px; width:100%; min-height:122px; padding:12px 6px; color:var(--ivory);
+  background:#0f2030; border:1px solid #3c5a70; border-radius:12px;
+}
+.route-grid button[data-here] { background:#12323a; border-color:#8fe0a4 }
+.route-grid strong { font-size:15px }
+.route-grid small { color:#a9bdd0; font-size:13px }
+.route-grid [data-here] small { color:#8fe0a4 }
+.route-stars { display:inline-flex; gap:3px; color:#53677a }
+.route-stars [data-on] { color:#ffda91; fill:#ffda91 }
+.route-words { display:grid; gap:2px; margin:0; padding:0; list-style:none }
+.route-words li { display:grid; grid-template-columns:30px minmax(0,1fr) minmax(0,1.2fr) 18px; align-items:center; gap:6px; min-height:40px; border-bottom:1px solid #2b4257; color:#c5d3e4 }
+.route-words strong { font-size:16px; color:var(--ivory); overflow-wrap:anywhere }
+.route-words small { font-size:14px }
+.route-words svg { color:#8fe0a4 }
+.route-gain {
+  display:flex; align-items:center; gap:11px; padding:10px 13px; text-align:left;
+  background:#0f2030; border:1px solid #3c5a70; border-radius:12px;
+}
+.route-gain>span:nth-child(2) { display:grid; flex:1; min-width:0 }
+.route-gain strong { color:var(--ivory); font-size:16px }
+.route-gain small { color:#b9d6cf; font-size:14px }
+.route-gain[data-star] { background:#2b2414; border-color:#ffda91 }
+
+.lesson-picture { font-size:40px; line-height:1 }
+.answer-list.pictures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.pictures .answer-option { position:relative; display:flex; align-items:center; justify-content:center; min-height:112px; padding:8px }
+.pictures .answer-letter, .pictures .answer-indicator { position:absolute; top:8px }
+.pictures .answer-letter { left:8px }
+.pictures .answer-indicator { right:8px }
+.pictures .answer-text { display:grid; justify-items:center; gap:3px; flex:none; text-align:center }
+.pictures .answer-text i { font-size:52px; line-height:1.15; font-style:normal }
+.heard-word { display:grid; justify-items:center; gap:10px; width:100%; padding:6px 0 }
+.heard-word .action { width:100%; min-height:50px }
+.heard-word .quiet-pill { min-height:48px }

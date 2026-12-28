@@ -5,6 +5,7 @@ import { BadgeArt } from "../components/BadgeArt";
 import { DailyEntry } from "../components/Journey";
 import { RankCrest } from "../components/RankCrest";
 import { BossStrip } from "../components/Boss";
+import { RouteStrip } from "../components/Route";
 import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
 import { TesterFeedback } from "../components/TesterFeedback";
@@ -17,6 +18,8 @@ import { growthStatus } from "../engine/growth";
 import { harvest } from "../engine/harvest";
 import { COLLECTIBLES, COLLECTION, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
 import { rankName, rankView } from "../engine/rankSystem";
+import { currentTheme } from "../engine/route";
+import { villageLevel } from "../engine/village";
 import type { Progress } from "../types";
 
 const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
@@ -62,7 +65,7 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
   // big one says what is waiting behind it.
   const battle = fresh ? onPlacement : () => onMode(false);
   const hint = fresh ? "先用 10 題找出你的起點" : partial ? "上一場還沒打完，接著打" : owed ? "上一場打完了，先看結算"
-    : progress.rank.promo?.active ? "晉級賽 · 三戰兩勝" : "1v1 對戰，贏了加 LP";
+    : progress.rank.promo?.active ? "晉級賽 · 三戰兩勝" : "1v1 對戰，贏了加喵力";
   return (
     <div className="battle-lobby">
       <section className="panel framed today" aria-label="我的狀態與開始遊戲" data-done={today.complete || undefined}>
@@ -77,11 +80,11 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
             <p className="today-title">{equippedTitle}</p>
             <strong>{fresh ? "還沒定級" : rankName(rank)}</strong>
             {fresh ? <small>先找出你的起點，題目才會剛好適合你</small>
-              : <><Meter value={rank.lp} label="段位積分" /><small>{progress.rank.promo?.active ? "晉級賽進行中" : `${rank.lp} / 100 LP`}</small></>}
+              : <><Meter value={rank.lp} label="段位積分" /><small>{progress.rank.promo?.active ? "晉級賽進行中" : `${rank.lp} / 100 喵力`}</small></>}
           </div>
           <RankCrest tier={rank.info.id} className="today-crest" />
         </div>
-        {!fresh && <ScoreEstimate p={progress} brief />}
+        {!fresh && (villageLevel(progress) && currentTheme(progress) ? <RouteStrip progress={progress} /> : <ScoreEstimate p={progress} brief />)}
         <div className="lobby-modes" data-solo={!onBrawl || undefined}>
           <button type="button" className="mode-ranked" onClick={battle}><Swords /><span><strong>積分對戰</strong><small>{hint}</small></span></button>
           <button type="button" onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong></button>

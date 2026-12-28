@@ -16,9 +16,9 @@ const labels = {avatar:"頭像", theme:"背景", badge:"牌位圖", frame:"特�
 
 // What the matches at each rank are mostly made of.
 const served: Record<string, string> = {
-  iron:"生活與職場基本單字、短句", bronze:"常見職場單字、基礎文法", silver:"Part 5 基礎、簡短對話",
-  gold:"Part 5/6 主力、情境對話", platinum:"商務用字、推論題", emerald:"同義替換、較難的聽力",
-  diamond:"進階題＋長聽力", master:"進階題＋閱讀文章", grandmaster:"高分陷阱題＋閱讀文章", challenger:"990 等級題＋閱讀文章",
+  iron:"看圖學單字、短句", bronze:"生活句子、簡單職場字", silver:"常見職場單字、基礎文法",
+  gold:"Part 5 基礎、簡短對話", platinum:"Part 5／6 主力、情境對話", emerald:"商務用字、推論題",
+  diamond:"同義替換、較難的聽力", master:"進階題、長聽力和閱讀文章", grandmaster:"高分陷阱題＋閱讀文章", challenger:"990 等級題＋閱讀文章",
 };
 
 function Thumbnail({item, size=48}:{item:Prize; size?:number}) {
@@ -52,8 +52,8 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
         {!compact && <span className="road-prizes">{item.items.map(i=><span key={i.id}>
           <Thumbnail item={i} size={56}/>{i.name}<small>{labels[i.kind]}</small>
         </span>)}</span>}
-        {next && <small>{next.requirement}{!compact && !next.owed && <span>{progress.value}/{progress.max} {series ? "勝" : "LP"}</span>}</small>}
-        <progress aria-label={series ? "晉級賽勝場" : "段位 LP 進度"} value={progress.value} max={progress.max}/>
+        {next && <small>{next.requirement}{!compact && !next.owed && <span>{progress.value}/{progress.max} {series ? "勝" : "喵力"}</span>}</small>}
+        <progress aria-label={series ? "晉級賽勝場" : "段位喵力進度"} value={progress.value} max={progress.max}/>
       </span>
     </button>
     <dialog ref={dialog} className="road-dialog" aria-label="獎勵之路">
@@ -61,7 +61,7 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
       <p>達到段位自動解鎖，掉段永久保留。<br/>可在「戰績 → 寶箱收藏」裝備。</p>
       {rankRewards.map(t => <Fragment key={t.id}><p className="road-tier">{t.tier.zh}<span>多益約 {t.tier.toeic} · {served[t.tier.id]}</span></p>
       {t.tier.id==="diamond" && <p className="road-long"><b>長聽力登場</b><br/>預測多益到 850 分，積分對戰開始出現一段三題的長聽力。</p>}
-      {t.tier.id==="master" && <p className="road-long"><b>閱讀文章登場</b><br/>大師以下的積分對戰只出短題。到了大師開始出現文章，讀完每答對一題多 {READING_LP} LP；不想讀可以跳過，換一題短題，不扣分。想先練，主畫面的「閱讀模式」隨時可以讀。</p>}
+      {t.tier.id==="master" && <p className="road-long"><b>閱讀文章登場</b><br/>大師貓以下的積分對戰只出短題。到了大師貓開始出現文章，讀完每答對一題多 {READING_LP} 喵力；不想讀可以跳過，換一題短題，不扣分。想先練，主畫面的「閱讀模式」隨時可以讀。</p>}
       {t.items.map(r => <div key={r.id} data-grade={r.rarity}>
         <Thumbnail item={r} size={44}/>
         <span>{r.name} · {r.rarity}<small>{labels[r.kind]} · {r.condition}</small></span>

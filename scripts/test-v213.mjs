@@ -33,7 +33,7 @@ try {
     const p = answered(n, rating), r = scoreRange(p), { total } = predictedScore(p.abilities);
     assert.ok(r.low - 5 <= total && total <= r.high + 5 && r.high <= 990, `${rating}: ${r.label}`);
   }
-  assert.match(scoreRange(answered(1000, 400)).label, /以下$/);
+  assert.match(scoreRange(answered(1000, 150)).label, /以下$/);
   assert.match(targetGap({ ...answered(1000, 1000), targetScore: 990 }), /距目標 990 約 \d+–\d+ 分/);
   assert.match(targetGap({ ...answered(1000, 2700), targetScore: 550 }), /已超過目標/);
   // Placement refits the abilities, so it restarts the evidence count.

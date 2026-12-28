@@ -146,7 +146,7 @@ export function BackupDialog({ mode, progress, onClose, onImport, onReset }: {
               : saveSlotInfo("quarantine").exists || saveSlotInfo("backup").exists
                 ? "目前是空進度，既有的「隔離存檔／還原前備份」不會被重置清除，之後仍可在個人頁還原或另行清除。"
                 : ""}`
-          : "重置後會回到鐵牌 IV，並清除目前進度；確認清除前會自動把目前進度備份到「還原前備份」。需要跨裝置保留紀錄時，請先匯出存檔碼。"}</p>
+          : "重置後會回到奶貓 IV，並清除目前進度；確認清除前會自動把目前進度備份到「還原前備份」。需要跨裝置保留紀錄時，請先匯出存檔碼。"}</p>
         {message && <p className={`backup-message ${messageError ? "error-text" : ""}`} role="status">{message}</p>}
         <div className="dialog-actions">
           <Action onClick={onClose}>取消</Action>

@@ -32,7 +32,7 @@ function LevelPicker({ onStart, onVillage, confirm = false }: { onStart: (prior?
   return <fieldset className="placement-levels">
     <legend className="sr-only">你現在的英文大概在哪裡？</legend>
     {SELF_LEVELS.map(level => <button type="button" key={level.rating} onClick={() => !level.village ? onStart(level.rating) : sure ? onVillage() : setSure(true)}>
-      <span><strong>{level.label}</strong><small>{level.village && confirm && sure ? "段位會回到鐵牌 IV，再按一次確定" : level.hint}</small></span><ChevronRight size={18} /></button>)}
+      <span><strong>{level.label}</strong><small>{level.village && confirm && sure ? "段位會回到奶貓 IV，再按一次確定" : level.hint}</small></span><ChevronRight size={18} /></button>)}
     <button type="button" className="placement-skip" onClick={() => onStart()}>不確定，直接開始</button>
   </fieldset>;
 }

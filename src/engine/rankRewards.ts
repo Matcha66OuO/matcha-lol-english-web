@@ -1,5 +1,5 @@
 import type { Progress } from "../types";
-import { PROMOTION_STEPS, RANKS } from "./rankSystem";
+import { POINTS, PROMOTION_STEPS, RANKS } from "./rankSystem";
 
 const cosmetics: Record<string, [avatar: string, theme?: string, frame?: string]> = {
   bronze: ["蒸汽熊仔"],
@@ -65,6 +65,6 @@ export function nextReward(p: Progress) {
   const max = (reward.step-start)*100 - 15*gates.filter(s => s+1 < reward.step).length;
   const requirement = promo && reward.step === promo.targetStep
     ? `晉級賽再勝 ${2-promo.wins} 場`
-    : `再 ${remaining} LP` + (gates.length ? `＋通過 ${gates.length} 次晉級賽` : "");
+    : `再 ${remaining} ${POINTS}` + (gates.length ? `＋通過 ${gates.length} 次晉級賽` : "");
   return {reward, remaining, requirement, value:max-remaining, max, owed:false};
 }
