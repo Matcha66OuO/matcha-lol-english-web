@@ -5,200 +5,182 @@ import "./cat.css";
 
 // Matcha, drawn flat so the same shapes work at 40px, full screen and inside
 // the exported card. Nothing here uses an id, so copies never clash.
-// Soft on purpose: thin tinted outlines, tufted edges and pale colours. Gear is
-// outlined in warm brown and stays below the face, which should be seen first.
-const ink = "#6b5148", gold = "#ffd97c", goldLight = "#fff3c9", goldDeep = "#e0a84a", jade = "#93d191", jadeLight = "#c3ecb9", jadeDeep = "#5b9b68";
+const ink = "#141a30", gold = "#f4c04e", goldLight = "#fff0b8", goldDeep = "#b47a22", jade = "#3fae6a", jadeLight = "#a6efb4", jadeDeep = "#1f6b45";
 
-type Coat = { base: string; shade: string; chest: string; line: string; mark: string; ear: string; iris: string; glow: string; blush: string; dark?: boolean; stars?: boolean };
+type Coat = { base: string; shade: string; mark: string; markDeep: string; ear: string; iris: string; blush: string; dark?: boolean; stars?: boolean };
 const COATS: Record<string, Coat> = {
-  plain: { base: "#fffaf1", shade: "#f3e4cf", chest: "#fff", line: "#c9ab8c", mark: "#b4dcae", ear: "#ffd3cf", iris: "#6fbf74", glow: "#b9ec9d", blush: "#ffbdb2" },
-  "fur-hojicha": { base: "#eec296", shade: "#d9a473", chest: "#fbe6cc", line: "#a8703f", mark: "#b9794a", ear: "#ffdcc0", iris: "#b06a30", glow: "#f5bd78", blush: "#f79a78" },
-  "fur-sesame": { base: "#6d738c", shade: "#575c75", chest: "#8a90a9", line: "#9ba1bb", mark: "#444961", ear: "#f5a9b5", iris: "#f2b431", glow: "#ffe08a", blush: "#ff9fb0", dark: true },
-  "fur-berry": { base: "#fff0f3", shade: "#fbd2dc", chest: "#fff", line: "#dd93a8", mark: "#ffa9c0", ear: "#ffc3d1", iris: "#e86a92", glow: "#ffc0d4", blush: "#ff9db4" },
-  "fur-night": { base: "#6561c0", shade: "#4b48a0", chest: "#837fd9", line: "#a29eee", mark: "#a799ff", ear: "#d7beff", iris: "#ffd65c", glow: "#fff0a8", blush: "#cf92ff", dark: true, stars: true },
-  "fur-ember": { base: "#574d60", shade: "#40384a", chest: "#71667c", line: "#94879e", mark: "#ff8a5c", ear: "#ffb08a", iris: "#ff7a3d", glow: "#ffd08a", blush: "#ff8a70", dark: true },
-  "fur-aurora": { base: "#e2fff6", shade: "#aeeae0", chest: "#fff", line: "#7cc4bc", mark: "#b49cf8", ear: "#ffd0f2", iris: "#8a5cf0", glow: "#d9c2ff", blush: "#ffb2e6", stars: true },
+  plain: { base: "#fffaea", shade: "#ecdcb9", mark: "#4fb865", markDeep: "#2c8a49", ear: "#ffc4c0", iris: "#35a05a", blush: "#ff9f9a" },
+  "fur-hojicha": { base: "#e2ab72", shade: "#c28549", mark: "#8a5128", markDeep: "#66391a", ear: "#ffd6b0", iris: "#7a3f12", blush: "#f0744e" },
+  "fur-sesame": { base: "#5a6078", shade: "#434860", mark: "#2f3349", markDeep: "#222538", ear: "#ff9fae", iris: "#f2b431", blush: "#ff7d92", dark: true },
+  "fur-berry": { base: "#ffe6ed", shade: "#f7bccd", mark: "#ff7fa3", markDeep: "#dd4f7c", ear: "#ffb3c6", iris: "#e0487c", blush: "#ff7f9f" },
+  "fur-night": { base: "#4a48a6", shade: "#34327f", mark: "#8c7bff", markDeep: "#6552dd", ear: "#c9a8ff", iris: "#ffd65c", blush: "#c176ff", dark: true, stars: true },
+  "fur-ember": { base: "#3a3340", shade: "#29232e", mark: "#ff6a3d", markDeep: "#c93a1c", ear: "#ff9a6b", iris: "#ff5a2b", blush: "#ff6a4d", dark: true },
+  "fur-aurora": { base: "#d6fff3", shade: "#8fe3da", mark: "#8f6bf5", markDeep: "#5f3fd0", ear: "#ffc1f0", iris: "#7a45e8", blush: "#ff9fe0", stars: true },
 };
 
-const solid = (d: string, fill: string, stroke?: string) => <path d={d} fill={fill} stroke={stroke} />;
-const flat = (d: string, fill: string) => <path d={d} fill={fill} stroke="none" />;
-const line = (d: string, stroke = ink, width = 2) => <path d={d} fill="none" stroke={stroke} strokeWidth={width} />;
-// A thick line with an outline: collars, scarves, headbands.
-const limb = (d: string, fill: string, width: number, edge = ink) => <>{line(d, edge, width + 4)}{line(d, fill, width)}</>;
-const mirror = (part: ReactNode) => <>{part}<g transform="scale(-1 1)">{part}</g></>;
-// The same around the middle of the body instead of the middle of the head.
-const bothSides = (part: ReactNode) => <>{part}<g transform="translate(200 0) scale(-1 1)">{part}</g></>;
+const solid = (d: string, fill: string, key?: string) => <path key={key} d={d} fill={fill} />;
+const line = (d: string, stroke = ink, width = 3) => <path d={d} fill="none" stroke={stroke} strokeWidth={width} />;
+// A thick line with an outline: arms, tails, scarves.
+const limb = (d: string, fill: string, width: number) => <>{line(d, ink, width + 6)}{line(d, fill, width)}</>;
 const spark = (x: number, y: number, size: number, fill = goldLight) =>
-  <path stroke="none" fill={fill} transform={`translate(${x} ${y}) scale(${size})`} d="M0-9Q1.5-1.5 9 0 1.5 1.5 0 9-1.5 1.5-9 0-1.5-1.5 0-9Z" />;
-
-// An ellipse with fur: `depth` says how far each tuft sticks out at an angle
-// (0 is right, 90 is down). Tufts fall downwards on both sides.
-function tufted(cx: number, cy: number, rx: number, ry: number, count: number, depth: (angle: number) => number) {
-  const at = (angle: number, r: number) => {
-    const turn = angle * Math.PI / 180;
-    return `${(cx + Math.cos(turn) * rx * r).toFixed(1)} ${(cy + Math.sin(turn) * ry * r).toFixed(1)}`;
-  };
-  const step = 360 / count;
-  let d = `M${at(-90, 1)}`;
-  for (let i = 0; i < count; i++) {
-    const a = i * step - 90, right = i < count / 2, out = depth((a + step / 2 + 360) % 360);
-    const [first, tip, last] = right ? [.35, .72, .88] : [.12, .28, .65];
-    d += `Q${at(a + step * first, 1 + out * (right ? .75 : .12))} ${at(a + step * tip, 1 + out)}Q${at(a + step * last, 1 + out * (right ? .12 : .75))} ${at(a + step, 1)}`;
-  }
-  return d + "Z";
-}
-const under = (angle: number) => angle > 20 && angle < 160;
-const FACE = tufted(0, 0, 66, 52, 20, a => Math.min(Math.abs(a - 22), Math.abs(a - 158)) < 34 ? .1 : a > 40 && a < 140 ? .03 : .018);
-const TORSO = tufted(100, 168, 44, 37, 22, a => under(a) ? .015 : .05);
-const CURLED = tufted(104, 162, 76, 41, 30, a => under(a) ? .012 : .035);
-const RUFF = tufted(100, 151, 56, 23, 26, () => .09);
-
-const blossom = (x: number, y: number, size: number, turn = 0) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`} stroke="#6aa86e">
-  {solid("M0 0C-12-14-30-14-36-4-28 8-12 8 0 0Z", "#8fce8d")}{solid("M0 0C2-18 16-28 28-24 28-10 14 0 0 0Z", "#a9dc9f")}{line("M-6-1Q-16-6-26-4M5-4Q12-14 20-17", "#6aa86e", 1.6)}
-  {[0, 72, 144, 216, 288].map(a => <ellipse key={a} transform={`rotate(${a})`} cy="-6.5" rx="5" ry="6" fill="#fffdf8" stroke="#e8d6c2" strokeWidth="1.2" />)}<circle r="4" fill="#ffd76f" stroke="none" /></g>;
-const leaf = (x: number, y: number, size: number) => <g transform={`translate(${x} ${y}) scale(${size})`} stroke={jadeDeep}>
-  {solid("M0 0C-13-8-14-24 0-36 14-24 13-8 0 0Z", jadeLight)}{line("M0-3V-27M0-12-6-18M0-17 6-23", jadeDeep, 2)}</g>;
+  <path stroke="none" fill={fill} transform={`translate(${x} ${y}) scale(${size})`} d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z" />;
+const leaf = (x: number, y: number, turn: number, size = 1, fill = jade) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}>
+  {solid("M0 0C-13-8-14-24 0-36 14-24 13-8 0 0Z", fill)}{line("M0-3V-26", jadeDeep, 2)}</g>;
 
 const HATS: Record<string, ReactNode> = {
-  leaf: blossom(-34, -42, .82, -12),
-  circlet: <g>{line("M-48-26Q0-60 48-26", goldDeep, 8)}{line("M-48-26Q0-60 48-26", gold, 4.5)}
-    {solid("M-14-42-9-56 0-48 9-56 14-42 0-33Z", gold)}{solid("M0-51 6-42 0-34-6-42Z", "#8fdcb0")}</g>,
-  crown: <g transform="translate(0 -47)" stroke="#c79a45">
-    {solid("M-28 3C-30-8-34-18-37-26-30-20-22-16-17-15-10-22-4-30 0-38 4-30 10-22 17-15 22-16 30-20 37-26 34-18 30-8 28 3Q0 12-28 3Z", gold)}{flat("M-27 2Q0 11 27 2L28.500-4Q0 5-28.500-4Z", "#f0b94f")}
-    <ellipse cy="-14" rx="5" ry="6.5" fill="#ff9fb0" strokeWidth="1.4" />{[[-37, -27, 3.6], [37, -27, 3.6], [0, -40, 4.2]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={goldLight} strokeWidth="1.4" />)}</g>,
-  "hat-headset": <g>{limb("M-63 2C-66-72 66-72 63 2", "#8d95c9", 7, "#5b628f")}{line("M-42-45Q0-65 42-45", "#c9f3fb", 2.6)}
-    {mirror(<><rect x="54" y="-13" width="21" height="33" rx="10" fill="#8d95c9" stroke="#5b628f" /><rect x="62" y="-5" width="7" height="17" rx="3.5" fill="#c9f3fb" stroke="none" /></>)}
-    {line("M-63 20Q-58 40-34 40", "#5b628f", 5)}{line("M-63 20Q-58 40-34 40", "#8d95c9", 2.4)}<circle cx="-32" cy="39" r="5" fill="#ff9fb0" stroke="#5b628f" /></g>,
-  "hat-scholar": <g transform="translate(0 -46) rotate(-6)" stroke="#454c7a">{solid("M-28-6V12Q0 23 28 12V-6Z", "#5d659b")}{solid("M0-33 55-14 0 5-55-14Z", "#7a83bb")}
-    {line("M0-14 41-8V12", goldDeep, 4)}{line("M0-14 41-8V12", gold, 2)}{solid("M37 10H46L48 25H35Z", gold, goldDeep)}<circle cy="-14" r="3.6" fill={gold} stroke={goldDeep} /></g>,
-  "hat-shades": <g stroke="#3d3a55">{line("M-62 0H62", "#3d3a55", 4)}{mirror(solid("M50-6H8L10 20Q28 37 47 20Z", "#55517a"))}
-    {line("M-41 3-29 16M-32 3-25 11M17 3 29 16M26 3 33 11", "#c9e6ff", 2.6)}</g>,
-  "hat-horns": <g stroke="#a8434f">{mirror(<>{solid("M10-46C16-58 24-64 33-64 47-66 53-78 50-92 68-82 70-52 48-43 37-37 22-37 10-46Z", "#f07f88")}{line("M41-47Q56-56 57-73", "#ffc4be", 3)}</>)}
-    {solid("M-11-42 0-55 11-42 0-31Z", gold, goldDeep)}</g>,
-  "hat-halo": <g className="cat-float">{[[8, goldDeep], [5, "#ffe9a0"]].map(([width, color]) => <ellipse key={color} cy="-78" rx="32" ry="8.5" fill="none" stroke={color as string} strokeWidth={width} />)}
-    {line("M-27-81Q-12-86.500 6-85.500", "#fffbe0", 2)}</g>,
+  leaf: <g transform="translate(0 -44)">
+    {solid("M0 2C-10-22-38-26-40-10-40 4-18 10 0 2Z", jade)}{solid("M0 2C10-22 38-26 40-10 40 4 18 10 0 2Z", jade)}
+    {line("M-6-2C-16-10-24-13-32-11M6-2C16-10 24-13 32-11", jadeDeep, 2.4)}
+    {solid("M-8-6Q0-13 8-6 11 4 0 8-11 4-8-6Z", jadeLight)}</g>,
+  circlet: <g>{line("M-47-24Q0-54 47-24", ink, 12)}{line("M-47-24Q0-54 47-24", gold, 6)}
+    {solid("M-15-41-9-58 0-48 9-58 15-41 0-33Z", gold)}{solid("M0-51 7-42 0-33-7-42Z", jadeLight)}</g>,
+  crown: <g transform="translate(0 -40)">
+    {solid("M-32 2-40-30-20-16 0-42 20-16 40-30 32 2Q0 12-32 2Z", gold)}{solid("M-32 2Q0 12 32 2L33-6Q0 4-33-6Z", goldDeep)}
+    {solid("M0-26 8-14 0-3-8-14Z", jadeLight)}{solid("M-22-13-17-6-22 0-27-6ZM22-13 27-6 22 0 17-6Z", "#ff6b7d")}
+    <circle cy="-44" r="5" fill={goldLight} /><circle cx="-41" cy="-31" r="4" fill={goldLight} /><circle cx="41" cy="-31" r="4" fill={goldLight} /></g>,
+  "hat-headset": <g>{line("M-59 2C-62-66 62-66 59 2", ink, 15)}{line("M-59 2C-62-66 62-66 59 2", "#38406b", 8)}{line("M-40-39Q0-60 40-39", "#6cf0ff", 3)}
+    {[-1, 1].map(side => <g key={side}><rect x={side * 60 - 11} y="-14" width="22" height="34" rx="10" fill="#38406b" />
+      <rect x={side * 61 - 4} y="-6" width="8" height="18" rx="4" fill="#6cf0ff" strokeWidth="2" /></g>)}
+    {line("M-58 20Q-52 37-32 35", ink, 7)}{line("M-58 20Q-52 37-32 35", "#38406b", 3)}<circle cx="-30" cy="34" r="6" fill="#ff5f7d" /></g>,
+  "hat-scholar": <g transform="translate(0 -44) rotate(-5)">{solid("M-28-6V14Q0 25 28 14V-6Z", "#272c4d")}{solid("M0-34 56-14 0 6-56-14Z", "#3b4274")}
+    {line("M0-14 42-8V12", ink, 6)}{line("M0-14 42-8V12", gold, 3)}{solid("M37 10H47L49 27H35Z", gold)}<circle cy="-14" r="4" fill={gold} /></g>,
+  "hat-shades": <g>{line("M-56-4H56", ink, 7)}{solid("M-48-10H-5L-9 13Q-26 24-41 12Z", "#1c2140")}{solid("M48-10H5L9 13Q26 24 41 12Z", "#1c2140")}
+    {line("M-39-3-28 9M-31-3-24 5M15-3 26 9M23-3 30 5", "#7fe9ff", 3)}</g>,
+  "hat-horns": <g>{[-1, 1].map(side => <g key={side} transform={side < 0 ? "scale(-1 1)" : undefined}>
+    {solid("M12-46C18-60 26-66 36-66 52-66 58-80 54-96 74-84 76-52 52-42 40-36 24-36 12-46Z", "#d9293a")}{line("M44-46Q62-56 62-76", "#ff8f7a", 4)}</g>)}
+    {solid("M-14-40 0-56 14-40 0-28Z", gold)}</g>,
+  "hat-halo": <g className="cat-float"><ellipse cy="-72" rx="33" ry="9" fill="none" stroke={ink} strokeWidth="12" /><ellipse cy="-72" rx="33" ry="9" fill="none" stroke="#ffe27a" strokeWidth="6.5" />
+    <path d="M-28-75Q-12-81 6-80" fill="none" stroke="#fffbe0" strokeWidth="2.6" /></g>,
 };
 
 const NECKS: Record<string, ReactNode> = {
-  "neck-bell": <>{limb("M66 130Q100 158 134 130", "#f28d8d", 6, "#b85c62")}<circle cx="100" cy="153" r="10" fill={gold} stroke={goldDeep} />{line("M91 152H109M100 156V161", goldDeep, 2)}
-    <circle cx="96.500" cy="148" r="2.200" fill={goldLight} stroke="none" /></>,
-  "neck-scarf": <g stroke="#b85c62">{solid("M114 142 137 148 134 184 116 180Z", "#ee8a8c")}{line("M117 172 134 176", "#fff0d8", 3.5)}{limb("M64 132Q100 160 136 132", "#f7a09d", 13, "#b85c62")}{line("M79 144 85 136M97 151 100 141M116 147 113 138", "#ffd9d2", 3)}</g>,
-  "neck-tie": <g stroke="#7d8fc0">{solid("M72 132 100 150 128 132 134 145 105 157H95L66 145Z", "#fbfdff")}{solid("M93 148H107L104 158H96Z", "#7f9fe6", "#5672b5")}{solid("M96 158H104L111 183 100 193 89 183Z", "#97b4f2", "#5672b5")}{line("M93 173 105 165M92 183 108 173", "#dfe9ff", 2.6)}</g>,
-  "neck-spikes": <g stroke="#5a4f78">{limb("M64 132Q100 160 136 132", "#8478a8", 10, "#5a4f78")}{[[73, 142, 24], [86, 149, 12], [114, 149, -12], [127, 142, -24]].map(([x, y, r]) =>
-    <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}>{solid("M-5 2 0 15 5 2Z", "#eef2fb")}</g>)}{solid("M100 145 108 155 100 167 92 155Z", "#ff8f9f", "#b85c62")}</g>,
-  "neck-medal": <>{limb("M70 132 100 166", "#97b4f2", 6, "#5672b5")}{limb("M130 132 100 166", "#f7a09d", 6, "#b85c62")}
-    <circle cx="100" cy="172" r="15" fill={gold} stroke={goldDeep} /><circle cx="100" cy="172" r="10" fill={goldLight} stroke={goldDeep} strokeWidth="1.4" />{spark(100, 172, .85, goldDeep)}</>,
+  "neck-bell": <>{limb("M68 128Q100 146 132 128", "#e34b57", 7)}<circle cx="100" cy="144" r="11" fill={gold} />{line("M90 143H110M100 147V153", goldDeep, 2.6)}
+    <circle cx="96" cy="139" r="2.6" fill={goldLight} stroke="none" /></>,
+  "neck-scarf": <>{solid("M112 132 136 140 132 178 114 172Z", "#d23c4c")}{line("M116 164 132 169", "#fff0d8", 4)}{limb("M66 127Q100 150 134 127", "#ec5262", 14)}{line("M80 136 86 128M98 141 101 131M116 138 113 129", "#ffb7b0", 3)}</>,
+  "neck-tie": <>{solid("M78 128 100 142 122 128 128 140 104 150H96L72 140Z", "#f8fbff")}{solid("M93 140H107L104 150H96Z", "#2d59b8")}{solid("M96 150H104L111 178 100 188 89 178Z", "#3b72e0")}{line("M93 166 105 158M92 177 108 166", "#bcd4ff", 3)}</>,
+  "neck-spikes": <>{limb("M66 127Q100 150 134 127", "#2a2240", 12)}{[[74, 134, 24], [87, 141, 12], [113, 141, -12], [126, 134, -24]].map(([x, y, r]) =>
+    <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}>{solid("M-5 2 0 17 5 2Z", "#dfe8f7")}</g>)}{solid("M100 136 109 147 100 160 91 147Z", "#ff3f55")}</>,
+  "neck-medal": <>{line("M74 126 100 158 126 126", ink, 13)}{line("M74 126 100 158", "#3b72e0", 7)}{line("M126 126 100 158", "#e34b57", 7)}
+    <circle cx="100" cy="164" r="17" fill={gold} /><circle cx="100" cy="164" r="11" fill={goldLight} strokeWidth="2" />{spark(100, 164, .95, goldDeep)}</>,
 };
 
 export type CatMood = "calm" | "happy" | "asleep" | "sad";
-type Plain = "leaf" | "circlet" | "crown";
-function Head({ coat, mood, hat, plain }: { coat: Coat; mood: CatMood; hat?: string; plain: Plain }) {
-  const face = coat.dark ? "#fff3dc" : ink;
-  const covers = hat === "hat-scholar" || hat === "hat-halo" || (plain === "leaf" && (hat === "hat-headset" || hat === "hat-horns"));
-  const open = mood === "calm" || mood === "sad";
+function Head({ coat, mood, hat, plain }: { coat: Coat; mood: CatMood; hat?: string; plain: "leaf" | "circlet" | "crown" }) {
+  const covers = hat === "hat-scholar" || hat === "hat-halo";
+  const sad = mood === "sad", face = coat.dark ? "#fffbe9" : ink;
   return <g>
     {hat === "hat-halo" && HATS[hat]}
-    {mirror(<g transform={mood === "sad" ? "rotate(30 44 -26)" : undefined}>{solid("M20-40C28-57 40-70 50-71 60-64 66-42 62-14Z", coat.mark)}
-      {flat("M33-42C37-51 44-58 49-59 54-52 57-39 55-26Z", coat.ear)}{flat("M30-34C36-46 40-50 45-52 43-44 46-42 50-46 48-36 52-32 56-30Z", coat.base)}</g>)}
-    {solid(FACE, coat.base)}
-    {flat("M-60 16C-50 40-28 47 0 47S50 40 60 16C64 40 40 51 0 51S-64 40-60 16Z", coat.shade)}
-    {flat("M0-51C-7-46-7-34 0-22 7-34 7-46 0-51ZM-19-48C-25-40-23-32-15-25-12-33-13-42-19-48ZM19-48C25-40 23-32 15-25 12-33 13-42 19-48Z", coat.mark)}
-    {flat("M-22-50Q-10-58-4-50 0-62 6-51 14-57 22-49 10-46 0-47-12-46-22-50Z", coat.base)}
-    {coat.stars && <>{spark(-44, -20, .6, "#fff")}{spark(45, -18, .45, "#fff")}{spark(-30, 38, .4, "#fff")}{spark(32, 38, .5, "#fff")}</>}
-    {mirror(<ellipse cx="46" cy="26" rx="12" ry="7.5" fill={coat.blush} opacity=".6" stroke="none" />)}
-    {open ? <><g className="cat-blink" stroke="none">{[-29, 29].map(x => <g key={x} transform={`translate(${x} 12)`}>
-      <ellipse rx="15" ry="16.5" fill={coat.dark ? "#fff3dc" : "#4c3a36"} /><ellipse cy="1.5" rx="13.4" ry="14" fill={coat.iris} />
-      <path d="M-12.500 5A13 13.800 0 0 0 12.500 5Q0 12-12.500 5Z" fill={coat.glow} /><ellipse cy="-.5" rx="11.2" ry="13.2" fill="#33272a" />
-      <ellipse cx="-5" cy="-7" rx="5.2" ry="5.8" fill="#fff" /><circle cx="5.500" cy="6" r={mood === "sad" ? 4 : 2.6} fill="#fff" /></g>)}</g>
-      {mirror(line("M14.500 6C18-7 38-9 43.500 4", face, 2.4))}
-      {mood === "sad" && <>{mirror(line("M17-14Q25-19 34-11", face, 2.6))}{solid("M47 26Q55 37 47 41 39 37 47 26Z", "#bfe8fa", "#8cc4de")}</>}</>
-      : mirror(mood === "happy" ? line("M16 15Q29-3 42 15", face, 4) : line("M16 11Q29 22 42 11", face, 3.6))}
-    {flat("M-4 20.500Q0 18.500 4 20.500 3 25 0 25.500-3 25-4 20.500Z", "#f58f98")}
-    {mood === "happy" ? solid("M-9 27Q0 30 9 27 9 40 0 40-9 40-9 27Z", "#f28592", ink) : line(mood === "sad" ? "M-6 31Q-3 27 0 30 3 27 6 31" : "M-8 27Q-4 32 0 27 4 32 8 27", face, 2.4)}
-    {mirror(line("M54 18 78 13M54 25 77 27", coat.dark ? "#c9cbe6" : coat.line, 1.6))}
+    {[1, -1].map(side => <g key={side} transform={side < 0 ? "scale(-1 1)" : undefined}>
+      <g transform={sad ? "rotate(24 42 -30)" : undefined}>{solid("M58-8C60-34 60-54 55-66 53-71 48-71 44-68L13-43Z", coat.mark)}
+        <path d="M50-20Q53-42 49-55L28-39Z" fill={coat.ear} stroke="none" /></g></g>)}
+    {solid("M0-47C38-47 63-27 63 4 63 35 36 47 0 47-36 47-63 35-63 4-63-27-38-47 0-47Z", coat.base)}
+    <g stroke="none">
+      <path d="M-61 10C-58 35-33 45.5 0 45.5S58 35 61 10C50 31 27 38 0 38S-50 31-61 10Z" fill={coat.shade} />
+      <path d="M-9-45.5C-8-34-4-27 0-24 4-27 8-34 9-45.5ZM-28-42C-25-33-21-29-16-27-15-32-15-39-17-44.5ZM28-42C25-33 21-29 16-27 15-32 15-39 17-44.5Z" fill={coat.mark} />
+      <path d="M-60-8C-51-7-46-4-43 0-48 2-54 3-61 2ZM60-8C51-7 46-4 43 0 48 2 54 3 61 2Z" fill={coat.mark} />
+      {coat.stars && <>{spark(-38, -22, .6, "#fff")}{spark(40, -20, .45, "#fff")}{spark(-46, 24, .45, "#fff")}{spark(47, 22, .6, "#fff")}</>}
+      <ellipse cx="-41" cy="21" rx="9" ry="5.5" fill={coat.blush} opacity=".62" /><ellipse cx="41" cy="21" rx="9" ry="5.5" fill={coat.blush} opacity=".62" />
+    </g>
+    {mood === "calm" || sad ? <g className="cat-blink" stroke="none">{[-25, 25].map(x => <g key={x} transform={`translate(${x} 4)`}>
+      {coat.dark && <ellipse rx="14" ry="16" fill="#fffbe9" />}
+      <ellipse rx="11.5" ry="13.5" fill={ink} /><path d="M-9.5 3A10 11 0 0 0 9.5 3Q0 9-9.5 3Z" fill={coat.iris} /><path d="M-9.5 3A10 11 0 0 0 9.5 3Q0-2-9.5 3Z" fill={coat.iris} opacity=".75" />
+      <circle cx="-3.5" cy="-5" r="4.5" fill="#fff" /><circle cx="4.5" cy="5" r={sad ? 3.4 : 2.2} fill="#fff" /></g>)}</g>
+      : mood === "happy" ? line("M-37 7Q-25-9-13 7M13 7Q25-9 37 7", face, 5)
+      : line("M-36 4Q-25 13-14 4M14 4Q25 13 36 4", face, 4.5)}
+    <path d="M-5 14H5L0 20Z" fill="#ff8c94" strokeWidth="2" />
+    {mood === "happy" ? <path d="M-10 23Q0 26 10 23 9 36 0 36-9 36-10 23Z" fill="#e2485c" strokeWidth="2.6" /> : line(sad ? "M-9 31Q0 21 9 31" : "M-11 22Q-6 30 0 22 6 30 11 22", face, 2.8)}
+    {sad && <>{line("M-38-9Q-28-20-15-19M38-9Q28-20 15-19", face, 4)}{solid("M41 13Q52 27 42 32 31 27 41 13Z", "#8fdcff")}</>}
+    {line("M-54 13-73 9M-54 21-72 24M54 13 73 9M54 21 72 24", coat.dark ? "#c9cbe6" : "#7d7466", 2.2)}
     {!covers && HATS[plain]}
     {hat && hat !== "hat-halo" && HATS[hat]}
   </g>;
 }
 
-const paw = (x: number, y: number, fill: string, turn = 0) => <g transform={`translate(${x} ${y}) rotate(${turn})`}><ellipse rx="14" ry="9.5" fill={fill} />{line("M-5 2V7M5 2V7", "currentColor", 1.6)}</g>;
-const wave = (fill: string) => <g transform="translate(38 146) rotate(-24)">{solid("M-12-2C-13-13-7-18 0-18S13-13 12-2C12 10 16 20 20 27L0 31C-7 21-12 10-12-2Z", fill)}
-  <g fill="#ffb9b3" stroke="none"><ellipse cy="-3" rx="5" ry="4" /><circle cx="-6.500" cy="-9" r="2" /><circle cy="-12" r="2.200" /><circle cx="6.500" cy="-9" r="2" /></g></g>;
-const cup = (x: number, y: number) => <g transform={`translate(${x} ${y}) scale(1.2)`} stroke="#b39a7c">
-  {solid("M-19-9H19Q18 14 6 16H-6Q-18 14-19-9Z", "#fffdf6")}<ellipse cy="-9" rx="19" ry="6" fill="#aede86" />
-  <g className="cat-steam">{line("M-5-19Q-10-24-4-29M7-19Q2-24 8-29", "#fff", 2.4)}</g></g>;
+const cup = (x: number, y: number, size = 1) => <g transform={`translate(${x} ${y}) scale(${size})`}>
+  {solid("M-19-9H19Q18 14 6 16H-6Q-18 14-19-9Z", "#fdfaf0")}<ellipse cy="-9" rx="19" ry="6" fill="#8ed155" />
+  <g className="cat-steam">{line("M-5-20Q-11-27-4-33T-5-45M7-20Q1-27 8-33", "#fff", 3)}</g></g>;
 // A bamboo tea whisk: the apprentice's tool, and later the shape of a sword.
-const whisk = <g transform="translate(44 178) rotate(-22)" stroke="#a5794a">
-  {solid("M-6 2H6V24H-6Z", "#dcb57c")}{solid("M-6 2Q-17-14-13-32H13Q17-14 6 2Z", "#f8e6bd")}{line("M-6-2-8-30M0-2V-31M6-2 8-30", "#c89c62", 1.6)}{line("M-7 2H7", "#7dbb93", 4.5)}</g>;
-const blade = <g transform="translate(164 180) rotate(26) scale(.84)" stroke="#6aa86e">
-  {solid("M-4 2H4V24H-4Z", "#b98a5c", "#8f683f")}{solid("M0-84C20-60 19-28 7-2H-7C-19-28-20-60 0-84Z", jadeLight)}{flat("M0-77C14-56 14-28 5-4H0Z", jade)}
-  {line("M0-70V-8M0-46 8-54M0-30-8-39", "#6aa86e", 1.8)}{solid("M-16-4Q0 2 16-4L12 6Q0 9-12 6Z", gold, "#c79a45")}</g>;
-const cape = (fill: string, fold: string, edge: string) => <g stroke={edge}>{solid("M66 130C34 148 22 182 28 203Q48 196 64 202 84 196 100 201 116 196 136 202 152 196 172 203C178 182 166 148 134 130Z", fill)}
-  {flat("M34 201C34 178 48 154 66 140L72 199Q50 194 34 201Z", fold)}</g>;
-const spots = (at: number[][]) => at.map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="2" ry="3.2" fill="#8a6f66" stroke="none" />);
+const whisk = (turn: number, x: number, y: number, size = 1) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}>
+  {solid("M-6 2H6V24H-6Z", "#c99a55")}{solid("M-6 2Q-17-14-13-32H13Q17-14 6 2Z", "#f2d9a0")}{line("M-6-2-8-30M0-2V-31M6-2 8-30", "#a87436", 2)}{line("M-7 2H7", "#3f8a4e", 5)}</g>;
+const blade = (turn: number, x: number, y: number, royal = false) => <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+  {solid("M-5 4H5V30H-5Z", royal ? goldDeep : "#8a5a2c")}<circle cy="32" r="6" fill={gold} />
+  {solid("M0-84C17-60 17-28 7-2H-7C-17-28-17-60 0-84Z", royal ? "#c8fff0" : jadeLight)}
+  <path d="M0-78C12-58 12-28 5-4H0Z" fill={royal ? "#6fe0cf" : jade} stroke="none" />{line("M0-70V-6M0-46 8-54M0-32-8-41M0-20 8-28", royal ? "#fff" : jadeDeep, 2)}
+  {solid("M-20-4H20L14 7H-14Z", gold)}</g>;
 
-// Each form is a cat in different clothes. Asleep, the clothes are a blanket.
-const CLOTH = [["#8fc7a3", "#6fae88", "#5b9474"], ["#a5d6ae", "#83bd90", "#5b9b68"], ["#7dbb93", "#5fa07b", "#5b9474"], ["#8fa9e0", "#6d88c4", "#5a72a8"], ["#df8092", "#c4637a", "#b25a6e"]] as const;
-const PLAIN: Plain[] = ["leaf", "leaf", "leaf", "circlet", "crown"];
+const foot = (x: number, fill: string) => <ellipse cx={x} cy="194" rx="16" ry="9" fill={fill} />;
+const TORSO = "M71 122C61 148 60 176 68 194H132C140 176 139 148 129 122Z";
 
-type Look = { form: number; coat: Coat; mood: CatMood; hat?: string; neck?: string };
-const head = (look: Look, at: string) => <g className="cat-head"><g transform={at}><Head coat={look.coat} mood={look.mood} hat={look.hat} plain={PLAIN[look.form]} /></g></g>;
-
-function InBowl(look: Look) {
-  const { coat, mood, neck } = look, [bowl, dark, edge] = CLOTH[0];
-  return <>
-    <g className="cat-tail">{limb("M146 172C178 172 182 146 172 130", coat.base, 14, coat.line)}{line("M174 141Q175 135 172 130", coat.mark, 14)}</g>
-    {solid("M56 132H144V170H56Z", coat.base)}
-    {neck ? <>{head(look, `translate(100 ${mood === "asleep" ? 92 : 84})`)}</> : head(look, `translate(100 ${mood === "asleep" ? 100 : 92}) rotate(${mood === "happy" ? -6 : 0})`)}
-    <g stroke={edge}>{solid("M32 154H168C166 187 148 201 126 203H74C52 201 34 187 32 154Z", bowl)}{flat("M36 166C40 187 56 198 76 200H124C144 198 160 187 164 166 148 180 52 180 36 166Z", dark)}
-      {solid("M29 148H171Q175 148 174 153 173 159 168 159H32Q27 159 26 153 25 148 29 148Z", "#b9e2c4")}{line("M56 183Q64 175 72 183T88 183M112 184Q120 176 128 184T144 184", jadeLight, 2.6)}</g>
-    {[74, 126].map(x => <g key={x} color={coat.line}>{solid(`M${x - 14} 159V151Q${x - 14} 140 ${x} 140T${x + 14} 151V159Q${x} 168 ${x - 14} 159Z`, coat.base)}{line(`M${x - 5} 162V156M${x + 5} 162V156`, coat.line, 1.6)}</g>)}
-    {neck && <g transform="translate(20 41) scale(.8)">{NECKS[neck]}</g>}</>;
+type Layers = { back?: ReactNode; body: ReactNode; front?: ReactNode; plain: "leaf" | "circlet" | "crown"; head: string };
+function figure(form: number, coat: Coat): Layers {
+  const { base, shade } = coat;
+  const tail = <g className="cat-tail">{limb("M126 184C168 192 178 158 164 138", base, 13)}{line("M167 150Q168 142 164 138", coat.mark, 13)}</g>;
+  if (form === 0) return { plain: "leaf", head: "translate(100 102) scale(1.02)",
+    back: <g className="cat-tail">{limb("M146 172C176 172 178 146 170 130", base, 11)}{line("M171 140Q172 134 170 130", coat.mark, 11)}</g>,
+    body: solid("M58 140H142V170H58Z", base),
+    front: <>{solid("M32 152H168C166 186 148 200 126 202H74C52 200 34 186 32 152Z", "#2f7f59")}
+      <path d="M36 164C40 186 56 197 76 199H124C144 197 160 186 164 164 148 178 52 178 36 164Z" fill="#1f5f45" stroke="none" />
+      {solid("M29 146H171Q175 146 174 151 173 157 168 157H32Q27 157 26 151 25 146 29 146Z", "#54b07c")}
+      {line("M58 180Q66 172 74 180T90 180M112 181Q120 173 128 181T144 181", jadeLight, 3)}
+      {[74, 126].map(x => <g key={x}><path d={`M${x - 13} 158V148Q${x - 13} 137 ${x} 137T${x + 13} 148V158Q${x} 166 ${x - 13} 158Z`} fill={base} />{line(`M${x - 4} 160V154M${x + 4} 160V154`, ink, 2.2)}</g>)}</> };
+  if (form === 1) return { plain: "leaf", head: "translate(100 80)", back: tail,
+    body: <>{foot(82, base)}{foot(118, base)}{solid(TORSO, base)}<path d="M126 128C134 150 135 172 130 191H116Q128 160 122 126Z" fill={shade} stroke="none" />
+      {solid("M75 134H125L131 184Q100 196 69 184Z", jade)}{line("M75 136 86 120M125 136 114 120", jadeDeep, 5)}{solid("M84 158H116V174Q100 182 84 174Z", "#2f8f52")}{leaf(100, 176, 0, .42, jadeLight)}</>,
+    front: <>{whisk(-24, 47, 128, 1.05)}{limb("M72 138Q56 152 50 146", base, 13)}{limb("M128 138Q146 152 139 160", base, 13)}{cup(150, 160, .9)}</> };
+  if (form === 2) return { plain: "leaf", head: "translate(100 80)",
+    back: <>{tail}{solid("M66 118C38 144 26 180 34 200Q50 192 62 199 80 190 100 198 120 190 138 199 150 192 166 200C174 180 162 144 134 118Z", "#23624a")}<path d="M40 192C40 170 50 146 66 126L74 194Q56 188 40 192Z" fill="#184838" stroke="none" /></>,
+    body: <>{foot(82, "#7a4a28")}{foot(118, "#7a4a28")}{solid(TORSO, "#b67a42")}<path d="M124 128C133 150 134 172 130 191H114Q127 160 121 126Z" fill="#8d5829" stroke="none" />
+      {solid("M66 164H134L135 176H65Z", "#4c2f1c")}<rect x="91" y="161" width="18" height="18" rx="3" fill={gold} />{line("M74 132 126 164", ink, 11)}{line("M74 132 126 164", "#e8c78a", 6)}</>,
+    front: <>{blade(-28, 45, 148)}{limb("M72 138Q54 146 47 154", base, 13)}{limb("M128 138Q142 150 134 166", base, 13)}
+      {solid("M64 122Q100 154 136 122L140 136Q100 168 60 136Z", "#2f8060")}<circle cx="100" cy="149" r="9" fill={gold} />{leaf(100, 156, 0, .34, jadeLight)}</> };
+  if (form === 3) return { plain: "circlet", head: "translate(100 80)",
+    back: <>{tail}{solid("M70 120C46 146 40 178 46 198Q74 188 100 196 126 188 154 198C160 178 154 146 130 120Z", "#2c4a8f")}</>,
+    body: <>{foot(82, "#b8c9d8")}{foot(118, "#b8c9d8")}{solid(TORSO, "#d5e4ee")}<path d="M122 126C132 148 134 172 130 191H113Q126 160 119 126Z" fill="#93a9bf" stroke="none" />
+      {solid("M66 172H134L138 192 118 186 100 196 82 186 62 192Z", "#7fb7a0")}{line("M66 173H134", gold, 5)}{solid("M78 132H122L116 160 100 170 84 160Z", jade)}{solid("M100 138 109 150 100 163 91 150Z", jadeLight)}</>,
+    front: <>{blade(-24, 42, 146, true)}{limb("M70 140Q54 150 45 154", base, 13)}
+      {solid("M54 128Q62 114 82 122L78 142Q62 146 52 140Z", "#e7f1f7")}{solid("M146 128Q138 114 118 122L122 142Q138 146 148 140Z", "#e7f1f7")}{line("M54 138Q64 144 78 140M146 138Q136 144 122 140", gold, 4)}
+      {solid("M124 142Q146 144 168 136 172 176 146 196 122 180 124 142Z", "#2f8f63")}<path d="M146 143Q158 142 166 139 168 172 146 191Z" fill="#1f6b4a" stroke="none" />{line("M124 142Q146 144 168 136 172 176 146 196 122 180 124 142Z", gold, 3)}{leaf(146, 184, 0, .95, jadeLight)}</> };
+  return { plain: "crown", head: "translate(100 82)",
+    back: <><g className="cat-aura" stroke="none">{Array.from({ length: 16 }, (_, i) => <path key={i} transform={`rotate(${i * 22.5} 100 98)`} d="M93 40 100-8 107 40Z" fill={i % 2 ? gold : "#fff3bd"} opacity={i % 2 ? .5 : .75} />)}</g>
+      {solid("M66 118C32 142 12 178 16 200Q40 206 60 198 80 206 100 199 120 206 140 198 160 206 184 200C188 178 168 142 134 118Z", "#a32343")}<path d="M22 196C24 172 42 146 66 126L72 194Q46 200 22 196ZM178 196C176 172 158 146 134 126L128 194Q154 200 178 196Z" fill="#7a1734" stroke="none" />
+      {line("M17 199Q40 206 60 198 80 206 100 199 120 206 140 198 160 206 183 199", "#fff6e4", 7)}</>,
+    body: <>{foot(82, base)}{foot(118, base)}{solid(TORSO, base)}<path d="M126 128C134 150 135 172 130 191H116Q128 160 122 126Z" fill={shade} stroke="none" />
+      {solid("M78 140H122L126 192H74Z", "#2f8f63")}{line("M100 142V190", gold, 4)}{line("M75 186H125", gold, 5)}{[156, 172].map(y => <circle key={y} cx="100" cy={y} r="3.6" fill={goldLight} strokeWidth="1.6" />)}</>,
+    front: <><g transform="translate(-25 0)">{line("M40 196 46 98", ink, 11)}{line("M40 196 46 98", gold, 5.5)}{leaf(38, 96, -52, .7)}{leaf(56, 97, 52, .7)}{solid("M47 58 61 78 47 100 33 78Z", jadeLight)}<path d="M47 58 61 78 47 100Z" fill="#48c99a" stroke="none" /></g>
+      {limb("M70 140Q40 158 20 150", base, 13)}{limb("M130 140Q148 154 138 168", base, 13)}
+      {solid("M58 120Q100 152 142 120 156 130 146 146 100 178 54 146 44 130 58 120Z", "#fffaf0")}{[[64, 138], [80, 149], [120, 149], [136, 138]].map(([x, y]) => <path key={x} d={`M${x} ${y - 4}Q${x + 5} ${y + 2} ${x} ${y + 5} ${x - 5} ${y + 2} ${x} ${y - 4}Z`} fill={ink} stroke="none" />)}
+      {solid("M100 144 111 157 100 172 89 157Z", "#ff5f7d")}{line("M100 144 111 157 100 172 89 157Z", gold, 3)}
+      {spark(40, 22, .9)}{spark(174, 74, 1.1)}{spark(166, 26, .7)}{spark(180, 130, .6)}</> };
 }
 
-function Curled(look: Look) {
-  const { form, coat, neck } = look, [cloth, fold, edge] = CLOTH[form];
-  return <>{solid(CURLED, coat.base)}
-    <g stroke={edge}>{solid("M106 121C150 112 188 136 186 176 185 192 178 200 168 204 152 197 138 198 122 203 128 176 122 146 106 121Z", cloth)}{flat("M172 143C184 160 186 184 168 201 158 197 150 196 142 197 164 190 174 170 172 143Z", fold)}</g>
-    {form === 4 && <>{line("M112 122C150 114 187 138 185 176", edge, 12)}{line("M112 122C150 114 187 138 185 176", "#fffdf8", 8.5)}{spots([[136, 121], [160, 132], [178, 152]])}</>}
-    {form === 2 && blossom(162, 152, .55)}{form === 3 && leaf(158, 170, .7)}{form === 1 && line("M146 124Q160 156 152 190M168 136Q180 160 170 186", "#c9ecc9", 3)}
-    {solid("M176 172C186 196 150 212 104 206 74 204 62 192 72 186 84 180 92 190 112 188 140 186 156 182 164 166Z", coat.base)}
-    {flat("M72 186C62 192 74 204 100 206 96 200 102 198 98 194 104 192 98 189 92 188 86 183 80 183 72 186Z", coat.mark)}
-    {neck && <g transform="translate(131 158) rotate(-62) scale(.86) translate(-100 -140)">{NECKS[neck]}</g>}
-    {head(look, "translate(75 152) rotate(-9)")}
-    <g className="cat-float">{[[150, 88, 9], [163, 74, 12], [180, 57, 16]].map(([x, y, size]) => <path key={x} d={`M${x} ${y}h${size}l${-size} ${size}h${size}`} fill="none" stroke="#c9e3ea" strokeWidth="3" />)}</g></>;
-}
-
-function Sitting(look: Look) {
-  const { form, coat, mood, neck } = look, { base, shade } = coat;
-  const [cloth, fold, edge] = CLOTH[form], sad = mood === "sad";
-  const feet = <g color={coat.line}>{paw(sad ? 88 : 83, 196, base)}{paw(sad ? 112 : 117, 196, base)}</g>;
+// Asleep, a cat that can stand curls up with its clothes as a blanket.
+const BLANKETS = [["#3fae6a", "#2f8f52"], ["#23624a", "#184838"], ["#2c4a8f", "#1f3670"], ["#a32343", "#7a1734"]];
+function Curled({ form, coat, wear }: { form: number; coat: Coat; wear: GrowthWear }) {
+  const [cloth, fold] = BLANKETS[form - 1], king = form === 4;
   return <>
-    {form === 4 && <g stroke="none" fill={gold}><circle cx="100" cy="102" r="104" opacity=".13" /><circle cx="100" cy="102" r="86" opacity=".16" /></g>}
-    <g className="cat-tail">{solid("M128 192C158 204 192 192 194 160 196 134 178 116 168 120 158 126 166 140 160 154 154 166 140 168 128 170Z", base)}
-      {flat("M168 121C178 117 195 134 193 160 188 154 186 160 180 152 176 158 172 148 163 148 166 138 159 126 168 121Z", coat.mark)}{flat("M134 191C160 200 184 190 191 170 188 196 158 202 134 191Z", shade)}</g>
-    {form > 1 && cape(cloth, fold, edge)}
-    {solid(TORSO, base)}{flat("M138 158C150 186 134 204 104 204Q132 194 130 158Z", shade)}
-    {solid("M66 136C68 154 76 164 82 172 84 166 88 168 91 178 94 172 97 174 100 184 103 174 106 172 109 178 112 168 116 166 118 172 124 164 132 154 134 136Z", coat.chest, shade)}
-    {form === 1 && <g stroke={edge}>{whisk}{line("M68 134 82 156M132 134 118 156", edge, 5)}{line("M68 134 82 156M132 134 118 156", cloth, 2.6)}{solid("M79 154H121L133 188Q100 203 67 188Z", cloth)}{line("M70 184Q100 197 130 184", "#e6f7e2", 2.4)}</g>}
-    {form === 3 && <g stroke="#8fa3bd">{solid("M68 142Q100 168 132 142L136 172Q120 186 100 192 80 186 64 172Z", "#eef4fa")}{flat("M130 146 135 171Q120 185 101 191 122 176 124 151Z", "#cfdcea")}
-      {line("M100 160V190", "#b9c9db", 2)}{bothSides(solid("M46 142Q52 126 74 134L72 154Q58 160 44 154Z", "#f7fafd"))}{bothSides(line("M46 152Q58 157 71 151", gold, 3))}</g>}
-    {feet}
-    {form === 1 && <>{cup(100, 172)}<g color={coat.line}>{paw(75, 174, base, 50)}{paw(125, 174, base, -50)}</g></>}
-    {form === 2 && <><g stroke={edge}>{solid("M62 128Q100 158 138 128L144 146Q100 178 56 146Z", "#92cda5")}</g>{!neck && blossom(100, 160, .62)}{blade}<g color={coat.line}>{paw(157, 180, base)}</g></>}
-    {form === 3 && <g stroke="#4f8a66">{solid("M116 152Q140 154 162 145 167 184 140 203 114 188 116 152Z", "#8fcda6")}{flat("M140 151Q152 150 160 147 164 183 140 200Z", "#76b98f")}{line("M116 152Q140 154 162 145 167 184 140 203 114 188 116 152Z", gold, 2.6)}{leaf(140, 191, .9)}</g>}
-    {form === 4 && <>{solid(RUFF, "#fffdf8", "#e6d1b6")}{spots([[60, 153], [78, 161], [122, 161], [140, 153]])}{!neck && solid("M100 153 109 163 100 175 91 163Z", "#8fdcb0", goldDeep)}</>}
-    {neck && <g>{NECKS[neck]}</g>}
-    {head(look, `translate(100 ${sad ? 94 : 88}) rotate(${mood === "happy" ? -6 : 0})`)}
-    {mood === "happy" && form !== 1 && wave(base)}
-    {form === 4 && <>{spark(22, 50, 1, "#ffe08f")}{spark(182, 40, .8, "#ffe08f")}{spark(186, 96, .6, "#ffe08f")}</>}</>;
+    {solid("M28 170C28 134 62 122 106 122 160 122 186 146 184 176 182 196 166 202 146 202H60C38 202 28 192 28 170Z", coat.base)}
+    {solid("M104 122C152 114 188 138 186 178 184 192 176 200 164 203 150 196 136 196 120 202 128 172 122 144 104 122Z", cloth)}
+    <path d="M172 144C186 162 185 186 166 200 156 197 148 196 140 197 164 190 174 170 172 144Z" fill={fold} stroke="none" />
+    {king ? <>{line("M110 122C152 115 186 138 184 176", ink, 13)}{line("M110 122C152 115 186 138 184 176", "#fff6e4", 7)}</>
+      : form === 1 ? leaf(156, 176, 0, .8, jadeLight) : <><circle cx="158" cy="160" r="9" fill={gold} />{leaf(158, 167, 0, .34, jadeLight)}</>}
+    {limb("M172 184C178 204 134 206 100 195", coat.base, 14)}{line("M113 198Q106 197 100 195", coat.mark, 14)}
+    {wear.neck && <g transform="translate(134 160) rotate(-60) scale(.8) translate(-100 -140)">{NECKS[wear.neck]}</g>}
+    <g className="cat-head"><g transform="translate(74 152) rotate(-8)"><Head coat={coat} mood="asleep" hat={wear.hat} plain={form === 3 ? "circlet" : king ? "crown" : "leaf"} /></g></g>
+    <g className="cat-float">{[[148, 88, 9], [161, 73, 12], [178, 55, 16]].map(([x, y, size]) => <g key={x}>{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, ink, 7)}{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, "#d9f1ff", 3.4)}</g>)}</g></>;
 }
 
 export function CatArt({ form, wear = {}, mood = "calm" }: { form: number; wear?: GrowthWear; mood?: CatMood }) {
   const coat = COATS[wear.fur ?? ""] ?? COATS.plain;
-  const look = { form, coat, mood, hat: wear.hat, neck: wear.neck };
-  return <g stroke={coat.line} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-    {form === 0 ? InBowl(look) : mood === "asleep" ? Curled(look) : Sitting(look)}</g>;
+  const pen = { stroke: ink, strokeWidth: 3, strokeLinejoin: "round", strokeLinecap: "round" } as const;
+  if (mood === "asleep" && form > 0) return <g {...pen}><Curled form={form} coat={coat} wear={wear} /></g>;
+  const { back, body, front, plain, head } = figure(form, coat);
+  return <g {...pen}>
+    {back}{body}
+    {form === 0 ? <><g className="cat-head"><g transform={head}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>{front}</>
+      : <>{front}</>}
+    {wear.neck && <g transform={form === 0 ? "translate(20 40) scale(.8)" : undefined}>{NECKS[wear.neck]}</g>}
+    {form > 0 && <g className="cat-head"><g transform={head}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>}
+  </g>;
 }
 
 export const MatchaCat = memo(function MatchaCat({ form, wear, mood, size = 120, still = false }: {

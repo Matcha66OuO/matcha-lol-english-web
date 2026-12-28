@@ -196,8 +196,6 @@ try {
       assert.equal(new Set(looks).size, looks.length, `form ${form} looks the same twice`);
       for (const html of looks) { assert.doesNotMatch(html, /NaN|undefined/); drawn.add(html); }
     }
-    // The first avatar is the same cat, not an older drawing of it.
-    assert.match(renderToStaticMarkup(createElement(AvatarSkin, { id: "avatar-matcha" })), /cat-head/);
     // A path with a number missing silently loses its last curve.
     const takes = { M: 2, L: 2, T: 2, H: 1, V: 1, Q: 4, S: 4, C: 6, A: 7, Z: 0 };
     for (const html of [...drawn, ...["avatar-cat-10", "avatar-cat-100"].map(id => renderToStaticMarkup(createElement(AvatarSkin, { id }))),

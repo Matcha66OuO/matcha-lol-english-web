@@ -16,7 +16,7 @@ const SKINS: Record<string, { bg: string; face: string; accent: string; kind: st
   "avatar-rank-gold": { bg: "#842b18", face: "#fff4bf", accent: "#ef8c18", kind: "gold" },
   "avatar-rank-silver": { bg: "#293657", face: "#f3fcff", accent: "#7cc8fa", kind: "silver" },
   "avatar-rank-bronze": { bg: "#582619", face: "#ffe3ae", accent: "#da7338", kind: "bronze" },
-  "avatar-matcha": { bg: "#14532d", face: "#bbf7d0", accent: "#22c55e", kind: "cat-0" },
+  "avatar-matcha": { bg: "#14532d", face: "#bbf7d0", accent: "#22c55e", kind: "cat" },
   "avatar-fox": { bg: "#7c2d12", face: "#ffedd5", accent: "#f97316", kind: "fox" },
   "avatar-owl": { bg: "#1e3a5f", face: "#dbeafe", accent: "#38bdf8", kind: "owl" },
   "avatar-robot": { bg: "#334155", face: "#e2e8f0", accent: "#22d3ee", kind: "robot" },
@@ -193,6 +193,16 @@ function illustration(kind:string, enamel:string, light:string) {
       {shape("M40 79 50 73 60 79 50 91Z",ice)}{star(50,81,.7)}
     </>
 
+    case "cat": return <>
+      {line("M12 68H88M18 75H82","#ae7742",6)}
+      {shape("M22 49 23 20 40 30Q51 26 57 29L73 18 72 47Q75 64 48 65T22 49Z",white)}
+      {shape("M24 24 41 31 32 43 24 39M72 21 56 31 63 37 71 34")}
+      {eye(36,46)}{eye(57,45)}{line("M42 51Q45 55 47 51Q50 55 53 51M19 48 29 50M21 55 29 54")}
+      {shape("M27 58 36 60 40 68H54L58 60 65 58 70 84H22Z")}
+      {shape("M52 63H78Q77 81 65 81T52 63",white)}{line("M78 65Q90 66 77 74",white,3)}
+      <ellipse cx="65" cy="63" rx="13" ry="4" fill="#89ce4b"/>{line("M65 56C58 49 74 48 67 39M74 54Q80 48 76 46",white,2.5)}
+      {shape("M42 28Q25 13 46 16L50 27Q54 10 65 15Q63 27 42 28")}
+    </>;
     case "fox": return <>
       {shape("M14 23 43 34 68 13 69 40 85 51 72 56 82 60 48 80 22 62 30 58 17 49 27 45Z")}
       {shape("M21 32 36 38 30 44M59 34 65 22 65 37",ink)}
@@ -436,7 +446,7 @@ const stages: Record<string, Stage> = {
   gold: ["#8c2436","#ffc541","M0 44Q28 81 100 48V100H0Z","M7 74L21 82M80 79L96 68"],
   silver: ["#141f54","#94cbff","M0 42L25 67 65 43 100 67V100H0Z","M7 74L21 82M80 79L96 68"],
   bronze: ["#362036","#ffba57","M0 64H10V34H18V61H28V45H40V80H100V100H0Z","M7 74L21 82M80 79L96 68"],
-  "cat-0":["#653235","#ffcf76","M0 0H100V9H0ZM0 17H28V56H0M74 0H100V60H74ZM0 72H100V100H0","M0 32H26M5 29V21H13V29M17 29V24H22V29M83 5V21M76 27L83 19 91 27ZM0 74H100M0 88H100"],
+  cat:["#653235","#ffcf76","M0 0H100V9H0ZM0 17H28V56H0M74 0H100V60H74ZM0 72H100V100H0","M0 32H26M5 29V21H13V29M17 29V24H22V29M83 5V21M76 27L83 19 91 27ZM0 74H100M0 88H100"],
   fox:["#391875","#ff5498","M0 72V29H12V45H20V36H32V59H68V37H75V14H87V43H95V23H100V100H0","M3 35H9M3 41H9M79 20V36M84 20V36M90 50V63M0 70H100M0 77H100M0 89H100M50 65L0 96M50 65L25 100M50 65L86 100M50 65L100 84"],
   owl:["#211843","#ca89ed","M0 100V0H100V100H78V41A28 28 0 0 0 22 41V100Z","M17 94V41A33 33 0 0 1 83 41V94M0 29H16M0 51H16M84 29H100M84 51H100M6 17V26M11 14V26M89 36V48M94 33V48M0 77H100"],
   robot:["#14264b","#27dbdb","M0 0H28L15 23V62L38 100H0M100 0H72L85 23V62L62 100H100","M5 1V35L18 48M95 1V35L82 48M10 8V25M90 8V25M32 0V14L48 30M67 0V15L53 30M1 80H13L31 98M99 80H87L69 98"],
@@ -753,8 +763,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const [tone, light, gem] = rims[frame ?? ""] ?? rims["frame-blackgold"];
   const { behind, front } = boss ?? effects(frame ?? "", tone, light);
   const [sky, glow, silhouette, lights] = stages[skin.kind];
-  // Every picture of Matcha is the same cat; the first avatar is the kitten in the bowl.
-  const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? -1);
+  const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
     <defs>
@@ -778,7 +787,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
         {Array.from({length:16},(_,i)=><circle key={i} cx={(i*43+sky.charCodeAt(2))%96} cy={(i*i*3+17*i+9)%97} r={i%3===0?1.25:.65}/>)}
       </g>
       <g stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        {cat >= 0 ? <g transform="translate(2 9) scale(.48)"><CatArt form={cat}/></g> : <>
+        {cat ? <g transform="translate(-7 5) scale(.57)"><CatArt form={cat}/></g> : <>
           {costume(skin.kind,fill("paint"))}
           <g transform={poses[skin.kind] ?? "translate(-4 -3) scale(1.08)"}>
             {illustration(skin.kind,fill("paint"),skin.face)}
