@@ -43,6 +43,11 @@ export type StudyItem = Explanation & {
   exampleEn?: string;
   collocation?: string;
   exampleZh?: string;
+  // The question's own sentence in Chinese, shown once it is answered. Kept
+  // apart from promptZh, which a beginner may ask to see before answering.
+  sentenceZh?: string;
+  // Part 2 only: the correct reply in Chinese.
+  replyZh?: string;
   tip?: string;
   clozeEn?: string;
   distractorsEn?: Triple;

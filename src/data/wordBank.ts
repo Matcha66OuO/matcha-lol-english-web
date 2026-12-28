@@ -13,6 +13,7 @@ import readingAdvancedData from "./toeicReadingAdvanced.json";
 import longData from "./toeicLong.json";
 import midData from "./toeicMid.json";
 import starterData from "./toeicStarter.json";
+import translations from "./sentenceZh.json";
 import wordSkillData from "./toeicWordSkills.json";
 
 export const TIERS = [1, 2, 3, 4, 5, 6] as const;
@@ -28,10 +29,15 @@ export const GRAMMAR_CATEGORIES = [
 // term length and sense count) and frozen into each bank row. It must
 // never be re-derived from an ID hash: a hash bridge promoted arbitrary
 // B1/B2 items across the tier boundary regardless of what they ask.
-const exampleByTerm = new Map<string, string>();
-for (const { term, cat, answer, prompt } of grammarData) {
+// The Chinese for every sentence question and Part 2 reply, by question id
+// (V2.23). Rewording a question means rewording its line there too.
+const sentenceZh: Record<string, string> = translations.sentences;
+const replyZh: Record<string, string> = translations.replies;
+
+const exampleByTerm = new Map<string, Pick<StudyItem, "exampleEn" | "sentenceZh">>();
+for (const { id, term, cat, answer, prompt } of grammarData) {
   if (cat === "商務搭配與易混字" && term === answer && /^[a-z]+$/.test(term) && !exampleByTerm.has(term)) {
-    exampleByTerm.set(term, prompt.replace("_____", () => answer));
+    exampleByTerm.set(term, { exampleEn: prompt.replace("_____", () => answer), sentenceZh: sentenceZh[id] });
   }
 }
 
@@ -50,7 +56,7 @@ const BANK_WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, 
   // Oxford-only rows are general English (sacred, regime); the TOEIC and
   // business service lists are what a test taker needs first.
   const general = src === "Ox5k";
-  return { id, term, ipa, pos, zh, cefr, topic, tier, general, frequency: frequency[term], exampleEn: exampleByTerm.get(term), ...examples.get(term) };
+  return { id, term, ipa, pos, zh, cefr, topic, tier, general, frequency: frequency[term], ...(examples.get(term) ?? exampleByTerm.get(term)) };
 });
 
 // Starters come last so nothing that walks the bank in order changes for
@@ -66,18 +72,18 @@ export const PHRASE_ITEMS: StudyItem[] = (starterData.phrases as PhraseRow[]).ma
 export const GRAMMAR_ITEMS: StudyItem[] = ([...grammarData, ...starterData.grammar] as GrammarItem[]).map((grammar) => ({
   id: grammar.id, term: grammar.term, zh: grammar.cat, cefr: grammar.cefr, topic: grammar.topic,
   tier: grammar.tier, grammar, part: grammar.part,
-  exampleEn: grammar.prompt.replace("_____", () => grammar.answer), tip: grammar.note,
+  exampleEn: grammar.prompt.replace("_____", () => grammar.answer), sentenceZh: grammar.promptZh ?? sentenceZh[grammar.id], tip: grammar.note,
 }));
 
 export const PART2_ITEMS: StudyItem[] = ([...part2Data, ...starterData.part2] as Part2Item[]).map((part2) => ({
   id: part2.id, term: part2.question, zh: part2.questionZh, cefr: part2.cefr, topic: part2.topic,
   tier: part2.tier, part2, exampleEn: part2.question,
-  exampleZh: part2.questionZh, tip: part2.note,
+  exampleZh: part2.questionZh, replyZh: replyZh[part2.id], tip: part2.note,
 }));
 
 export const PARAPHRASE_ITEMS: StudyItem[] = ([...paraphraseData, ...starterData.paraphrase] as ParaphraseItem[]).map((paraphrase) => ({
   id: paraphrase.id, term: paraphrase.term, zh: paraphrase.answer, cefr: paraphrase.cefr, topic: paraphrase.topic,
-  tier: paraphrase.tier, paraphrase, exampleEn: paraphrase.prompt, tip: paraphrase.note,
+  tier: paraphrase.tier, paraphrase, exampleEn: paraphrase.prompt, sentenceZh: paraphrase.promptZh ?? sentenceZh[paraphrase.id], tip: paraphrase.note,
 }));
 
 // Passage bank ships as four chunks (listening/reading x foundation/
@@ -105,7 +111,7 @@ export const PASSAGE_ITEMS: StudyItem[] = passageData.map((row) => {
 });
 export const WORD_SKILL_ITEMS: StudyItem[] = ([...wordSkillData, ...starterData.wordSkill] as WordSkillItem[]).map((wordSkill) => ({
   id: wordSkill.id, term: wordSkill.term, zh: wordSkill.skill, cefr: wordSkill.cefr, topic: wordSkill.topic,
-  tier: wordSkill.tier, wordSkill, exampleEn: wordSkill.prompt.replace("_____", () => wordSkill.answer), tip: wordSkill.note,
+  tier: wordSkill.tier, wordSkill, exampleEn: wordSkill.prompt.replace("_____", () => wordSkill.answer), sentenceZh: wordSkill.promptZh ?? sentenceZh[wordSkill.id], tip: wordSkill.note,
 }));
 export const LISTENING34_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "listening");
 export const READING7_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "reading");

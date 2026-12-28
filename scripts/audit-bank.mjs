@@ -2649,6 +2649,26 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   if (longest / rows.length > .4) errors.push(`medium: the answer is the longest option in ${longest}/${rows.length}`);
   console.log(`Medium sets: ${groups.size}, ${rows.length} questions; answer strictly longest in ${longest}`);
 }
+// Translations shown with the answer (sentenceZh.json, V2.23): every sentence
+// question and every Part 2 reply has one, and none points at a missing id.
+{
+  const { sentences, replies } = JSON.parse(readFileSync(new URL("../src/data/sentenceZh.json", import.meta.url), "utf8"));
+  const starter = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
+  const mainland = /視頻|軟件|硬件|信息|網絡|打印|默認|質量|短信|出租車|地鐵站台|優化|激活/;
+  for (const [name, lines, rows] of [["Sentence", sentences, [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json")]], ["Reply", replies, [...part2, ...starter.part2]]]) {
+    const wanted = new Set(rows.map(row => row.id));
+    for (const id of wanted) {
+      const zh = lines[id];
+      auditText(`${name} translation ${id}`, zh);
+      if (!zh) continue;
+      if (!/[\u4e00-\u9fff]/.test(zh) || /_{2,}/.test(zh)) errors.push(`${name} translation ${id}: expected a full Chinese sentence`);
+      if (!/[。？！]$/.test(zh)) errors.push(`${name} translation ${id}: must end with 。？ or ！`);
+      if (mainland.test(zh)) errors.push(`${name} translation ${id}: use Taiwan wording, got ${zh}`);
+    }
+    for (const id of Object.keys(lines)) if (!wanted.has(id)) errors.push(`${name} translation ${id}: no such question`);
+    console.log(`${name} translations: ${wanted.size}`);
+  }
+}
 
 if (errors.length) {
   for (const error of errors) console.error(error);
