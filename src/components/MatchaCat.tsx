@@ -155,7 +155,7 @@ function figure(form: number, coat: Coat): Layers {
 
 // How big the head is drawn, standing and curled up. The whole cat then grows by
 // form, so a smaller head does not leave a smaller cat; wide forms grow less.
-const HEAD = .74, NAP_HEAD = .66;
+const HEAD = .74, NAP_HEAD = .76;
 const GROW = [1.12, 1.18, 1.1, 1.1, 1.08];
 
 // Asleep, a cat that can stand curls up with its clothes as a blanket.
@@ -163,16 +163,15 @@ const BLANKETS = [["#3fae6a", "#2f8f52"], ["#23624a", "#184838"], ["#2c4a8f", "#
 function Curled({ form, coat, wear }: { form: number; coat: Coat; wear: GrowthWear }) {
   const [cloth, fold] = BLANKETS[form - 1], king = form === 4, size = NAP_HEAD;
   return <>
-    {solid("M12 172C10 136 48 104 108 102 164 100 194 130 194 166 194 192 174 203 144 203H50C26 203 13 192 12 172Z", coat.base)}
-    {solid("M84 105C146 90 196 118 195 168 194 190 180 200 164 203 148 196 132 197 116 203 122 168 112 130 84 105Z", cloth)}
-    <path d="M178 126C194 146 198 182 166 201 156 197 146 196 138 197 168 188 182 164 178 126Z" fill={fold} stroke="none" />
-    {line("M164 142C142 138 124 154 126 180", fold, 3.4)}
-    {king ? <>{line("M88 105C146 92 194 120 193 166", ink, 14)}{line("M88 105C146 92 194 120 193 166", "#fff6e4", 8)}{[[112, 101], [138, 102], [162, 112], [181, 130]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill={ink} stroke="none" />)}</>
-      : form === 1 ? leaf(150, 134, 0, .8, jadeLight) : <><circle cx="146" cy="122" r="9" fill={gold} />{leaf(146, 129, 0, .34, jadeLight)}</>}
-    {limb("M184 182C186 206 140 206 92 196", coat.base, 14)}{line("M106 199Q98 198 92 196", coat.mark, 14)}
-    {wear.neck && <g transform={`translate(${62 + 47 * size} ${166 - 6 * size}) rotate(-52) scale(${size}) translate(-100 -138)`}>{NECKS[wear.neck]}</g>}
-    <g className="cat-head"><g transform={`translate(62 ${200 - 47 * size}) rotate(-8) scale(${size})`}><Head coat={coat} mood="asleep" hat={wear.hat} plain={form === 3 ? "circlet" : king ? "crown" : "leaf"} /></g></g>
-    <g className="cat-float">{[[128, 78, 9], [142, 62, 12], [160, 43, 16]].map(([x, y, size]) => <g key={x}>{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, ink, 7)}{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, "#d9f1ff", 3.4)}</g>)}</g></>;
+    {solid("M26 176C28 146 66 133 112 133 158 133 184 150 184 174 184 194 168 203 144 203H56C36 203 25 194 26 176Z", coat.base)}
+    {solid("M100 134C146 128 186 146 185 174 184 188 176 197 162 201 148 196 134 197 120 202 126 176 118 152 100 134Z", cloth)}
+    <path d="M174 148C188 164 187 188 163 200 154 197 146 196 138 197 164 190 176 172 174 148Z" fill={fold} stroke="none" />
+    {king ? <>{line("M104 134C146 129 184 146 184 172", ink, 13)}{line("M104 134C146 129 184 146 184 172", "#fff6e4", 7)}{[[124, 132], [148, 136], [170, 147], [182, 163]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.7" fill={ink} stroke="none" />)}</>
+      : form === 1 ? leaf(150, 172, 0, .7, jadeLight) : <><circle cx="150" cy="158" r="8" fill={gold} />{leaf(150, 164, 0, .3, jadeLight)}</>}
+    {limb("M176 180C182 206 136 206 96 196", coat.base, 13)}{line("M110 199Q102 198 96 196", coat.mark, 13)}
+    {wear.neck && <g transform={`translate(${68 + 47 * size} ${168 - 6 * size}) rotate(-52) scale(${size}) translate(-100 -138)`}>{NECKS[wear.neck]}</g>}
+    <g className="cat-head"><g transform={`translate(68 ${201 - 47 * size}) rotate(-8) scale(${size})`}><Head coat={coat} mood="asleep" hat={wear.hat} plain={form === 3 ? "circlet" : king ? "crown" : "leaf"} /></g></g>
+    <g className="cat-float">{[[132, 100, 9], [145, 85, 12], [162, 67, 16]].map(([x, y, size]) => <g key={x}>{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, ink, 7)}{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, "#d9f1ff", 3.4)}</g>)}</g></>;
 }
 
 export function CatArt({ form, wear = {}, mood = "calm" }: { form: number; wear?: GrowthWear; mood?: CatMood }) {
