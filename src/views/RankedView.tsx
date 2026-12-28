@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Practice } from "./Practice";
 import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
-import { DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
+import { canSkipArticle, DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
 import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
 import { aiTurn, duelPoints, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores, wornBadge } from "../engine/duel";
 import { AvatarSkin } from "../components/AvatarSkin";
@@ -13,6 +13,7 @@ import { BadgeArt } from "../components/BadgeArt";
 import type { Accent, Challenge, Difficulty, Mode, Progress, Queue, Topic } from "../types";
 import { QuestionCard } from "../components/QuestionCard";
 import { LessonPanel } from "../components/Beginner";
+import { SkipArticle } from "../components/ReadingEntry";
 import { hintsAllowed, lessonPending, villageMatch } from "../engine/village";
 import { DailyOverview, RankShowcase, RankStrip, TrainingBadges } from "../components/RankDisplay";
 import { Action, SectionTitle, SelectField } from "../components/ui";
@@ -28,6 +29,8 @@ const aiRemainingByKey = new Map<string, number>();
 const setPicks = new Map<string, string>();
 
 type RankedProps = {
+  onReading?: () => void;
+  onSkip: () => void;
   onCampaignNext?: () => void;
   onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => import("../types").Earnings;
   drill?: import("../engine/profile").Drill;
@@ -61,7 +64,7 @@ export function RankedView(props: RankedProps) {
   </>;
 }
 
-function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onLesson, onHint, onDuelReveal, expanded, setExpanded }: RankedProps & {
+function Duel({ onSkip, onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar, onPick, onNext, onTimedMode, onMockMode, onListeningPlay, onListeningPlayFailed, onLesson, onHint, onDuelReveal, expanded, setExpanded }: RankedProps & {
   expanded: boolean; setExpanded: (open: boolean) => void;
 }) {
   const { round, queue } = progress;
@@ -230,6 +233,7 @@ function Duel({ onMute, onDuelSettings, progress, at, onQueue, onAccent, onStar,
             <div className="duel-player duel-rival"><OpponentAvatar opponent={duel.opponent} /><strong>{duel.opponent.name}</strong><small>{duel.opponent.title}</small><b>{companionPending ? "—" : duel.ai}</b>{bar(duel.ai)}</div>
           </DuelHud>
           {villageMatch(progress) && !lesson && <p className="village-note">新手村：輸了不扣分，答穩了就畢業</p>}
+          {canSkipArticle(progress) && <SkipArticle onSkip={onSkip} />}
           {round && lesson ? <LessonPanel progress={progress} onDone={onLesson} /> : round ? (
             <QuestionCard onMute={onMute} key={`${round.question.id}-${round.question.mode}-${progress.played - Number(!!round.feedback)}`}
               question={round.question} picked={round.feedback?.picked ?? null} feedback={round.feedback} lpPending={!completed || progress.matchRun.pendingLp}

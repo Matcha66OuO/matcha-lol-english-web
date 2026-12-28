@@ -219,14 +219,16 @@ try {
     assert.deepEqual(loaded.rank, old.rank);
   });
 
-  await check("medium readings start at platinum, come as whole sets and keep their distance", () => {
+  await check("medium readings start at platinum reading, come as whole sets and keep their distance", () => {
     const served = (mmr, matches) => {
-      let p = at(mmr);
+      // Since V2.25 only a match at master or above serves texts at all.
+      const rank = { ...at(mmr).rank, step: 28, lp: 50, promo: null };
+      let p = { ...at(mmr), rank };
       const seen = [];
       for (let i = 0; i < matches; i++) {
         const played = match(p, n => n % 4 !== 1);
         seen.push(...played.asked);
-        p = { ...played.end, mmr, abilities: seedAbilities(mmr) };
+        p = { ...played.end, mmr, rank, abilities: seedAbilities(mmr) };
       }
       return seen.map(question => ITEM_BY_ID.get(question.id).passage);
     };

@@ -5,6 +5,7 @@ import { rankItems, rankRewards, nextReward } from "../engine/rankRewards";
 import { ACHIEVEMENTS, CHEST_COST, chestPool, COLLECTION } from "../engine/duel";
 import { closestAchievement } from "../engine/profile";
 import { scoreRange } from "../engine/study";
+import { READING_LP } from "../engine/adaptiveEngine";
 import { BadgeArt } from "./BadgeArt";
 import { RankCrest } from "./RankCrest";
 import { AvatarSkin } from "./AvatarSkin";
@@ -16,8 +17,8 @@ const labels = {avatar:"頭像", theme:"背景", badge:"牌位圖", frame:"特�
 // What the matches at each rank are mostly made of.
 const served: Record<string, string> = {
   iron:"生活與職場基本單字、短句", bronze:"常見職場單字、基礎文法", silver:"Part 5 基礎、簡短對話",
-  gold:"Part 5/6 主力、短篇閱讀", platinum:"商務用字、推論題＋中篇", emerald:"同義替換、較難的聽力＋中篇",
-  diamond:"進階題＋長篇", master:"進階題＋長篇", grandmaster:"高分陷阱題＋長篇", challenger:"990 等級題＋長篇",
+  gold:"Part 5/6 主力、情境對話", platinum:"商務用字、推論題", emerald:"同義替換、較難的聽力",
+  diamond:"進階題＋長聽力", master:"進階題＋閱讀文章", grandmaster:"高分陷阱題＋閱讀文章", challenger:"990 等級題＋閱讀文章",
 };
 
 function Thumbnail({item, size=48}:{item:Prize; size?:number}) {
@@ -59,8 +60,8 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
       <header><strong>獎勵之路</strong><button type="button" onClick={()=>dialog.current?.close()}>關閉</button></header>
       <p>達到段位自動解鎖，掉段永久保留。<br/>可在「戰績 → 寶箱收藏」裝備。</p>
       {rankRewards.map(t => <Fragment key={t.id}><p className="road-tier">{t.tier.zh}<span>多益約 {t.tier.toeic} · {served[t.tier.id]}</span></p>
-      {t.tier.id==="platinum" && <p className="road-long"><b>中篇閱讀登場</b><br/>閱讀到白金程度，積分對戰開始出現 80 到 220 字的文章，一篇兩到三題，單字難度不會跟著變難。</p>}
-      {t.tier.id==="diamond" && <p className="road-long"><b>金色長篇登場</b><br/>預測多益到 850 分，積分對戰開始出現一篇三題的長閱讀和長聽力，大約每三場一組。</p>}
+      {t.tier.id==="diamond" && <p className="road-long"><b>長聽力登場</b><br/>預測多益到 850 分，積分對戰開始出現一段三題的長聽力。</p>}
+      {t.tier.id==="master" && <p className="road-long"><b>閱讀文章登場</b><br/>大師以下的積分對戰只出短題。到了大師開始出現文章，讀完每答對一題多 {READING_LP} LP；不想讀可以跳過，換一題短題，不扣分。想先練，自由練習裡的「閱讀模式」隨時可以讀。</p>}
       {t.items.map(r => <div key={r.id} data-grade={r.rarity}>
         <Thumbnail item={r} size={44}/>
         <span>{r.name} · {r.rarity}<small>{labels[r.kind]} · {r.condition}</small></span>

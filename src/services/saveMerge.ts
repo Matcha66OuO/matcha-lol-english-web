@@ -52,7 +52,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     "played",
     "wins",
     "best",
-    "doubleSets", "talkCorrect", "recallCorrect", "bestDuelStreak", "rankClimbs",
+    "doubleSets", "articlesRead", "talkCorrect", "recallCorrect", "bestDuelStreak", "rankClimbs",
     "masteredWeakPoints", "weakSteps", "campaigns",
     "longestStreak",
     "timedCount",
@@ -63,6 +63,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   p.growth = mergeGrowth(a, b);
   Object.assign(p, mergeBoss(a, b));
   p.rivals = mergeRivals(a.rivals, b.rivals);
+  if (dateValue(b.readingDay ?? "") > dateValue(a.readingDay ?? "")) p.readingDay = b.readingDay;
   const brawl = mergeBrawl(a.brawl, b.brawl);
   if (brawl) p.brawl = brawl;
   if (dateValue(b.gains?.day ?? "") > dateValue(a.gains?.day ?? "")) p.gains = b.gains;

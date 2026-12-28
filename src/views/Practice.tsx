@@ -2,6 +2,7 @@ import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { ReportButton } from "../components/Journey";
 import { BossHit } from "../components/Boss";
 import { MatchaGain } from "../components/Matcha";
+import { ReadingEntry } from "../components/ReadingEntry";
 import { Harvest } from "../components/Harvest";
 import { fitWords } from "../components/fitWords";
 import { Combo, CombatFlash } from "../components/Combo";
@@ -19,7 +20,8 @@ import { hintsAllowed } from "../engine/village";
 import type { Accent, Progress, Earnings } from "../types";
 
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
-export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, casual, at, progress: p, onMute, onStar, onAccent }: {
+export function Practice({ onReading, onLeave, onCampaignNext, onPracticeAnswer, drill, casual, at, progress: p, onMute, onStar, onAccent }: {
+  onReading?: () => void;
   onLeave?: () => void;
   onCampaignNext?: () => void;
   onPracticeAnswer: (q: Exercise, correct: boolean, combo: number) => Earnings;
@@ -94,7 +96,9 @@ export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, cas
     {picked !== null && <CombatFlash points={Number(score.streak > 0)} streak={score.streak} />}
     <section className="panel practice-bar"><AvatarSkin id={p.equipped?.avatar} frame={p.equipped?.frame} size={32}/>
       <strong className="name-badge"><span>{p.playerName}</span>{badge && <BadgeArt id={badge} size={20}/>}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
-    {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
+    {onReading && !drill && <ReadingEntry p={p} at={at} onOpen={onReading}/>}
+    {/* Reading has a mode of its own; the tab stays only for a drill that starts on it. */}
+    {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => i === 3 && source !== 3 && onReading ? null : <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
     {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : drill?.label ?? "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>

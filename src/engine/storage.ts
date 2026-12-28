@@ -10,7 +10,7 @@ import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank"
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { issues, scores } from "./daily";
 import { emptyQuests, localDay } from "./activity";
-import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, PROBE_MIN, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
+import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_READING_LP, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, PROBE_MIN, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { giftSeedOf } from "./gifts";
@@ -61,7 +61,7 @@ export function initialProgress(at = Date.now()): Progress {
     version: 3, mmr: MMR_MIN, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0, casualWins: 0, casualPlayed: 0,
     abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0, weakSteps: 0, masteredIds: [], lastStudyId: "",
-    doubleSets: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
+    doubleSets: 0, articlesRead: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
     day: localDay(at), daily: 0, goal: 10, accent: "US", sound: true, tab: "ranked",
     queue: { ...DEFAULT_QUEUE }, round: null, recent: [], mixedIndex: 0,
@@ -344,6 +344,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
     if (!(typeof matchRun.nonce === "string" && matchRun.nonce.length <= 40)) delete matchRun.nonce;
     if (matchRun.village !== true) delete matchRun.village;
     if (!integer(matchRun.catchUp, 1, 100)) delete matchRun.catchUp;
+    if (!integer(matchRun.readingLp, 1, MAX_READING_LP)) delete matchRun.readingLp;
+    if (matchRun.shortOnly !== true) delete matchRun.shortOnly;
     // Without its lesson a village match simply plays on.
     if (!matchRun.village || !Array.isArray(matchRun.lesson) || matchRun.lesson.length > LESSON_SIZE || !matchRun.lesson.every(itemId)) delete matchRun.lesson;
     if (matchRun.lessonDone !== true) delete matchRun.lessonDone;
@@ -465,6 +467,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
       delete matchRun.nonce;
       delete matchRun.mock;
       delete matchRun.mockValid;
+      delete matchRun.shortOnly;
+      delete matchRun.readingLp;
       delete matchRun.village;
       delete matchRun.lesson;
       delete matchRun.lessonDone;
@@ -536,6 +540,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
         ? [{ id: r.id, mode: r.mode, issue: r.issue, note: r.note.slice(0,500), timestamp: r.timestamp }] : []) : [],
     abilities: seedAbilities(mmr, record(value.abilities) ? value.abilities : {}),
     doubleSets: count(value.doubleSets),
+    articlesRead: count(value.articlesRead),
+    ...(value.readingDay === undefined ? {} : { readingDay: dateKey(value.readingDay) }),
     talkCorrect: count(value.talkCorrect),
     recallCorrect: count(value.recallCorrect),
     duelStreak: count(value.duelStreak),
@@ -711,7 +717,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
       question: questionOnly(repaired.active.question),
       answers: answersOnly(repaired.active.answers, ["id", "mode", "correct"]) };
   if (record(repaired.matchRun))
-    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid", "village", "lesson", "lessonDone"]),
+    repaired.matchRun = { ...pick(repaired.matchRun, ["earnings", "length", "pendingLp", "firstWinBonus", "opponentId", "nonce", "mock", "mockValid", "shortOnly", "readingLp", "village", "lesson", "lessonDone"]),
       answers: answersOnly(repaired.matchRun.answers, ["id", "mode", "correct", "delta", "responseMs", "cat"]) };
   repaired.history = answersOnly(repaired.history, ["id", "mode", "correct", "revenge", "delta", "at", "responseMs"]);
   if (Array.isArray(repaired.placements))
@@ -735,7 +741,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
-  "abilities", "weakPoints", "doubleSets", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
+  "abilities", "weakPoints", "doubleSets", "articlesRead", "readingDay", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",

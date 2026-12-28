@@ -1,0 +1,48 @@
+/* 閱讀模式: its way in, the choice of length, the result, and passing on a text in a match. */
+.reading-entry { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 14px; text-align:left; color:#e8fff4; border:1px solid #4fd1a080; border-radius:14px; background:linear-gradient(120deg,#17604f,#123c4c); box-shadow:inset 0 1px #9ff5d033,0 3px #0a2530 }
+.reading-entry>svg { flex:none; width:26px; height:26px; color:#8ff0c4 }
+.reading-entry span { display:grid; flex:1; min-width:0 }
+.reading-entry strong { font-size:18px }
+.reading-entry small { font-size:13px; color:#c4e8da }
+.reading-entry em { flex:none; padding:3px 9px; border-radius:99px; font:800 12px/1.4 var(--font-sans,Inter,system-ui,sans-serif); color:#2a1a02; background:#ffd978 }
+.reading-entry .reading-go { width:18px; height:18px }
+.reading-entry:active { translate:0 2px; filter:brightness(1.1) }
+
+.skip-article { display:flex; align-items:center; gap:10px; padding:6px 6px 6px 14px; border:1px solid #c89b3c80; border-radius:12px; background:#c89b3c1f }
+.skip-article p { display:grid; flex:1; min-width:0; margin:0; font-size:15px; color:#ffe2a5 }
+.skip-article small { font-size:12.5px; color:#d3deec }
+.skip-article button { flex:none; min-height:48px; padding:0 16px; border:1px solid #9cb1c866; border-radius:10px; font-size:15px; font-weight:700; color:#eaf2ff; background:#1b2b45 }
+
+.reading-step { margin-left:auto; font-size:14px; font-weight:700; color:#c8d9e9 }
+.reading-shelves,.reading-result { display:grid; gap:12px; max-width:560px; margin-inline:auto; padding:18px 16px }
+.reading-shelves h2,.reading-result h2 { margin:0; font:800 24px/1.3 var(--display); color:#ffe9b0 }
+.reading-shelves p,.reading-result p { margin:4px 0 0; font-size:14.5px; color:#d3deec }
+.reading-shelves header b { color:#ffd978 }
+.reading-shelves>button { display:flex; align-items:center; gap:12px; min-height:92px; padding:12px 16px; text-align:left; color:#eef5ff; border:1px solid #7fa6d066; border-radius:16px; background:linear-gradient(165deg,#22406a,#152a4a); box-shadow:0 4px #0a1730 }
+.reading-shelves>button[data-best] { border-color:#7fe9ba; background:linear-gradient(165deg,#1c6c57,#134150) }
+.reading-shelves>button:active { translate:0 2px; box-shadow:0 2px #0a1730 }
+.reading-shelves>button>span { display:grid; flex:1; gap:2px; min-width:0 }
+.reading-shelves strong { font-size:20px }
+.reading-shelves button small { font-size:13px; font-weight:500; color:#c8d9e9 }
+.reading-shelves em { margin-left:8px; padding:2px 8px; border-radius:99px; font-size:12px; font-style:normal; font-weight:800; color:#06281c; background:#8ff0c4; vertical-align:3px }
+.reading-shelves em[data-hard] { color:#ffe0c2; background:#b8623a66 }
+.reading-shelves>button>b { display:grid; flex:none; justify-items:end; font:800 24px/1.1 var(--numbers); color:#ffd978 }
+.reading-note { font-size:13px!important; color:#b2c3d8!important }
+
+.reading-goal { display:grid; gap:7px; padding:11px 14px; border:1px solid #7fa6d040; border-radius:12px; background:#0e1828 }
+.reading-goal span { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px }
+.reading-goal strong { font-size:15px }
+.reading-goal small { font-size:13px; color:#ffd978 }
+
+.reading-result header { display:grid; justify-items:center; gap:2px; text-align:center }
+.reading-result header svg { width:40px; height:40px; color:#9cb1c8 }
+.reading-result header[data-all] svg { color:#8ff0c4 }
+.reading-result header em { margin-top:6px; padding:3px 12px; border-radius:99px; font-size:13px; font-style:normal; font-weight:800; color:#2a1a02; background:#ffd978 }
+.reading-result footer { display:grid; gap:10px }
+.reading-result footer .action { min-height:52px; justify-content:center }
+
+.lobby-modes[data-three] { grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media (max-width:640px) {
+  .lobby-modes[data-three] button:not(.mode-ranked) { flex-direction:column; gap:4px; padding-inline:4px }
+  .lobby-modes[data-three] button:not(.mode-ranked) strong { font-size:15.5px }
+}

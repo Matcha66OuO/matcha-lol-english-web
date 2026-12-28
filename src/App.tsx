@@ -2,6 +2,8 @@ import { BattleLobby } from "./views/BattleLobby";
 import { bossStatus, creditBoss, openBossChest } from "./engine/boss";
 import { settleBrawl } from "./engine/brawl";
 import { Brawl } from "./views/Brawl";
+import { answerGold, finishText, scoreReading } from "./engine/reading";
+import { Reading } from "./views/Reading";
 import { themeSet } from "./engine/bossDrill";
 import { BOSS_BY_ID } from "./engine/bosses";
 import { creditRival } from "./engine/rivals";
@@ -29,6 +31,7 @@ import { MatchSummaryModal } from "./components/MatchSummaryModal";
 import { spring } from "./components/presentation";
 import {
   scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, enterVillage, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
+  skipArticle,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
 import { answerSound, comboCount, controlSound, finishControlSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
@@ -41,6 +44,8 @@ import { ITEM_BY_ID } from "./data/wordBank";
 import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
 import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
 
+// Where 閱讀模式 is entered: inside 自由練習, or as a button on the main screen.
+const READING_ON_LOBBY = false;
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
 const loadProfileView = () => import("./views/ProfileView");
@@ -358,6 +363,7 @@ export default function App() {
   const openedFromLobby = useRef(false);
   const inLobby = useRef(false);
   const [brawling, setBrawling] = useState(false);
+  const [reading, setReading] = useState(false);
   function switchBattle(practice: boolean) {
     if (practice && (formalMatchActive(current.current) || setVerdictPending(current.current) ||
         duelRevealBlocked() || current.current.matchRun.pendingLp)) {
@@ -382,6 +388,11 @@ export default function App() {
     }
     commit(old => practice ? pauseRankedClock(old, Date.now()) : resumeRankedClock(old, Date.now()));
   }
+  function openReading() {
+    stopSpeech();
+    setReading(true);
+    scrollPageToTop();
+  }
   function toggleListening() {
     stopSpeech();
     commit(old => ({ ...old, muted: !old.muted }));
@@ -402,8 +413,11 @@ export default function App() {
   // 單字亂鬥 sits on top of the lobby, so a paused match behind it stays paused.
   const brawl = brawling && lobby;
   if (brawling && !lobby) setBrawling(false);
+  // 閱讀模式 covers whatever it was opened from, the practice or the lobby.
+  const reads = reading && progress.tab === "ranked" && !brawl && (lobby || casual);
+  if (reading && !reads) setReading(false);
   // A live question owns the whole screen: no tab bar and no status strips.
-  const inBattle = brawl || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
+  const inBattle = brawl || reads || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
 
   function beginReview() {
     const ids = reviewSet(current.current);
@@ -1106,6 +1120,14 @@ export default function App() {
     if (next.sound && !feedback.promotion) answerSound(correct ? comboCount(next.matchRun.answers) : 0);
   }
 
+  // Puts a text aside for a short question. Nothing is lost by it.
+  function passArticle() {
+    const before = current.current;
+    if (commit(skipArticle) === before) return;
+    void playSound("next");
+    scrollToQuestion();
+  }
+
   function noteListeningPlay() {
     commit((old) => old.round && !old.round.feedback
       ? { ...old, round: { ...old.round, listeningPlays: Math.min(99, (old.round.listeningPlays ?? 0) + 1) } }
@@ -1503,14 +1525,25 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {lobby && !brawl && <BattleLobby progress={progress} at={at} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
+            {reads && <Reading p={progress} at={at} onLeave={() => { setReading(false); scrollPageToTop(); }} onAccent={setAccent} onStar={star}
+              onAnswer={(question, correct, combo) => {
+                const before = current.current, now = Date.now();
+                const after = commit(old => scoreReading(old, question, correct, now, combo));
+                return { gold: answerGold(before, question.id, correct, now), earned: earningsBetween(before, after) };
+              }}
+              onFinish={answers => {
+                const before = current.current;
+                return earningsBetween(before, commit(old => finishText(old, answers)));
+              }} />}
+            {lobby && !brawl && !reads && <BattleLobby progress={progress} at={at} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
+              onReading={READING_ON_LOBBY ? openReading : undefined}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
               onReview={beginReview} onPlacement={() => navigate("placement")}
               onWardrobe={kind => { navigate("profile"); if (current.current.tab === "profile") { setPage(1); setWardrobe(kind); } }} />}
             {progress.tab === "cat" && <MatchaPage p={progress} at={at}/>}
-            {progress.tab === "ranked" && !lobby && <>
-              <RankedView onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
+            {progress.tab === "ranked" && !lobby && !reads && <>
+              <RankedView onReading={READING_ON_LOBBY ? undefined : openReading} onSkip={passArticle} onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
               const after = commit(old => scorePractice(old, q, ok, Date.now(), combo));
               return earningsBetween(before, after);

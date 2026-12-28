@@ -1403,6 +1403,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .avatar-frame:is([data-frame="frame-sakura"],[data-frame="frame-neon"]){--rim-glow:#ff77c899}
 .avatar-frame[data-frame="frame-rank-grandmaster"]{--rim-glow:#ff533f99}
 .avatar-frame[data-frame="frame-cat-leaf"]{--rim-glow:#7fce5a99}
+.avatar-frame[data-frame="frame-reader"]{--rim-glow:#ffe7a899}
 .avatar-frame[data-frame="frame-cat-paw"]{--rim-glow:#ffab9a99}
 .avatar-frame[data-frame="frame-cat-king"]{--rim-glow:#ffc54799}
 @media(min-width:351px) and (max-width:520px){

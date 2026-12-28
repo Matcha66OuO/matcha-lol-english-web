@@ -83,6 +83,7 @@ const rims: Record<string, [string,string,string]> = {
   "frame-set-forest": ["#5fae3f","#f3ffb0","M37 8 46 2H54L63 8 54 11 50 16 46 11Z"],
   "frame-set-ocean": ["#1e9be0","#d6f8ff","M45 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0"],
   "frame-set-night": ["#7d84e8","#fff0b8","M44 8 50 0 56 8 50 15Z"],
+  "frame-reader": ["#3fae86","#fff6dc","M50 12C44 6 36 5 28 8V13C36 10 44 11 50 17 56 11 64 10 72 13V8C64 5 56 6 50 12Z"],
   "frame-cat-leaf": ["#4fae4a","#dff7a0","M50 0C40 4 38 11 50 16 62 11 60 4 50 0Z"],
   "frame-cat-paw": ["#ff9f8f","#fff3e2","M43 5 47 1 53 1 57 5 55 13H45Z"],
   "frame-cat-king": ["#f2b433","#fff6cf","M36 12 34 0 43 6 50-2 57 6 66 0 64 12 50 16Z"],
@@ -661,6 +662,15 @@ function Drift({ shape, tone, light }: { shape: string; tone: string; light: str
     <g key={i} transform={`translate(${x} ${y})`}><g className="fx-drift" style={delay(i * .8)}>
       <path transform={`rotate(${turn}) scale(${i % 2 ? .8 : 1})`} d={shape} fill={i % 3 ? tone : light} stroke={ink} strokeWidth=".6"/></g></g>)}</>;
 }
+const PAGE = "M-7-8H4L8-4V8H-7ZM4-8V-4H8M-4-2H4M-4 1.5H4M-4 5H1";
+// An open book under the picture, its pages turning.
+function OpenBook({ tone, light }: { tone: string; light: string }) {
+  return <g transform="translate(50 97)" stroke={ink} strokeLinejoin="round">
+    <path d="M0 11C-12 4-26 4-40 8V-8C-26-12-12-11 0-4 12-11 26-12 40-8V8C26 4 12 4 0 11Z" fill={tone} strokeWidth="1.8"/>
+    <path d="M0 7C-11 0-23 0-36 3V-12C-23-15-11-14 0-7 11-14 23-15 36-12V3C23 0 11 0 0 7Z" fill={light} strokeWidth="1.5"/>
+    <path d="M0-7V7M-29-8C-22-9-14-8-7-5M-29-3C-22-4-14-3-7 0M29-8C22-9 14-8 7-5M29-3C22-4 14-3 7 0" fill="none" stroke="#8a7a5c" strokeWidth="1.3"/>
+    <g className="fx-sway"><path d="M0-7C6-18 16-22 27-21 22-13 14-7 0 5Z" fill="#fffdf3" strokeWidth="1.3"/></g></g>;
+}
 function Vine({ tone, light }: { tone: string; light: string }) {
   return <>{[[4,4,0],[96,4,90],[96,96,180],[4,96,270]].map(([x, y, turn], i) => <g key={i} transform={`translate(${x} ${y}) rotate(${turn})`}>
     <path d="M0 34C-5 20-3 4 6-2 14-5 24-3 34 0" fill="none" stroke={tone} strokeWidth="3" strokeLinecap="round"/>
@@ -739,6 +749,7 @@ function effects(frame: string, tone: string, light: string) {
     case "frame-set-ocean": return layers(null, <><Waves {...color}/><Dots {...color} rise/></>);
     case "frame-set-night": return layers(<Halo {...color}/>, <><path d="M6-9A15 15 0 1 0 20 9 12 12 0 0 1 6-9Z" fill={light} stroke={ink} strokeWidth="1.2"/><Dots {...color} rise={false}/></>);
     case "frame-set-aurora": return layers(<><Halo {...color}/><Wings {...color}/></>, <Dots {...color} rise={false}/>);
+    case "frame-reader": return layers(<Halo tone={tone} light={light}/>, <><Drift shape={PAGE} tone="#ffe7a8" light={light}/><OpenBook tone={tone} light={light}/></>);
     case "frame-cat-leaf": return layers(<LeafWind {...color}/>, null);
     case "frame-cat-paw": return layers(null, <Paws {...color}/>);
     case "frame-cat-king": return layers(<KingTail {...color}/>, <g transform="translate(22 3) scale(.56)">{CROWN}</g>);
