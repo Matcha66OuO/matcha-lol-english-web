@@ -5,7 +5,7 @@
 
 ## 目前線上版
 
-**V2.22**（2026-12-28 發佈，V2.21 和 V2.22 一起上線）：https://matcha66ouo.github.io/matcha-lol-english-web/
+**V2.22.1**（2026-12-28 發佈，修正 V2.22 的一個畫面問題）：https://matcha66ouo.github.io/matcha-lol-english-web/
 
 已經有的東西：
 
@@ -82,6 +82,7 @@
 
 ## 版本紀錄
 
+- **V2.22.1**：回大廳後按「積分對戰」，不再回到已經答完的第 7 題。還沒看過結算就先看結算，看過就直接開新的一場。
 - **V2.22**（[PR 33](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/33)）：單字亂鬥，60 秒看英文點中文，四個選項裡兩個很接近答案，連擊加分，答錯的字會再出現並排進複習。不影響段位和預測分。
 - **V2.21**（[PR 32](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/32)）：主畫面固定「積分對戰、自由練習」，底部多「養貓」分頁，徽章只戴一個且全部有圖，題組最後一次公布每題答案，結算有「回大廳」，一場最多 +60 LP，修掉會洩漏答案的選項。
 - **V2.20**（[PR 31](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/31)，整合下面三版一起上線）：每週魔王取代每週任務，12 個魔王特效框，AI 對手會說話。

@@ -160,6 +160,8 @@ export type Progress = {
   // nickname. Optional for saves from before V2.16.
   giftSeed?: number;
   log?: PlayLog;
+  // The finished match whose results were already shown (App's match key).
+  resultsSeen?: string;
   // Weak points answered correctly on one day. Display only, never paid.
   gains?: { day: string; ids: string[] };
   // Days on which the daily campaign was finished. Absent before V2.17.

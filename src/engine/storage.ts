@@ -519,6 +519,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const repaired: Record<string, unknown> = {
     ...value,
     giftSeed: integer(value.giftSeed) ? value.giftSeed : giftSeedOf(placements as Progress["placements"]),
+    resultsSeen: typeof value.resultsSeen === "string" && value.resultsSeen.length <= 300 ? value.resultsSeen : undefined,
     log: cleanLog(value.log),
     campaigns: count(value.campaigns),
     ...(value.gains === undefined ? {} : { gains: record(value.gains) && Array.isArray(value.gains.ids)
@@ -730,7 +731,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "boss", "trophies", "rivals", "brawl", "growth", "giftSeed", "log", "gains", "campaigns",
+  "boss", "trophies", "rivals", "brawl", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
