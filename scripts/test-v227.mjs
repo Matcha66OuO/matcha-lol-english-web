@@ -1,4 +1,4 @@
-// V2.25: ranked matches below master serve no reading texts, a text at master
+// V2.27: ranked matches below master serve no reading texts, a text at master
 // can be passed on, and 閱讀模式 has them all with better pay.
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -24,7 +24,8 @@ try {
   const { mergeSaves } = await load("services/saveMerge.ts");
   const { draw } = await load("engine/practice.ts");
   const { predictedScore } = await load("engine/predictedScore.ts");
-  const { ReadingEntry, SkipArticle } = await load("components/ReadingEntry.tsx");
+  const { SkipArticle } = await load("components/SkipArticle.tsx");
+  const { BattleLobby } = await load("views/BattleLobby.tsx");
   const { Reading } = await load("views/Reading.tsx");
   const DAY = 86400000, NOW = new Date(2026, 11, 28, 10).getTime();
   let seed = 11, clock = NOW;
@@ -289,8 +290,9 @@ try {
     const html = element => renderToStaticMarkup(element);
     const noop = () => {};
     assert.match(html(createElement(SkipArticle, { onSkip: noop })), /多 4 LP.*不扣分.*跳過文章/s);
-    assert.match(html(createElement(ReadingEntry, { p: at(1300), at: NOW, onOpen: noop })), /閱讀模式.*×2/s);
-    assert.match(html(createElement(ReadingEntry, { p: at(2100, 25), at: NOW, onOpen: noop })), /大師的對戰會出文章/);
+    // The mode is entered from the main screen (chosen 2026-12-28).
+    assert.match(html(createElement(BattleLobby, { progress: at(1300), at: NOW, onBrawl: noop, onReading: noop, onExam: noop })),
+      /自由練習.*單字亂鬥.*閱讀模式.*模擬考/s);
     const shelves = html(createElement(Reading, { p: at(1300), at: NOW, onAnswer: noop, onFinish: noop, onLeave: noop, onAccent: noop, onStar: noop }));
     for (const shelf of R.SHELVES) assert.ok(shelves.includes(shelf.name) && shelves.includes(`+${shelf.gold}`));
   });
@@ -300,4 +302,4 @@ try {
 if (failures.length) {
   console.error(`\n${failures.length} checks failed: ${failures.join(", ")}`);
   process.exitCode = 1;
-} else console.log("V2.25 checks passed");
+} else console.log("V2.27 checks passed");

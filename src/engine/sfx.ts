@@ -152,7 +152,7 @@ export function controlSound(event: MouseEvent) {
   const { target } = event;
   if (muted || !(target instanceof Element)) return;
   const button = target.closest("button:enabled, summary, [role=button], .ceremony");
-  if (!button || button.closest('[aria-disabled="true"], .sound-toggle, .brawl-options')) return;
+  if (!button || button.closest('[aria-disabled="true"], .sound-toggle, .brawl-options, .exam-quiet')) return;
   const dialog = button.closest("dialog");
   const sound = button.matches(".flip-trigger") ? "flip"
     : button.matches(".next-action") ? "next"

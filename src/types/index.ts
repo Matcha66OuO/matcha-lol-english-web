@@ -152,7 +152,13 @@ export type BossRun = { key: string; id: string; hurt: number; day: string; toda
 // the ones on `day`, `filed` the misses sent to the reviews that day. `best` and
 // `combo` are records, `recent` the last words seen. See engine/brawl.ts.
 export type BrawlRecord = { best: number; combo: number; rounds: number; paid: number; day: string; today: number; filed: number; recent: string[] };
+// One finished mock exam. `right` and `parts` count correct answers, per section
+// and per Part 1 to 7; the score ranges are kept as they were shown. See engine/exam.ts.
+export type ExamRecord = { form: string; at: number; right: [number, number]; answered: [number, number]; parts: number[];
+  total: [number, number]; listening: [number, number]; reading: [number, number] };
 export type Progress = {
+  // Newest first. Absent until the first mock exam (V2.26).
+  exams?: ExamRecord[];
   // Absent until the first round (V2.22).
   brawl?: BrawlRecord;
   // Both absent before V2.20. Trophies hold the wins over each boss: they set
@@ -186,7 +192,7 @@ export type Progress = {
   practicePaid?: Record<string, number>;
   doubleSets: number;
   // Texts in the reading mode with every question right, and the last day its
-  // double gold was paid (V2.25). See engine/reading.ts.
+  // double gold was paid (V2.27). See engine/reading.ts.
   articlesRead: number;
   readingDay?: string;
   talkCorrect: number;

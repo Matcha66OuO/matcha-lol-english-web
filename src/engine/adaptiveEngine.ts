@@ -26,7 +26,7 @@ export const QUESTION_MODES = ["enZh", "zhEn", "cloze", "grammar", "paraphrase",
 export const MIXED_MODES = ["enZh", "grammar", "part34", "reading7", "paraphrase",
   "zhEn", "wordSkill", "part2", "reading7", "paraphrase", "enZh", "cloze", "part34", "paraphrase"] as const;
 // Below master a match is for quick answers, so other short questions take the
-// two reading turns (V2.25). Same length as MIXED_MODES: both share mixedIndex.
+// two reading turns (V2.27). Same length as MIXED_MODES: both share mixedIndex.
 export const SHORT_MODES: readonly QuestionMode[] = MIXED_MODES.map((mode, index) => mode !== "reading7" ? mode : index < 7 ? "enZh" : "grammar");
 // Reading texts wait for master, and for a player who has not passed on one in
 // this match. The reading mode (engine/reading.ts) has them at every level.
@@ -1291,7 +1291,7 @@ function villageQuestion(p: Progress, exclusionIds: string[], hardIds: string[])
   return item ? makeQuestion(item, item.part ? (item.part === 6 ? "cloze" : "grammar") : slot) : null;
 }
 
-// --- Passing on a text (V2.25) ---------------------------------------------
+// --- Passing on a text (V2.27) ---------------------------------------------
 // A text in a master match is a chance for extra LP, never a chore: it can be
 // swapped for a short question at no cost, and the rest of the match is short
 // too. Exam conditions keep every question as drawn.

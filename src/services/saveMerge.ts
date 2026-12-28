@@ -4,6 +4,7 @@ import { giftSeedOf } from "../engine/gifts";
 import { mergeBoss } from "../engine/boss";
 import { mergeRivals } from "../engine/rivals";
 import { mergeBrawl } from "../engine/brawl";
+import { mergeExams } from "../engine/exam";
 import { mergeGrowth } from "../engine/growth";
 import { mergeLogs } from "../engine/playLog";
 import type { Progress, Counts, Srs } from "../types";
@@ -66,6 +67,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   if (dateValue(b.readingDay ?? "") > dateValue(a.readingDay ?? "")) p.readingDay = b.readingDay;
   const brawl = mergeBrawl(a.brawl, b.brawl);
   if (brawl) p.brawl = brawl;
+  const exams = mergeExams(a.exams, b.exams);
+  if (exams) p.exams = exams;
   if (dateValue(b.gains?.day ?? "") > dateValue(a.gains?.day ?? "")) p.gains = b.gains;
   else if (a.gains && a.gains.day === b.gains?.day) p.gains = { day: a.gains.day, ids: union(a.gains.ids, b.gains.ids) };
   p.giftSeed = Math.min(a.giftSeed ?? giftSeedOf(a.placements), b.giftSeed ?? giftSeedOf(b.placements));

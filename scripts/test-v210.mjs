@@ -145,7 +145,7 @@ try {
         assert.ok(end.vocab-end[key]>750 && Math.abs(end[key]-1000)<200);
       }
     }
-    // V2.25: below master no match serves a text, so four skills share its turns.
+    // V2.27: below master no match serves a text, so four skills share its turns.
     // A run that climbs to master still meets a few.
     for(const [key,n] of Object.entries(counts)){
       const [low,high]=key==="reading"?[0,.06]:[.18,.32];

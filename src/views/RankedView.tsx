@@ -13,7 +13,7 @@ import { BadgeArt } from "../components/BadgeArt";
 import type { Accent, Challenge, Difficulty, Mode, Progress, Queue, Topic } from "../types";
 import { QuestionCard } from "../components/QuestionCard";
 import { LessonPanel } from "../components/Beginner";
-import { SkipArticle } from "../components/ReadingEntry";
+import { SkipArticle } from "../components/SkipArticle";
 import { hintsAllowed, lessonPending, villageMatch } from "../engine/village";
 import { DailyOverview, RankShowcase, RankStrip, TrainingBadges } from "../components/RankDisplay";
 import { Action, SectionTitle, SelectField } from "../components/ui";
@@ -29,7 +29,6 @@ const aiRemainingByKey = new Map<string, number>();
 const setPicks = new Map<string, string>();
 
 type RankedProps = {
-  onReading?: () => void;
   onSkip: () => void;
   onCampaignNext?: () => void;
   onPracticeAnswer: (q: import("../engine/practice").Exercise, correct: boolean, combo: number) => import("../types").Earnings;

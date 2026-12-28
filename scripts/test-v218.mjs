@@ -221,7 +221,7 @@ try {
 
   await check("medium readings start at platinum reading, come as whole sets and keep their distance", () => {
     const served = (mmr, matches) => {
-      // Since V2.25 only a match at master or above serves texts at all.
+      // Since V2.27 only a match at master or above serves texts at all.
       const rank = { ...at(mmr).rank, step: 28, lp: 50, promo: null };
       let p = { ...at(mmr), rank };
       const seen = [];

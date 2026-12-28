@@ -61,7 +61,7 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
       <p>達到段位自動解鎖，掉段永久保留。<br/>可在「戰績 → 寶箱收藏」裝備。</p>
       {rankRewards.map(t => <Fragment key={t.id}><p className="road-tier">{t.tier.zh}<span>多益約 {t.tier.toeic} · {served[t.tier.id]}</span></p>
       {t.tier.id==="diamond" && <p className="road-long"><b>長聽力登場</b><br/>預測多益到 850 分，積分對戰開始出現一段三題的長聽力。</p>}
-      {t.tier.id==="master" && <p className="road-long"><b>閱讀文章登場</b><br/>大師以下的積分對戰只出短題。到了大師開始出現文章，讀完每答對一題多 {READING_LP} LP；不想讀可以跳過，換一題短題，不扣分。想先練，自由練習裡的「閱讀模式」隨時可以讀。</p>}
+      {t.tier.id==="master" && <p className="road-long"><b>閱讀文章登場</b><br/>大師以下的積分對戰只出短題。到了大師開始出現文章，讀完每答對一題多 {READING_LP} LP；不想讀可以跳過，換一題短題，不扣分。想先練，主畫面的「閱讀模式」隨時可以讀。</p>}
       {t.items.map(r => <div key={r.id} data-grade={r.rarity}>
         <Thumbnail item={r} size={44}/>
         <span>{r.name} · {r.rarity}<small>{labels[r.kind]} · {r.condition}</small></span>

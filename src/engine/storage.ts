@@ -18,6 +18,7 @@ import { cleanBoss, cleanTrophies } from "./boss";
 import { beaten } from "./bosses";
 import { cleanRivals } from "./rivals";
 import { cleanBrawl } from "./brawl";
+import { cleanExams } from "./exam";
 import { cleanGrowth, newGrowth, pastXp } from "./growth";
 import { cleanLog, emptyLog } from "./playLog";
 import { peakStep } from "./rankRewards";
@@ -623,6 +624,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (boss) repaired.boss = boss; else delete repaired.boss;
   const brawl = cleanBrawl(value.brawl);
   if (brawl) repaired.brawl = brawl; else delete repaired.brawl;
+  const exams = cleanExams(value.exams);
+  if (exams) repaired.exams = exams; else delete repaired.exams;
   repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]));
   // The reveal marker rides along untouched at legitimate sizes (a
   // newer build's extra marker fields survive), but past the unknown-
@@ -737,7 +740,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "boss", "trophies", "rivals", "brawl", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
+  "boss", "trophies", "rivals", "brawl", "exams", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
