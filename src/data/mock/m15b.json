@@ -1,0 +1,603 @@
+{
+ "id": "m15b",
+ "minutes": 15,
+ "name": "第 2 回",
+ "units": [
+  {
+   "part": 1,
+   "art": "meeting",
+   "alt": "會議室裡，長桌兩邊放著椅子，牆上有螢幕",
+   "voice": "US-M",
+   "q": [
+    {
+     "ask": "Look at the picture.",
+     "askZh": "看圖，選出最符合的描述。",
+     "o": [
+      "Chairs have been placed around a table.",
+      "A man is giving a presentation.",
+      "Some papers are being handed out.",
+      "A screen is being taken off a wall."
+     ],
+     "zh": [
+      "桌子周圍擺著椅子。",
+      "一名男子正在做簡報。",
+      "有人正在發文件。",
+      "有人正把螢幕從牆上拆下來。"
+     ],
+     "note": "圖裡是沒有人的會議室。being 開頭的動作都需要有人在做，所以都不對。",
+     "r": 800,
+     "id": "m15b-01",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-F",
+   "q": [
+    {
+     "ask": "How often do you clean the coffee machine?",
+     "askZh": "你們多久清一次咖啡機？",
+     "o": [
+      "With warm water and soap.",
+      "Every evening before we close.",
+      "It cost about ninety dollars."
+     ],
+     "zh": [
+      "用溫水和肥皂。",
+      "每天晚上關店前。",
+      "大約九十美元。"
+     ],
+     "note": "問 How often（多久一次），要回答次數或頻率。用什麼清是在回答 How。",
+     "r": 750,
+     "id": "m15b-02",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "You've met our new accountant, haven't you?",
+     "askZh": "你見過我們新來的會計了，對吧？",
+     "o": [
+      "On your bank account.",
+      "We met our sales goal.",
+      "Yes, we had lunch yesterday."
+     ],
+     "zh": [
+      "在你的銀行帳戶裡。",
+      "我們達到業績目標了。",
+      "對，我們昨天一起吃午餐。"
+     ],
+     "note": "昨天一起吃飯，就是見過了。account 和 accountant 只是長得像；met our goal 的 met 是「達成」。",
+     "r": 1200,
+     "id": "m15b-03",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-M",
+   "q": [
+    {
+     "ask": "Where can I find the instructions for this machine?",
+     "askZh": "這台機器的說明書在哪裡？",
+     "o": [
+      "Construction starts in June.",
+      "Kenji knows how to use it.",
+      "For about ten minutes."
+     ],
+     "zh": [
+      "六月開始施工。",
+      "Kenji 會用。",
+      "大約十分鐘。"
+     ],
+     "note": "沒有說在哪裡，但告訴你可以問 Kenji，一樣解決問題。construction 只是和 instructions 聽起來像。",
+     "r": 1700,
+     "id": "m15b-04",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "M: Good evening. I have a reservation for four at seven o'clock, under the name Bennett.\nW: Welcome, Mr. Bennett. Your table is ready, but I only see one person with you.\nM: The other two are stuck in traffic. They'll be here in about twenty minutes. Is it all right if we sit down now?\nW: Of course. Would you like a table by the window or one in the garden? It's warm enough to eat outside tonight.\nM: The garden sounds lovely. Could we also get some bread and water while we wait?\nW: Certainly. I'll bring them right away.",
+   "zh": "Bennett 先生訂了七點四個人，另外兩位塞車，二十分鐘後到。他們先坐下，選了花園的位子，並先要了麵包和水。",
+   "voice": "UK",
+   "q": [
+    {
+     "ask": "Where does the conversation most likely take place?",
+     "askZh": "這段對話最可能在哪裡？",
+     "o": [
+      "At a garden store",
+      "At a hotel front desk",
+      "At a theater",
+      "At a restaurant"
+     ],
+     "zh": [
+      "園藝店",
+      "旅館櫃檯",
+      "劇院",
+      "餐廳"
+     ],
+     "note": "訂位、桌子、麵包和水，都是餐廳。",
+     "r": 700,
+     "id": "m15b-05",
+     "k": 3
+    },
+    {
+     "ask": "Why are some guests late?",
+     "askZh": "有些客人為什麼遲到？",
+     "o": [
+      "They went to the wrong place.",
+      "They are in heavy traffic.",
+      "They are still at work.",
+      "They missed a train."
+     ],
+     "zh": [
+      "去錯地方。",
+      "塞車。",
+      "還在上班。",
+      "沒搭上火車。"
+     ],
+     "note": "stuck in traffic 就是塞在路上。",
+     "r": 900,
+     "id": "m15b-06",
+     "k": 1
+    },
+    {
+     "ask": "What will the woman do next?",
+     "askZh": "女士接下來會做什麼？",
+     "o": [
+      "Move a table",
+      "Call the other guests",
+      "Bring some bread and water",
+      "Change a reservation"
+     ],
+     "zh": [
+      "搬桌子",
+      "打電話給其他客人",
+      "拿麵包和水來",
+      "更改訂位"
+     ],
+     "note": "她說 I'll bring them right away，them 是麵包和水。",
+     "r": 1050,
+     "id": "m15b-07",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "W: Hi, Alex. I'm looking at our travel costs for the trade show in Madrid. The plane tickets are fine, but the hotel is much more than I expected.\nM: That's because there's a music festival in the city that week. Everything near the center has doubled in price.\nW: Could we stay farther out? There's a fast train from the airport area.\nM: We could, but we'll be carrying six boxes of samples every day. I'd hate to take those on a train.\nW: What if we ship the samples straight to the convention center? They must have a storage room for companies.\nM: I hadn't thought of that. Let me call them and find out what they charge.",
+   "zh": "兩人在算去馬德里參展的費用。因為那週有音樂節，市中心的旅館貴了一倍。住遠一點要搭火車，但每天要搬六箱樣品。女士提議直接把樣品寄到會場存放，男士會打電話問費用。",
+   "voice": "US",
+   "q": [
+    {
+     "ask": "What is the woman concerned about?",
+     "askZh": "女士擔心什麼？",
+     "o": [
+      "The price of a hotel",
+      "The date of a festival",
+      "The size of a booth",
+      "The length of a flight"
+     ],
+     "zh": [
+      "旅館的價格",
+      "音樂節的日期",
+      "攤位大小",
+      "飛行時間"
+     ],
+     "note": "the hotel is much more than I expected，比她預期的貴很多。",
+     "r": 1200,
+     "id": "m15b-08",
+     "k": 0
+    },
+    {
+     "ask": "Why does the man not want to stay outside the center?",
+     "askZh": "男士為什麼不想住在市中心外？",
+     "o": [
+      "He wants to attend a festival.",
+      "The train does not run at night.",
+      "He would have to carry samples on a train.",
+      "The hotels there are full."
+     ],
+     "zh": [
+      "他想參加音樂節。",
+      "晚上沒有火車。",
+      "他得帶著樣品搭火車。",
+      "那裡的旅館客滿。"
+     ],
+     "note": "他說每天要搬六箱樣品，不想帶著搭火車。",
+     "r": 1550,
+     "id": "m15b-09",
+     "k": 2
+    },
+    {
+     "ask": "What will the man most likely ask the convention center about?",
+     "askZh": "男士最可能問會議中心什麼？",
+     "o": [
+      "A train schedule",
+      "A storage fee",
+      "A list of visitors",
+      "A parking permit"
+     ],
+     "zh": [
+      "火車時刻表",
+      "寄放的費用",
+      "參觀者名單",
+      "停車證"
+     ],
+     "note": "女士說會場應該有寄放的地方，男士要問 what they charge（收多少錢）。",
+     "r": 1800,
+     "id": "m15b-10",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "kind": "telephone message",
+   "text": "Hi, this is a message for Carol Dean. It's Tony from Star Auto Repair. Your car is ready. We replaced the front tires and changed the oil, just as you asked. While we were working, we noticed that one of your rear lights was out, so we put in a new bulb. That took only a minute, so there's no charge for it. The total comes to two hundred and ten dollars. We're open until seven tonight, but we'll be closed tomorrow for the holiday. If you can't come tonight, your car will be safe in our garage until Thursday.",
+   "zh": "汽車修理廠留言：Dean 女士的車好了，換了前輪胎和機油，還順便免費換了一顆壞掉的後燈泡，總共 210 元。今晚開到七點，明天放假。今晚來不了，車子可以放到星期四。",
+   "voice": "UK-M",
+   "q": [
+    {
+     "ask": "Where does the speaker work?",
+     "askZh": "說話的人在哪裡工作？",
+     "o": [
+      "At a car rental company",
+      "At a parking garage",
+      "At a gas station",
+      "At a repair shop"
+     ],
+     "zh": [
+      "租車公司",
+      "停車場",
+      "加油站",
+      "修理廠"
+     ],
+     "note": "Star Auto Repair 是汽車修理廠。",
+     "r": 850,
+     "id": "m15b-11",
+     "k": 3
+    },
+    {
+     "ask": "What did the business do for free?",
+     "askZh": "這家店免費做了什麼？",
+     "o": [
+      "Replaced a light",
+      "Changed the oil",
+      "Washed a car",
+      "Checked the tires"
+     ],
+     "zh": [
+      "換燈泡",
+      "換機油",
+      "洗車",
+      "檢查輪胎"
+     ],
+     "note": "換後燈泡 no charge（不收錢）。機油和輪胎是她本來就要付錢的。",
+     "r": 1150,
+     "id": "m15b-12",
+     "k": 0
+    },
+    {
+     "ask": "What will happen tomorrow?",
+     "askZh": "明天會怎樣？",
+     "o": [
+      "The car will be delivered.",
+      "The price will go up.",
+      "The business will be closed.",
+      "New tires will arrive."
+     ],
+     "zh": [
+      "車會送過去。",
+      "會漲價。",
+      "店不營業。",
+      "新輪胎會到。"
+     ],
+     "note": "we'll be closed tomorrow for the holiday。",
+     "r": 1300,
+     "id": "m15b-13",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "Mr. Lang has worked at the bank _____ more than twenty years.",
+     "askZh": "Lang 先生在這家銀行工作超過二十年了。",
+     "o": [
+      "since",
+      "for",
+      "during",
+      "from"
+     ],
+     "zh": [
+      "自從（接時間點）",
+      "（持續）多久",
+      "在……期間",
+      "從"
+     ],
+     "note": "後面是一段時間（二十年）用 for。since 後面接開始的時間點。",
+     "r": 800,
+     "id": "m15b-14",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The apartment is small, _____ it has plenty of storage space.",
+     "askZh": "公寓雖小，但有很多收納空間。",
+     "o": [
+      "or",
+      "because",
+      "if",
+      "but"
+     ],
+     "zh": [
+      "或",
+      "因為",
+      "如果",
+      "但是"
+     ],
+     "note": "前面說小（缺點），後面說收納多（優點），意思相反，用 but。",
+     "r": 900,
+     "id": "m15b-15",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The new safety rules apply to everyone, _____ of their position in the company.",
+     "askZh": "新的安全規定適用於所有人，不管在公司擔任什麼職位。",
+     "o": [
+      "regardless",
+      "instead",
+      "because",
+      "ahead"
+     ],
+     "zh": [
+      "不管",
+      "代替",
+      "因為",
+      "在前面"
+     ],
+     "note": "四個都可以接 of，要看意思：regardless of 是「不管」。",
+     "r": 1750,
+     "id": "m15b-16",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 6,
+   "docs": [
+    {
+     "kind": "advertisement",
+     "text": "Sunrise Bakery Is Moving!\n\nAfter fifteen years on Cedar Street, Sunrise Bakery is moving to a (1) _____ location. Our new shop at 80 Lake Avenue has twice as many tables and a play area for children.\n\nOur last day on Cedar Street will be June 28. We will then close for one week (2) _____ our ovens are moved. (3) _____ The first 100 customers that morning will receive a free loaf of bread.\n\nWe are very (4) _____ to our neighbors for their support over the years, and we hope to see you at our new home."
+    }
+   ],
+   "zh": "烘焙坊開了十五年，要搬到更大的地方，桌子多一倍，還有兒童遊戲區。舊店開到 6 月 28 日，休息一週搬烤箱。新店開幕當天早上，前一百位客人送一條麵包。",
+   "q": [
+    {
+     "ask": "(1)",
+     "askZh": "第 1 格",
+     "o": [
+      "large as",
+      "largely",
+      "larger",
+      "largest"
+     ],
+     "zh": [
+      "和……一樣大",
+      "大部分",
+      "更大的",
+      "最大的"
+     ],
+     "note": "新店桌子多一倍，和舊店比較，用比較級 larger。a 後面不能接 largest。",
+     "r": 950,
+     "id": "m15b-17",
+     "k": 2
+    },
+    {
+     "ask": "(2)",
+     "askZh": "第 2 格",
+     "o": [
+      "during",
+      "while",
+      "despite",
+      "so that"
+     ],
+     "zh": [
+      "在……期間（接名詞）",
+      "在……的時候（接句子）",
+      "儘管（接名詞）",
+      "以便"
+     ],
+     "note": "後面 our ovens are moved 是句子，意思是「搬烤箱的這段時間」，用 while。during 只能接名詞。",
+     "r": 1450,
+     "id": "m15b-18",
+     "k": 1
+    },
+    {
+     "ask": "(3)",
+     "askZh": "第 3 格",
+     "o": [
+      "Bread is best on the day it is baked.",
+      "We have sold our old tables.",
+      "Cedar Street is easy to find.",
+      "The new shop will open on July 6."
+     ],
+     "zh": [
+      "麵包當天吃最好。",
+      "我們賣掉了舊桌子。",
+      "Cedar 街很好找。",
+      "新店 7 月 6 日開幕。"
+     ],
+     "note": "下一句說 that morning（那天早上），前面要先提到是哪一天。",
+     "r": 1550,
+     "id": "m15b-19",
+     "k": 3
+    },
+    {
+     "ask": "(4)",
+     "askZh": "第 4 格",
+     "o": [
+      "grateful",
+      "graceful",
+      "careful",
+      "plentiful"
+     ],
+     "zh": [
+      "感謝的",
+      "優雅的",
+      "小心的",
+      "充足的"
+     ],
+     "note": "謝謝鄰居多年的支持，用 be grateful to 某人。",
+     "r": 1500,
+     "id": "m15b-20",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "sign",
+     "text": "Westfield Public Library\n\nHours: Monday to Friday 9 A.M.–8 P.M., Saturday 10 A.M.–4 P.M., closed Sunday\n\nBooks may be borrowed for three weeks and movies for one week. Return items after hours in the blue box beside the front door. Study rooms are free but must be reserved at the information desk."
+    }
+   ],
+   "zh": "圖書館公告：平日九點到八點，星期六十點到四點，星期日休館。書可借三週，影片一週。關門後可以把東西放進大門旁的藍色箱子。自習室免費，但要先到服務台預約。",
+   "q": [
+    {
+     "ask": "When does the library close on Saturday?",
+     "askZh": "圖書館星期六幾點關？",
+     "o": [
+      "At 4 P.M.",
+      "At 8 P.M.",
+      "At 9 A.M.",
+      "At 10 A.M."
+     ],
+     "zh": [
+      "下午四點",
+      "晚上八點",
+      "早上九點",
+      "早上十點"
+     ],
+     "note": "星期六是 10 A.M. 到 4 P.M.。八點是平日。",
+     "r": 700,
+     "id": "m15b-21",
+     "k": 0
+    },
+    {
+     "ask": "What is the blue box for?",
+     "askZh": "藍色箱子是做什麼的？",
+     "o": [
+      "Donating old books",
+      "Reserving a study room",
+      "Returning books and movies",
+      "Leaving comments"
+     ],
+     "zh": [
+      "捐舊書",
+      "預約自習室",
+      "還書和影片",
+      "留意見"
+     ],
+     "note": "after hours 是關門之後，東西可以放進藍色箱子歸還。",
+     "r": 950,
+     "id": "m15b-22",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "article",
+     "text": "A Second Life for Old Uniforms\n\nWhen Northline Airways changed its uniforms last year, it was left with nine tons of jackets, skirts, and scarves. Because the company's name was sewn onto most of them, they could not simply be given away.\n\nInstead, the airline called Tessa Moreau, who runs a small workshop in Lyon. Her team of six cut the jackets apart and turned them into laptop bags, travel pillows, and even toy airplanes. \"The cloth was made to last through thousands of flights,\" said Ms. Moreau. \"It would have been a shame to burn it.\"\n\nThe first 500 bags went on sale at the airport in March and were gone in two days. Northline has since asked for 4,000 more. Ms. Moreau has hired ten additional workers, but she says that she will not hurry. Each bag still takes three hours to make by hand."
+    }
+   ],
+   "zh": "北線航空換制服後剩下九噸舊制服，因為縫有公司名稱，不能直接送人。Moreau 女士的小工坊把它們改成筆電包、旅行枕和玩具飛機。第一批五百個兩天賣完，航空公司又加訂四千個。她多請了十人，但不會趕工，每個還是手工做三小時。",
+   "q": [
+    {
+     "ask": "Why were the old uniforms not given away?",
+     "askZh": "舊制服為什麼沒有送人？",
+     "o": [
+      "They were badly damaged.",
+      "They were too expensive.",
+      "They were the wrong sizes.",
+      "They showed the company's name."
+     ],
+     "zh": [
+      "壞得很嚴重。",
+      "太貴。",
+      "尺寸不對。",
+      "上面有公司名稱。"
+     ],
+     "note": "the company's name was sewn onto most of them，大部分都縫了公司名稱。",
+     "r": 1350,
+     "id": "m15b-23",
+     "k": 3
+    },
+    {
+     "ask": "What does Ms. Moreau say about the cloth?",
+     "askZh": "Moreau 女士怎麼說這些布料？",
+     "o": [
+      "It is difficult to cut.",
+      "It is strong.",
+      "It burns easily.",
+      "It was made in Lyon."
+     ],
+     "zh": [
+      "很難剪。",
+      "很耐用。",
+      "容易燒起來。",
+      "是在里昂做的。"
+     ],
+     "note": "made to last through thousands of flights，可以撐過幾千次飛行，就是耐用。",
+     "r": 1600,
+     "id": "m15b-24",
+     "k": 1
+    },
+    {
+     "ask": "What is suggested about the bags?",
+     "askZh": "關於這些包包，文中的意思是什麼？",
+     "o": [
+      "They are sold only in Lyon.",
+      "They will soon be made by machine.",
+      "They sold faster than new ones can be made.",
+      "They cost less than toy airplanes."
+     ],
+     "zh": [
+      "只在里昂賣。",
+      "很快會改用機器做。",
+      "賣得比做得快。",
+      "比玩具飛機便宜。"
+     ],
+     "note": "五百個兩天賣完，每個卻要手工做三小時，還加訂四千個，所以做的速度跟不上。",
+     "r": 2050,
+     "id": "m15b-25",
+     "k": 2
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,603 @@
+{
+ "id": "m15a",
+ "minutes": 15,
+ "name": "第 1 回",
+ "units": [
+  {
+   "part": 1,
+   "art": "cafe",
+   "alt": "咖啡座的圓桌和椅子，上面撐著陽傘",
+   "voice": "UK-F",
+   "q": [
+    {
+     "ask": "Look at the picture.",
+     "askZh": "看圖，選出最符合的描述。",
+     "o": [
+      "A server is pouring coffee.",
+      "Umbrellas have been opened over some tables.",
+      "Some chairs have been stacked in a corner.",
+      "People are lining up at a counter."
+     ],
+     "zh": [
+      "服務生正在倒咖啡。",
+      "桌子上方撐開了陽傘。",
+      "有些椅子疊在角落。",
+      "人們在櫃檯前排隊。"
+     ],
+     "note": "圖裡沒有人，所以倒咖啡和排隊都不對。椅子放在桌邊，沒有疊起來。",
+     "r": 800,
+     "id": "m15a-01",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "US-M",
+   "q": [
+    {
+     "ask": "Whose jacket is this on the chair?",
+     "askZh": "椅子上這件外套是誰的？",
+     "o": [
+      "It's quite cold today.",
+      "Yes, please have a seat.",
+      "I think it's Martin's."
+     ],
+     "zh": [
+      "今天滿冷的。",
+      "好，請坐。",
+      "我想是 Martin 的。"
+     ],
+     "note": "問 Whose（誰的），回答人名加 's。",
+     "r": 700,
+     "id": "m15a-02",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-F",
+   "q": [
+    {
+     "ask": "Why don't we take the stairs instead?",
+     "askZh": "我們改走樓梯好不好？",
+     "o": [
+      "Good idea, the elevator's so slow.",
+      "He stares at the screen all day.",
+      "Because it was too expensive."
+     ],
+     "zh": [
+      "好主意，電梯好慢。",
+      "他整天盯著螢幕。",
+      "因為太貴了。"
+     ],
+     "note": "Why don't we 是「我們來……好不好」，在提議，不是問原因。stares 和 stairs 只是同音。",
+     "r": 1150,
+     "id": "m15a-03",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "Has the client approved the new logo?",
+     "askZh": "客戶同意新的標誌了嗎？",
+     "o": [
+      "It's on the front of the building.",
+      "I'm meeting with her this afternoon.",
+      "Yes, I improved a lot."
+     ],
+     "zh": [
+      "在大樓正面。",
+      "我今天下午才要跟她見面。",
+      "對，我進步很多。"
+     ],
+     "note": "今天下午才要見面，意思是「還不知道」。improved 只是和 approved 聽起來像。",
+     "r": 1700,
+     "id": "m15a-04",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "W: Hello, I'm calling about the apartment on Mill Road. Is it still available?\nM: Yes, it is. It has two bedrooms and a small balcony. The rent is nine hundred dollars a month, and that includes water.\nW: That sounds good. Is it close to a train station? I don't have a car.\nM: It's about a five-minute walk from Central Station. Would you like to come and see it? I'll be there tomorrow until six.\nW: I work until five thirty, but my office is nearby, so I can get there just before six.\nM: That's fine. I'll wait for you by the front gate.",
+   "zh": "女士打電話問 Mill 路的公寓。房租每月九百元含水費，走路五分鐘到車站。她明天五點半下班，六點前會到，男士在大門口等她。",
+   "voice": "US",
+   "q": [
+    {
+     "ask": "Why is the woman calling?",
+     "askZh": "女士為什麼打電話？",
+     "o": [
+      "To ask about an apartment",
+      "To report a water problem",
+      "To buy a train ticket",
+      "To apply for a job"
+     ],
+     "zh": [
+      "詢問公寓",
+      "反映漏水",
+      "買火車票",
+      "應徵工作"
+     ],
+     "note": "一開頭就說 calling about the apartment。",
+     "r": 700,
+     "id": "m15a-05",
+     "k": 0
+    },
+    {
+     "ask": "What does the woman ask about?",
+     "askZh": "女士問了什麼？",
+     "o": [
+      "A parking space",
+      "The size of a balcony",
+      "The color of a building",
+      "A train station"
+     ],
+     "zh": [
+      "停車位",
+      "陽台大小",
+      "大樓顏色",
+      "車站"
+     ],
+     "note": "她沒有車，所以問離車站近不近。",
+     "r": 900,
+     "id": "m15a-06",
+     "k": 3
+    },
+    {
+     "ask": "Where will the speakers meet tomorrow?",
+     "askZh": "兩人明天在哪裡見面？",
+     "o": [
+      "At Central Station",
+      "At a front gate",
+      "At the woman's office",
+      "At a coffee shop"
+     ],
+     "zh": [
+      "中央車站",
+      "大門口",
+      "女士的公司",
+      "咖啡店"
+     ],
+     "note": "男士說 I'll wait for you by the front gate。",
+     "r": 1050,
+     "id": "m15a-07",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "M: Yuki, have you finished the slides for the investors' meeting?\nW: Almost. I'm having trouble with the sales chart. The numbers for June don't match the ones in last month's report.\nM: Let me see. Oh, I know what happened. Last month's report didn't include the Singapore store, because it had only been open for a week.\nW: That explains it. Should I add a short note at the bottom of the chart?\nM: Yes, definitely. Those people read every line. If the numbers look different, it'll be the first thing they ask about.\nW: Good point. I'll add it now and send you the file before I leave today.",
+   "zh": "Yuki 在做給投資人看的投影片，發現六月的銷售數字和上個月報告不同。原來上次沒算進剛開一週的新加坡店。男士要她在圖表下面加註，因為投資人每一行都會看。",
+   "voice": "UK",
+   "q": [
+    {
+     "ask": "What problem does the woman mention?",
+     "askZh": "女士提到什麼問題？",
+     "o": [
+      "A meeting was canceled.",
+      "A file cannot be opened.",
+      "Some figures are different.",
+      "A store has lost money."
+     ],
+     "zh": [
+      "會議取消了。",
+      "檔案打不開。",
+      "有些數字不一樣。",
+      "有一家店虧錢。"
+     ],
+     "note": "The numbers ... don't match，就是數字對不起來。figures 在這裡是「數字」。",
+     "r": 1300,
+     "id": "m15a-08",
+     "k": 2
+    },
+    {
+     "ask": "What is mentioned about the Singapore store?",
+     "askZh": "關於新加坡店，提到了什麼？",
+     "o": [
+      "It opened recently.",
+      "It will close in June.",
+      "It has new investors.",
+      "It sells office furniture."
+     ],
+     "zh": [
+      "最近才開。",
+      "六月要關。",
+      "有新的投資人。",
+      "賣辦公家具。"
+     ],
+     "note": "上個月報告時它才開一個星期。",
+     "r": 1450,
+     "id": "m15a-09",
+     "k": 0
+    },
+    {
+     "ask": "What does the man imply when he says, \"Those people read every line\"?",
+     "askZh": "男士說「那些人每一行都會看」是什麼意思？",
+     "o": [
+      "The slides have too many words.",
+      "The meeting will take a long time.",
+      "The report has already been printed.",
+      "The investors will notice a difference."
+     ],
+     "zh": [
+      "投影片字太多。",
+      "會議會開很久。",
+      "報告已經印好了。",
+      "投資人會發現數字不同。"
+     ],
+     "note": "他接著說數字不同的話，他們第一個就會問，所以要先加註說明。",
+     "r": 1850,
+     "id": "m15a-10",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "kind": "announcement",
+   "text": "Attention, passengers on the ten fifteen train to Oakville. Because of a signal problem near Weston, this train will leave about forty minutes late. It will also leave from platform nine, not platform four. If you need to reach Oakville before noon, you may take the express bus from the east exit. Just show your train ticket to the driver, and you won't have to pay again. Passengers who would rather wait can enjoy a free hot drink at the café next to the ticket office. We're sorry for the trouble, and we thank you for your patience.",
+   "zh": "車站廣播：10:15 往 Oakville 的火車因為號誌問題，晚約四十分鐘，改到九號月台。趕時間的人可以拿車票免費搭快速巴士，願意等的人可以到咖啡店喝一杯免費熱飲。",
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "What is the announcement mainly about?",
+     "askZh": "這段廣播主要在說什麼？",
+     "o": [
+      "A lost ticket",
+      "A delayed train",
+      "A new bus route",
+      "A closed café"
+     ],
+     "zh": [
+      "遺失車票",
+      "火車誤點",
+      "新的公車路線",
+      "咖啡店停業"
+     ],
+     "note": "火車會晚大約四十分鐘開。",
+     "r": 900,
+     "id": "m15a-11",
+     "k": 1
+    },
+    {
+     "ask": "What should passengers show the bus driver?",
+     "askZh": "乘客要給公車司機看什麼？",
+     "o": [
+      "A photo ID",
+      "A receipt from a café",
+      "A train ticket",
+      "A map of the station"
+     ],
+     "zh": [
+      "有照片的證件",
+      "咖啡店收據",
+      "火車票",
+      "車站地圖"
+     ],
+     "note": "Just show your train ticket to the driver。",
+     "r": 1200,
+     "id": "m15a-12",
+     "k": 2
+    },
+    {
+     "ask": "What can waiting passengers receive?",
+     "askZh": "等車的乘客可以得到什麼？",
+     "o": [
+      "A drink",
+      "A meal",
+      "A partial refund",
+      "A better seat"
+     ],
+     "zh": [
+      "一杯飲料",
+      "一份餐點",
+      "部分退款",
+      "更好的座位"
+     ],
+     "note": "a free hot drink，就是免費熱飲。",
+     "r": 1350,
+     "id": "m15a-13",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "Our sales team _____ a meeting every Friday morning.",
+     "askZh": "我們業務團隊每週五早上開會。",
+     "o": [
+      "hold",
+      "holding",
+      "to hold",
+      "holds"
+     ],
+     "zh": [
+      "舉行（原形）",
+      "舉行（-ing）",
+      "去舉行",
+      "舉行（單數主詞）"
+     ],
+     "note": "every Friday 說的是固定習慣，用現在式。team 在這裡是單數，動詞要加 s。",
+     "r": 800,
+     "id": "m15a-14",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The instructions are simple enough for anyone to follow _____ help.",
+     "askZh": "說明很簡單，任何人不用幫忙都看得懂。",
+     "o": [
+      "without",
+      "except",
+      "unless",
+      "against"
+     ],
+     "zh": [
+      "沒有、不用",
+      "除了",
+      "除非（接句子）",
+      "反對、靠著"
+     ],
+     "note": "「不用別人幫忙」是 without help。unless 後面要接句子。",
+     "r": 1300,
+     "id": "m15a-15",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The manager was impressed by how _____ the interns handled the complaint.",
+     "askZh": "經理很佩服實習生處理客訴時那麼專業。",
+     "o": [
+      "professional",
+      "profession",
+      "professionally",
+      "professionalism"
+     ],
+     "zh": [
+      "專業的",
+      "職業",
+      "專業地",
+      "專業精神"
+     ],
+     "note": "說明「怎麼處理」，修飾動詞 handled，要用副詞。how 後面這個字要看句子裡修飾誰。",
+     "r": 1700,
+     "id": "m15a-16",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 6,
+   "docs": [
+    {
+     "kind": "letter",
+     "text": "Dear Ms. Ortiz,\n\nThank you for applying for the position of assistant chef at Olive & Thyme. We enjoyed (1) _____ you last Thursday. Everyone who tasted your lemon soup is still talking about it.\n\nWe are pleased to offer you the job, (2) _____ on Monday, March 2. (3) _____ Please read it carefully, sign the last page, and return it to us by February 20.\n\nIf you have any questions about the hours or the pay, do not (4) _____ to call me.\n\nWe look forward to working with you.\n\nHenri Blanc, Head Chef"
+    }
+   ],
+   "zh": "餐廳主廚寫信錄取 Ortiz 女士當助理廚師，3 月 2 日星期一開始上班。隨信附上合約，請她看完後在最後一頁簽名，2 月 20 日前寄回。有問題可以打電話。",
+   "q": [
+    {
+     "ask": "(1)",
+     "askZh": "第 1 格",
+     "o": [
+      "to meet",
+      "meeting",
+      "met",
+      "meet"
+     ],
+     "zh": [
+      "去見面",
+      "見面（-ing）",
+      "見過",
+      "見面（原形）"
+     ],
+     "note": "enjoy 後面的動詞固定用 -ing。",
+     "r": 1000,
+     "id": "m15a-17",
+     "k": 1
+    },
+    {
+     "ask": "(2)",
+     "askZh": "第 2 格",
+     "o": [
+      "begins",
+      "began",
+      "begun",
+      "beginning"
+     ],
+     "zh": [
+      "開始（現在式）",
+      "開始（過去式）",
+      "開始（過去分詞）",
+      "開始（-ing）"
+     ],
+     "note": "句子已經有動詞 are pleased，這裡補充工作從何時開始，用 -ing。",
+     "r": 1600,
+     "id": "m15a-18",
+     "k": 3
+    },
+    {
+     "ask": "(3)",
+     "askZh": "第 3 格",
+     "o": [
+      "A copy of the contract is enclosed.",
+      "The soup will be on the menu.",
+      "The position has already been filled.",
+      "Our restaurant is closed on Mondays."
+     ],
+     "zh": [
+      "隨信附上一份合約。",
+      "那道湯會放進菜單。",
+      "這個職位已經有人了。",
+      "本店星期一公休。"
+     ],
+     "note": "下一句請她仔細看 it、在最後一頁簽名，所以前面要先提到合約。",
+     "r": 1500,
+     "id": "m15a-19",
+     "k": 0
+    },
+    {
+     "ask": "(4)",
+     "askZh": "第 4 格",
+     "o": [
+      "prevent",
+      "refuse",
+      "hesitate",
+      "avoid"
+     ],
+     "zh": [
+      "阻止",
+      "拒絕",
+      "猶豫",
+      "避免"
+     ],
+     "note": "do not hesitate to 是信裡常見的客氣話，意思是「儘管」。avoid 後面不能接 to。",
+     "r": 1500,
+     "id": "m15a-20",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "advertisement",
+     "text": "Help Wanted: Weekend Dog Walker\n\nBusy family near Elm Park is looking for someone to walk two friendly dogs on Saturdays and Sundays, from 8 to 9 A.M. Pay is $20 per walk. Experience with large dogs is necessary. You do not need a car. To apply, send a short e-mail about yourself to Jo Tanner by May 10. Please do not call."
+    }
+   ],
+   "zh": "徵週末遛狗的人：星期六、日早上八點到九點遛兩隻狗，每次 20 元。要有照顧大型犬的經驗，不需要車。五月十日前寄信應徵，不要打電話。",
+   "q": [
+    {
+     "ask": "What is required for the job?",
+     "askZh": "這份工作需要什麼？",
+     "o": [
+      "A driver's license",
+      "A home near Elm Park",
+      "Free time on weekdays",
+      "Experience with big dogs"
+     ],
+     "zh": [
+      "駕照",
+      "住在 Elm Park 附近",
+      "平日有空",
+      "照顧大型犬的經驗"
+     ],
+     "note": "Experience with large dogs is necessary。不需要車，工作時間是週末。",
+     "r": 850,
+     "id": "m15a-21",
+     "k": 3
+    },
+    {
+     "ask": "How should people apply for the job?",
+     "askZh": "要怎麼應徵？",
+     "o": [
+      "By calling Jo Tanner",
+      "By writing an e-mail",
+      "By visiting the park",
+      "By filling out an online form"
+     ],
+     "zh": [
+      "打電話給 Jo Tanner",
+      "寫電子郵件",
+      "去公園",
+      "填網路表單"
+     ],
+     "note": "請寄一封簡短的信，並且說不要打電話。",
+     "r": 900,
+     "id": "m15a-22",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "e-mail",
+     "text": "To: Lena Fischer\nFrom: Marcus Webb\nDate: April 16\nSubject: Your talk on May 9\n\nDear Ms. Fischer,\n\nWe are delighted that you will speak at the Small Business Fair on May 9. Your talk is planned for 11:00 A.M. in Room 2, right after the opening speech. We expect about 80 people.\n\nThere is one thing I need from you. The printed program goes to press on April 24, and we would like to include a photograph of you and a few sentences about your company. Could you send those to me by April 22?\n\nThe room has a screen and a microphone, but speakers must bring their own laptop. If you are driving, tell me your license plate number, and I will arrange a free parking space behind the building. The public parking area across the street fills up well before nine.\n\nBest regards,\nMarcus Webb"
+    }
+   ],
+   "zh": "Webb 先生寫信給 Fischer 女士：她 5 月 9 日早上 11 點在小企業展演講。請她 4 月 22 日前寄照片和公司簡介，放進印刷的節目表。要自己帶筆電。開車的話先給車牌號碼，可以安排免費車位，因為對面的公共停車場九點前就滿了。",
+   "q": [
+    {
+     "ask": "What does Mr. Webb ask Ms. Fischer to send by April 22?",
+     "askZh": "Webb 先生請 Fischer 女士在 4 月 22 日前寄什麼？",
+     "o": [
+      "A copy of her slides",
+      "A list of guests",
+      "Some information about her business",
+      "A payment for a room"
+     ],
+     "zh": [
+      "投影片",
+      "來賓名單",
+      "公司的簡介",
+      "場地費用"
+     ],
+     "note": "他要一張照片和 a few sentences about your company。",
+     "r": 1300,
+     "id": "m15a-23",
+     "k": 2
+    },
+    {
+     "ask": "What should Ms. Fischer bring to the fair?",
+     "askZh": "Fischer 女士要帶什麼去？",
+     "o": [
+      "A computer",
+      "A microphone",
+      "A screen",
+      "A printed program"
+     ],
+     "zh": [
+      "電腦",
+      "麥克風",
+      "螢幕",
+      "印好的節目表"
+     ],
+     "note": "speakers must bring their own laptop，laptop 就是筆電。",
+     "r": 1200,
+     "id": "m15a-24",
+     "k": 0
+    },
+    {
+     "ask": "What does Mr. Webb suggest about the public parking area?",
+     "askZh": "關於公共停車場，Webb 先生的意思是什麼？",
+     "o": [
+      "It is free for speakers.",
+      "It is not a good choice for Ms. Fischer.",
+      "It is behind the building.",
+      "It opens at nine o'clock."
+     ],
+     "zh": [
+      "講者可以免費停。",
+      "對 Fischer 女士來說不是好選擇。",
+      "在大樓後面。",
+      "九點開門。"
+     ],
+     "note": "她十一點才演講，但那裡九點前就停滿了，所以他建議另外安排車位。",
+     "r": 2000,
+     "id": "m15a-25",
+     "k": 1
+    }
+   ]
+  }
+ ]
+}
