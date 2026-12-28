@@ -64,13 +64,15 @@ const NECKS: Record<string, ReactNode> = {
     <circle cx="100" cy="164" r="17" fill={gold} /><circle cx="100" cy="164" r="11" fill={goldLight} strokeWidth="2" />{spark(100, 164, .95, goldDeep)}</>,
 };
 
-function Head({ coat, mood, hat, plain }: { coat: Coat; mood: "calm" | "happy" | "asleep"; hat?: string; plain: "leaf" | "circlet" | "crown" }) {
+export type CatMood = "calm" | "happy" | "asleep" | "sad";
+function Head({ coat, mood, hat, plain }: { coat: Coat; mood: CatMood; hat?: string; plain: "leaf" | "circlet" | "crown" }) {
   const covers = hat === "hat-scholar" || hat === "hat-halo";
+  const sad = mood === "sad", face = coat.dark ? "#fffbe9" : ink;
   return <g>
     {hat === "hat-halo" && HATS[hat]}
     {[1, -1].map(side => <g key={side} transform={side < 0 ? "scale(-1 1)" : undefined}>
-      {solid("M58-8C60-34 60-54 55-66 53-71 48-71 44-68L13-43Z", coat.mark)}
-      <path d="M50-20Q53-42 49-55L28-39Z" fill={coat.ear} stroke="none" /></g>)}
+      <g transform={sad ? "rotate(24 42 -30)" : undefined}>{solid("M58-8C60-34 60-54 55-66 53-71 48-71 44-68L13-43Z", coat.mark)}
+        <path d="M50-20Q53-42 49-55L28-39Z" fill={coat.ear} stroke="none" /></g></g>)}
     {solid("M0-47C38-47 63-27 63 4 63 35 36 47 0 47-36 47-63 35-63 4-63-27-38-47 0-47Z", coat.base)}
     <g stroke="none">
       <path d="M-61 10C-58 35-33 45.5 0 45.5S58 35 61 10C50 31 27 38 0 38S-50 31-61 10Z" fill={coat.shade} />
@@ -79,14 +81,15 @@ function Head({ coat, mood, hat, plain }: { coat: Coat; mood: "calm" | "happy" |
       {coat.stars && <>{spark(-38, -22, .6, "#fff")}{spark(40, -20, .45, "#fff")}{spark(-46, 24, .45, "#fff")}{spark(47, 22, .6, "#fff")}</>}
       <ellipse cx="-41" cy="21" rx="9" ry="5.5" fill={coat.blush} opacity=".62" /><ellipse cx="41" cy="21" rx="9" ry="5.5" fill={coat.blush} opacity=".62" />
     </g>
-    {mood === "calm" ? <g className="cat-blink" stroke="none">{[-25, 25].map(x => <g key={x} transform={`translate(${x} 4)`}>
+    {mood === "calm" || sad ? <g className="cat-blink" stroke="none">{[-25, 25].map(x => <g key={x} transform={`translate(${x} 4)`}>
       {coat.dark && <ellipse rx="14" ry="16" fill="#fffbe9" />}
       <ellipse rx="11.5" ry="13.5" fill={ink} /><path d="M-9.5 3A10 11 0 0 0 9.5 3Q0 9-9.5 3Z" fill={coat.iris} /><path d="M-9.5 3A10 11 0 0 0 9.5 3Q0-2-9.5 3Z" fill={coat.iris} opacity=".75" />
-      <circle cx="-3.5" cy="-5" r="4.5" fill="#fff" /><circle cx="4.5" cy="5" r="2.2" fill="#fff" /></g>)}</g>
-      : mood === "happy" ? line("M-37 7Q-25-9-13 7M13 7Q25-9 37 7", coat.dark ? "#fffbe9" : ink, 5)
-      : line("M-36 4Q-25 13-14 4M14 4Q25 13 36 4", coat.dark ? "#fffbe9" : ink, 4.5)}
+      <circle cx="-3.5" cy="-5" r="4.5" fill="#fff" /><circle cx="4.5" cy="5" r={sad ? 3.4 : 2.2} fill="#fff" /></g>)}</g>
+      : mood === "happy" ? line("M-37 7Q-25-9-13 7M13 7Q25-9 37 7", face, 5)
+      : line("M-36 4Q-25 13-14 4M14 4Q25 13 36 4", face, 4.5)}
     <path d="M-5 14H5L0 20Z" fill="#ff8c94" strokeWidth="2" />
-    {mood === "happy" ? <path d="M-10 23Q0 26 10 23 9 36 0 36-9 36-10 23Z" fill="#e2485c" strokeWidth="2.6" /> : line("M-11 22Q-6 30 0 22 6 30 11 22", coat.dark ? "#fffbe9" : ink, 2.8)}
+    {mood === "happy" ? <path d="M-10 23Q0 26 10 23 9 36 0 36-9 36-10 23Z" fill="#e2485c" strokeWidth="2.6" /> : line(sad ? "M-9 31Q0 21 9 31" : "M-11 22Q-6 30 0 22 6 30 11 22", face, 2.8)}
+    {sad && <>{line("M-38-9Q-28-20-15-19M38-9Q28-20 15-19", face, 4)}{solid("M41 13Q52 27 42 32 31 27 41 13Z", "#8fdcff")}</>}
     {line("M-54 13-73 9M-54 21-72 24M54 13 73 9M54 21 72 24", coat.dark ? "#c9cbe6" : "#7d7466", 2.2)}
     {!covers && HATS[plain]}
     {hat && hat !== "hat-halo" && HATS[hat]}
@@ -108,11 +111,11 @@ const blade = (turn: number, x: number, y: number, royal = false) => <g transfor
 const foot = (x: number, fill: string) => <ellipse cx={x} cy="194" rx="16" ry="9" fill={fill} />;
 const TORSO = "M71 122C61 148 60 176 68 194H132C140 176 139 148 129 122Z";
 
-type Layers = { back?: ReactNode; body: ReactNode; front?: ReactNode; plain: "leaf" | "circlet" | "crown"; head: string };
+type Layers = { back?: ReactNode; body: ReactNode; front?: ReactNode; plain: "leaf" | "circlet" | "crown" };
 function figure(form: number, coat: Coat): Layers {
   const { base, shade } = coat;
   const tail = <g className="cat-tail">{limb("M126 184C168 192 178 158 164 138", base, 13)}{line("M167 150Q168 142 164 138", coat.mark, 13)}</g>;
-  if (form === 0) return { plain: "leaf", head: "translate(100 102) scale(1.02)",
+  if (form === 0) return { plain: "leaf",
     back: <g className="cat-tail">{limb("M146 172C176 172 178 146 170 130", base, 11)}{line("M171 140Q172 134 170 130", coat.mark, 11)}</g>,
     body: solid("M58 140H142V170H58Z", base),
     front: <>{solid("M32 152H168C166 186 148 200 126 202H74C52 200 34 186 32 152Z", "#2f7f59")}
@@ -120,24 +123,24 @@ function figure(form: number, coat: Coat): Layers {
       {solid("M29 146H171Q175 146 174 151 173 157 168 157H32Q27 157 26 151 25 146 29 146Z", "#54b07c")}
       {line("M58 180Q66 172 74 180T90 180M112 181Q120 173 128 181T144 181", jadeLight, 3)}
       {[74, 126].map(x => <g key={x}><path d={`M${x - 13} 158V148Q${x - 13} 137 ${x} 137T${x + 13} 148V158Q${x} 166 ${x - 13} 158Z`} fill={base} />{line(`M${x - 4} 160V154M${x + 4} 160V154`, ink, 2.2)}</g>)}</> };
-  if (form === 1) return { plain: "leaf", head: "translate(100 80)", back: tail,
+  if (form === 1) return { plain: "leaf", back: tail,
     body: <>{foot(82, base)}{foot(118, base)}{solid(TORSO, base)}<path d="M126 128C134 150 135 172 130 191H116Q128 160 122 126Z" fill={shade} stroke="none" />
       {solid("M75 134H125L131 184Q100 196 69 184Z", jade)}{line("M75 136 86 120M125 136 114 120", jadeDeep, 5)}{solid("M84 158H116V174Q100 182 84 174Z", "#2f8f52")}{leaf(100, 176, 0, .42, jadeLight)}</>,
     front: <>{whisk(-24, 47, 128, 1.05)}{limb("M72 138Q56 152 50 146", base, 13)}{limb("M128 138Q146 152 139 160", base, 13)}{cup(150, 160, .9)}</> };
-  if (form === 2) return { plain: "leaf", head: "translate(100 80)",
+  if (form === 2) return { plain: "leaf",
     back: <>{tail}{solid("M66 118C38 144 26 180 34 200Q50 192 62 199 80 190 100 198 120 190 138 199 150 192 166 200C174 180 162 144 134 118Z", "#23624a")}<path d="M40 192C40 170 50 146 66 126L74 194Q56 188 40 192Z" fill="#184838" stroke="none" /></>,
     body: <>{foot(82, "#7a4a28")}{foot(118, "#7a4a28")}{solid(TORSO, "#b67a42")}<path d="M124 128C133 150 134 172 130 191H114Q127 160 121 126Z" fill="#8d5829" stroke="none" />
       {solid("M66 164H134L135 176H65Z", "#4c2f1c")}<rect x="91" y="161" width="18" height="18" rx="3" fill={gold} />{line("M74 132 126 164", ink, 11)}{line("M74 132 126 164", "#e8c78a", 6)}</>,
     front: <>{blade(-28, 45, 148)}{limb("M72 138Q54 146 47 154", base, 13)}{limb("M128 138Q142 150 134 166", base, 13)}
       {solid("M64 122Q100 154 136 122L140 136Q100 168 60 136Z", "#2f8060")}<circle cx="100" cy="149" r="9" fill={gold} />{leaf(100, 156, 0, .34, jadeLight)}</> };
-  if (form === 3) return { plain: "circlet", head: "translate(100 80)",
+  if (form === 3) return { plain: "circlet",
     back: <>{tail}{solid("M70 120C46 146 40 178 46 198Q74 188 100 196 126 188 154 198C160 178 154 146 130 120Z", "#2c4a8f")}</>,
     body: <>{foot(82, "#b8c9d8")}{foot(118, "#b8c9d8")}{solid(TORSO, "#d5e4ee")}<path d="M122 126C132 148 134 172 130 191H113Q126 160 119 126Z" fill="#93a9bf" stroke="none" />
       {solid("M66 172H134L138 192 118 186 100 196 82 186 62 192Z", "#7fb7a0")}{line("M66 173H134", gold, 5)}{solid("M78 132H122L116 160 100 170 84 160Z", jade)}{solid("M100 138 109 150 100 163 91 150Z", jadeLight)}</>,
     front: <>{blade(-24, 42, 146, true)}{limb("M70 140Q54 150 45 154", base, 13)}
       {solid("M54 128Q62 114 82 122L78 142Q62 146 52 140Z", "#e7f1f7")}{solid("M146 128Q138 114 118 122L122 142Q138 146 148 140Z", "#e7f1f7")}{line("M54 138Q64 144 78 140M146 138Q136 144 122 140", gold, 4)}
       {solid("M124 142Q146 144 168 136 172 176 146 196 122 180 124 142Z", "#2f8f63")}<path d="M146 143Q158 142 166 139 168 172 146 191Z" fill="#1f6b4a" stroke="none" />{line("M124 142Q146 144 168 136 172 176 146 196 122 180 124 142Z", gold, 3)}{leaf(146, 184, 0, .95, jadeLight)}</> };
-  return { plain: "crown", head: "translate(100 82)",
+  return { plain: "crown",
     back: <><g className="cat-aura" stroke="none">{Array.from({ length: 16 }, (_, i) => <path key={i} transform={`rotate(${i * 22.5} 100 98)`} d="M93 40 100-8 107 40Z" fill={i % 2 ? gold : "#fff3bd"} opacity={i % 2 ? .5 : .75} />)}</g>
       {solid("M66 118C32 142 12 178 16 200Q40 206 60 198 80 206 100 199 120 206 140 198 160 206 184 200C188 178 168 142 134 118Z", "#a32343")}<path d="M22 196C24 172 42 146 66 126L72 194Q46 200 22 196ZM178 196C176 172 158 146 134 126L128 194Q154 200 178 196Z" fill="#7a1734" stroke="none" />
       {line("M17 199Q40 206 60 198 80 206 100 199 120 206 140 198 160 206 183 199", "#fff6e4", 7)}</>,
@@ -150,16 +153,39 @@ function figure(form: number, coat: Coat): Layers {
       {spark(40, 22, .9)}{spark(174, 74, 1.1)}{spark(166, 26, .7)}{spark(180, 130, .6)}</> };
 }
 
-export type CatMood = "calm" | "happy" | "asleep";
+// How big the head is drawn, standing and curled up. The whole cat then grows by
+// form, so a smaller head does not leave a smaller cat; wide forms grow less.
+const HEAD = .74, NAP_HEAD = .76;
+const GROW = [1.12, 1.18, 1.1, 1.1, 1.08];
+
+// Asleep, a cat that can stand curls up with its clothes as a blanket.
+const BLANKETS = [["#3fae6a", "#2f8f52"], ["#23624a", "#184838"], ["#2c4a8f", "#1f3670"], ["#a32343", "#7a1734"]];
+function Curled({ form, coat, wear }: { form: number; coat: Coat; wear: GrowthWear }) {
+  const [cloth, fold] = BLANKETS[form - 1], king = form === 4, size = NAP_HEAD;
+  return <>
+    {solid("M26 176C28 146 66 133 112 133 158 133 184 150 184 174 184 194 168 203 144 203H56C36 203 25 194 26 176Z", coat.base)}
+    {solid("M100 134C146 128 186 146 185 174 184 188 176 197 162 201 148 196 134 197 120 202 126 176 118 152 100 134Z", cloth)}
+    <path d="M174 148C188 164 187 188 163 200 154 197 146 196 138 197 164 190 176 172 174 148Z" fill={fold} stroke="none" />
+    {king ? <>{line("M104 134C146 129 184 146 184 172", ink, 13)}{line("M104 134C146 129 184 146 184 172", "#fff6e4", 7)}{[[124, 132], [148, 136], [170, 147], [182, 163]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.7" fill={ink} stroke="none" />)}</>
+      : form === 1 ? leaf(150, 172, 0, .7, jadeLight) : <><circle cx="150" cy="158" r="8" fill={gold} />{leaf(150, 164, 0, .3, jadeLight)}</>}
+    {limb("M176 180C182 206 136 206 96 196", coat.base, 13)}{line("M110 199Q102 198 96 196", coat.mark, 13)}
+    {wear.neck && <g transform={`translate(${68 + 47 * size} ${168 - 6 * size}) rotate(-52) scale(${size}) translate(-100 -138)`}>{NECKS[wear.neck]}</g>}
+    <g className="cat-head"><g transform={`translate(68 ${201 - 47 * size}) rotate(-8) scale(${size})`}><Head coat={coat} mood="asleep" hat={wear.hat} plain={form === 3 ? "circlet" : king ? "crown" : "leaf"} /></g></g>
+    <g className="cat-float">{[[132, 100, 9], [145, 85, 12], [162, 67, 16]].map(([x, y, size]) => <g key={x}>{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, ink, 7)}{line(`M${x} ${y}h${size}l${-size} ${size}h${size}`, "#d9f1ff", 3.4)}</g>)}</g></>;
+}
+
 export function CatArt({ form, wear = {}, mood = "calm" }: { form: number; wear?: GrowthWear; mood?: CatMood }) {
   const coat = COATS[wear.fur ?? ""] ?? COATS.plain;
-  const { back, body, front, plain, head } = figure(form, coat);
-  return <g stroke={ink} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+  const pen = { stroke: ink, strokeWidth: 3, strokeLinejoin: "round", strokeLinecap: "round" } as const;
+  if (mood === "asleep" && form > 0) return <g {...pen}><Curled form={form} coat={coat} wear={wear} /></g>;
+  const { back, body, front, plain } = figure(form, coat);
+  const grow = GROW[form], at = `translate(100 ${(form === 0 ? 148 : 126) - 46 * HEAD}) scale(${HEAD})`;
+  return <g {...pen} strokeWidth={3 / grow} transform={`translate(100 203) scale(${grow}) translate(-100 -203)`}>
     {back}{body}
-    {form === 0 ? <><g className="cat-head"><g transform={head}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>{front}</>
-      : <>{front}</>}
+    {form === 0 && <g className="cat-head"><g transform={at}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>}
+    {front}
     {wear.neck && <g transform={form === 0 ? "translate(20 40) scale(.8)" : undefined}>{NECKS[wear.neck]}</g>}
-    {form > 0 && <g className="cat-head"><g transform={head}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>}
+    {form > 0 && <g className="cat-head"><g transform={at}><Head coat={coat} mood={mood} hat={wear.hat} plain={plain} /></g></g>}
   </g>;
 }
 
