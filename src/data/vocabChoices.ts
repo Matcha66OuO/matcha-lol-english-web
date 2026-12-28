@@ -74,6 +74,9 @@ const functionWords = [
   { term: "million", zh: "一百萬", pos: "num.", cefr: "A2" },
 ] as const;
 
+// Traps whose words or glosses may not be in the bank, for the answer screen.
+export const TRAP_GLOSSES: readonly Gloss[] = [...CONFUSABLE_GROUPS.flat().map(([term, zh]) => ({ term, zh })), ...functionWords];
+
 const byPosAndLevel = new Map<string, Gloss[]>();
 for (const word of [...WORDS, ...functionWords.filter(({ term }) => !wordByTerm.has(term))]) {
   const key = `${word.pos}:${word.cefr}`;

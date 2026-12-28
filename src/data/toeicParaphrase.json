@@ -4929,7 +4929,7 @@
       "buy insurance cover for it",
       "ask whether you believe it"
     ],
-    "note": "assure 後面接人，是向對方保證、讓人放心；ensure 接事情，表示確保某事發生；insure 才是投保。",
+    "note": "assure 後面接「人」，意思是向他保證、讓他放心。ensure 接「事情」，是確保某事發生；insure 才是投保。",
     "cefr": "B2",
     "tier": 4,
     "topic": "日常溝通"
@@ -4944,7 +4944,7 @@
       "make an insurance claim for them",
       "ask whether it is true"
     ],
-    "note": "ensure 是確保某件事發生或做到，後面常接 that 子句；assure 是向某人保證，後面接人。",
+    "note": "ensure 是確保某件事會做到，後面常接 that 加一句話。assure 是向某人保證，後面接人。",
     "cefr": "B2",
     "tier": 4,
     "topic": "財務金融"
@@ -4959,7 +4959,7 @@
       "paid at the very start",
       "agreed by both sides"
     ],
-    "note": "principal 作形容詞是主要的，作名詞可指本金或校長；principle 才是原則、原理。記法：principal 結尾 -pal。",
+    "note": "principal 在這裡是「主要的」，也可以指本金或校長。長得像的 principle 是「原則」。",
     "cefr": "B2",
     "tier": 4,
     "topic": "職場辦公"
@@ -5304,7 +5304,7 @@
       "transferred to another department",
       "filled by temporary workers"
     ],
-    "note": "職位 made redundant 是因不再需要而裁撤，與文章 redundant 重複累贅的義項不同；題幹主詞是職位而非文字。",
+    "note": "工作職位 made redundant，是公司不再需要這個職位而裁掉。形容文章時，redundant 才是「重複、多餘」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "人資管理"
@@ -5319,7 +5319,7 @@
       "approved it without any discussion",
       "printed it in the meeting agenda"
     ],
-    "note": "table 在美式商務用法是擱置、延後討論（英式用法意思相反，題幹已標明 U.S.），until the budget figures could be verified 正是等數字查證後再議。",
+    "note": "在美國，table a proposal 是「先擱著，之後再討論」。後面說要等數字查證，正好對得上。英國用法剛好相反，是「提出來討論」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -5334,7 +5334,7 @@
       "not recently issued",
       "disputed by customers"
     ],
-    "note": "outstanding invoices 是尚未清償的帳款，不是傑出的；settle 與月底期限都指向未付款義項。",
+    "note": "帳單 outstanding，是「還沒付清」，不是「傑出」。前面說月底前要 settle（付清），所以是未付款的帳單。",
     "cefr": "B2",
     "tier": 4,
     "topic": "財務金融"
@@ -5349,7 +5349,7 @@
       "was fully understood by buyers",
       "attracted more visitors than before"
     ],
-    "note": "資產 appreciated 是增值，與 appreciate 感謝、理解的義項不同；主詞是倉庫且有新車站帶動，指向價值上升。",
+    "note": "房子、倉庫這類資產 appreciate，是「增值」，不是「感謝」。附近開了新車站，所以倉庫變值錢。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -5364,7 +5364,7 @@
       "expressed it without any reservation",
       "withdrew it completely and permanently"
     ],
-    "note": "qualify support 是加上條件、保留地支持，不是具備資格；後句 depended on funding 正是附加條件。",
+    "note": "qualify 在這裡是「加上條件」：主管支持，但前提是要拿到額外資金。不是「具備資格」的意思。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -5379,7 +5379,7 @@
       "related to raw materials only",
       "announced in printed documents"
     ],
-    "note": "material change 是足以影響決策的重大變更，不是物質的；須通知投資人顯示其重要性。",
+    "note": "material change 是「重大到會影響決定的改變」，和「材料」無關。所以才一定要告訴投資人。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5394,7 +5394,7 @@
       "legally impossible to treat as",
       "publicly announced as"
     ],
-    "note": "be deemed 是被視為的正式用語，合約中常規定沉默視為接受；其餘選項與視為接受的意思相反。",
+    "note": "be deemed 是「被當成」，常出現在合約裡。這句是說：十四天內沒回覆，就當作你接受新條件。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -5409,7 +5409,7 @@
       "the highest figure anyone has suggested",
       "an estimate approved by the government"
     ],
-    "note": "conservative estimate 是保守估計，寧可低估也不誇大；no more than two hundred 是保守的上限，不是最高數字，也與傳統方法或政府核准無關。",
+    "note": "conservative estimate 是「保守估計」，寧可少算，也不誇大。這裡的 conservative 和「傳統」無關。",
     "cefr": "B2",
     "tier": 4,
     "topic": "行銷營運"
@@ -5424,7 +5424,7 @@
       "in order to satisfy",
       "as a result of"
     ],
-    "note": "notwithstanding 是儘管的正式用語，交期不變與供應商請求延期形成讓步關係；其餘選項表原因或目的。",
+    "note": "notwithstanding 是比較正式的 despite（儘管）。供應商要求延期，但交貨日期還是不變。",
     "cefr": "C1",
     "tier": 5,
     "topic": "商務合約"
@@ -5439,7 +5439,7 @@
       "withdraw from the negotiations",
       "summarize the agreement for the press"
     ],
-    "note": "draw up an agreement 是擬定正式文件，不是提高價格；主詞是律師且雙方已接受價格，指向起草。",
+    "note": "draw up 是「擬定」合約或計畫。雙方談好價格後，由律師把合約寫出來。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5454,7 +5454,7 @@
       "without keeping any written records",
       "only if the other side pays first"
     ],
-    "note": "in good faith 是誠信善意地談判，與宗教信仰無關；其餘選項加上題幹沒有的條件。",
+    "note": "in good faith 是「有誠意地」。這裡的 faith 是誠意，和宗教信仰無關。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5469,7 +5469,7 @@
       "states the location of",
       "speaks formally to"
     ],
-    "note": "address + 問題／疑慮是「處理、回應」，不是寄信或演講；鑑別點在受詞是 concern 而非人或地址。",
+    "note": "address 後面接問題或擔憂時，是「處理、回應」。這句是說新提案回應了董事會對保險費的擔憂。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5484,7 +5484,7 @@
       "endures without complaining",
       "displays on a label"
     ],
-    "note": "bear the cost 是固定搭配「負擔費用」；bear 的忍受義要用 bear the pain／noise 這類受詞，cost 指向付款責任。",
+    "note": "bear the cost 是「負擔費用」。bear 也有「忍受」的意思，但後面接 cost 時，就是付錢。",
     "cefr": "B2",
     "tier": 4,
     "topic": "財務金融"
@@ -5499,7 +5499,7 @@
       "report the shortage in the press",
       "make the shortage harder to see"
     ],
-    "note": "cover + 金額缺口是「補足、支應」；字面覆蓋義不適用於 shortfall 這種抽象金額。",
+    "note": "shortfall 是「不夠的金額」，cover the shortfall 就是「把差額補上」。這裡的 cover 不是「蓋住」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -5514,7 +5514,7 @@
       "fills with electricity",
       "rushes toward"
     ],
-    "note": "charge a fee 是「收取費用」；charge 的指控義後接人（charge him with theft），受詞是 fee 時只能是收費。",
+    "note": "charge a fee 是「收費」。charge 也可以是「指控」或「充電」，但後面接 fee（費用）時就是收錢。",
     "cefr": "B2",
     "tier": 4,
     "topic": "財務金融"
@@ -5529,7 +5529,7 @@
       "printed in a booklet",
       "charged to an account"
     ],
-    "note": "book + 場地／座位是「預訂」；記帳義要用 book the expense 這類會計受詞，venue 指向預訂。",
+    "note": "book 當動詞是「預訂」，常接場地、座位、房間。後面說提早六個月，也看得出是預訂。",
     "cefr": "B1",
     "tier": 3,
     "topic": "職場辦公"
@@ -5544,7 +5544,7 @@
       "increased the price of",
       "brought up as a child"
     ],
-    "note": "raise an objection／concern 是「提出」異議；raise 的提高義受詞是價格或薪資，撫養義受詞是人。",
+    "note": "raise an objection 是「提出反對」。raise 也有「提高」和「撫養」的意思，但後面接 objection（反對意見）時就是提出。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5559,7 +5559,7 @@
       "reach a higher floor than",
       "be deposited into"
     ],
-    "note": "amount to + 抽象名詞是「等同於、構成」；金額加總義須有數字受詞，fraud 指向法律上的等同。",
+    "note": "amount to 後面接金額，是「總共多少錢」。接 fraud（詐欺）這種行為，是「這樣做就等於詐欺」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -5574,7 +5574,7 @@
       "pulled by rope",
       "withdrew cash for"
     ],
-    "note": "draw a crowd 是「吸引人群」；素描義受詞是圖像，提款義是 draw money from an account。",
+    "note": "draw a crowd 是「吸引一群人」。draw 也有「畫畫」和「提款」的意思，但後面接 crowd（人群）時就是吸引。",
     "cefr": "B2",
     "tier": 4,
     "topic": "行銷營運"
@@ -5589,7 +5589,7 @@
       "postponed a decision on",
       "asked for a detailed report on"
     ],
-    "note": "sanction 作動詞有兩義：對人或公司 sanction 是處罰，受詞是計畫、擴張案時是正式核准。題幹主詞 board、受詞 expansion plan，指向核准義。",
+    "note": "sanction 有兩個幾乎相反的意思：「核准」和「處罰」。這裡是董事會看完預算後 sanction 擴張計畫，所以是核准。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -5604,7 +5604,7 @@
       "permission to spend beyond the approved budget",
       "a public announcement of the final results"
     ],
-    "note": "oversight 有監督與疏忽兩義；provides oversight of spending 是監督撥款運用，疏忽義通常是 an oversight，指一件疏漏。",
+    "note": "oversight 有兩個意思：「監督」和「疏忽」。這裡是委員會負責看錢怎麼花，所以是監督。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -5619,7 +5619,7 @@
       "a charge payable only in cash",
       "an amount to be decided after the event"
     ],
-    "note": "nominal fee 是象徵性的小額收費；nominal 在此不是有名無實，而是金額小到只是形式，two dollars 與場地租金的對比正是證據。",
+    "note": "nominal fee 是「意思意思收一點」的小錢。借一個場地只收兩美元，就是象徵性收費。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -5634,7 +5634,7 @@
       "negotiated a lower interest rate for",
       "paid off the full balance of"
     ],
-    "note": "default on a loan 是未履行還款義務；default 的預設值義是名詞用法（default setting），受詞 loan 與 missing payments 指向違約。",
+    "note": "default on a loan 是「沒有依約還貸款」。後面說三期沒繳，就是線索。default 當名詞時，才是「預設值」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -5649,7 +5649,7 @@
       "surrendered control of",
       "postponed discussion of"
     ],
-    "note": "yield + 結果或建議是產出；yield to + 壓力或車輛才是讓步、讓行。題幹沒有 to，受詞是 suggestions。",
+    "note": "yield 在這裡是「產生、帶來」：問卷帶來幾個實用建議。如果是 yield to，才是「讓步、讓路」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -5664,7 +5664,7 @@
       "exempt from paying anything for",
       "insured against every possible loss from"
     ],
-    "note": "be liable for + 損害或費用是負法律賠償責任；be liable to + 動詞才是很可能發生，介系詞不同意思完全不同。",
+    "note": "be liable for 是「依法要負責賠償」。如果是 be liable to 加動作，意思會變成「很可能會」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -5679,7 +5679,7 @@
       "announced with great confidence",
       "predicted well in advance"
     ],
-    "note": "concede 後接 that 子句是勉為其難承認；concede 的讓出義受詞是土地、權利等名詞，後接子句只能是承認。",
+    "note": "concede that 是「不太情願地承認」。這句是說專案經理承認，原本的期限不切實際。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -5694,7 +5694,7 @@
       "sent to customers with a final reminder",
       "reduced by a small early-payment discount"
     ],
-    "note": "write off 應收帳款是認列為收不回來、從帳上沖銷；字面的寫下來不適用於 invoices 加財務年度結算的語境。",
+    "note": "write off 是把收不回來的帳「從帳上刪掉」，不是「寫下來」。這些帳單一直沒人付，所以年底認列為損失。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -5709,7 +5709,7 @@
       "loan secured against property",
       "bonus scheme for senior executives"
     ],
-    "note": "stake in a company 是持股、所有權份額，majority stake 即過半股權；木樁義與收購供應商的語境無關。",
+    "note": "have a stake in a company 是「持有這家公司的股份」。majority stake 就是超過一半的股份。",
     "cefr": "B2",
     "tier": 4,
     "topic": "財務金融"
@@ -5724,7 +5724,7 @@
       "evidence presented during the trial",
       "a formal apology in writing"
     ],
-    "note": "damages 複數在法律語境是賠償金，court awarded 是關鍵；damage 單數才是損壞本身，兩者不要混淆。",
+    "note": "damages 加了 s，在法律上是「賠償金」。沒有 s 的 damage 才是「損壞」。法院判給零售商的是賠償金。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5739,7 +5739,7 @@
       "money set aside for future losses",
       "a discount offered to long-term tenants"
     ],
-    "note": "provision 在租約中是條款；供應義與會計提列義都不能 allows either party to end the agreement，能賦予權利的是條款。",
+    "note": "provision 在合約裡是「條款」。能讓雙方提早解約的，是租約裡的一條規定。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -5754,7 +5754,7 @@
       "With the exception of",
       "In anticipation of"
     ],
-    "note": "pursuant to 是合約正式用語，意為依照某條款；與 in violation of（違反）、exception（例外）方向相反。",
+    "note": "pursuant to 是合約用語，意思是「依照」某一條規定。in violation of 是「違反」，意思相反。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -5769,7 +5769,7 @@
       "provided that payment is made in advance",
       "until a further notice is issued by the seller"
     ],
-    "note": "unless otherwise stated 是報價與通知的固定用語：除非另有說明；otherwise 指以其他方式說明，不是直到另行通知。",
+    "note": "unless otherwise stated 是「除非另外註明」。這句是說價格都含運費，有寫例外的才不含。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -5784,7 +5784,7 @@
       "with every detail already finalized",
       "only for a short trial period"
     ],
-    "note": "approve in principle 是原則上同意、細節待定，pending a final budget 正是未定案的證據；不是道德原則，也不是試辦。",
+    "note": "in principle 是「原則上同意」：大方向可以，細節還沒定。後面說最終預算還沒出來，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -5799,7 +5799,7 @@
       "reviewed by an independent panel",
       "applied in exactly the same way to everyone"
     ],
-    "note": "arbitrary 是任意、無準則，與 published criteria 形成對比；做得快、經審查、一致適用都不是任意。",
+    "note": "arbitrary 是「隨意決定、沒有標準」。前面說要照公布的標準錄取，所以不能隨意決定。",
     "cefr": "C1",
     "tier": 6,
     "topic": "人資管理"
@@ -5814,7 +5814,7 @@
       "support with evidence",
       "repeat in a summary"
     ],
-    "note": "refute 是以證據證明說法不成立，不只是口頭否認（deny）；主詞 sales figures 是證據本身，指向推翻。",
+    "note": "refute 是「拿出證據，證明說法是錯的」。這裡的證據就是最新銷售數字。只是口頭說「不是」，要用 deny。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -5829,7 +5829,7 @@
       "political group seeking election to public office",
       "team assigned to inspect the customer records"
     ],
-    "note": "party 在合約中指締約的個人或組織，不是聚會或政黨；requires each party to keep...confidential 是加在締約方身上的義務。",
+    "note": "party 在合約裡是「簽約的一方」，不是派對，也不是政黨。each party 就是簽約的每一方。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5844,7 +5844,7 @@
       "make a full payment for",
       "report directly to"
     ],
-    "note": "account for 後接比例或金額時是「占」；「解釋原因」義要用在差異或現象上，這裡 nearly half of revenue 是組成比例，不是解釋。",
+    "note": "account for 後面接比例或數量，是「占了」。這句是說線上訂閱占年收入將近一半。它也有「解釋原因」的意思，但這裡不是。",
     "cefr": "B2",
     "tier": 4,
     "topic": "財務金融"
@@ -5859,7 +5859,7 @@
       "as soon as",
       "in the same way that"
     ],
-    "note": "provided that 是合約的條件連接詞，等於 only if，不是 provide 的過去式；三十天內通報是供應商負擔更換成本的前提。",
+    "note": "provided that 是「只要、前提是」，和 provide（提供）無關。三十天內回報，供應商才會付更換費用。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -5874,7 +5874,7 @@
       "in spite of",
       "as a substitute for"
     ],
-    "note": "pending 後接名詞是正式介系詞「在等待……期間」；remain closed 表示檢查結果未出前不開放，不是檢查完立即開放或不顧檢查。",
+    "note": "pending 在這裡是「等待…期間」。安全檢查的結果還沒出來，所以倉庫先不開放。",
     "cefr": "B2",
     "tier": 4,
     "topic": "職場辦公"
@@ -5889,7 +5889,7 @@
       "already available to the public",
       "canceled without further notice"
     ],
-    "note": "forthcoming 修飾 release 是「即將發布的」；「樂於提供資訊」義用於人，常作 be forthcoming about，next week 也指向未來事件。",
+    "note": "forthcoming 在這裡是「即將推出的」，下週就會寄出細節。形容人的時候，它才是「樂意說明」。",
     "cefr": "B2",
     "tier": 4,
     "topic": "行銷營運"
@@ -5904,7 +5904,7 @@
       "responsible for training new sales staff",
       "based at the regional sales office"
     ],
-    "note": "interim 是過渡期暫代，while...permanent replacement 明示這不是正式任命；與是否內部晉升、是否負責培訓無關。",
+    "note": "interim 是「暫時代理的」。後面說公司還在找正式人選，就是線索。",
     "cefr": "B2",
     "tier": 4,
     "topic": "人資管理"
@@ -5919,7 +5919,7 @@
       "official permission to begin production",
       "minimum weight required for shipment"
     ],
-    "note": "tolerance 在製造規格中是容許誤差，within a tolerance of 0.1 millimeters 劃定尺寸範圍；不是包容態度，也不是生產許可。",
+    "note": "tolerance 在製造業是「可接受的誤差」。這句是說零件尺寸最多只能差 0.1 公釐，不是「包容」的意思。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -5934,7 +5934,7 @@
       "regularly checked for",
       "legally responsible for"
     ],
-    "note": "be prone to 後接不良情況表示「容易發生」；older system 加上 duplicate charges 是出錯傾向，不是設計目的或法律責任。",
+    "note": "be prone to 是「容易發生」，後面通常接不好的事。這套舊系統容易重複收費。",
     "cefr": "B2",
     "tier": 4,
     "topic": "職場辦公"
@@ -5949,7 +5949,7 @@
       "provide stronger protection for",
       "transfer ownership of"
     ],
-    "note": "compromise 後接 security 或 data 是「使陷入風險」，不是雙方各讓一步的妥協；sharing credentials 正是資料外洩的途徑。",
+    "note": "compromise 後面接 security（安全）時，是「讓它陷入風險」。分享密碼會讓帳戶不安全。它也有「妥協」的意思，但這裡不是。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -5964,7 +5964,7 @@
       "graded by an examiner",
       "temporary and expected"
     ],
-    "note": "marked 修飾 decline 是「明顯的」，不是被標價或被批改；foot traffic 的下降幅度大到值得在報告中指出。",
+    "note": "marked 在這裡是「明顯的」。marked decline 就是明顯減少，和「做記號」無關。",
     "cefr": "B2",
     "tier": 4,
     "topic": "行銷營運"
@@ -5979,7 +5979,7 @@
       "calculate in advance",
       "pass on to guests"
     ],
-    "note": "incur 後接 costs 或 penalty 是「招致並須負擔」；換到較大場地會產生額外成本，不是避免成本或轉嫁給客人。",
+    "note": "incur costs 是「產生費用，而且要自己負擔」。換到更大的場地，飯店就得多花錢。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -5994,7 +5994,7 @@
       "move to a later booking",
       "pay an additional amount equal to"
     ],
-    "note": "forfeit deposit 是因逾期取消而喪失訂金；less than forty-eight hours 是觸發條件，不是退款，也不是把訂金改到下次訂房。",
+    "note": "forfeit 是「因為違反規定而失去」。入住前不到四十八小時才取消，訂金就拿不回來。",
     "cefr": "C1",
     "tier": 6,
     "topic": "旅遊交通"
@@ -6009,7 +6009,7 @@
       "are accustomed to taking",
       "are responsible for approving requests"
     ],
-    "note": "be entitled to 是依規定有權享有，after six months 是取得權利的條件；eligible 只說符合資格，entitled 強調權利本身，不是義務或核准責任。",
+    "note": "be entitled to 是「依規定有權享有」。做滿六個月，就有權休有薪假。",
     "cefr": "B2",
     "tier": 4,
     "topic": "人資管理"
@@ -6024,7 +6024,7 @@
       "approve unanimously",
       "reverse completely"
     ],
-    "note": "defer 後接 decision 是延後決定，與 differ（不同）形近易混；until figures are available 明示等待，也不是 defer to someone 的順從義。",
+    "note": "defer 是「延後」。後面說要等銷售數字出來，就是線索。長得像的 differ 是「不同」。",
     "cefr": "B2",
     "tier": 4,
     "topic": "財務金融"
@@ -6039,7 +6039,7 @@
       "measure more accurately",
       "report to building management"
     ],
-    "note": "mitigate 是減輕嚴重程度，不保證完全消除；錯開上班時間分散人流，只能緩解電梯擁擠，與 aggravate（加劇）方向相反。",
+    "note": "mitigate 是「減輕」，不是完全消除。錯開上班時間，電梯就不會那麼擠。",
     "cefr": "B2",
     "tier": 4,
     "topic": "職場辦公"
@@ -6054,7 +6054,7 @@
       "denies in writing",
       "investigates in detail"
     ],
-    "note": "allege 是提出指控但尚未證實，report 的說法不等於已證明的結論；與 prove（證實）和 deny（否認）都要分開。",
+    "note": "allege 是「聲稱」，但還沒有證實。已經證實要用 prove，否認要用 deny。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6069,7 +6069,7 @@
       "continue to pay for",
       "retain legal ownership of"
     ],
-    "note": "maintain 後接 that 子句是「堅持主張」，不是維護設備或保留所有權；despite the slow quarter 顯示這是與表面數據相反的立場。",
+    "note": "maintain that 是「堅持認為」。maintain 後面接機器或房子時，才是「維護」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -6084,7 +6084,7 @@
       "in spite of",
       "at the same time as"
     ],
-    "note": "in the wake of 是「在某事件之後並受其影響」，不是事前準備或儘管如此；供應商破產後漲價正是後續影響。",
+    "note": "in the wake of 是「在某件事之後，而且受到它影響」。供應商破產後，好幾家廠商跟著漲價。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -6099,7 +6099,7 @@
       "recorded alongside",
       "submitted together with"
     ],
-    "note": "at odds with 表與證據互相矛盾；in agreement with 是相符，方向相反。",
+    "note": "be at odds with 是「和…對不起來」。這句是說證人的說法和監視器畫面互相矛盾。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6114,7 +6114,7 @@
       "took notes on",
       "made an exception for"
     ],
-    "note": "take exception to 表對裁決提出異議，要求重新考慮正是此義；make an exception for 是破例通融，意思不同。",
+    "note": "take exception to 是「對某事不滿、提出反對」。後面要求重新考慮，就是線索。make an exception 才是「破例」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -6129,7 +6129,7 @@
       "on condition that",
       "with the result that"
     ],
-    "note": "on the grounds that 引出拒賠的理由；in spite of the fact that 表讓步、on condition that 表條件，都不是理由。",
+    "note": "on the grounds that 是「理由是」。理賠被拒絕，理由是損壞發生在投保之前。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6144,7 +6144,7 @@
       "as a result of",
       "in place of"
     ],
-    "note": "with a view to 加動名詞表帶著某目的；in order to avoid 是為了避免，方向相反。",
+    "note": "with a view to 是「為了、目的是」，後面的動詞要加 ing。公司開新辦公室，是為了服務南部的客戶。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -6159,7 +6159,7 @@
       "In addition to",
       "With the exception of"
     ],
-    "note": "by virtue of 表憑藉職位被賦予的權限；in spite of 是儘管、with the exception of 是除外。",
+    "note": "by virtue of 是「因為有某個身分或能力」。她是財務主管，所以有權核准付款。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6174,7 +6174,7 @@
       "responded directly to",
       "drew attention away from"
     ],
-    "note": "give rise to 表引發疑慮；put an end to 是終止，方向相反。",
+    "note": "give rise to 是「引起」。合併讓大家開始擔心裁員。put an end to 是「結束」，意思相反。",
     "cefr": "C1",
     "tier": 6,
     "topic": "人資管理"
@@ -6189,7 +6189,7 @@
       "only after a further vote by the board",
       "in every market at the same time"
     ],
-    "note": "prospectively 指新規定只適用於未來、不追溯既有合約；retroactively 方向相反。",
+    "note": "prospectively 是「從現在開始適用，不影響以前的」。去年簽的合約維持原價，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6204,7 +6204,7 @@
       "after adding",
       "before deducting"
     ],
-    "note": "net of taxes 是不含稅，稅額另加在發票上；including 語意相反。",
+    "note": "net of taxes 是「不含稅」。後面說稅金會另外加在最後的帳單上，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6219,7 +6219,7 @@
       "in writing to all departments",
       "only for the current quarter"
     ],
-    "note": "out of hand 指未經考慮就立即拒絕，後句說連數據都沒看；after a detailed review 語意相反。",
+    "note": "out of hand 是「想都不想就」。後面說連數據都沒看，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -6234,7 +6234,7 @@
       "a legally binding contract",
       "an unexpected obstacle"
     ],
-    "note": "a formality 在此指結果已定的例行程序，不是儀式或合約本身。",
+    "note": "a formality 在這裡是「走個流程」。條件上週就談好，也沒人反對，所以核准只是形式。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6249,7 +6249,7 @@
       "amuse guests with it",
       "approve it without discussion"
     ],
-    "note": "entertain a proposal 是正式用法「認真考慮一項提案」，不是款待客人；後句的借款條件是董事會不予考慮的理由。",
+    "note": "entertain a proposal 是「考慮一個提案」，不是「招待」或「娛樂」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6264,7 +6264,7 @@
       "legally binding on all parties",
       "newly established and untested"
     ],
-    "note": "financially sound 指財務健全、資本充足，與聲音大小無關；capital well above the minimum 正是健全的證據。",
+    "note": "financially sound 是「財務狀況良好」，這裡的 sound 和聲音無關。資本遠高於最低標準，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6279,7 +6279,7 @@
       "a popular method with general readers",
       "a lengthy and detailed method"
     ],
-    "note": "novel 作形容詞是新穎未試過的，與小說名詞義不同；按小時計費取代按專案計費，正是新做法。",
+    "note": "novel 當形容詞是「新穎的」，不是「小說」。按小時收費，是以前沒試過的做法。",
     "cefr": "B2",
     "tier": 4,
     "topic": "行銷營運"
@@ -6294,7 +6294,7 @@
       "still under discussion by a committee",
       "published only in the staff handbook"
     ],
-    "note": "rules in force 指規定已生效適用，since January 與每月查核都指向現行有效；不是靠武力執行，也不是還在討論。",
+    "note": "in force 是「規定已經生效」，這裡的 force 不是武力。後面說每月都在檢查，就是線索。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -6309,7 +6309,7 @@
       "fall down suddenly",
       "transfer to a new owner"
     ],
-    "note": "policy lapse 是未續約而失效，與因詐欺被取消不同；allowed to lapse 顯示是放任到期，結果是下月起無保險。",
+    "note": "保單 lapse，是「沒續約，所以失效」。後面說下個月起倉庫就沒有保險，就是線索。",
     "cefr": "B2",
     "tier": 4,
     "topic": "商務合約"
@@ -6324,7 +6324,7 @@
       "written record of the dispute",
       "discount on future orders"
     ],
-    "note": "recourse 是尋求救濟的途徑，與 course 課程無關；供應商拒修時依保固求償，正是僅剩的救濟手段。",
+    "note": "recourse 是「還能用的解決辦法」。供應商不肯修，剩下的辦法就是申請保固。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6354,7 +6354,7 @@
       "exempt from",
       "announced by"
     ],
-    "note": "be subject to approval 表示須經核准才成立，是附條件的；guaranteed by 是保證給予，exempt from 是免除，都與待核准的狀態不合。",
+    "note": "be subject to approval 是「要經過核准才算數」。業務主管還沒點頭，折扣就不算成立。",
     "cefr": "B2",
     "tier": 4,
     "topic": "行銷營運"
@@ -6504,7 +6504,7 @@
       "careful to avoid wasting the court's time",
       "not precise about dates, amounts and names"
     ],
-    "note": "economical with the truth 是委婉說法，指沒有完全說實話；leaving out key facts 是隱瞞關鍵事實，不是簡短或精確。",
+    "note": "economical with the truth 是委婉的說法，意思是「沒有把實話全說出來」。後面說漏掉關鍵事實，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6519,7 +6519,7 @@
       "a policy that was formally repealed",
       "a notice written in unclear language"
     ],
-    "note": "dead letter 指名存實亡、無人執行的規定；nobody enforces it 是關鍵，與正式廢止（repealed）不同，規定還在但沒人執行。",
+    "note": "dead letter 是「規定還在，但沒人執行」。後面說大家都用電子申報，也沒人管，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -6534,7 +6534,7 @@
       "in addition to",
       "at the expense of"
     ],
-    "note": "on the strength of 表憑藉、基於某項優勢；訂單成長是核貸依據，不是讓步、附加或代價。",
+    "note": "on the strength of 是「憑著、因為」。公司的訂單越來越多，所以銀行願意貸款。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6549,7 +6549,7 @@
       "After",
       "In spite of"
     ],
-    "note": "short of + 名詞表除非有，與 unless 同義；because of 表原因、after 表時間、in spite of 表讓步，都與後句延後邏輯不合。",
+    "note": "short of 加上一件事，是「除非有…」。這句是說除非有重大突破，不然上市會拖到明年。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -6564,7 +6564,7 @@
       "withdrew",
       "announced"
     ],
-    "note": "make good on a promise 表履行承諾；broke/withdrew 是反義，announced 只是宣布、未必兌現。",
+    "note": "make good on a promise 是「說到做到」。broke 是「違背」，意思相反。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6714,7 +6714,7 @@
       "without prior notice to the other side",
       "without a fixed deadline for acceptance"
     ],
-    "note": "without prejudice 是法律用語，指談判提議不構成承認責任、不得在訴訟中用作證據；不是一般「無偏見」的意思，後文 cannot be used as evidence 是關鍵。",
+    "note": "without prejudice 是法律用語，意思是「這次提議不代表承認責任」。後面說不能在法庭上當證據，就是線索。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6729,7 +6729,7 @@
       "insure the company's buildings against fire",
       "approve the loan application of"
     ],
-    "note": "underwrite 在證券發行指包銷承購未售出股份，guaranteeing to buy 是定義；不是撰寫文件，也不是一般財產保險或核貸。",
+    "note": "underwrite 在發行股票時，是「保證把沒賣完的股票買下來」。後半句就是在解釋這個意思。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6744,7 +6744,7 @@
       "tolerate something unpleasant",
       "produce fruit or results"
     ],
-    "note": "bear out 指證據證實說法屬實，figures 證實 claim；bear 單獨有忍受義、bear fruit 是結果，但 bear out 是固定片語表證實。",
+    "note": "bear out 是「證實」。最新數字證實了經理的說法：需求正在回升。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"
@@ -6759,7 +6759,7 @@
       "become popular with employees",
       "enter the building through the main gate"
     ],
-    "note": "come into force 指法規開始生效，之後違規才開罰；force 在此是法律效力，不是武力或受歡迎程度。",
+    "note": "come into force 是「規定開始生效」，這裡的 force 是法律效力，不是武力。生效之後，違規就會罰款。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6774,7 +6774,7 @@
       "decline to a lower level",
       "support a proposal publicly"
     ],
-    "note": "fall back on 指在困難時依靠備用資源，cash reserves 是後備；不是回到舊職，也不是業績下滑本身。",
+    "note": "fall back on 是「遇到困難時，還有它可以依靠」。銷售不好時，公司可以用存下來的現金發薪水。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6789,7 +6789,7 @@
       "run as a candidate for",
       "remain standing during"
     ],
-    "note": "not stand for 指不容忍，warned 顯示態度強硬；stand for 另有代表、參選義，但 will not stand for + 不良行為是容忍義。",
+    "note": "not stand for 是「不能容忍」。後面說已經警告過組長，就是線索。stand for 平常是「代表」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "職場辦公"
@@ -6804,7 +6804,7 @@
       "reunited former partners",
       "resumed a canceled service"
     ],
-    "note": "reconcile ledgers 指核對帳目使兩邊一致；reconcile 另有使人和好義，但後接帳冊時是對帳義，不是付清餘額或恢復服務。",
+    "note": "reconcile 後面接帳本，是「核對到兩邊數字一致」。接人的時候，才是「和好」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6819,7 +6819,7 @@
       "pretend to have",
       "begin to look like"
     ],
-    "note": "assume liabilities 指承接負債責任，是合約正式用法；assume 另有假設義，但後接 liabilities 且有 agreement 時是承擔義。",
+    "note": "assume 後面接責任或債務，是「承擔」。這句是說買方要接下這個部門的債務。平常 assume 是「假設」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6834,7 +6834,7 @@
       "became smaller in size",
       "hired out to another company"
     ],
-    "note": "contract debts 是正式用法「負債」，renegotiating repayments 佐證；contract 作名詞是合約、作動詞另有收縮義，但 contract + debts 是承擔債務。",
+    "note": "contract debts 是「欠下債務」。後面說正在重新協商還款，就是線索。contract 平常是「合約」或「收縮」。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6849,7 +6849,7 @@
       "released from hospital",
       "fired a weapon at"
     ],
-    "note": "discharge obligations 指履行義務，履行完畢才付尾款；discharge 另有解僱、出院、開槍義，後接 obligations 時是履行義。",
+    "note": "discharge 後面接義務，是「履行完畢」。供應商該做的都做完了，所以可以付尾款。",
     "cefr": "C1",
     "tier": 6,
     "topic": "商務合約"
@@ -6864,7 +6864,7 @@
       "make a forceful request",
       "make repeated attempts at a skill"
     ],
-    "note": "exercise an option/right 指行使權利，option to buy 是認購權；不是運動或施壓，exercise + 權利名詞是正式用法。",
+    "note": "exercise an option 是「行使權利」。股東可以用這個權利多買股票，和「運動」無關。",
     "cefr": "C1",
     "tier": 6,
     "topic": "財務金融"
@@ -6879,7 +6879,7 @@
       "As a gift to the company,",
       "Provided that approval is obtained,"
     ],
-    "note": "Granted 置於句首表讓步「誠然」，後接 but 轉折；不是 grant 的給予或批准義，也不是 provided that 的條件義。",
+    "note": "句子開頭的 Granted，是「的確、沒錯」，先承認對方說得對，再用 but 說自己的重點。",
     "cefr": "C1",
     "tier": 6,
     "topic": "行銷營運"

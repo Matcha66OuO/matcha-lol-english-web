@@ -39,8 +39,10 @@ try {
   const html = view({question:q,picked});
   for (const text of ["專屬解析","A complete example.","[=sample]"]) assert.ok(html.includes(text));
   assert.match(html, /class="feedback-gloss"[^>]*>\[=sample\]<\/span>/);
-  assert.match(html, /class="option-feedback".*專屬解析.*save-expression.*next-action/s);
-  assert.doesNotMatch(view({question:q,picked:q.options.indexOf(q.answer)}), /class="option-feedback"/);
+  // V2.24: each option's own note sits with the four options inside 看詳解.
+  assert.match(html, /class="explain".*class="option-list".*專屬解析.*save-expression.*<\/details>.*next-action/s);
+  assert.match(html, /你選的<\/dt>/);
+  assert.doesNotMatch(view({question:q,picked:q.options.indexOf(q.answer)}), /你選的<\/dt>/);
   assert.equal(expressionCard(item).example, "A complete example.");
   console.log("Prediction, formal reveal, transcript, flashcards and contextual feedback passed.");
 } finally {

@@ -48,8 +48,11 @@ try {
     for (const item of spread(B.PART2_ITEMS)) {
       const question = makeQuestion(item, "part2");
       assert.equal(block(card(question, null)), "");
-      const shown = block(card(question, 0));
-      assert.ok(shown.includes(escaped(item.part2.questionZh)) && shown.includes(escaped(item.replyZh)), item.id);
+      // V2.24: the reply is the right option, so its Chinese is on the 正解 line.
+      const html = card(question, 0);
+      assert.ok(block(html).includes(escaped(item.part2.questionZh)), item.id);
+      const right = html.match(/<div data-right="true"><dt>正解<\/dt>.*?<\/div>/s)?.[0] ?? "";
+      assert.ok(right.includes(escaped(item.replyZh)), item.id);
     }
     // Exam conditions keep hiding the text until the match is reviewed.
     const question = makeQuestion(B.PART2_ITEMS[0], "part2");
