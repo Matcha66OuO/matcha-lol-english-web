@@ -35,7 +35,7 @@
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
 | V2.28 貓咪睡姿和難過表情（[PR 39](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/39)） | Claude | 貓咪的圖和動畫 |
-| V2.29 零基礎牌位、貓咪牌位名、題目照牌位和分數分類 | Claude | `src/engine/`（rankSystem、predictedScore、adaptiveEngine、village、route）、`src/data/`（toeicStarter、toeicBridge、route）、段位相關的畫面 |
+| V2.29 零基礎牌位、貓咪牌位名、題目照牌位和分數分類（[PR 41](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/41)） | Claude | `src/engine/`（rankSystem、predictedScore、adaptiveEngine、village、route）、`src/data/`（toeicStarter、toeicBridge、route）、段位相關的畫面 |
 
 ## 接下來
 
@@ -107,7 +107,7 @@
 
 ## 版本紀錄
 
-- **V2.29**：最低牌位改成真正的零基礎，從多益 100 分開始；新增 844 題、12 個生活主題、看圖題和聽音題；十個牌位改用貓咪名字、放寬分數級距，LP 改叫喵力；全部題目照牌位和分數分類（見 [RANKS.md](RANKS.md)）。
+- **V2.29**（[PR 41](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/41)）：最低牌位改成真正的零基礎，從多益 100 分開始；新增 844 題、12 個生活主題、看圖題和聽音題；十個牌位改用貓咪名字、放寬分數級距，LP 改叫喵力；全部題目照牌位和分數分類（見 [RANKS.md](RANKS.md)）。
 - **V2.27**（[PR 38](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/38)）：大師以下的積分對戰只出短題；大師以上才出文章，可以跳過，讀完答對多加 LP。閱讀另開「閱讀模式」，金幣較多，有專屬稱號和特效框。
 - **V2.26**（[PR 40](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/40)）：模擬考，照多益的題型比例和速度縮短成 15 或 30 分鐘，全新 175 題，考完估分數落點、離 860 多遠、最該補哪一項。
 - **V2.24**（[PR 37](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/37)）：解答分兩步。先只顯示「你選的」和「正解」各是什麼意思；點「看詳解」才出現全部選項的中文、為什麼和例句。答對也能點。補齊 3,662 題的選項中文。
