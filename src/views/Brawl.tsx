@@ -192,7 +192,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
     <div className="brawl-score"><span>分數<b>{number(score)}</b></span>
       <span>最高<b>{number(Math.max(former, score))}</b></span></div>
     <div className="brawl-stage">
-      {combo < 2 ? <MatchaCat still form={cat.form} wear={cat.wear} mood={flash?.verdict.correct ? "happy" : "calm"} size={104}/> : <div className="brawl-combo">
+      {combo < 2 ? <MatchaCat still form={cat.form} wear={cat.wear} mood={!flash ? "calm" : flash.verdict.correct ? "happy" : "sad"} size={104}/> : <div className="brawl-combo">
         <b key={combo}>{combo}</b><span>連擊{multiplier(combo) > 1 && <em>分數 ×{multiplier(combo)}</em>}</span>
         <i style={{ "--fill": (combo - from) / (goal - from) } as CSSProperties} aria-hidden="true"/>
       </div>}

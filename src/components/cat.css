@@ -5,12 +5,11 @@
 .cat-stars { color:#ffd54d; font-size:12px; letter-spacing:1px; text-shadow:0 0 8px #ffb20099 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .matcha-cat:not([data-still]) .cat-blink { transform-origin:0 4px; animation:cat-blink 4.6s infinite }
+  .matcha-cat:not([data-still]) .cat-blink { transform-origin:0 12px; animation:cat-blink 4.6s infinite }
   .matcha-cat:not([data-still]) .cat-head { transform-origin:100px 130px; animation:cat-nod 3.2s ease-in-out infinite alternate }
-  .matcha-cat:not([data-still]) .cat-tail { transform-origin:140px 184px; animation:cat-tail 2.1s ease-in-out infinite alternate }
+  .matcha-cat:not([data-still]) .cat-tail { transform-origin:132px 184px; animation:cat-tail 2.1s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-steam { animation:cat-steam 2.6s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-float { animation:cat-float 1.9s ease-in-out infinite alternate }
-  .matcha-cat:not([data-still]) .cat-aura { transform-origin:100px 98px; animation:cat-turn 26s linear infinite }
   .cat-hearts i { animation:cat-heart 1.4s ease-out forwards }
   .cat-stage:active .matcha-cat { transform:scale(1.04,.95); transform-origin:50% 100% }
   .cat-stage .matcha-cat { transition:transform .18s cubic-bezier(.3,1.7,.6,1) }
