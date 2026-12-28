@@ -1,6 +1,7 @@
 import { BattleLobby } from "./views/BattleLobby";
 import { bossStatus, creditBoss, openBossChest } from "./engine/boss";
 import { settleBrawl } from "./engine/brawl";
+import { settleExam } from "./engine/exam";
 import { Brawl } from "./views/Brawl";
 import { themeSet } from "./engine/bossDrill";
 import { BOSS_BY_ID } from "./engine/bosses";
@@ -44,6 +45,7 @@ import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, choose
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
 const loadProfileView = () => import("./views/ProfileView");
+const loadMockExam = () => import("./views/MockExam");
 // Built per generation: React.lazy caches a rejected import, so retrying a
 // failed chunk requires fresh lazy components, not just resetting the
 // error boundary.
@@ -52,6 +54,7 @@ function lazyViews() {
     CardsView: lazy(() => loadCardsView().then((module) => ({ default: module.CardsView }))),
     PlacementView: lazy(() => loadPlacementView().then((module) => ({ default: module.PlacementView }))),
     ProfileView: lazy(() => loadProfileView().then((module) => ({ default: module.ProfileView }))),
+    MockExam: lazy(() => loadMockExam().then((module) => ({ default: module.MockExam }))),
   };
 }
 const iconPath = `${import.meta.env.BASE_URL}icon.svg`;
@@ -358,6 +361,7 @@ export default function App() {
   const openedFromLobby = useRef(false);
   const inLobby = useRef(false);
   const [brawling, setBrawling] = useState(false);
+  const [examining, setExamining] = useState(false);
   function switchBattle(practice: boolean) {
     if (practice && (formalMatchActive(current.current) || setVerdictPending(current.current) ||
         duelRevealBlocked() || current.current.matchRun.pendingLp)) {
@@ -402,8 +406,10 @@ export default function App() {
   // 單字亂鬥 sits on top of the lobby, so a paused match behind it stays paused.
   const brawl = brawling && lobby;
   if (brawling && !lobby) setBrawling(false);
+  const exam = examining && lobby;
+  if (examining && !lobby) setExamining(false);
   // A live question owns the whole screen: no tab bar and no status strips.
-  const inBattle = brawl || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
+  const inBattle = brawl || exam || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
 
   function beginReview() {
     const ids = reviewSet(current.current);
@@ -465,7 +471,7 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToast(""), 4000);
   }
   const [chunkGeneration, setChunkGeneration] = useState(0);
-  const { CardsView, PlacementView, ProfileView } = useMemo(() => {
+  const { CardsView, MockExam, PlacementView, ProfileView } = useMemo(() => {
     void chunkGeneration; // generation bump = recreate lazy views for retry
     return lazyViews();
   }, [chunkGeneration]);
@@ -583,7 +589,7 @@ export default function App() {
       // (weakness/collection entry); the rest load on first tap instead
       // of competing with the question bank for a thin link.
       const preload = () => { void Promise.allSettled(connection?.effectiveType === "3g"
-        ? [loadProfileView()] : [loadCardsView(), loadPlacementView(), loadProfileView()]); };
+        ? [loadProfileView()] : [loadCardsView(), loadPlacementView(), loadProfileView(), loadMockExam()]); };
       if (typeof window.requestIdleCallback === "function") idleId = window.requestIdleCallback(preload, { timeout: 4000 });
       else fallbackId = window.setTimeout(preload, 1500);
     }
@@ -1503,7 +1509,7 @@ export default function App() {
             </section>
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
-            {lobby && !brawl && <BattleLobby progress={progress} at={at} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
+            {lobby && !brawl && !exam && <BattleLobby progress={progress} at={at} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }} onExam={() => { stopSpeech(); setExamining(true); }}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
               onReview={beginReview} onPlacement={() => navigate("placement")}
@@ -1663,6 +1669,14 @@ export default function App() {
           const before = current.current;
           return earningsBetween(before, commit(old => settleBrawl(old, round)));
         }}/>}
+        {exam && <ErrorBoundary key={`exam:${chunkGeneration}`} label="模擬考載入失敗" onRetry={() => { setExamining(false); setChunkGeneration(generation => generation + 1); }}><Suspense fallback={<div className="exam-loading" role="status">準備考卷中…</div>}>
+          <MockExam p={progress} at={at} onLeave={() => { setExamining(false); scrollPageToTop(); }}
+            onDrill={source => { setExamining(false); startDrill({ source }); }}
+            onSettle={result => {
+              const before = current.current;
+              return earningsBetween(before, commit(old => settleExam(old, result)));
+            }}/>
+        </Suspense></ErrorBoundary>}
 
         {/* Mid-battle unlocks wait for the settlement, which lists them. */}
         {Array.isArray(toast) ? !inBattle && <AchievementBanner names={toast}/> : toast && <div className="achievement-toast" role="status">{toast}</div>}

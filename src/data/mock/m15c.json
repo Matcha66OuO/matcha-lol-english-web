@@ -1,0 +1,603 @@
+{
+ "id": "m15c",
+ "minutes": 15,
+ "name": "第 3 回",
+ "units": [
+  {
+   "part": 1,
+   "art": "shelves",
+   "alt": "店裡，梯子靠著放滿罐子的架子",
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "Look at the picture.",
+     "askZh": "看圖，選出最符合的描述。",
+     "o": [
+      "A shopper is reaching for a jar.",
+      "Some jars have fallen on the floor.",
+      "A ladder is leaning against some shelves.",
+      "The shelves are being emptied."
+     ],
+     "zh": [
+      "一名客人正伸手拿罐子。",
+      "有些罐子掉在地上。",
+      "梯子靠在架子旁。",
+      "有人正在清空架子。"
+     ],
+     "note": "圖裡沒有人，罐子也都整齊放在架上。lean against 是「靠著」。",
+     "r": 850,
+     "id": "m15c-01",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-F",
+   "q": [
+    {
+     "ask": "Do you have this shirt in a larger size?",
+     "askZh": "這件襯衫有大一點的尺寸嗎？",
+     "o": [
+      "Let me check in the back.",
+      "No, I haven't read it.",
+      "It was a surprise party."
+     ],
+     "zh": [
+      "我去後面看看。",
+      "沒有，我還沒讀過。",
+      "那是驚喜派對。"
+     ],
+     "note": "店員不確定，所以說要去後面查。surprise 只是和 size 聽起來像。",
+     "r": 750,
+     "id": "m15c-02",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "US-M",
+   "q": [
+    {
+     "ask": "What did you think of the job candidate?",
+     "askZh": "你覺得那位應徵者怎麼樣？",
+     "o": [
+      "I think it's on the second floor.",
+      "At the interview last week.",
+      "She has a lot of experience."
+     ],
+     "zh": [
+      "我想在二樓。",
+      "上週面試的時候。",
+      "她很有經驗。"
+     ],
+     "note": "What did you think of 是在問看法。「很有經驗」是評價。",
+     "r": 1100,
+     "id": "m15c-03",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "voice": "UK-M",
+   "q": [
+    {
+     "ask": "Could you take over my shift on Sunday?",
+     "askZh": "星期天可以幫我代班嗎？",
+     "o": [
+      "I'll be out of town all weekend.",
+      "He took it to the office.",
+      "It's under the gift shop."
+     ],
+     "zh": [
+      "我整個週末都不在。",
+      "他拿去辦公室了。",
+      "在禮品店樓下。"
+     ],
+     "note": "沒有說 No，但整個週末都不在，就是沒辦法代班。gift 和 shift 只是聽起來像。",
+     "r": 1650,
+     "id": "m15c-04",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "W: Hi, I'm here to pick up a prescription for Laura Kim.\nM: Let me look. I'm sorry, it isn't ready yet. We're short of staff today, so everything is taking longer than usual.\nW: How long do you think it will be?\nM: About thirty minutes. You're welcome to sit over there, or I can send you a message when it's done.\nW: A message would be great. I need to stop by the post office anyway. Do you have my phone number?\nM: I think so. Does it end in four seven two?\nW: No, that's my old one. Let me write down the new number for you.",
+   "zh": "Kim 女士到藥局拿藥，但今天人手不夠，還要等三十分鐘。她請對方好了傳訊息給她，自己先去郵局。藥局留的是舊電話，她要寫下新號碼。",
+   "voice": "US",
+   "q": [
+    {
+     "ask": "Where are the speakers?",
+     "askZh": "兩人在哪裡？",
+     "o": [
+      "At a post office",
+      "At a pharmacy",
+      "At a phone store",
+      "At a dentist's office"
+     ],
+     "zh": [
+      "郵局",
+      "藥局",
+      "手機店",
+      "牙醫診所"
+     ],
+     "note": "prescription 是處方，拿處方藥的地方是藥局。郵局是她等一下要去的地方。",
+     "r": 850,
+     "id": "m15c-05",
+     "k": 1
+    },
+    {
+     "ask": "What is causing a delay?",
+     "askZh": "為什麼會拖延？",
+     "o": [
+      "A computer is not working.",
+      "A delivery is late.",
+      "A form is missing.",
+      "There are not enough workers."
+     ],
+     "zh": [
+      "電腦壞了。",
+      "送貨晚了。",
+      "少了一張表格。",
+      "人手不夠。"
+     ],
+     "note": "short of staff 就是人手不足。",
+     "r": 1100,
+     "id": "m15c-06",
+     "k": 3
+    },
+    {
+     "ask": "What will the woman give the man?",
+     "askZh": "女士會給男士什麼？",
+     "o": [
+      "A phone number",
+      "A package",
+      "A credit card",
+      "A doctor's name"
+     ],
+     "zh": [
+      "電話號碼",
+      "包裹",
+      "信用卡",
+      "醫生的名字"
+     ],
+     "note": "系統裡是舊號碼，她要寫下新的。",
+     "r": 1050,
+     "id": "m15c-07",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "text": "M: Welcome back, Ingrid. How was the factory visit?\nW: Productive, I think. The new packing line is running well, but they're throwing away a surprising amount of plastic.\nM: Really? I thought the new machines were supposed to cut down on waste.\nW: They do, once they're set up properly. The staff never got any training, so they've been guessing.\nM: That's not good. Should we send someone from the machine company?\nW: I already asked. Their first opening is in November. But the manager at our Dublin plant has used the same machines for two years.\nM: Then let's see whether she can spare a few days. I'll write to her this morning.",
+   "zh": "Ingrid 去看工廠，新包裝線運作順利，但浪費很多塑膠，因為員工沒受過訓練。機器公司最快十一月才有空，所以男士要寫信問都柏林廠的經理能不能來幫忙幾天。",
+   "voice": "UK",
+   "q": [
+    {
+     "ask": "What problem did the woman notice at the factory?",
+     "askZh": "女士在工廠發現什麼問題？",
+     "o": [
+      "The machines are too slow.",
+      "The building is too small.",
+      "Some workers were injured.",
+      "Too much material is being wasted."
+     ],
+     "zh": [
+      "機器太慢。",
+      "廠房太小。",
+      "有工人受傷。",
+      "浪費太多材料。"
+     ],
+     "note": "throwing away a surprising amount of plastic，丟掉很多塑膠。",
+     "r": 1350,
+     "id": "m15c-08",
+     "k": 3
+    },
+    {
+     "ask": "What does the woman mean when she says, \"they've been guessing\"?",
+     "askZh": "女士說「他們一直用猜的」是什麼意思？",
+     "o": [
+      "The staff cannot predict sales.",
+      "The staff is waiting for a decision.",
+      "The staff does not know how to use some machines.",
+      "The staff enjoys solving problems."
+     ],
+     "zh": [
+      "員工沒辦法預測銷售。",
+      "員工在等決定。",
+      "員工不知道怎麼用那些機器。",
+      "員工喜歡解決問題。"
+     ],
+     "note": "前面說員工沒受過訓練，所以只能用猜的方式設定機器。",
+     "r": 1700,
+     "id": "m15c-09",
+     "k": 2
+    },
+    {
+     "ask": "What will the man most likely ask the Dublin manager to do?",
+     "askZh": "男士最可能請都柏林的經理做什麼？",
+     "o": [
+      "Buy new machines",
+      "Help train some workers",
+      "Visit a machine company",
+      "Return in November"
+     ],
+     "zh": [
+      "買新機器",
+      "幫忙訓練員工",
+      "拜訪機器公司",
+      "十一月再來"
+     ],
+     "note": "她用同樣的機器兩年了，男士想請她撥幾天過來教。",
+     "r": 1850,
+     "id": "m15c-10",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "kind": "talk",
+   "text": "Good morning, and welcome to your first day at Harper Hotel. I'm Denise, the head of guest services. Let me tell you how today will go. First, we'll walk through the building so that you know where everything is. At eleven, Mr. Cho from the security office will take your photographs for your name badges. You'll need your badge to open the staff entrance, so please don't lose it. Lunch is at noon in the staff dining room, and it's on us today. In the afternoon, each of you will follow an experienced worker for three hours. Just watch and ask questions. Nobody expects you to know everything yet.",
+   "zh": "飯店新人第一天：先參觀大樓，十一點拍識別證的照片，中午公司請吃午餐，下午跟著資深同事見習三小時，看和發問就好。",
+   "voice": "US-F",
+   "q": [
+    {
+     "ask": "Who most likely are the listeners?",
+     "askZh": "聽眾最可能是誰？",
+     "o": [
+      "Hotel guests",
+      "Security officers",
+      "New employees",
+      "Professional photographers"
+     ],
+     "zh": [
+      "飯店客人",
+      "保全人員",
+      "新員工",
+      "專業攝影師"
+     ],
+     "note": "your first day at Harper Hotel，還要拍員工識別證，是新進員工。",
+     "r": 900,
+     "id": "m15c-11",
+     "k": 2
+    },
+    {
+     "ask": "What will Mr. Cho do?",
+     "askZh": "Cho 先生會做什麼？",
+     "o": [
+      "Give a building tour",
+      "Take some pictures",
+      "Open the staff entrance",
+      "Prepare a meal"
+     ],
+     "zh": [
+      "帶大家參觀",
+      "拍照",
+      "打開員工入口",
+      "準備餐點"
+     ],
+     "note": "十一點 Mr. Cho 會幫大家拍識別證的照片。",
+     "r": 1100,
+     "id": "m15c-12",
+     "k": 1
+    },
+    {
+     "ask": "What does the speaker say about lunch today?",
+     "askZh": "說話的人怎麼說今天的午餐？",
+     "o": [
+      "It will be late.",
+      "It will be served outside.",
+      "It is only for managers.",
+      "It is free."
+     ],
+     "zh": [
+      "會晚一點。",
+      "在戶外用餐。",
+      "只給主管。",
+      "免費。"
+     ],
+     "note": "it's on us 是「我們請客」。",
+     "r": 1500,
+     "id": "m15c-13",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The tour guide spoke slowly so that _____ could understand her.",
+     "askZh": "導遊說得很慢，讓每個人都聽得懂。",
+     "o": [
+      "everyone",
+      "each other",
+      "one another",
+      "ourselves"
+     ],
+     "zh": [
+      "每個人",
+      "彼此",
+      "互相",
+      "我們自己"
+     ],
+     "note": "could understand 前面需要主詞，四個裡面只有 everyone 可以當主詞。",
+     "r": 850,
+     "id": "m15c-14",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "If the weather _____ good tomorrow, the staff picnic will be held in the park.",
+     "askZh": "明天如果天氣好，員工野餐就在公園辦。",
+     "o": [
+      "will be",
+      "was",
+      "be",
+      "is"
+     ],
+     "zh": [
+      "將會是",
+      "是（過去式）",
+      "是（原形）",
+      "是（現在式）"
+     ],
+     "note": "if 說的是未來的事時，if 那半句用現在式，另一半才用 will。",
+     "r": 1250,
+     "id": "m15c-15",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "q": [
+    {
+     "ask": "The company offers a _____ range of services, from printing to delivery.",
+     "askZh": "這家公司提供很多種服務，從印刷到配送都有。",
+     "o": [
+      "deep",
+      "heavy",
+      "broad",
+      "tall"
+     ],
+     "zh": [
+      "深的",
+      "重的",
+      "廣的",
+      "高的"
+     ],
+     "note": "a broad range of 是固定搭配，意思是「各式各樣的」。",
+     "r": 1700,
+     "id": "m15c-16",
+     "k": 2
+    }
+   ]
+  },
+  {
+   "part": 6,
+   "docs": [
+    {
+     "kind": "memo",
+     "text": "To: Store managers\nFrom: Olga Petrov, Head of Sales\nSubject: Holiday hours\n\nFrom December 10 to December 24, all stores will stay open until 10 P.M. Please make sure that (1) _____ two employees are working at all times. No one should have to close the store alone.\n\nStaff members who work after 8 P.M. will be paid at a higher (2) _____ . We know that these are long days. (3) _____ You may order whatever your team likes, up to $15 per person.\n\nPlease send me your work schedules by December 1 so that I can (4) _____ any problems early."
+    }
+   ],
+   "zh": "業務主管通知各店長：12 月 10 日到 24 日營業到晚上十點，隨時至少要有兩名員工。晚上八點後上班的薪水比較高，公司也會請吃晚餐，每人 15 元以內。12 月 1 日前要交班表。",
+   "q": [
+    {
+     "ask": "(1)",
+     "askZh": "第 1 格",
+     "o": [
+      "at least",
+      "at last",
+      "at first",
+      "at once"
+     ],
+     "zh": [
+      "至少",
+      "終於",
+      "起初",
+      "立刻"
+     ],
+     "note": "下一句說不能讓人單獨關店，所以是「至少」兩個人。",
+     "r": 1100,
+     "id": "m15c-17",
+     "k": 0
+    },
+    {
+     "ask": "(2)",
+     "askZh": "第 2 格",
+     "o": [
+      "rating",
+      "rated",
+      "rate",
+      "rates"
+     ],
+     "zh": [
+      "評分",
+      "被評為",
+      "費率",
+      "費率（複數）"
+     ],
+     "note": "at a higher rate 是「用比較高的時薪」。前面有 a，要用單數。",
+     "r": 1450,
+     "id": "m15c-18",
+     "k": 2
+    },
+    {
+     "ask": "(3)",
+     "askZh": "第 3 格",
+     "o": [
+      "The stores will be painted in January.",
+      "The company will therefore pay for dinner.",
+      "Last year's sales were lower.",
+      "Please turn off the lights when you leave."
+     ],
+     "zh": [
+      "各店一月會粉刷。",
+      "所以公司會請吃晚餐。",
+      "去年的銷售比較低。",
+      "離開時請關燈。"
+     ],
+     "note": "下一句說可以點團隊喜歡的，每人 15 元以內，所以前面在講餐點。",
+     "r": 1550,
+     "id": "m15c-19",
+     "k": 1
+    },
+    {
+     "ask": "(4)",
+     "askZh": "第 4 格",
+     "o": [
+      "identity",
+      "identical",
+      "identification",
+      "identify"
+     ],
+     "zh": [
+      "身分",
+      "相同的",
+      "身分證明",
+      "找出"
+     ],
+     "note": "can 後面要接原形動詞，四個裡面只有 identify 是動詞。",
+     "r": 1350,
+     "id": "m15c-20",
+     "k": 3
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "e-mail",
+     "text": "To: Hana Suzuki\nFrom: Fresh Box Meals\nSubject: Your delivery\n\nHello Hana,\n\nYour box of five meals will arrive on Thursday, June 11, between 4 and 6 P.M. You do not have to be home. The food will stay cold for eight hours in its box.\n\nWould you like to skip next week? Change your order on our Web site by Friday at noon.\n\nFresh Box Meals"
+    }
+   ],
+   "zh": "送餐公司通知：五份餐 6 月 11 日星期四下午四點到六點送到，不必在家，箱子可以保冷八小時。下週想暫停，星期五中午前上網更改。",
+   "q": [
+    {
+     "ask": "What is indicated about the meals?",
+     "askZh": "關於這些餐點，信裡提到什麼？",
+     "o": [
+      "They must be cooked on the same day.",
+      "They come in a box that keeps them cold.",
+      "They will arrive in the morning.",
+      "They were chosen by Ms. Suzuki's friend."
+     ],
+     "zh": [
+      "當天就要煮。",
+      "裝在可以保冷的箱子裡。",
+      "早上會送到。",
+      "是 Suzuki 女士的朋友選的。"
+     ],
+     "note": "The food will stay cold for eight hours in its box。",
+     "r": 900,
+     "id": "m15c-21",
+     "k": 1
+    },
+    {
+     "ask": "What should Ms. Suzuki do if she does not want meals next week?",
+     "askZh": "下週不想要餐點，Suzuki 女士該怎麼做？",
+     "o": [
+      "Visit a Web site",
+      "Reply to the e-mail",
+      "Speak to a driver",
+      "Leave the box outside"
+     ],
+     "zh": [
+      "上網站",
+      "回信",
+      "跟司機說",
+      "把箱子放在外面"
+     ],
+     "note": "skip next week 是下週跳過，要在星期五中午前上網站改。",
+     "r": 950,
+     "id": "m15c-22",
+     "k": 0
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "docs": [
+    {
+     "kind": "Web page",
+     "text": "Customer Reviews: AirLite Folding Desk\n\nReviewed by D. Osei on January 18\n\nI bought this desk because I moved into a one-room apartment and needed something I could put away at night. It folds flat in seconds and fits behind my sofa. Putting it together took ten minutes, not the \"two minutes\" promised on the box, but I am not good with tools, so others may do better.\n\nThe top is large enough for a laptop, a lamp, and a cup of tea. I would not put a heavy screen on it, however. When I tried, the legs began to shake, and I quickly changed my mind.\n\nMy only real complaint is the color. On the Web site it looks light gray, but mine is closer to blue. I wrote to the company, and they offered to exchange it. By then I had gotten used to it, so I kept it, and they sent me $10 for my trouble. I would happily buy from them again."
+    }
+   ],
+   "zh": "Osei 寫的摺疊桌評論：收起來很快，可以放到沙發後面。組裝花十分鐘，不是盒子上說的兩分鐘。放重螢幕桌腳會晃。顏色比網站上藍，公司願意換，但他看習慣了就留著，公司退了 10 元。他願意再跟這家買。",
+   "q": [
+    {
+     "ask": "Why did the reviewer choose the desk?",
+     "askZh": "寫評論的人為什麼選這張桌子？",
+     "o": [
+      "It was on sale.",
+      "It matches a sofa.",
+      "It can be stored easily.",
+      "It comes with a lamp."
+     ],
+     "zh": [
+      "在特價。",
+      "和沙發很搭。",
+      "收納很方便。",
+      "附檯燈。"
+     ],
+     "note": "他住一房的公寓，需要晚上能收起來的桌子。",
+     "r": 1200,
+     "id": "m15c-23",
+     "k": 2
+    },
+    {
+     "ask": "What happened when the reviewer put a screen on the desk?",
+     "askZh": "他把螢幕放上桌子時，發生什麼事？",
+     "o": [
+      "The screen was scratched.",
+      "The top broke.",
+      "The desk folded up.",
+      "The desk became unsteady."
+     ],
+     "zh": [
+      "螢幕刮傷了。",
+      "桌面破了。",
+      "桌子摺起來了。",
+      "桌子變得不穩。"
+     ],
+     "note": "the legs began to shake，桌腳開始晃，就是不穩。",
+     "r": 1450,
+     "id": "m15c-24",
+     "k": 3
+    },
+    {
+     "ask": "What is suggested about the company?",
+     "askZh": "關於這家公司，文中的意思是什麼？",
+     "o": [
+      "It plans to change its Web site.",
+      "It treated the reviewer fairly.",
+      "It does not accept returns.",
+      "It makes only blue desks."
+     ],
+     "zh": [
+      "打算修改網站。",
+      "對這位客人處理得很好。",
+      "不接受退貨。",
+      "只做藍色的桌子。"
+     ],
+     "note": "公司願意換貨，還給他 10 元，他也說樂意再買。",
+     "r": 1900,
+     "id": "m15c-25",
+     "k": 1
+    }
+   ]
+  }
+ ]
+}
