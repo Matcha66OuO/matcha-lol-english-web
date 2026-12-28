@@ -64,7 +64,13 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 - 主畫面的入口名稱固定，不會隨狀態改變：「積分對戰」最大，下面是「自由練習」和「單字亂鬥」。上一場打完但還沒看結算時，按「積分對戰」會先到結算；看過就開新的一場。
 - 徽章一次戴一個，會顯示在首頁、對戰和結算畫面的名字旁邊。段位的戰徽只代表段位，不算徽章；舊存檔裡的資料都保留。
 - 實力比段位高時，贏一場會多加 LP，最多 20。一場勝利連同每日加分最多 60 LP，沒加完的每日加分留到下一場。
-- 題組每題作答後先不說對錯，避免洩漏下一題；答完最後一題，一次公布每題的題目、你選的、正解和解析。
+- 題組每題作答後先不說對錯，避免洩漏下一題；答完最後一題，一次公布每題的題目、你選的和正解。
+
+## 解答分兩步看（V2.24）
+
+- 作答後先只顯示「你選的」和「正解」，各附中文意思。答對時只有正解。
+- 點「看詳解」才出現全部選項的中文、為什麼是這個答案、例句和加入單字卡。答對、答錯、超時都能點；題組每一題的解析也在這裡。
+- 限時和 990 模擬的聽力題，對戰中不顯示中文，賽後檢討才看得到。
 
 ## Matcha 養成與等級（V2.19）
 
@@ -175,6 +181,7 @@ src/data/toeicMid.json        中篇閱讀 16 組 42 題
 src/data/toeicLong.json       長篇題組 20 組 60 題（長閱讀 208–270 字、長聽力 137–163 字；錄音由 scripts/generate-long-audio.py 以 Kokoro 產生）
 src/data/toeicWordSkills.json 單字文法專練 656 題，依 CEFR 與難度 1–6 分級
 src/data/sentenceZh.json      答題後顯示的中文翻譯：sentences（文法、同義替換、單字專練）、replies（Part 2 的回答）。改英文句子時要一起改
+src/data/optionZh.json         選項的中文意思，順序是 [正解, ...其他選項]。改了選項要一起改，再跑 node scripts/audit-bank.mjs --accept-options
 src/data/wordFrequency.json   單字常用程度，決定同級單字的難易順序
 src/data/legacyWordBank.ts    舊題庫（保留給已存進度）
 src/data/wordBank.ts, vocabChoices.ts  題庫整合與選項產生

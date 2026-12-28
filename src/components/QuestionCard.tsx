@@ -1,15 +1,15 @@
-import { optionMeaning } from "../engine/study";
+import { AnswerKey, OptionList } from "./AnswerMeaning";
 import { ReviewStep, SaveExpression, Transcript } from "./StudyTools";
 import { ReportButton } from "../components/Journey";
 import { fitWords } from "./fitWords";
 import { useBattleFit } from "./useBattleFit";
-import { ArrowRight, AudioLines, BookOpen, Check, ChevronDown, CircleHelp, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
+import { ArrowRight, AudioLines, BookOpen, Check, ChevronDown, CircleHelp, ListTree, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ITEM_BY_ID, LISTENING34_ITEMS, READING7_ITEMS } from "../data/wordBank";
 import { MODE_LABEL, questionPrompt, rankTimeLimit, weaknessLabels } from "../engine/adaptiveEngine";
 import { signedLp, TIER_TOEIC } from "../engine/rankSystem";
-import type { Accent, Challenge, RankedFeedback, StudyItem } from "../types";
+import type { Accent, Challenge, QuestionMode, RankedFeedback, StudyItem } from "../types";
 import { listeningClip } from "../engine/listeningClip";
 import { resolveAccent, speakListening, speechAvailable, speechBusy, stopSpeech } from "../engine/speech";
 import { AccentPicker, Action, AudioControls, StarButton } from "./ui";
@@ -84,10 +84,11 @@ function Countdown({ from, duration, onTimeout }: { from: number; duration: numb
 
 // The question's sentence in Chinese, right or wrong, before any explanation.
 function SentenceZh({ item, label }: { item: StudyItem; label: string }) {
-  const lines = item.passage ? [item.passage.passageZh] : item.part2 ? [item.part2.questionZh, item.replyZh] : [item.sentenceZh ?? item.exampleZh];
+  // A Part 2 reply is the right option: its Chinese is on the line below.
+  const lines = [item.passage ? item.passage.passageZh : item.part2 ? item.part2.questionZh : item.sentenceZh ?? item.exampleZh];
   if (!lines[0]) return null;
   return <div className="sentence-zh"><small>{label}</small>
-    {lines.map((line, index) => line && <p key={index}>{item.part2 && <b>{index ? "答" : "問"}</b>}{line}</p>)}</div>;
+    {lines.map((line, index) => line && <p key={index}>{line}</p>)}</div>;
 }
 
 export function WordExample({ item, accent, text = item.exampleEn, translated = false }: { item: StudyItem; accent: Accent; text?: string; translated?: boolean }) {
@@ -141,20 +142,24 @@ function Passage({ children, page = 0 }: { children: ReactNode; page?: number })
   </div>;
 }
 
+function Why({ title, children }: { title: string; children: ReactNode }) {
+  return <div className="usage-tip"><Lightbulb size={17} aria-hidden="true" /><span>
+    <strong>{title}</strong><span className="usage-note">{children}</span></span></div>;
+}
+
 export type SetVerdict = { correct: boolean; picked?: string };
 // The earlier questions of a set were answered without a verdict, to keep the
 // text from giving the next one away. The last answer pays all of them back,
-// in full view, before its own explanation.
-function SetAnswers({ items, verdicts }: { items: StudyItem[]; verdicts?: Readonly<Record<string, SetVerdict>> }) {
-  return <>{items.map(({ id, passage, tip }) => {
+// in full view, before its own. The reasons are with the rest of 看詳解.
+function SetAnswers({ items, mode, verdicts }: { items: StudyItem[]; mode: QuestionMode; verdicts?: Readonly<Record<string, SetVerdict>> }) {
+  return <>{items.map(item => {
+    const { id, passage } = item;
     const verdict = verdicts?.[id];
     return <section key={id} className="set-answer" data-correct={verdict?.correct}>
       <h3>{verdict && (verdict.correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />)}
         第 {passage!.questionIndex ?? 1} 題{verdict && (verdict.correct ? "答對了" : "答錯了")}</h3>
       <p className="set-question" lang="en">{passage!.question}</p>
-      {verdict?.picked && !verdict.correct && <p className="set-pick">你選的　<span lang="en">{verdict.picked}</span></p>}
-      <p>正解　<strong lang="en">{passage!.answer}</strong></p>
-      {tip && <p className="set-why">{tip}</p>}
+      <AnswerKey item={item} mode={mode} picked={verdict?.correct ? undefined : verdict?.picked} answer={passage!.answer} />
     </section>;
   })}</>;
 }
@@ -205,8 +210,6 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const prompt = questionPrompt(item, mode);
   const detail = item.grammar ?? item.wordSkill ?? item.paraphrase ?? listening ?? passage ?? item;
   const selected = picked !== null && picked >= 0 ? question.options[picked] : "";
-  const meaning = selected && optionMeaning(selected);
-  const optionNote = detail.optionNotes?.[selected];
   const example = detail.completed ?? (isSentence && prompt.includes("_____")
     ? prompt.replace("_____", () => question.answer) : mode === "paraphrase" || passage ? undefined : item.exampleEn);
   const note = (mode === "grammar" || (mode === "cloze" && item.part)) ? item.grammar?.note ?? item.tip : item.tip;
@@ -279,6 +282,8 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const studyReady = (reviewReady && !deferStudy) || (peek && !formalListening);
   // Exam-length readings keep theirs folded: it is a page of its own.
   const translated = !companionPending && (listening || mode === "part34" ? studyReady : passage ? !extended : isSentence);
+  // Exam listening keeps its Chinese back until the match is reviewed.
+  const explained = !companionPending && (!(listening || mode === "part34") || studyReady);
   const answerGloss = detail.gloss && <span className="feedback-gloss" lang="en">[={detail.gloss}]</span>;
   // A passage set's non-final question must not be replayable from its
   // feedback screen, formal or general: the companion shares the
@@ -503,7 +508,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey ||
-        document.querySelector("dialog[open]") || (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, button, a, [contenteditable]"))) return;
+        document.querySelector("dialog[open]") || (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, button, a, summary, [contenteditable]"))) return;
       const index = Math.max("1234".indexOf(event.key), "abcd".indexOf(event.key.toLowerCase()));
       if (picked === null && event.key.length === 1 && index >= 0 && index < question.options.length) {
         event.preventDefault();
@@ -531,8 +536,8 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
       const setDone = !!report.querySelector(".set-answer") && window.innerWidth <= 640;
       if (!setDone && top <= Math.min(window.innerHeight, pageBottom) - 140) {
         // On a phone the next button floats over the panel: lift the
-        // translation clear of it, but never push the verdict off the top.
-        const zh = report.querySelector(".sentence-zh")?.getBoundingClientRect().bottom ?? 0;
+        // meanings and 看詳解 clear of it, but never push the verdict off the top.
+        const zh = report.querySelector(".explain > summary")?.getBoundingClientRect().bottom ?? 0;
         const edge = Math.min(window.innerHeight, report.querySelector(".next-action")?.getBoundingClientRect().top ?? window.innerHeight);
         const lift = Math.min(zh + 20 - edge, top - Number.parseFloat(getComputedStyle(report).scrollMarginTop));
         if (zh && lift > 0) window.scrollBy({ top: lift, behavior: "auto" });
@@ -664,51 +669,53 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
             initial={{ opacity: 0, y: 13 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
             <div className="feedback-heading" role="status">
               <strong>{companionPending ? <BookOpen size={20} /> : correct ? <Check size={20} /> : feedback?.timedOut ? <Timer size={20} /> : <CircleHelp size={20} />}
-                {companionPending ? "已記下你的答案" : correct ? "答對了" : feedback?.timedOut ? "作答逾時" : "再接再厲"}</strong>
+                {companionPending ? "已記下你的答案" : correct ? "答對了" : feedback?.timedOut ? "作答逾時" : "再接再厲"}
+                {!companionPending && !!feedback?.bonusStreak && <small>{feedback.bonusStreak} 連對</small>}</strong>
               {feedback && !companionPending && <span className="lp-badge">{lpPending ? "賽後結算 LP" : feedback.protected
                 ? <><Shield size={14} />{feedback.shieldUsed ? "保級護盾已使用" : "掉段保護"}</> : signedLp(feedback.delta)}</span>}
             </div>
             {translated && <SentenceZh item={item} label={passage ? "中文大意" : listening ? "中文翻譯" : "句子翻譯"} />}
             {setSoFar.length > 0 && <>
-              <SetAnswers items={setSoFar} verdicts={earlier} />
+              <SetAnswers items={setSoFar} mode={mode} verdicts={earlier} />
               <h3 className="set-current" data-correct={correct}>{correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
                 第 {passage!.questionIndex} 題{correct ? "答對了" : "答錯了"}（這一題）</h3>
             </>}
-            {!companionPending && <ReviewStep id={question.id} correct={correct}/>}
             {companionPending
               ? <p className="feedback-answer">題組還有 {(passage!.questionCount ?? 1) - (passage!.questionIndex ?? 1)} 題。答完最後一題，會一次公布每一題的正解和解說。</p>
-              : listening || mode === "part34"
-              ? studyReady && <Transcript item={item}/>
-              : extended && passage
-              ? <details className="listening-reveal"><summary>中文翻譯</summary><p>{passage.passageZh}</p></details>
-              : passage
-              ? !passage.passage2 && <div className="listening-reveal"><p lang="en">{passage.passage}</p></div>
-              : <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
-            {!companionPending && <p className="feedback-answer">正解 <strong>{question.answer}</strong>{feedback?.bonusStreak ? <span> · {feedback.bonusStreak} 連對</span> : null}</p>}
-            {example && !listening && !companionPending && <>
-              <div className="feedback-caption"><BookOpen size={14} />{item.part === 6 ? "完整短文" : "例句"}</div>
-              <WordExample item={item} accent={accent} text={example} translated={translated} />
-            </>}
-            {note && !companionPending && <div className="usage-tip"><Lightbulb size={17} /><span>
-              <strong>{passage ? "證據與解析" : listening ? "聽力解析" : "為什麼是這個答案"}</strong>
-              <span className="usage-note">{note}</span>
-              {answerGloss}
-              <span className="weakness-tags">{weaknessLabels(item).map((label) => {
-                const diagnosed = diagnosedWeaknesses.includes(label);
-                return <span key={label} className={`topic-tag${diagnosed ? " weakness-diagnosed" : ""}`}>
-                  {diagnosed ? `弱點・${label}` : label}</span>;
-              })}</span>
-            </span></div>}
-            {!companionPending && !note && answerGloss}
-            {!companionPending && !correct && selected && (optionNote || meaning) &&
-              <p className="option-feedback"><strong>你選的「{selected}」</strong>{optionNote ? `：${optionNote}` : `意為「${meaning}」。本題正解為「${question.answer}」。`}</p>}
-            {studyReady && !setIncomplete && [...setSoFar.map(entry => entry.passage), passage].map(row =>
-              row?.optionNotes && (row.passage2 || (row.questionCount ?? 1) > 1) && <details key={row.id} className="reading-explanations">
-                <summary>第 {row.questionIndex} 題各選項解析</summary>
-                {Object.entries(row.optionNotes).map(([option, reason]) =>
-                  <p key={option}><strong lang="en">{option}</strong>　{reason}</p>)}
-              </details>)}
-            {studyReady && <SaveExpression item={item}/>}
+              : <>
+                <AnswerKey item={item} mode={mode} picked={selected} answer={question.answer} hidden={!explained} />
+                <details className="explain" onToggle={event => {
+                  // Opening it at the bottom of a phone would look like nothing happened.
+                  if (event.target === event.currentTarget && event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "start", behavior: "auto" });
+                }}>
+                  <summary><ListTree size={17} aria-hidden="true" /><span className="explain-closed">看詳解</span><span className="explain-open">收起詳解</span><ChevronDown size={17} aria-hidden="true" /></summary>
+                  {[...setSoFar, item].map(entry => <section key={entry.id}>
+                    {setSoFar.length > 0 && <h4>第 {entry.passage!.questionIndex ?? 1} 題</h4>}
+                    {explained && <OptionList item={entry} mode={mode} answer={entry === item ? question.answer : entry.passage!.answer}
+                      options={entry === item ? question.options : [entry.passage!.answer, ...entry.passage!.distractors]}
+                      picked={entry === item ? selected : earlier?.[entry.id]?.picked} />}
+                    {entry !== item ? entry.tip && <Why title="證據與解析">{entry.tip}</Why>
+                      : note ? <Why title={passage ? "證據與解析" : listening ? "聽力解析" : "為什麼是這個答案"}>{note}{answerGloss}</Why> : answerGloss}
+                  </section>)}
+                  {!isSentence && !listening && <div className="feedback-word"><strong ref={fitWords} lang="en">{item.term}</strong><span>{item.ipa}</span></div>}
+                  {example && !listening && <>
+                    <div className="feedback-caption"><BookOpen size={14} />{item.part === 6 ? "完整短文" : "例句"}</div>
+                    <WordExample item={item} accent={accent} text={example} translated={translated} />
+                  </>}
+                  {listening || mode === "part34"
+                    ? studyReady && <Transcript item={item}/>
+                    : extended && passage
+                    ? <details className="listening-reveal"><summary>中文翻譯</summary><p>{passage.passageZh}</p></details>
+                    : passage && !passage.passage2 && <div className="listening-reveal"><p lang="en">{passage.passage}</p></div>}
+                  <div className="weakness-tags">{weaknessLabels(item).map((label) => {
+                    const diagnosed = diagnosedWeaknesses.includes(label);
+                    return <span key={label} className={`topic-tag${diagnosed ? " weakness-diagnosed" : ""}`}>
+                      {diagnosed ? `弱點・${label}` : label}</span>;
+                  })}</div>
+                  <ReviewStep id={question.id} correct={correct}/>
+                  {studyReady && <SaveExpression item={item}/>}
+                </details>
+              </>}
             <Action className="action-primary next-action" onClick={onNext}>{nextLabel}<ArrowRight size={18} /></Action>
           </motion.div>
         )}

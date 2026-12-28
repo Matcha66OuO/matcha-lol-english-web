@@ -164,19 +164,22 @@ try {
       const render = (item, picked) => text(wrap(createElement(QuestionCard, { question: A.makeQuestion(item, mode), picked, accent: "US", marked: false, earlier })));
       const first = render(items[0], 0), last = items.at(-1);
       assert.match(first, /已記下你的答案.*一次公布每一題的正解和解說/);
-      assert.doesNotMatch(first + render(last, null), /正解　/);
+      assert.doesNotMatch(first + render(last, null), /正解(?!和解說)/);
       const html = wrap(createElement(QuestionCard, { question: A.makeQuestion(last, mode), picked: 0, accent: "US", marked: false, earlier }));
       const review = [...html.matchAll(/<section class="set-answer".*?<\/section>/gs)].map(match => match[0]);
       assert.equal(review.length, items.length - 1, items[0].id);
       const decoded = review.map(part => text(part).replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&"));
       assert.ok(decoded[0].startsWith("第 1 題答錯了"));
-      for (const [i, part] of decoded.entries()) for (const piece of [items[i].passage.question, items[i].passage.answer, items[i].tip])
+      for (const [i, part] of decoded.entries()) for (const piece of [items[i].passage.question, items[i].passage.answer])
         assert.ok(part.includes(piece), `${items[i].id}: ${piece}`);
-      assert.ok(decoded[0].includes("你選的　" + wrong));
+      assert.ok(decoded[0].includes("你選的" + wrong));
       assert.ok(!/<details[^>]*>(?:(?!<\/details>).)*set-answer/s.test(html), "never behind a tap");
+      // V2.24: the reasons for every question wait together inside 看詳解.
+      const explain = text(html.slice(html.indexOf('<details class="explain"'))).replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+      for (const item of items) assert.ok(explain.includes(item.tip), `${item.id}: ${item.tip}`);
       // After a reload the pick is unknown: say right or wrong, never "not answered".
       const lost = text(wrap(createElement(QuestionCard, { question: A.makeQuestion(last, mode), picked: 0, accent: "US", marked: false, earlier: { [items[0].id]: { correct: false } } })));
-      assert.ok(lost.includes("第 1 題答錯了") && !lost.includes("你選的　"));
+      assert.ok(lost.includes("第 1 題答錯了") && !/第 1 題答錯了(?:(?!第 \d 題).)*你選的/s.test(lost));
     }
   });
 } finally {
