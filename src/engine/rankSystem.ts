@@ -27,6 +27,8 @@ export const MMR_MIN = 400;
 export const MMR_MAX = 2800;
 export const MAX_RANK_STEP = 30;
 export const DIAMOND_STEP = 24;
+// From here on ranked matches serve reading texts; below it they stay short.
+export const MASTER_STEP = 28;
 // The most one win can move the rank, daily bonus included, so a division
 // always takes at least two. CATCH_UP is the part a win may add because the
 // player is stronger than the rank shows.

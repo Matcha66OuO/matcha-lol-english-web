@@ -11,7 +11,7 @@ import { MatchaGain } from "./Matcha";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { ACHIEVEMENTS, CHEST_COST, chestPool, wornBadge } from "../engine/duel";
 import { OpponentAvatar } from "./OpponentAvatar";
-import { Crosshair, Flame, Gift, House, Shield, Swords, TrendingUp, X } from "lucide-react";
+import { BookOpen, Crosshair, Flame, Gift, House, Shield, Swords, TrendingUp, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useContext, useEffect, useRef, useState } from "react";
 import { JourneyActions } from "./journeyActions";
@@ -177,8 +177,9 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
               scoring as played but earns no 990 label here. */}
           {duelMockMode(progress) && isMockBlueprintMatch(match.answers) &&
             <p className="match-average">{mockPaceLabel(match.answers)}</p>}
-          {(match.firstWinBonus > 0 || !!match.catchUp || progress.round?.feedback?.protected) && <div className="match-rewards">
+          {(match.firstWinBonus > 0 || !!match.catchUp || !!match.readingLp || progress.round?.feedback?.protected) && <div className="match-rewards">
             {!!match.catchUp && <span className="training-chip"><TrendingUp size={15} />實力比段位高，多加 {match.catchUp} LP</span>}
+            {!!match.readingLp && <span className="training-chip" data-active="true"><BookOpen size={15} />{delta < 0 ? `讀懂文章，少扣 ${match.readingLp} LP` : `讀懂文章，多加 ${match.readingLp} LP`}</span>}
             {match.firstWinBonus > 0
               ? <span className="training-chip" data-active="true"><Flame size={15} />每日首勝 +{match.firstWinBonus} LP{progress.pendingDailyLp > 0 ? "（其餘下次勝利入帳）" : ""} · 保級護盾已啟動</span>
               : progress.round?.feedback?.protected && <span className="training-chip"><Shield size={15} />

@@ -69,14 +69,14 @@ export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, b
 }
 
 type Slot = "taught" | "recall" | "phrase" | "sentence" | QuestionMode;
-// Mostly words and phrases at first; sentences, listening, grammar and short
-// notes join one at a time. The taught words fit in the first five questions,
+// Mostly words and phrases at first; sentences, listening and grammar join one
+// at a time. Texts are left to the reading mode. The taught words fit in the first five questions,
 // so a five-question match still asks all three.
 const PLANS: Slot[][][] = [
   [["taught"], ["phrase"], ["taught"], ["phrase"], ["taught"], ["recall"], ["sentence"]],
   [["taught"], ["phrase"], ["taught"], ["part2", "part34"], ["taught"], ["recall"], ["sentence"]],
-  [["taught"], ["grammar", "wordSkill"], ["taught"], ["part2", "part34"], ["taught"], ["recall", "phrase"], ["reading7", "sentence"]],
-  [["taught"], ["grammar", "cloze"], ["taught"], ["part2", "part34"], ["taught"], ["paraphrase", "wordSkill"], ["reading7"]],
+  [["taught"], ["grammar", "wordSkill"], ["taught"], ["part2", "part34"], ["taught"], ["recall", "phrase"], ["sentence"]],
+  [["taught"], ["grammar", "cloze"], ["taught"], ["part2", "part34"], ["taught"], ["paraphrase", "wordSkill"], ["sentence"]],
 ];
 
 export function villageSlot(p: Progress): Slot {

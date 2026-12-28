@@ -136,6 +136,9 @@ export const COLLECTIBLES: Collectible[] = [
   ...bossItems,
   { id:"frame-mastery",limited:true,kind:"frame",name:"破曉之冠",rarity:"傳說",condition:"攻克 20 個弱點",...achievementItem("weak-20") },
   { id:"badge-reader",limited:true,kind:"badge",name:"雙卷秘印",rarity:"史詩",condition:"完成 5 組雙篇閱讀",...achievementItem("double-5") },
+  { id:"title-reader",limited:true,kind:"title",name:"晨讀新芽",rarity:"稀有",condition:"閱讀模式讀懂 5 篇",...achievementItem("read-5") },
+  { id:"frame-reader",limited:true,kind:"frame",name:"書頁翻飛框",rarity:"史詩",condition:"閱讀模式讀懂 20 篇",...achievementItem("read-20") },
+  { id:"title-librarian",limited:true,kind:"title",name:"閱覽室長",rarity:"傳說",condition:"閱讀模式讀懂 50 篇",...achievementItem("read-50") },
   { id:"title-scribe",limited:true,kind:"title",name:"符文書寫者",rarity:"史詩",condition:"語境拼字答對 25 次",...achievementItem("spell-25") },
   { id:"title-rookie",kind:"title",name:"初出茅廬",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單場平均 12 秒內且最多錯 1 題",...achievementItem("fast-answer") },
@@ -246,6 +249,9 @@ export const ACHIEVEMENT_GROUPS = {
   "Part 7 雙篇閱讀": [
     ["double-1","完成 1 組雙篇閱讀"], ["double-5","完成 5 組雙篇閱讀"], ["double-10","完成 10 組雙篇閱讀"],
   ],
+  閱讀模式: [
+    ["read-5","讀懂 5 篇文章"], ["read-20","讀懂 20 篇文章"], ["read-50","讀懂 50 篇文章"],
+  ],
   "Part 4 獨白聽力": [
     ["talk-1","答對 1 題獨白聽力"], ["talk-10","答對 10 題獨白聽力"], ["talk-30","答對 30 題獨白聽力"],
   ],
@@ -282,6 +288,7 @@ export const ACHIEVEMENTS = Object.values(ACHIEVEMENT_GROUPS).flat();
 export const tracks = {
   weak: "masteredWeakPoints",
   double: "doubleSets",
+  read: "articlesRead",
   talk: "talkCorrect",
   spell: "recallCorrect",
   duels: "bestDuelStreak",
