@@ -15,7 +15,7 @@ try {
   const { PART2_ITEMS, WORD_SKILL_ITEMS } = await load("data/wordBank.ts");
   const { QuestionCard } = await load("components/QuestionCard.tsx");
   const { JourneyActions } = await load("components/journeyActions.ts");
-  for (const [theta, total] of [[400,10],[600,450],[1200,700],[1700,800],[2100,900],[2500,970],[2800,990]]) {
+  for (const [theta, total] of [[100,100],[400,250],[600,450],[1200,700],[1700,800],[2100,900],[2500,970],[2800,990]]) {
     const result = predictedScore(seedAbilities(theta));
     assert.equal(result.total, total);
     assert.equal(result.reading + result.listening, total);

@@ -5,6 +5,7 @@ import { mergeBoss } from "../engine/boss";
 import { mergeRivals } from "../engine/rivals";
 import { mergeBrawl } from "../engine/brawl";
 import { mergeExams } from "../engine/exam";
+import { mergeRoute } from "../engine/route";
 import { mergeGrowth } from "../engine/growth";
 import { mergeLogs } from "../engine/playLog";
 import type { Progress, Counts, Srs } from "../types";
@@ -67,6 +68,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   if (dateValue(b.readingDay ?? "") > dateValue(a.readingDay ?? "")) p.readingDay = b.readingDay;
   const brawl = mergeBrawl(a.brawl, b.brawl);
   if (brawl) p.brawl = brawl;
+  const route = mergeRoute(a.route, b.route);
+  if (route) p.route = route;
   const exams = mergeExams(a.exams, b.exams);
   if (exams) p.exams = exams;
   if (dateValue(b.gains?.day ?? "") > dateValue(a.gains?.day ?? "")) p.gains = b.gains;

@@ -59,6 +59,8 @@ export type StudyItem = Explanation & {
   passage?: PassageItem;
   part?: 5 | 6;
   archived?: true;
+  // Written for the step between the starters and the bank (toeicBridge.json).
+  bridge?: true;
   // Starter phrases and short sentences: read the English, pick the Chinese.
   phrase?: "phrase" | "sentence";
 };
@@ -85,14 +87,17 @@ export type QuestionMode = "enZh" | "zhEn" | "cloze" | "grammar" | "paraphrase" 
 export type Mode = "mixed" | QuestionMode | "revenge";
 export type Tab = "ranked" | "placement" | "cat" | "cards" | "profile";
 export type Accent = "US" | "UK" | "AU" | "CA" | "AUTO";
-export type Difficulty = "auto" | Tier;
+// A rank id asks for questions at that rank's level (V2.29). The numbers are the
+// bank tiers older saves may still hold.
+export type Difficulty = "auto" | Tier | RankId;
 export type Rating = 1 | 3 | 4 | 5;
 export type DailyGoal = 10 | 15 | 20 | 30;
 export type Counts = { wins: number; total: number };
 export type Srs = { due: number; ease: number; interval: number; reps: number; reviews: number };
 export type ItemProgress = Counts & { run: number; srs?: Srs };
 // hinted: answered with help, so it says less about the player's level.
-export type Challenge = { hinted?: boolean; practiceTurn?: number; tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
+// view: a beginner word asked with pictures to pick from, or only heard (engine/route.ts).
+export type Challenge = { view?: "picture" | "sound"; hinted?: boolean; practiceTurn?: number; tag?: "review" | "challenge"; id: string; mode: QuestionMode; options: string[]; answer: string };
 export type PlacementAnswer = { id: string; mode: QuestionMode; correct: boolean };
 // prior: the level the player picked before starting; absent = not sure.
 export type PlacementRun = { prior?: number; startedAt?: number; probe: number; answers: PlacementAnswer[]; question: Challenge; picked: number | null };
@@ -122,8 +127,9 @@ export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: n
 // village: this match is played in the beginner village (engine/village.ts).
 // lesson: the words shown before its first question, lessonDone once read.
 // shortOnly: the player passed on a text, so the rest of the match is short.
+// theme: the everyday theme its words come from, stars the ones it just earned (engine/route.ts).
 // readingLp: the LP its reading answers added.
-export type MatchRun = { shortOnly?: boolean; readingLp?: number; village?: boolean; catchUp?: number; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
+export type MatchRun = { shortOnly?: boolean; readingLp?: number; village?: boolean; theme?: string; stars?: number; catchUp?: number; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
 export type Equipped = { title: string; frame: string; badges: string[];
@@ -157,6 +163,8 @@ export type BrawlRecord = { best: number; combo: number; rounds: number; paid: n
 export type ExamRecord = { form: string; at: number; right: [number, number]; answered: [number, number]; parts: number[];
   total: [number, number]; listening: [number, number]; reading: [number, number] };
 export type Progress = {
+  // Stars already paid per everyday theme. Absent until the first one (V2.29).
+  route?: Record<string, number>;
   // Newest first. Absent until the first mock exam (V2.26).
   exams?: ExamRecord[];
   // Absent until the first round (V2.22).

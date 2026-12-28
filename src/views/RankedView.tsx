@@ -4,9 +4,9 @@ import { Activity, ChevronDown, CircleHelp, Crosshair, Shield, SlidersHorizontal
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Practice } from "./Practice";
-import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank";
+import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TOPICS } from "../data/wordBank";
 import { canSkipArticle, DEFAULT_QUEUE, matchLength, MODE_LABEL, setVerdictPending, weaknessDiagnosis } from "../engine/adaptiveEngine";
-import { rankView, TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
+import { RANKS, rankView } from "../engine/rankSystem";
 import { aiTurn, duelPoints, OPPONENTS, COLLECTIBLES, duelMockMode, duelScores, wornBadge } from "../engine/duel";
 import { AvatarSkin } from "../components/AvatarSkin";
 import { BadgeArt } from "../components/BadgeArt";
@@ -15,6 +15,7 @@ import { QuestionCard } from "../components/QuestionCard";
 import { LessonPanel } from "../components/Beginner";
 import { SkipArticle } from "../components/SkipArticle";
 import { hintsAllowed, lessonPending, villageMatch } from "../engine/village";
+import { themeOf } from "../engine/route";
 import { DailyOverview, RankShowcase, RankStrip, TrainingBadges } from "../components/RankDisplay";
 import { Action, SectionTitle, SelectField } from "../components/ui";
 import { spring } from "../components/presentation";
@@ -54,7 +55,7 @@ export function RankedView(props: RankedProps) {
   return <>
     <div className="battle-bar">
       {onLeave && <button type="button" className="quiet-pill lobby-back" onClick={onLeave}>← 大廳</button>}
-      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : villageMatch(progress) ? "新手村" : "積分對戰"}</strong>
+      <strong>{casual ? (props.drill?.campaign ? "今日戰役" : "自由練習") : villageMatch(progress) ? themeOf(progress.matchRun.theme)?.name ?? "新手村" : "積分對戰"}</strong>
       {!casual && <button type="button" className="quiet-pill" aria-expanded={expanded} aria-controls="match-filters" aria-label="對戰設定"
         onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={14} /><span>設定</span></button>}
       <button type="button" className="quiet-pill" aria-pressed={progress.muted} onClick={onMute}>{progress.muted ? "🔇 靜音" : "🔊 聽力"}</button>
@@ -271,7 +272,7 @@ function Duel({ onSkip, onMute, onDuelSettings, progress, at, onQueue, onAccent,
             <button type="button" className="queue-toggle" aria-expanded={expanded} aria-controls="match-filters" onClick={() => setExpanded(!expanded)}>
               <span className="queue-left"><span className="queue-icon"><SlidersHorizontal size={16} /></span><strong>配對設定</strong>
                 <span className="queue-divider" /><span className="queue-mode">{MODE_LABEL[queue.mode]}</span></span>
-              <span className="queue-right"><span className="queue-pill"><i />{queue.difficulty === "auto" ? "自適應" : TIER_LABEL[queue.difficulty].split(" ")[0]}</span>
+              <span className="queue-right"><span className="queue-pill"><i />{queue.difficulty === "auto" ? "自適應" : RANKS.find(({ id }) => id === queue.difficulty)?.zh ?? `舊難度 ${queue.difficulty}`}</span>
                 <ChevronDown size={17} className={expanded ? "chevron-open" : ""} /></span>
             </button>
             <AnimatePresence initial={false}>
@@ -297,9 +298,10 @@ function Duel({ onSkip, onMute, onDuelSettings, progress, at, onQueue, onAccent,
                     </div>
                     <small>{progress.matchRun.answers.length || (effectiveTimed && round) ? "本場已鎖定，變更將於下一場生效" : "最後一題得分加倍"}</small>
                   </div>
-                  <SelectField label="難度" value={queue.difficulty} onChange={(event) => onQueue({ ...queue, difficulty: event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty })}>
+                  <SelectField label="難度" value={queue.difficulty} onChange={(event) => onQueue({ ...queue, difficulty: (Number(event.target.value) || event.target.value) as Difficulty })}>
                     <option value="auto">自動調整難度</option>
-                    {TIERS.map((tier) => <option key={tier} value={tier}>{TIER_LABEL[tier]} · {TIER_TOEIC[tier]}</option>)}
+                    {typeof queue.difficulty === "number" && <option value={queue.difficulty}>舊難度 {queue.difficulty}</option>}
+                    {RANKS.map(({ id, zh, toeic }) => <option key={id} value={id}>{zh} · 多益 {toeic}</option>)}
                   </SelectField>
                   <SelectField label="題型" value={queue.mode} onChange={(event) => onQueue({ ...queue, mode: event.target.value as Mode, revengeIds: undefined })}>
                     {Object.entries(MODE_LABEL).map(([value, label]) => <option key={value} value={value}>{value === "revenge" ? "🔥 " : ""}{label}</option>)}

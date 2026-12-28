@@ -13,6 +13,7 @@ import readingAdvancedData from "./toeicReadingAdvanced.json";
 import longData from "./toeicLong.json";
 import midData from "./toeicMid.json";
 import starterData from "./toeicStarter.json";
+import bridgeData from "./toeicBridge.json";
 import translations from "./sentenceZh.json";
 import wordSkillData from "./toeicWordSkills.json";
 
@@ -64,26 +65,32 @@ const BANK_WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, 
 export const WORDS: StudyItem[] = [...BANK_WORDS, ...STARTER_WORDS];
 export const isStarter = (item: Pick<StudyItem, "cefr">) => item.cefr === "A1";
 
+// Bridge questions (V2.29) lead from the starters to the bank: whole sentences
+// with everyday words first, then the first workplace ones. They are rated in a
+// group of their own, so adding them moved no other question.
+const bridgeIds = new Set(Object.values(bridgeData).flatMap((rows) => rows.map(({ id }) => id)));
+const bridge = ({ id }: { id: string }) => bridgeIds.has(id) ? { bridge: true as const } : {};
+
 // Phrases and short sentences only run English to Chinese: several English
 // wordings could be right the other way round.
 type PhraseRow = Pick<StudyItem, "id" | "term" | "zh" | "cefr" | "topic" | "tier"> & { kind: "phrase" | "sentence"; distractorsZh: Triple };
-export const PHRASE_ITEMS: StudyItem[] = (starterData.phrases as PhraseRow[]).map(({ kind, ...row }) => ({ ...row, phrase: kind }));
+export const PHRASE_ITEMS: StudyItem[] = ([...starterData.phrases, ...bridgeData.phrases] as PhraseRow[]).map(({ kind, ...row }) => ({ ...row, phrase: kind, ...bridge(row) }));
 
-export const GRAMMAR_ITEMS: StudyItem[] = ([...grammarData, ...starterData.grammar] as GrammarItem[]).map((grammar) => ({
+export const GRAMMAR_ITEMS: StudyItem[] = ([...grammarData, ...starterData.grammar, ...bridgeData.grammar] as GrammarItem[]).map((grammar) => ({
   id: grammar.id, term: grammar.term, zh: grammar.cat, cefr: grammar.cefr, topic: grammar.topic,
-  tier: grammar.tier, grammar, part: grammar.part,
+  tier: grammar.tier, grammar, part: grammar.part, ...bridge(grammar),
   exampleEn: grammar.prompt.replace("_____", () => grammar.answer), sentenceZh: grammar.promptZh ?? sentenceZh[grammar.id], tip: grammar.note,
 }));
 
-export const PART2_ITEMS: StudyItem[] = ([...part2Data, ...starterData.part2] as Part2Item[]).map((part2) => ({
+export const PART2_ITEMS: StudyItem[] = ([...part2Data, ...starterData.part2, ...bridgeData.part2] as Part2Item[]).map((part2) => ({
   id: part2.id, term: part2.question, zh: part2.questionZh, cefr: part2.cefr, topic: part2.topic,
-  tier: part2.tier, part2, exampleEn: part2.question,
+  tier: part2.tier, part2, ...bridge(part2), exampleEn: part2.question,
   exampleZh: part2.questionZh, replyZh: replyZh[part2.id], tip: part2.note,
 }));
 
-export const PARAPHRASE_ITEMS: StudyItem[] = ([...paraphraseData, ...starterData.paraphrase] as ParaphraseItem[]).map((paraphrase) => ({
+export const PARAPHRASE_ITEMS: StudyItem[] = ([...paraphraseData, ...starterData.paraphrase, ...bridgeData.paraphrase] as ParaphraseItem[]).map((paraphrase) => ({
   id: paraphrase.id, term: paraphrase.term, zh: paraphrase.answer, cefr: paraphrase.cefr, topic: paraphrase.topic,
-  tier: paraphrase.tier, paraphrase, exampleEn: paraphrase.prompt, sentenceZh: paraphrase.promptZh ?? sentenceZh[paraphrase.id], tip: paraphrase.note,
+  tier: paraphrase.tier, paraphrase, ...bridge(paraphrase), exampleEn: paraphrase.prompt, sentenceZh: paraphrase.promptZh ?? sentenceZh[paraphrase.id], tip: paraphrase.note,
 }));
 
 // Passage bank ships as four chunks (listening/reading x foundation/
@@ -91,7 +98,7 @@ export const PARAPHRASE_ITEMS: StudyItem[] = ([...paraphraseData, ...starterData
 // instead of one ~500 kB monolith; IDs and save data are unaffected.
 const passageData = [
   ...listeningFoundationData, ...listeningAdvancedData,
-  ...readingFoundationData, ...readingAdvancedData, ...midData, ...longData, ...starterData.passages,
+  ...readingFoundationData, ...readingAdvancedData, ...midData, ...longData, ...starterData.passages, ...bridgeData.passages,
 ] as PassageItem[];
 const passageBaseByGroup = new Map(passageData
   .filter((row) => (row.questionIndex ?? 1) === 1)
@@ -106,12 +113,12 @@ export const PASSAGE_ITEMS: StudyItem[] = passageData.map((row) => {
   };
   return {
     id: passage.id, term: passage.question, zh: passage.skill, cefr: passage.cefr, topic: passage.topic,
-    tier: passage.tier, passage, exampleEn: [passage.passage, passage.passage2].filter(Boolean).join("\n\n"), exampleZh: passage.passageZh, tip: passage.note,
+    tier: passage.tier, passage, ...bridge(passage), exampleEn: [passage.passage, passage.passage2].filter(Boolean).join("\n\n"), exampleZh: passage.passageZh, tip: passage.note,
   };
 });
-export const WORD_SKILL_ITEMS: StudyItem[] = ([...wordSkillData, ...starterData.wordSkill] as WordSkillItem[]).map((wordSkill) => ({
+export const WORD_SKILL_ITEMS: StudyItem[] = ([...wordSkillData, ...starterData.wordSkill, ...bridgeData.wordSkill] as WordSkillItem[]).map((wordSkill) => ({
   id: wordSkill.id, term: wordSkill.term, zh: wordSkill.skill, cefr: wordSkill.cefr, topic: wordSkill.topic,
-  tier: wordSkill.tier, wordSkill, exampleEn: wordSkill.prompt.replace("_____", () => wordSkill.answer), sentenceZh: wordSkill.promptZh ?? sentenceZh[wordSkill.id], tip: wordSkill.note,
+  tier: wordSkill.tier, wordSkill, ...bridge(wordSkill), exampleEn: wordSkill.prompt.replace("_____", () => wordSkill.answer), sentenceZh: wordSkill.promptZh ?? sentenceZh[wordSkill.id], tip: wordSkill.note,
 }));
 export const LISTENING34_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "listening");
 export const READING7_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "reading");

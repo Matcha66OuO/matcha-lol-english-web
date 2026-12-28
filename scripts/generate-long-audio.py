@@ -3,7 +3,8 @@
 
 Long sets come from src/data/toeicLong.json. With --starter it records the
 Part 2 questions and short talks of src/data/toeicStarter.json instead, more
-slowly, for people who know only a few words.
+slowly, for people who know only a few words. --bridge does the same for
+src/data/toeicBridge.json, at a pace between the two.
 
 Kokoro is Apache-2.0, so these recordings carry no service terms. Each
 question gets one MP3: the whole passage, a pause, then the question, the
@@ -15,7 +16,7 @@ Needs: pip install kokoro-onnx soundfile, ffmpeg, and from the kokoro-onnx
 
 The entries go to /tmp/long-audio-*.json; --merge adds them to the manifest.
 
-Usage: python scripts/generate-long-audio.py <model-dir> [--starter] [--merge] [group-id ...]
+Usage: python scripts/generate-long-audio.py <model-dir> [--starter | --bridge] [--merge] [group-id ...]
 """
 import json, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -40,14 +41,14 @@ def turns(passage):
 
 def main():
     models, args = Path(sys.argv[1]), sys.argv[2:]
-    starter, merge = "--starter" in args, "--merge" in args
+    starter, bridge, merge = "--starter" in args, "--bridge" in args, "--merge" in args
     only = {arg for arg in args if not arg.startswith("--")}
-    if starter:
-        bank = json.loads((ROOT / "src/data/toeicStarter.json").read_text())
+    if starter or bridge:
+        bank = json.loads((ROOT / "src/data" / ("toeicStarter.json" if starter else "toeicBridge.json")).read_text())
         rows = bank["part2"] + [r for r in bank["passages"] if r["kind"] == "listening"]
     else:
         rows = [r for r in json.loads((ROOT / "src/data/toeicLong.json").read_text()) if r["kind"] == "listening"]
-    speed = .85 if starter else .97
+    speed = .85 if starter else .92 if bridge else .97
     groups = {}
     for row in rows:
         groups.setdefault(row.get("groupId", row["id"]), []).append(row)
@@ -56,7 +57,12 @@ def main():
     kokoro = Kokoro.from_session(ort.InferenceSession(str(models / "kokoro-v1.0.onnx"), options),
                                  str(models / "voices-v1.0.bin"))
     entries = {}
-    for index, (group, questions) in enumerate(groups.items()):
+    counted = {"part2": 0, "talk": 0}
+    for group, questions in groups.items():
+        # Counted per kind, so new rows never change the voice of an old one.
+        kind = "talk" if questions[0].get("passage") else "part2"
+        index = counted[kind]
+        counted[kind] += 1
         accent = "US" if (index % 2 == 0) != (group in SWITCHED) else "UK"
         if only and group not in only:
             continue
@@ -94,7 +100,7 @@ def main():
             entries[row["id"]] = {"accent": accent, "voices": sorted({voice(label) for label, _ in script}),
                                   "duration": round(len(full) / rate, 2)}
         print(group, accent, round(len(passage) / rate, 1), "s", flush=True)
-    name = "-".join(sorted(only)) or ("starter" if starter else "all")
+    name = "-".join(sorted(only))[:80] or ("starter" if starter else "bridge" if bridge else "all")
     Path(f"/tmp/long-audio-{name}.json").write_text(json.dumps(entries))
     if merge:
         manifest = json.loads(MANIFEST.read_text()) | entries

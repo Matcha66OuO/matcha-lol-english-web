@@ -7,7 +7,7 @@ export const FORMS = [
   { level: 10, name: "見習茶師", line: "繫上圍裙，開始認真了" },
   { level: 25, name: "茶刃遊俠", line: "帶著茶葉劍出門闖蕩" },
   { level: 50, name: "翠玉騎士", line: "一路練出來的盔甲" },
-  { level: 100, name: "喵上王者", line: "站上頂點的貓" },
+  { level: 100, name: "茶園貓王", line: "站上頂點的貓" },
 ] as const;
 
 export type Slot = "hat" | "neck" | "fur" | "scene";
@@ -51,6 +51,6 @@ export const catItems = [
   catItem("frame-cat-leaf", "frame", 30, "茶葉旋風框", "史詩"),
   catItem("avatar-cat-50", "avatar", 50, "Matcha・翠玉騎士", "史詩"),
   catItem("frame-cat-paw", "frame", 70, "貓掌印記框", "史詩"),
-  catItem("avatar-cat-100", "avatar", 100, "Matcha・喵上王者", "傳說"),
-  catItem("frame-cat-king", "frame", 100, "喵上王者框", "傳說"),
+  catItem("avatar-cat-100", "avatar", 100, "Matcha・茶園貓王", "傳說"),
+  catItem("frame-cat-king", "frame", 100, "茶園貓王框", "傳說"),
 ];

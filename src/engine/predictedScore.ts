@@ -2,11 +2,12 @@ import type { Progress } from "../types";
 
 // Shared interpolation anchors for both sections. Combine reading skills
 // before rounding so section scores always add to the displayed total.
-const anchors = [[400,5],[500,180],[600,225],[920,280],[1200,350],[1700,400],[2100,450],[2500,485],[2800,495]];
+// Below 500 the bank had nothing to tell people apart until V2.29.
+const anchors = [[100,50],[400,125],[500,180],[600,225],[920,280],[1200,350],[1700,400],[2100,450],[2500,485],[2800,495]];
 function section(rating: number) {
   const i = anchors.findIndex(([x]) => rating <= x);
   if (i < 0) return 495;
-  if (!i) return 5;
+  if (!i) return anchors[0][1];
   const [x,y] = anchors[i-1], [end,high] = anchors[i];
   return 5 * Math.round((y + (high-y)*(rating-x)/(end-x))/5);
 }
@@ -47,7 +48,7 @@ export function scoreRange(p: Progress) {
     const high = Math.min(max, 10 * Math.round((score + width) / 10));
     // Guessing alone scores about this much on the real test, so nothing
     // below it can be told apart.
-    return low <= 5 ? { low, high: Math.max(high, floor), label: `${Math.max(high, floor)} 以下` } : { low, high, label: `${low}–${high}` };
+    return low < floor / 2 || high <= floor ? { low: 5, high: Math.max(high, floor), label: `${Math.max(high, floor)} 以下` } : { low, high, label: `${low}–${high}` };
   };
   const range = span(total, half, 990, 200);
   return {

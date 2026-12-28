@@ -27,9 +27,9 @@ try {
   const reload = p => parseProgress(JSON.stringify(p), false);
   const text = html => html.replace(/<[^>]+>/g, "");
   const NOW = new Date(2027, 0, 11, 10).getTime();
-  const starter = data("toeicStarter"), mid = data("toeicMid");
+  const starter = data("toeicStarter"), mid = data("toeicMid"), bridge = data("toeicBridge");
   const added = new Set([...starter.words.map(([term]) => `v:${term}`), ...mid.map(row => row.id),
-    ...["phrases", "grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => starter[kind].map(row => row.id))]);
+    ...["phrases", "grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => [...starter[kind], ...bridge[kind]].map(row => row.id))]);
   const newcomer = () => enterVillage({ ...initialProgress(NOW), onboarded: true }, NOW);
   // Any level, with a finished placement and an empty match.
   const at = (mmr, extra = {}) => ({ ...newcomer(), mmr, abilities: seedAbilities(mmr), matchRun: { answers: [], firstWinBonus: 0 }, round: null, ...extra });
@@ -70,7 +70,7 @@ try {
 
   await check("starters sit below 450, medium texts between platinum and diamond", () => {
     const starters = [...ITEM_BY_ID.values()].filter(isStarter);
-    assert.equal(starters.length, added.size - mid.length);
+    assert.equal(starters.length, added.size - mid.length - Object.values(bridge).flat().length);
     for (const item of starters) assert.ok(itemMmr(item) >= 150 && itemMmr(item) < 450, `${item.id} ${itemMmr(item)}`);
     for (const row of mid) assert.ok(itemMmr(ITEM_BY_ID.get(row.id)) >= 1400 && itemMmr(ITEM_BY_ID.get(row.id)) <= 1980, row.id);
     const mean = kind => { const list = PHRASE_ITEMS.filter(item => item.phrase === kind).map(itemMmr); return list.reduce((a, b) => a + b) / list.length; };

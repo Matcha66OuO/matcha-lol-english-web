@@ -70,6 +70,8 @@ try {
   });
 
   await check("texts start at master, of every length", () => {
+    // Its own draws, so a change below master cannot move this one.
+    seed = 11;
     const lengths = new Set();
     let p = at(2300, 28);
     for (let match = 0; match < 40; match++) {
@@ -289,7 +291,7 @@ try {
   await check("the screens say what they do", () => {
     const html = element => renderToStaticMarkup(element);
     const noop = () => {};
-    assert.match(html(createElement(SkipArticle, { onSkip: noop })), /多 4 LP.*不扣分.*跳過文章/s);
+    assert.match(html(createElement(SkipArticle, { onSkip: noop })), /多 4 喵力.*不扣分.*跳過文章/s);
     // The mode is entered from the main screen (chosen 2026-12-28).
     assert.match(html(createElement(BattleLobby, { progress: at(1300), at: NOW, onBrawl: noop, onReading: noop, onExam: noop })),
       /自由練習.*單字亂鬥.*閱讀模式.*模擬考/s);

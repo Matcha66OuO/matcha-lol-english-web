@@ -39,8 +39,8 @@ try {
   assert.deepEqual(Object.keys(migrated.abilities), ["vocab", "grammar", "reading", "listening", "paraphrase"]);
   for (const skill of Object.values(migrated.abilities)) {
     assert.equal(skill.rating, legacy.mmr);
-    assert.equal(skill.cefr, "B2");
-    assert.equal(skill.toeic, "730–795");
+    assert.equal(skill.cefr, "B1+");
+    assert.equal(skill.toeic, "700–784");
   }
 
   let state = initialProgress();
@@ -110,7 +110,7 @@ try {
       total += weight;
       weighted += weight*theta;
     }
-    const estimate = Math.max(400,Math.min(2800,Math.round(weighted/total)));
+    const estimate = Math.max(100,Math.min(2800,Math.round(weighted/total)));
     return Math.round((2*overall + rows.length*estimate)/(2+rows.length));
   }
 
@@ -145,10 +145,10 @@ try {
     const wins = p.placements[0].answers.filter(a => a.correct).length;
     for (const [key, skill] of Object.entries(p.abilities)) {
       const evidence = p.placements[0].answers.filter(a => engine.abilityFor(a.mode) === key);
-      assert.ok(skill.rating >= 400 && skill.rating <= 2800);
+      assert.ok(skill.rating >= 100 && skill.rating <= 2800);
       if (wins > 0 && wins < 10) assert.equal(skill.rating, skillEstimate(evidence,p.mmr));
       assert.deepEqual(reload(p).abilities[key], skill);
-      if (!wins) assert.equal(skill.rating, 400);
+      if (!wins) assert.equal(skill.rating, 100);
       if (wins === 10 && evidence.length) assert.equal(skill.rating, 2800);
     }
     assert.deepEqual(reload(p).placements, p.placements);

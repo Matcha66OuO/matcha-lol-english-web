@@ -19,7 +19,8 @@ import { dailyChest } from "../engine/gifts";
 import { SaveExpression, Transcript } from "./StudyTools";
 import { fixedQuestionChoices, questionPrompt, isMockBlueprintMatch, MODE_LABEL, mockPaceLabel } from "../engine/adaptiveEngine";
 import { playSound } from "../engine/sfx";
-import { DIAMOND_STEP, MAX_RANK_STEP, rankName, rankView, signedLp } from "../engine/rankSystem";
+import { GOLD_RANK, MASTER_STEP, MAX_RANK_STEP, POINTS, rankName, rankView, signedLp } from "../engine/rankSystem";
+import { RouteGain } from "./Route";
 import { villageLevel } from "../engine/village";
 import "./beginner.css";
 import type { Counts, Earnings, MatchRun, Progress, Rank } from "../types";
@@ -58,7 +59,7 @@ function LpRoll({ delta, rank, startingRank, promoted, skip }: {
     <div>
       <div className="result-row"><b>{rankName(rankView(rank))}</b><strong>{signedLp(Math.round(delta * value))}</strong></div>
       <progress aria-label="段位積分" value={fill} max={100} />
-      <div className="result-row"><span>{previous.step !== rank.step && rankName(rankView(previous))} {previous.lp} LP</span><span>→</span><b>{rank.lp} LP</b></div>
+      <div className="result-row"><span>{previous.step !== rank.step && rankName(rankView(previous))} {previous.lp} {POINTS}</span><span>→</span><b>{rank.lp} {POINTS}</b></div>
     </div>
   </section>;
 }
@@ -106,7 +107,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
     .sort(([, a], [, b]) => byAccuracy(b, a) || b.total - a.total)[0]?.[0];
   const weakest = [...categories].filter(([, counts]) => counts.wins < counts.total)
     .sort(([, a], [, b]) => byAccuracy(a, b) || b.total - a.total)[0]?.[0];
-  const remaining = Math.max(0, (DIAMOND_STEP - rank.step) * 100 - rank.lp);
+  const remaining = Math.max(0, (MASTER_STEP - rank.step) * 100 - rank.lp);
 
   if (duelMasked) {
     return (
@@ -178,15 +179,16 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
           {duelMockMode(progress) && isMockBlueprintMatch(match.answers) &&
             <p className="match-average">{mockPaceLabel(match.answers)}</p>}
           {(match.firstWinBonus > 0 || !!match.catchUp || !!match.readingLp || progress.round?.feedback?.protected) && <div className="match-rewards">
-            {!!match.catchUp && <span className="training-chip"><TrendingUp size={15} />實力比段位高，多加 {match.catchUp} LP</span>}
-            {!!match.readingLp && <span className="training-chip" data-active="true"><BookOpen size={15} />{delta < 0 ? `讀懂文章，少扣 ${match.readingLp} LP` : `讀懂文章，多加 ${match.readingLp} LP`}</span>}
+            {!!match.catchUp && <span className="training-chip"><TrendingUp size={15} />實力比段位高，多加 {match.catchUp} {POINTS}</span>}
+            {!!match.readingLp && <span className="training-chip" data-active="true"><BookOpen size={15} />{delta < 0 ? `讀懂文章，少扣 ${match.readingLp} ${POINTS}` : `讀懂文章，多加 ${match.readingLp} ${POINTS}`}</span>}
             {match.firstWinBonus > 0
-              ? <span className="training-chip" data-active="true"><Flame size={15} />每日首勝 +{match.firstWinBonus} LP{progress.pendingDailyLp > 0 ? "（其餘下次勝利入帳）" : ""} · 保級護盾已啟動</span>
+              ? <span className="training-chip" data-active="true"><Flame size={15} />每日首勝 +{match.firstWinBonus} {POINTS}{progress.pendingDailyLp > 0 ? "（其餘下次勝利入帳）" : ""} · 保級護盾已啟動</span>
               : progress.round?.feedback?.protected && <span className="training-chip"><Shield size={15} />
                 {progress.round?.feedback?.shieldUsed ? "已使用保級護盾" : "掉段保護已生效"}</span>}
           </div>}
           {match.village && (villageLevel(progress) ? !victory && <p className="village-note">{draw ? "新手村：平手不加也不扣分" : "新手村：輸了不扣分，不會的字下一場會先教"}</p>
             : <p className="village-note">🎓 新手村畢業！下一場開始會混入一般題目</p>)}
+          <RouteGain progress={progress} match={match} />
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip}>
             {gift && actions && <Action className="claim-glow" onClick={() => actions.openGift("daily")}><Gift size={18}/>開每日寶箱</Action>}
             {(chest || claim) && <Action className={gift ? undefined : "claim-glow"} onClick={() => onReward(chest ? 1 : 2)}><Gift size={18}/>{chest ? `開寶箱 · ${openable} 個` : "領成就獎勵"}</Action>}
@@ -203,9 +205,9 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
             <div className="match-progression">
               {outlook && <p>{outlook}</p>}
               <p>{rank.step === MAX_RANK_STEP ? "已達最高段位" : rank.promo?.active
-                ? `三戰兩勝晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} LP`}</p>
-              <p>{rank.step >= DIAMOND_STEP ? "已達鑽石（多益金色 860+）"
-                : !remaining ? "通過本次晉級賽即可晉級鑽石" : `鑽石目標・尚差 ${remaining.toLocaleString("zh-TW")} LP，另需通過晉級賽`}</p>
+                ? `三戰兩勝晉級賽・${rank.promo.wins} 勝 ${rank.promo.losses} 敗，再勝 ${2 - rank.promo.wins} 場晉級` : `距離下一段位還差 ${100 - rank.lp} ${POINTS}`}</p>
+              <p>{rank.step >= MASTER_STEP ? `已達${GOLD_RANK.zh}（多益金色證書 860 分起）`
+                : !remaining ? `通過本次晉級賽即可晉級${GOLD_RANK.zh}` : `目標${GOLD_RANK.zh}（多益 860 分起）・尚差 ${remaining.toLocaleString("zh-TW")} ${POINTS}，另需通過晉級賽`}</p>
             </div>
             <div className="match-actions">
               <Action onClick={onRevenge} disabled={!weakest}><Crosshair size={17} />專攻本場錯題</Action>

@@ -69,7 +69,8 @@ try {
       for (const state of [{ examMode: true, deferStudy: true }, { mockMode: true, deferStudy: true }]) {
         const question = makeQuestion(item, mode), html = card(question, 0, state);
         assert.doesNotMatch(html, /option-list/, item.id);
-        for (const option of question.options) assert.ok(!html.includes(`${escaped(optionGloss(item, mode, option))}</span>`), `${item.id}: ${option}`);
+        // A name such as "Lake Airways" has no Chinese, so its meaning is the option itself.
+        for (const option of question.options.filter(option => optionGloss(item, mode, option) !== option)) assert.ok(!html.includes(`${escaped(optionGloss(item, mode, option))}</span>`), `${item.id}: ${option}`);
       }
     for (const item of spread(B.PASSAGE_ITEMS.filter(item => !lastOfSet(item)), 30))
       assert.doesNotMatch(card(makeQuestion(item, item.passage.kind === "listening" ? "part34" : "reading7"), 0), /answer-key|option-list|看詳解/, item.id);

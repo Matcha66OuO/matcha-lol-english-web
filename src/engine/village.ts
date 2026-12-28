@@ -1,6 +1,7 @@
-import { PHRASE_ITEMS, WORDS, isStarter } from "../data/wordBank";
+import { ITEM_BY_ID, PHRASE_ITEMS, WORDS, isStarter } from "../data/wordBank";
 import { wordsIn } from "../data/gloss";
-import type { MatchRun, Progress, QuestionMode, Queue, StudyItem } from "../types";
+import { hasClearPicture } from "./route";
+import type { Challenge, MatchRun, Progress, QuestionMode, Queue, StudyItem } from "../types";
 
 // The beginner village: ranked matches for someone who knows the alphabet and
 // a few words. Three words are taught before the first question and asked in
@@ -13,11 +14,11 @@ import type { MatchRun, Progress, QuestionMode, Queue, StudyItem } from "../type
 const STAY = 560;
 const LEAVE = 660;
 const STEADY = .8;
-const STAGES = [470, 530, 600];
+const STAGES = [260, 380, 470, 530, 600];
 export const LESSON_SIZE = 3;
 
 // Someone who says they know almost nothing starts here without a placement.
-export const VILLAGE_START = 420;
+export const VILLAGE_START = 150;
 
 const isPlainQueue = (queue: Queue) => queue.mode === "mixed" && queue.difficulty === "auto" && queue.topic === "all";
 
@@ -47,7 +48,7 @@ const met = (p: Progress, item: StudyItem) => (p.items[item.id]?.total ?? 0) > 0
 
 // Words missed recently come back first, taught again before they are asked.
 // The rest are new words, most common first, close to the player's level.
-export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, blocked: (item: StudyItem, taken: string[]) => boolean) {
+export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, blocked: (item: StudyItem, taken: string[]) => boolean, theme?: string[]) {
   const taught = WORDS.filter(item => item.tier === 1 && item.exampleEn && item.exampleZh);
   const missed = taught.filter(item => p.weakPoints[item.id]?.box === 0 && item.id in p.mistakes)
     .sort((a, b) => p.weakPoints[a.id].due - p.weakPoints[b.id].due);
@@ -55,6 +56,10 @@ export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, b
   const roll = new Map(taught.map(item => [item.id, Math.random() * 60]));
   const fresh = taught.filter(item => !met(p, item) && !p.weakPoints[item.id])
     .sort((a, b) => Math.abs(ratingOf(a) - target) + roll.get(a.id)! - Math.abs(ratingOf(b) - target) - roll.get(b.id)!);
+  // With a theme, its new words first, then the ones never answered right yet.
+  const here = new Set(theme);
+  const themed = [...fresh.filter(item => here.has(item.id)),
+    ...taught.filter(item => here.has(item.id) && met(p, item) && !p.items[item.id].wins)];
   const lesson: string[] = [];
   const add = (items: StudyItem[], upTo: number) => {
     for (const item of items) {
@@ -62,18 +67,27 @@ export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, b
       if (!lesson.includes(item.id) && !blocked(item, lesson)) lesson.push(item.id);
     }
   };
+  const drawn = (id: string) => hasClearPicture(ITEM_BY_ID.get(id)!);
   add(missed, LESSON_SIZE - 1);
+  // The second word is asked with pictures (see taughtView), so one of the three needs a clear one.
+  if (!lesson.some(drawn)) add(themed.filter(hasClearPicture), lesson.length + 1);
+  add(themed, LESSON_SIZE);
   add(fresh, LESSON_SIZE);
   add(missed, LESSON_SIZE);
-  return lesson.length === LESSON_SIZE ? lesson : [];
+  if (lesson.length !== LESSON_SIZE) return [];
+  const second = lesson.find(drawn);
+  if (second) lesson.splice(1, 0, ...lesson.splice(lesson.indexOf(second), 1));
+  return lesson;
 }
 
-type Slot = "taught" | "recall" | "phrase" | "sentence" | QuestionMode;
+type Slot = "taught" | "recall" | "sound" | "phrase" | "sentence" | QuestionMode;
 // Mostly words and phrases at first; sentences, listening and grammar join one
 // at a time. Texts are left to the reading mode. The taught words fit in the first five questions,
 // so a five-question match still asks all three.
 const PLANS: Slot[][][] = [
   [["taught"], ["phrase"], ["taught"], ["phrase"], ["taught"], ["recall"], ["sentence"]],
+  [["taught"], ["phrase"], ["taught"], ["sound", "recall"], ["taught"], ["phrase"], ["sentence"]],
+  [["taught"], ["phrase", "grammar"], ["taught"], ["part2", "sound"], ["taught"], ["recall"], ["sentence"]],
   [["taught"], ["phrase"], ["taught"], ["part2", "part34"], ["taught"], ["recall"], ["sentence"]],
   [["taught"], ["grammar", "wordSkill"], ["taught"], ["part2", "part34"], ["taught"], ["recall", "phrase"], ["sentence"]],
   [["taught"], ["grammar", "cloze"], ["taught"], ["part2", "part34"], ["taught"], ["paraphrase", "wordSkill"], ["sentence"]],
@@ -86,6 +100,13 @@ export function villageSlot(p: Progress): Slot {
   // Alternatives take turns from match to match.
   const slot = choices[(p.duelStats?.matches ?? 0) % choices.length];
   return p.muted && (slot === "part2" || slot === "part34") ? "sentence" : slot;
+}
+
+// The first taught word is read, the second picked from four pictures, and the
+// third only heard, so three questions in a row never look the same.
+export function taughtView(p: Progress, left: number): Challenge["view"] {
+  if (left >= LESSON_SIZE) return undefined;
+  return left > 1 || p.muted || p.mmr < STAGES[0] ? "picture" : "sound";
 }
 
 const byTerm = new Map(WORDS.map(item => [item.term.toLowerCase(), item]));

@@ -6,8 +6,8 @@ import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Action, AudioControls, SelectField, StarButton } from "../components/ui";
 import { spring } from "../components/presentation";
 import { WordExample } from "../components/QuestionCard";
-import { CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, TIERS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
-import { TIER_LABEL, TIER_TOEIC } from "../engine/rankSystem";
+import { CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
+import { RANKS } from "../engine/rankSystem";
 import { deckOverview, type DeckCard, masteryOf, reviewSchedule } from "../engine/srsEngine";
 import { recallPrompt, recallRating } from "../engine/recall";
 import { stopSpeech } from "../engine/speech";
@@ -129,10 +129,10 @@ function Deck(props: CardProps) {
           // The deck item changes with the range; the old card's audio
           // must not keep playing over the new card's front.
           reset();
-          setDifficulty(event.target.value === "auto" ? "auto" : Number(event.target.value) as Difficulty);
+          setDifficulty(event.target.value as Difficulty);
         }}>
-          <option value="auto">依目前段位</option>
-          {TIERS.map((tier) => <option key={tier} value={tier}>{TIER_LABEL[tier]} · {TIER_TOEIC[tier]}</option>)}
+          <option value="auto">依目前程度</option>
+          {RANKS.map(({ id, zh, toeic }) => <option key={id} value={id}>{zh} · 多益 {toeic}</option>)}
         </SelectField>
       </div>
       {result ? <div className="recall">

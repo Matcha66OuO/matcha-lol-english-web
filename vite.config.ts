@@ -38,6 +38,8 @@ export default defineConfig({
             { name: 'toeic-long', test: /\/toeicLong\.json$/ },
             { name: 'toeic-mid', test: /\/toeicMid\.json$/ },
             { name: 'toeic-starter', test: /\/toeicStarter\.json$/ },
+            { name: 'toeic-bridge', test: /\/toeicBridge\.json$/ },
+            { name: 'route', test: /\/route\.json$/ },
             { name: 'toeic-word-skills', test: /\/toeicWordSkills\.json$/ },
             { name: 'sentence-zh', test: /\/sentenceZh\.json$/ },
             { name: 'option-zh', test: /\/optionZh\.json$/ },

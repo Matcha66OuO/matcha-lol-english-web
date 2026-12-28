@@ -75,7 +75,7 @@ try {
 
   await check("hints and the first lesson work as before", () => {
     // A bank translation answers many of these questions, so it is no hint.
-    const bank = [...B.GRAMMAR_ITEMS, ...B.PARAPHRASE_ITEMS, ...B.WORD_SKILL_ITEMS].filter(item => item.cefr !== "A1");
+    const bank = [...B.GRAMMAR_ITEMS, ...B.PARAPHRASE_ITEMS, ...B.WORD_SKILL_ITEMS].filter(item => item.cefr !== "A1" && !item.bridge);
     assert.ok(bank.length > 2000 && bank.every(item => hintText(item) === undefined));
     // Words whose example comes from a grammar question must not count as
     // taught words with an example of their own.

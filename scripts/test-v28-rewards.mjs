@@ -70,17 +70,17 @@ try {
   assert.deepEqual(reload({...fresh,matchRun:{...fresh.matchRun,earnings:earned}}).matchRun.earnings,earned);
   const { RewardRoad, MatchRewards } = await server.ssrLoadModule("/src/components/RewardRoad.tsx");
   const road = renderToStaticMarkup(h(RewardRoad,{p:at(3,65)}));
-  assert.match(road,/再 35 LP＋通過 1 次晉級賽/);
-  assert.match(road,/王者戰徽/);
+  assert.match(road,/再 35 喵力＋通過 1 次晉級賽/);
+  assert.match(road,/喵上王者戰徽/);
   for (const item of rankItems) assert.ok(road.includes(item.name));
   const preview = (coins,compact) => renderToStaticMarkup(h(RewardRoad,{p:{...at(11,65),coins},compact})).split("<dialog")[0];
-  for (const label of ["旭日隼","theme-rank-gold","金牌戰徽","365/400"]) assert.ok(preview(0,false).includes(label),label);
-  assert.match(preview(20,true),/下一階 金牌 IV · 旭日隼.*寶箱還差 180 金幣.*再 35 LP/);
+  for (const label of ["旭日隼","theme-rank-gold","劍貓戰徽","365/400"]) assert.ok(preview(0,false).includes(label),label);
+  assert.match(preview(20,true),/下一階 劍貓 IV · 旭日隼.*寶箱還差 180 金幣.*再 35 喵力/);
   assert.match(preview(401,true),/可開 2 箱/);
   const result = renderToStaticMarkup(h(MatchRewards,{p:{...fresh,coins:120},earned,skip:true}));
   for (const label of ["金幣 +35","再 80 金幣","夜貓子","預測多益"]) assert.ok(result.includes(label),label);
   // V2.21: the rank crest is not a badge any more, so it is not announced as new loot.
-  assert.ok(!result.includes("銅牌戰徽"));
+  assert.ok(!result.includes("街貓戰徽"));
   assert.ok(result.includes(COLLECTIBLES.find(item=>item.id==="avatar-rank-bronze").name));
   console.log("Rank rewards, series, persistence, chest isolation and earnings passed.");
 } finally {
