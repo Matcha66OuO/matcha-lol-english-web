@@ -92,9 +92,9 @@ function SentenceZh({ item, label }: { item: StudyItem; label: string }) {
     {lines.map((line, index) => line && <p key={index}>{line}</p>)}</div>;
 }
 
-export function WordExample({ item, accent, text = item.exampleEn, translated = false }: { item: StudyItem; accent: Accent; text?: string; translated?: boolean }) {
+export function WordExample({ item, accent, text = item.exampleEn ?? item.usage?.en, translated = false }: { item: StudyItem; accent: Accent; text?: string; translated?: boolean }) {
   // translated: the Chinese is already on screen, above the explanation.
-  const zh = !translated && text === item.exampleEn && (item.exampleZh ?? item.sentenceZh);
+  const zh = !translated && (text === item.usage?.en ? item.usage?.zh : text === item.exampleEn && (item.exampleZh ?? item.sentenceZh));
   if (!text) return null;
   return (
     <div className="example-block">
@@ -212,7 +212,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const detail = item.grammar ?? item.wordSkill ?? item.paraphrase ?? listening ?? passage ?? item;
   const selected = picked !== null && picked >= 0 ? question.options[picked] : "";
   const example = detail.completed ?? (isSentence && prompt.includes("_____")
-    ? prompt.replace("_____", () => question.answer) : mode === "paraphrase" || passage ? undefined : item.exampleEn);
+    ? prompt.replace("_____", () => question.answer) : mode === "paraphrase" || passage ? undefined : item.exampleEn ?? item.usage?.en);
   const note = (mode === "grammar" || (mode === "cloze" && item.part)) ? item.grammar?.note ?? item.tip : item.tip;
   const correct = picked !== null && question.options[picked] === question.answer;
   const companionPending = !standalone && !!passage && (passage.questionIndex ?? 1) < (passage.questionCount ?? 1);

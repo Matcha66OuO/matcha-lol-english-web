@@ -4,6 +4,7 @@ import grammarData from "./toeicGrammar.json";
 import vocabData from "./toeicVocab.json";
 import wordFrequency from "./wordFrequency.json";
 import recallExamples from "./recallExamples.json";
+import wordExamples from "./wordExamples.json";
 import part2Data from "./toeicPart2.json";
 import paraphraseData from "./toeicParaphrase.json";
 import listeningFoundationData from "./toeicListeningFoundation.json";
@@ -45,6 +46,8 @@ for (const { id, term, cat, answer, prompt } of grammarData) {
 // Zipf frequency x 10 (see docs/DATA_SOURCES.md): 50 is everyday, 30 is rare.
 const frequency: Record<string, number> = wordFrequency;
 const examples = new Map(Object.entries(recallExamples));
+// [English, Chinese] for every word without an example above.
+const usages = new Map(Object.entries(wordExamples));
 
 // Starter vocabulary (V2.18) carries its own example and translation, because
 // a beginner sees the word taught before it is asked.
@@ -57,7 +60,9 @@ const BANK_WORDS: StudyItem[] = (vocabData as VocabRow[]).map(([term, ipa, pos, 
   // Oxford-only rows are general English (sacred, regime); the TOEIC and
   // business service lists are what a test taker needs first.
   const general = src === "Ox5k";
-  return { id, term, ipa, pos, zh, cefr, topic, tier, general, frequency: frequency[term], ...(examples.get(term) ?? exampleByTerm.get(term)) };
+  const example = examples.get(term) ?? exampleByTerm.get(term);
+  const usage = example ? undefined : usages.get(term);
+  return { id, term, ipa, pos, zh, cefr, topic, tier, general, frequency: frequency[term], ...example, ...(usage && { usage: { en: usage[0], zh: usage[1] } }) };
 });
 
 // Starters come last so nothing that walks the bank in order changes for

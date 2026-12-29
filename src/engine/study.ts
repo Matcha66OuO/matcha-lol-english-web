@@ -46,7 +46,7 @@ export function expressionCard(item: StudyItem): CustomCard | null {
   const meaning = item.part2?.questionZh ?? dictionary.get(word.toLowerCase())
     ?? (exercise || item.passage ? item.tip : item.zh);
   if (!word || !meaning) return null;
-  const example = exercise?.completed ?? item.completed ?? item.exampleEn
+  const example = exercise?.completed ?? item.completed ?? item.exampleEn ?? item.usage?.en
     ?? contexts.get(word.toLowerCase()) ?? `What does “${word}” mean?`;
   return { word, meaning, example };
 }
