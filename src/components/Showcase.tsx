@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import type { RankView } from "../types";
 import { rankName } from "../engine/rankSystem";
-import { AvatarSkin } from "./AvatarSkin";
+import { AvatarSkin, frameSpills } from "./AvatarSkin";
 import { BadgeArt, badgeName } from "./BadgeArt";
 import { RankCrest } from "./RankCrest";
 
@@ -11,6 +11,8 @@ export function Showcase({ playerName, rank, avatar, frame, title, badge, wins, 
   wins: number; matches: number; average: string; completion: number; level: number;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+  // An animated frame gets a smaller picture, so its drawing stays off the text.
+  const spills = frameSpills(frame), side = spills ? 112 : 146;
   const key = JSON.stringify([playerName, rank.info.id, rank.division, rank.lp, avatar, frame, title, badge, wins, matches, average, completion, level]);
   const [preview, setPreview] = useState<{ key: string; file?: File }>();
   const file = preview?.key === key ? preview.file : undefined;
@@ -68,7 +70,7 @@ export function Showcase({ playerName, rank, avatar, frame, title, badge, wins, 
       <path d="M352 289 560 62H694L490 289Z M516 289 715 70V129L567 289Z" fill="#dbb458" opacity=".06"/>
       <text x="32" y="43" fontSize={Math.min(26, 328 / [...playerName].length)} letterSpacing="1" fontWeight="800">{playerName}</text>
       <text x="684" y="42" textAnchor="end" fontSize="22" fill="#e8c77b">1v1　{wins} 勝 ／ {matches} 場</text>
-      <svg x="36" y="80" width="146" height="146" overflow="visible"><AvatarSkin inline size={146} id={avatar} frame={frame}/></svg>
+      <svg x={spills ? 48 : 36} y={spills ? 96 : 80} width={side} height={side} overflow="visible"><AvatarSkin inline size={side} id={avatar} frame={frame}/></svg>
       <text x="211" y="135" fontSize="29" fill="#e8c77b">{title}</text>
       <text x="209" y="195" fontSize="43" fontWeight="800">{rankName(rank)}</text>
       <text x="211" y="234" fontSize="22" fill="#b9f08d">Matcha Lv.{level}</text>
