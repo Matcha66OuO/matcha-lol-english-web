@@ -191,7 +191,7 @@ export function MatchSummaryModal({ match, rank, startingRank, progress, duelMas
           <RouteGain progress={progress} match={match} />
           <MatchRewards p={progress} earned={earned} showDelta={!!match.earnings} skip={skip}>
             {gift && actions && <Action className="claim-glow" onClick={() => actions.openGift("daily")}><Gift size={18}/>開每日寶箱</Action>}
-            {(chest || claim) && <Action className={gift ? undefined : "claim-glow"} onClick={() => onReward(chest ? 1 : 2)}><Gift size={18}/>{chest ? `開寶箱 · ${openable} 個` : "領成就獎勵"}</Action>}
+            {(chest || claim) && <Action className={gift ? undefined : "claim-glow"} onClick={() => onReward(chest ? 3 : 2)}><Gift size={18}/>{chest ? `開寶箱 · ${openable} 個` : "領成就獎勵"}</Action>}
           </MatchRewards>
           <BossHit p={progress} at={at} hit={earned.hit} />
           <MatchaGain p={progress} xp={earned.xp} />

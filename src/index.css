@@ -1428,6 +1428,10 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .avatar-frame[data-frame="frame-rank-grandmaster"]{--rim-glow:#ff533f99}
 .avatar-frame[data-frame="frame-cat-leaf"]{--rim-glow:#7fce5a99}
 .avatar-frame[data-frame="frame-reader"]{--rim-glow:#ffe7a899}
+.avatar-frame[data-frame="frame-dummy"]{--rim-glow:#e0a45c99}
+.avatar-frame[data-frame="frame-spark"]{--rim-glow:#ff7a4a99}
+.avatar-frame[data-frame="frame-countdown"]{--rim-glow:#5fd0ff99}
+.avatar-frame[data-frame="frame-hex"]{--rim-glow:#a9a2ffb3}
 .avatar-frame[data-frame="frame-cat-paw"]{--rim-glow:#ffab9a99}
 .avatar-frame[data-frame="frame-cat-king"]{--rim-glow:#ffc54799}
 @media(min-width:351px) and (max-width:520px){
@@ -1446,7 +1450,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 
 /* Profile navigation and compact performance summary */
 .profile-toolbar { display:flex; align-items:center; gap:8px; max-width:640px; }
-.profile-toolbar .profile-tabs { flex:1; grid-template-columns: .9fr 1.15fr 1fr; }
+.profile-toolbar .profile-tabs { flex:1; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .profile-tabs button { padding-inline:2px; white-space:nowrap; }
 .settings-trigger, .core-stats .quiet-pill, .core-stats .stat-card span, .profile-settings header h2 {
   display:flex; align-items:center; gap:6px;

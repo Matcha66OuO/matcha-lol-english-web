@@ -39,6 +39,9 @@ const MAX_TIMESTAMP = 8_640_000_000_000_000;
 // Removed in V2.13: rewarding 1.5-second answers encouraged guessing.
 // Whoever earned it before then is paid once, since it can no longer be claimed.
 const RETIRED = { id: "lightning", coins: 25 };
+// Room for every known id and then some: V2.33 has 67 achievements and about 175
+// collectibles, and a save may hold ids from a newer build.
+const MAX_AWARDS = 128, MAX_ITEMS = 400;
 const DAY_FORMAT = /^\d{4}-\d{1,2}-\d{1,2}$/;
 
 function upgradedFields() {
@@ -63,7 +66,7 @@ export function initialProgress(at = Date.now()): Progress {
     version: 3, mmr: MMR_START, rank: { step: 0, lp: 0, zeroLosses: 0, promo: null },
     streak: 0, best: 0, momentum: 0, wins: 0, played: 0, casualWins: 0, casualPlayed: 0,
     abilities: seedAbilities(1000), weakPoints: {}, masteredWeakPoints: 0, weakSteps: 0, masteredIds: [], lastStudyId: "",
-    doubleSets: 0, articlesRead: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
+    doubleSets: 0, articlesRead: 0, drillCorrect: 0, talkCorrect: 0, recallCorrect: 0, duelStreak: 0, bestDuelStreak: 0, rankClimbs: 0,
     items: {}, skills: emptySkills(), mistakes: {}, bookmarks: [],
     day: localDay(at), daily: 0, goal: 10, accent: "US", sound: true, tab: "ranked",
     queue: { ...DEFAULT_QUEUE }, round: null, recent: [], mixedIndex: 0,
@@ -239,7 +242,7 @@ function validV2(value: Record<string, unknown>) {
     (duel.lastMatchKey === undefined || (typeof duel.lastMatchKey === "string" && duel.lastMatchKey.length <= 200)));
   const equipped = value.equipped;
   return duelOk && (value.coins === undefined || integer(value.coins)) &&
-    (value.inventory === undefined || (Array.isArray(value.inventory) && value.inventory.length <= 200 && value.inventory.every((id) => typeof id === "string" && id.length <= 60))) &&
+    (value.inventory === undefined || (Array.isArray(value.inventory) && value.inventory.length <= MAX_ITEMS && value.inventory.every((id) => typeof id === "string" && id.length <= 60))) &&
     (equipped === undefined || (record(equipped) && typeof equipped.title === "string" && typeof equipped.frame === "string" &&
       Array.isArray(equipped.badges) && equipped.badges.length <= 3 && equipped.badges.every((id) => typeof id === "string"))) &&
     (value.achievements === undefined || (record(value.achievements) && Object.values(value.achievements).every((at) => integer(at, 0, MAX_TIMESTAMP))));
@@ -253,7 +256,7 @@ function validV2(value: Record<string, unknown>) {
 // fields) parsed fine, then every saveProgress was oversize-refused and
 // the export code exceeded the decode cap -- the profile was trapped
 // with the mask still on. Legitimate markers are far below the caps
-// here (inventory <= 200 short IDs, achievements <= the known set,
+// here (inventory <= MAX_ITEMS short IDs, achievements <= the known set,
 // deferred names <= 32), so bounding only ever trims junk; a marker
 // whose key is unreadable is dropped, matching App's own rejection.
 function cleanRevealMarker(value: unknown) {
@@ -287,9 +290,9 @@ function cleanRevealMarker(value: unknown) {
       achievements: Object.fromEntries(Object.entries(snapshot.achievements)
         .filter(([id, at]) => id.length <= 60 && integer(at, 0, MAX_TIMESTAMP))
         .sort(([a], [b]) => Number(knownAchievements.has(b)) - Number(knownAchievements.has(a)))
-        .slice(0, 64)),
+        .slice(0, MAX_AWARDS)),
       inventory: [...new Set(snapshot.inventory
-        .filter((id) => typeof id === "string" && id.length <= 60))].slice(0, 200),
+        .filter((id) => typeof id === "string" && id.length <= 60))].slice(0, MAX_ITEMS),
     };
   }
   return marker;
@@ -337,7 +340,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (record(matchRun)) {
     const e = matchRun.earnings;
     if (!record(e) || !integer(e.coins,0,1000) || !integer(e.score,-990,990) ||
-        !Array.isArray(e.unlocks) || e.unlocks.length > 200 ||
+        !Array.isArray(e.unlocks) || e.unlocks.length > MAX_ITEMS ||
         !e.unlocks.every(id => typeof id === "string" && id.length <= 60)) delete matchRun.earnings;
     else matchRun.earnings = { coins:e.coins, score:e.score, unlocks:e.unlocks, ...(integer(e.xp,0,100000) ? { xp:e.xp } : {}), ...(integer(e.hit,0,100000) ? { hit:e.hit } : {}) };
     if (matchRun.length !== 5 || (Array.isArray(matchRun.answers) && matchRun.answers.length > 5)) matchRun.length = 7;
@@ -370,7 +373,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   // never enter the chest pool and cannot be equipped (all lookups go
   // through COLLECTIBLES), so keeping them is safe and forward-compatible.
   const cleanInventory = Array.isArray(value.inventory)
-    ? [...new Set(value.inventory.filter((id) => typeof id === "string" && id.length <= 60))].slice(0, 200) : [];
+    ? [...new Set(value.inventory.filter((id) => typeof id === "string" && id.length <= 60))].slice(0, MAX_ITEMS) : [];
   // Known achievements first: truncating in insertion order let junk keys
   // push real unlocks (correct-1000) out of the cap.
   const knownAchievements = new Set<string>(ACHIEVEMENTS.map(([id]) => id));
@@ -381,7 +384,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
         // oversize-refused. Real (and plausible future) IDs are short.
         .filter(([id, at]) => id.length <= 60 && integer(at, 0, MAX_TIMESTAMP))
         .sort(([a], [b]) => Number(knownAchievements.has(b)) - Number(knownAchievements.has(a)))
-        .slice(0, 64)) : {};
+        .slice(0, MAX_AWARDS)) : {};
   const bossWinIds = Array.isArray(duel.bossWins)
     ? [...new Set(duel.bossWins.filter((id) => typeof id === "string" && id.length <= 40))]
         .sort((a, b) => Number(["gatekeeper", "final-990"].includes(b as string)) - Number(["gatekeeper", "final-990"].includes(a as string)))
@@ -397,7 +400,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { trophies: cleanTrophies(value.trophies), growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { campaigns: count(value.campaigns), trophies: cleanTrophies(value.trophies), growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -539,6 +542,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     lastActiveDate, streakShield: value.streakShield === true,
     quests: { date: dateKey(q.date), reviews: count(q.reviews), bestCombo: count(q.bestCombo),
       ...(q.duels ? { duels: count(q.duels) } : {}),
+      ...(q.drills ? { drills: count(q.drills) } : {}),
       claimed: [0,1,2,3,4].filter(id => Array.isArray(q.claimed) && q.claimed.includes(id)) },
     reports: Array.isArray(value.reports) ? value.reports.flatMap(r =>
       record(r) && typeof r.id === "string" && r.id.length <= 400 && member(QUESTION_MODES, r.mode)
@@ -547,6 +551,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     abilities: seedAbilities(mmr, record(value.abilities) ? value.abilities : {}),
     doubleSets: count(value.doubleSets),
     articlesRead: count(value.articlesRead),
+    drillCorrect: count(value.drillCorrect),
     ...(value.readingDay === undefined ? {} : { readingDay: dateKey(value.readingDay) }),
     talkCorrect: count(value.talkCorrect),
     recallCorrect: count(value.recallCorrect),
@@ -751,7 +756,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
-  "abilities", "weakPoints", "doubleSets", "articlesRead", "readingDay", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
+  "abilities", "weakPoints", "doubleSets", "articlesRead", "drillCorrect", "readingDay", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",

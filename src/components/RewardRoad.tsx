@@ -6,7 +6,7 @@ import { ACHIEVEMENTS, CHEST_COST, chestPool, COLLECTION } from "../engine/duel"
 import { closestAchievement } from "../engine/profile";
 import { scoreRange } from "../engine/study";
 import { READING_LP } from "../engine/adaptiveEngine";
-import { BadgeArt } from "./BadgeArt";
+import { ItemArt } from "./ItemArt";
 import { RankCrest } from "./RankCrest";
 import { AvatarSkin } from "./AvatarSkin";
 import "./rewards.css";
@@ -58,7 +58,7 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
     </button>
     <dialog ref={dialog} className="road-dialog" aria-label="獎勵之路">
       <header><strong>獎勵之路</strong><button type="button" onClick={()=>dialog.current?.close()}>關閉</button></header>
-      <p>達到段位自動解鎖，掉段永久保留。<br/>可在「戰績 → 寶箱收藏」裝備。</p>
+      <p>達到段位自動解鎖，掉段永久保留。<br/>可在「戰績 → 收藏」換上。</p>
       {rankRewards.map(t => <Fragment key={t.id}><p className="road-tier">{t.tier.zh}<span>多益約 {t.tier.toeic} · {served[t.tier.id]}</span></p>
       {t.tier.id==="diamond" && <p className="road-long"><b>長聽力登場</b><br/>預測多益到 850 分，積分對戰開始出現一段三題的長聽力。</p>}
       {t.tier.id==="master" && <p className="road-long"><b>閱讀文章登場</b><br/>大師貓以下的積分對戰只出短題。到了大師貓開始出現文章，讀完每答對一題多 {READING_LP} 喵力；不想讀可以跳過，換一題短題，不扣分。想先練，主畫面的「閱讀模式」隨時可以讀。</p>}
@@ -84,7 +84,7 @@ export function MatchRewards({p, earned, skip=false, showDelta=true, children}:{
   const end = fill(coins);
   const frames = end < fill(old) ? [fill(old),CHEST_COST,0,end] : [fill(old),end];
   // Lead with the ones that have something to show.
-  const pictured = (kind: string) => Number(kind==="avatar" || kind==="theme" || kind==="badge");
+  const pictured = (kind: string) => Number(kind==="avatar" || kind==="theme" || kind==="badge" || kind==="frame");
   const loot = earned.unlocks.flatMap(id => COLLECTION.find(i=>i.id===id) ?? [])
     .sort((a,b) => pictured(b.kind)-pictured(a.kind));
   const awards = earned.unlocks.flatMap(id => ACHIEVEMENTS.find(([key])=>key===id)?.[1] ?? []);
@@ -98,9 +98,9 @@ export function MatchRewards({p, earned, skip=false, showDelta=true, children}:{
     {Children.toArray(children).length > 0 && <div className="earn-actions">{children}</div>}
     {!!loot.length && <div className="new-loot"><strong>✦ 新收藏</strong>
       {loot.slice(0,4).map(i => { const prize = rankItems.find(r=>r.id===i.id);
-        return <span key={i.id}>{prize ? <Thumbnail item={prize} size={44}/> : i.kind==="avatar" ? <AvatarSkin id={i.id} size={44}/> : i.kind==="badge" && <BadgeArt id={i.id} size={44}/>}<small>{i.name}</small></span>; })}
+        return <span key={i.id}>{prize ? <Thumbnail item={prize} size={44}/> : (i.kind==="avatar" || i.kind==="frame" || i.kind==="badge") && <ItemArt item={i} size={44} gear={p.equipped}/>}<small>{i.name}</small></span>; })}
       {loot.length>4 && <small>等 {loot.length} 件</small>}</div>}
     {!!awards.length && <small className="new-awards">🏅 達成成就 · {awards.slice(0,2).join("、")}{awards.length>2 && ` 等 ${awards.length} 項`}</small>}
-    {!awards.length && near && <small>最接近的成就 · {near.name}{near.id==="streak-10" ? "・連勝鳳凰頭像" : ""}（{near.value}/{near.goal}）</small>}
+    {!awards.length && near && <small>最接近的成就 · {near.name}（{near.value}/{near.goal}）</small>}
   </section>;
 }

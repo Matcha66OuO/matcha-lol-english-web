@@ -5,6 +5,7 @@ import { setDone } from "./sets";
 import type { Equipped, MatchAnswer, Progress, Tier } from "../types";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { routeFinished } from "./route";
+import { GOLD_SCORE, scorable } from "./examForms";
 
 export type Opponent = { id: string; name: string; title: string; minMs: number; maxMs: number; accuracy: number; tier: Tier; boss?: boolean };
 export const OPPONENTS: Opponent[] = [
@@ -152,14 +153,14 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"frame-emerald",limited:true,kind:"frame",name:"翡翠框",rarity:"史詩",condition:"累計 10 勝",achievement:"wins-10",test:p=>wins(p)>=10 },
   { id:"frame-crimson",limited:true,kind:"frame",name:"緋紅框",rarity:"史詩",condition:"決勝逆轉勝",...achievementItem("final-comeback") },
   { id:"frame-star",limited:true,kind:"frame",name:"星穹框",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
-  { id:"title-commuter",kind:"title",name:"通勤刷題客",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
-  { id:"title-deadline",kind:"title",name:"期限守護者",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
-  { id:"title-inbox",kind:"title",name:"收件匣清道夫",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
-  { id:"title-meeting",kind:"title",name:"會議紀錄王",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
-  { id:"badge-listening",kind:"badge",name:"聽力雷達徽章",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
-  { id:"badge-reading",kind:"badge",name:"閱讀掃描徽章",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
-  { id:"badge-grammar",kind:"badge",name:"文法拆彈徽章",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
-  { id:"badge-vocab",kind:"badge",name:"字彙倉庫徽章",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
+  { id:"title-commuter",limited:true,kind:"title",name:"通勤刷題客",rarity:"普通",condition:"累計答對 100 題",...achievementItem("correct-100") },
+  { id:"title-deadline",limited:true,kind:"title",name:"期限守護者",rarity:"稀有",condition:"完成今日戰役 10 次",test:p=>(p.campaigns ?? 0)>=10 },
+  { id:"title-inbox",limited:true,kind:"title",name:"收件匣清道夫",rarity:"稀有",condition:"清空錯題本",...achievementItem("clear-book") },
+  { id:"title-meeting",limited:true,kind:"title",name:"會議紀錄王",rarity:"史詩",condition:"獨白聽力答對 30 題",...achievementItem("talk-30") },
+  { id:"badge-listening",limited:true,kind:"badge",name:"聽力雷達徽章",rarity:"普通",condition:"模擬考考完 1 回",...achievementItem("exam-1") },
+  { id:"badge-reading",limited:true,kind:"badge",name:"閱讀掃描徽章",rarity:"稀有",condition:"閱讀模式讀懂 1 篇",...achievementItem("read-1") },
+  { id:"badge-grammar",limited:true,kind:"badge",name:"文法拆彈徽章",rarity:"稀有",condition:"自由練習答對 30 題",...achievementItem("drill-30") },
+  { id:"badge-vocab",limited:true,kind:"badge",name:"字彙倉庫徽章",rarity:"史詩",condition:"單字亂鬥玩 3 場",...achievementItem("brawl-3") },
   { id:"frame-silver",kind:"frame",name:"銀翼框",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
   { id:"frame-violet",kind:"frame",name:"紫晶框",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"frame-amber",kind:"frame",name:"琥珀框",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
@@ -176,7 +177,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"avatar-knight",kind:"avatar",name:"文法騎士",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-wizard",kind:"avatar",name:"字彙法師",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-mooncat",limited:true,kind:"avatar",name:"深夜月貓",rarity:"稀有",condition:"午夜完成一場對戰",...achievementItem("night-duel") },
-  { id:"avatar-phoenix",limited:true,kind:"avatar",name:"連勝鳳凰",rarity:"史詩",condition:"最高 10 連勝",...achievementItem("streak-10") },
+  { id:"avatar-phoenix",limited:true,kind:"avatar",name:"連勝鳳凰",rarity:"史詩",condition:"連續答對 10 題",...achievementItem("streak-10") },
   { id:"avatar-lion",limited:true,kind:"avatar",name:"金色守門獅",rarity:"史詩",condition:"擊敗金色證書守門員",achievement:"gatekeeper",test:p=>!!p.duelStats?.bossWins.includes("gatekeeper") },
   { id:"avatar-dragon",limited:true,kind:"avatar",name:"990 緋龍",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
   { id:"avatar-frog",kind:"avatar",name:"期限青蛙",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
@@ -228,6 +229,20 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"frame-ghost",kind:"frame",name:"幽藍鬼火框",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
   { id:"frame-halo",kind:"frame",name:"極光之環框",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
   { id:"frame-comet",kind:"frame",name:"彗星軌道框",rarity:"傳說",condition:"寶箱隨機取得",test:()=>false },
+  // --- One set per mode (V2.33): title, avatar and frame, the badges are above ---
+  { id:"title-drill",limited:true,kind:"title",name:"練功狂",rarity:"稀有",condition:"自由練習答對 150 題",...achievementItem("drill-150") },
+  { id:"avatar-beaver",limited:true,kind:"avatar",name:"練功河狸",rarity:"史詩",condition:"自由練習答對 400 題",...achievementItem("drill-400") },
+  { id:"frame-dummy",limited:true,kind:"frame",name:"木人樁框",rarity:"傳說",condition:"自由練習答對 1,000 題",...achievementItem("drill-1000") },
+  { id:"title-quick",limited:true,kind:"title",name:"單字快手",rarity:"稀有",condition:"單字亂鬥 30 連擊",...achievementItem("chain-30") },
+  { id:"avatar-cheetah",limited:true,kind:"avatar",name:"閃電獵豹",rarity:"史詩",condition:"單字亂鬥 50 連擊",...achievementItem("chain-50") },
+  { id:"frame-spark",limited:true,kind:"frame",name:"連擊火花框",rarity:"史詩",condition:"單字亂鬥玩 50 場",...achievementItem("brawl-50") },
+  { id:"avatar-otter",limited:true,kind:"avatar",name:"讀書水獺",rarity:"稀有",condition:"閱讀模式讀懂 10 篇",...achievementItem("read-10") },
+  { id:"title-examiner",limited:true,kind:"title",name:"考場老手",rarity:"稀有",condition:"模擬考考完 3 回",...achievementItem("exam-3") },
+  { id:"avatar-giraffe",limited:true,kind:"avatar",name:"戴錶長頸鹿",rarity:"史詩",condition:"5 回模擬考全部考過",...achievementItem("papers-5") },
+  { id:"frame-countdown",limited:true,kind:"frame",name:"倒數計時框",rarity:"史詩",condition:"模擬考估分比第一次高 100 分，或達到 860",...achievementItem("rise-100") },
+  { id:"avatar-hound",limited:true,kind:"avatar",name:"魔王獵犬",rarity:"史詩",condition:"打倒魔王 8 次",...achievementItem("king-8") },
+  { id:"title-allround",limited:true,kind:"title",name:"全能貓",rarity:"史詩",condition:"六個模式的第一個獎勵都拿到",test:p=>modesTried(p).length===6 },
+  { id:"frame-hex",limited:true,kind:"frame",name:"六芒全能框",rarity:"傳說",condition:"六個模式的第一個獎勵都拿到",test:p=>modesTried(p).length===6 },
   { id:"frame-set-office",limited:true,kind:"frame",name:"準時下班框",rarity:"史詩",condition:"集滿「辦公室小隊」",test:p=>setDone(p,"frame-set-office") },
   { id:"frame-set-forest",limited:true,kind:"frame",name:"螢火森林框",rarity:"史詩",condition:"集滿「森林夥伴」",test:p=>setDone(p,"frame-set-forest") },
   { id:"frame-set-ocean",limited:true,kind:"frame",name:"深海氣泡框",rarity:"史詩",condition:"集滿「深海會議」",test:p=>setDone(p,"frame-set-ocean") },
@@ -240,64 +255,85 @@ export const isRankBadge = (id: string) => id.startsWith("badge-rank-");
 export const COLLECTION = COLLECTIBLES.filter(item => !isRankBadge(item.id));
 // One badge is worn. Saves from before V2.21 may hold three: the latest counts.
 export const wornBadge = (equipped?: Pick<Equipped, "badges">) => equipped?.badges?.findLast(id => !isRankBadge(id));
-export const ACHIEVEMENT_GROUPS = {
-  弱點攻克: [
-    ["weak-1","攻克 1 個弱點"], ["weak-5","攻克 5 個弱點"], ["weak-20","攻克 20 個弱點"],
-  ],
-  "Part 7 雙篇閱讀": [
-    ["double-1","完成 1 組雙篇閱讀"], ["double-5","完成 5 組雙篇閱讀"], ["double-10","完成 10 組雙篇閱讀"],
-  ],
-  閱讀模式: [
-    ["read-5","讀懂 5 篇文章"], ["read-20","讀懂 20 篇文章"], ["read-50","讀懂 50 篇文章"],
-  ],
-  "Part 4 獨白聽力": [
-    ["talk-1","答對 1 題獨白聽力"], ["talk-10","答對 10 題獨白聽力"], ["talk-30","答對 30 題獨白聽力"],
-  ],
-  語境拼字: [
-    ["spell-5","語境拼字答對 5 次"], ["spell-25","語境拼字答對 25 次"], ["spell-100","語境拼字答對 100 次"],
-  ],
-  對戰連勝: [
-    ["duels-2","對戰 2 連勝"], ["duels-3","對戰 3 連勝"], ["duels-5","對戰 5 連勝"],
-  ],
-  排位攀升: [
-    ["climb-1","累計晉升 1 小階"], ["climb-5","累計晉升 5 小階"], ["climb-10","累計晉升 10 小階"],
-  ],
-  對戰初試: [
-    ["first-duel-win","首次 1v1 獲勝"],["fast-answer","單場又快又準"],["five-streak","單場 5 連對"],
-    ["final-comeback","最後一題加倍逆轉勝"],
-  ],
-  累積戰績: [
-    ["clear-book","清空錯題本"],["grammar-80","文法考點全數達標 80%"],["correct-100","累計答對 100 題"],
-    ["correct-500","累計答對 500 題"],["correct-1000","累計答對 1000 題"],["streak-10","最高 10 連勝"],
-    ["daily-7","連續練習 7 天"],["matches-10","完成 10 場 1v1"],["matches-50","完成 50 場 1v1"],
-    ["wins-10","累計 10 勝"],["wins-25","累計 25 勝"],
-  ],
-  "排位與 Boss": [
-    ["gold","晉級劍貓"],["platinum","晉級騎士貓"],["diamond","晉級傳奇貓"],
-    ["promo-comeback","晉級賽先敗再連勝兩場"],["boss-win","擊敗 AI Boss"],
-    ["gatekeeper","擊敗金色證書守門員"],["final-990","擊敗 990 終極魔王"],
-  ],
-  隱藏彩蛋: [
-    ["owl","夜貓子 · 凌晨 0 至 4 點練習"],
-    ["deck-10","自訂牌組達人 · 建立 10 張卡"],["stars-20","摘星手 · 收藏 20 題"],
-    ["perfect-duel","完美零封"],["close-win","極限壓線王"],["night-duel","深夜刷題黨"]],
-} as const;
-export const ACHIEVEMENTS = Object.values(ACHIEVEMENT_GROUPS).flat();
-export const tracks = {
-  weak: "masteredWeakPoints",
-  double: "doubleSets",
-  read: "articlesRead",
-  talk: "talkCorrect",
-  spell: "recallCorrect",
-  duels: "bestDuelStreak",
-  climb: "rankClimbs",
-} as const;
+// One page per mode, then one for habits that cut across them. Steps of a
+// series share a card: the card shows the next one to reach.
+type Step = readonly [id: string, name: string];
+type Series = { name: string; steps: readonly Step[] };
+const one = (id: string, name: string): Series => ({ name, steps: [[id, name]] });
+export const ACHIEVEMENT_PAGES: { id: string; name: string; series: Series[] }[] = [
+  { id: "ranked", name: "積分對戰", series: [
+    { name: "牌位晉級", steps: [["gold","晉級劍貓"],["platinum","晉級騎士貓"],["diamond","晉級傳奇貓"]] },
+    { name: "排位攀升", steps: [["climb-1","累計晉升 1 小階"],["climb-5","累計晉升 5 小階"],["climb-10","累計晉升 10 小階"]] },
+    { name: "對戰連勝", steps: [["duels-2","對戰 2 連勝"],["duels-3","對戰 3 連勝"],["duels-5","對戰 5 連勝"]] },
+    { name: "累計勝場", steps: [["wins-10","累計 10 勝"],["wins-25","累計 25 勝"]] },
+    { name: "對戰場數", steps: [["matches-10","完成 10 場 1v1"],["matches-50","完成 50 場 1v1"]] },
+    one("first-duel-win","首次 1v1 獲勝"), one("fast-answer","單場又快又準"), one("five-streak","單場 5 連對"),
+    one("streak-10","連續答對 10 題"), one("final-comeback","最後一題加倍逆轉勝"),
+    one("promo-comeback","晉級賽先敗再連勝兩場"), one("close-win","極限壓線王"), one("perfect-duel","完美零封"),
+    one("night-duel","深夜刷題黨"), one("boss-win","擊敗 AI Boss"), one("gatekeeper","擊敗金色證書守門員"),
+    one("final-990","擊敗 990 終極魔王"),
+  ] },
+  { id: "drill", name: "自由練習", series: [
+    { name: "練習答對", steps: [["drill-30","自由練習答對 30 題"],["drill-150","自由練習答對 150 題"],["drill-400","自由練習答對 400 題"],["drill-1000","自由練習答對 1,000 題"]] },
+    { name: "獨白聽力", steps: [["talk-1","答對 1 題獨白聽力"],["talk-10","答對 10 題獨白聽力"],["talk-30","答對 30 題獨白聽力"]] },
+    { name: "語境拼字", steps: [["spell-5","語境拼字答對 5 次"],["spell-25","語境拼字答對 25 次"],["spell-100","語境拼字答對 100 次"]] },
+  ] },
+  { id: "brawl", name: "單字亂鬥", series: [
+    { name: "亂鬥場數", steps: [["brawl-3","單字亂鬥玩 3 場"],["brawl-50","單字亂鬥玩 50 場"]] },
+    { name: "亂鬥連擊", steps: [["chain-30","單字亂鬥 30 連擊"],["chain-50","單字亂鬥 50 連擊"]] },
+  ] },
+  { id: "read", name: "閱讀", series: [
+    { name: "讀懂文章", steps: [["read-1","讀懂 1 篇文章"],["read-5","讀懂 5 篇文章"],["read-10","讀懂 10 篇文章"],["read-20","讀懂 20 篇文章"],["read-50","讀懂 50 篇文章"]] },
+    { name: "雙篇閱讀", steps: [["double-1","完成 1 組雙篇閱讀"],["double-5","完成 5 組雙篇閱讀"],["double-10","完成 10 組雙篇閱讀"]] },
+  ] },
+  { id: "exam", name: "模擬考", series: [
+    { name: "考完模擬考", steps: [["exam-1","考完 1 回模擬考"],["exam-3","考完 3 回模擬考"]] },
+    one("papers-5","5 回模擬考全部考過"), one("rise-100","估分進步 100 分，或達到 860"),
+  ] },
+  { id: "king", name: "魔王", series: [
+    { name: "打倒魔王", steps: [["king-1","打倒魔王 1 次"],["king-8","打倒魔王 8 次"]] },
+    one("hunt-6","打倒 6 隻不同的魔王"),
+  ] },
+  { id: "habit", name: "學習習慣", series: [
+    { name: "弱點攻克", steps: [["weak-1","攻克 1 個弱點"],["weak-5","攻克 5 個弱點"],["weak-20","攻克 20 個弱點"]] },
+    { name: "累計答對", steps: [["correct-100","累計答對 100 題"],["correct-500","累計答對 500 題"],["correct-1000","累計答對 1000 題"]] },
+    one("daily-7","連續練習 7 天"), one("clear-book","清空錯題本"), one("grammar-80","文法考點全數達標 80%"),
+    one("owl","夜貓子 · 凌晨 0 至 4 點練習"), one("deck-10","自訂牌組達人 · 建立 10 張卡"), one("stars-20","摘星手 · 收藏 20 題"),
+  ] },
+];
+export const ACHIEVEMENTS: Step[] = ACHIEVEMENT_PAGES.flatMap(page => page.series.flatMap(series => series.steps));
+
+// Achievements that only need a number read off the save: `weak-5` is reached
+// when `weak` reads 5. Saves from before a goal existed get it the same way.
+const sat = (p: Progress) => (p.exams ?? []).filter(record => scorable(record.form, record.answered));
+const middle = (record: { total: [number, number] }) => (record.total[0] + record.total[1]) / 2;
+export const tracks: Record<string, (p: Progress) => number> = {
+  weak: p => p.masteredWeakPoints,
+  double: p => p.doubleSets,
+  read: p => p.articlesRead,
+  talk: p => p.talkCorrect,
+  spell: p => p.recallCorrect,
+  duels: p => p.bestDuelStreak,
+  climb: p => p.rankClimbs,
+  drill: p => p.drillCorrect ?? 0,
+  brawl: p => p.brawl?.rounds ?? 0,
+  chain: p => p.brawl?.combo ?? 0,
+  exam: p => sat(p).length,
+  papers: p => new Set(sat(p).map(record => record.form)).size,
+  // Points gained since the first exam. Reaching the gold certificate is enough.
+  rise: p => {
+    const scores = sat(p).sort((a, b) => a.at - b.at).map(middle);
+    return scores.some(score => score >= GOLD_SCORE) ? 100 : Math.max(0, Math.floor(Math.max(0, ...scores) - (scores[0] ?? 0)));
+  },
+  king: p => Object.values(p.trophies ?? {}).reduce((sum, entry) => sum + entry.kills, 0),
+  hunt: p => Object.keys(p.trophies ?? {}).length,
+};
 export function learningRewards(p: Progress, at: number): Progress {
   let next = p;
   for (const [id] of ACHIEVEMENTS) {
     const [track, goal] = id.split("-");
     if (!Object.hasOwn(tracks, track) || Object.hasOwn(next.achievements ?? {}, id)) continue;
-    if (p[tracks[track as keyof typeof tracks]] >= Number(goal))
+    if (tracks[track](p) >= Number(goal))
       next = { ...next, achievements: { ...next.achievements, [id]: at } };
   }
   if (next === p) return p;
@@ -305,6 +341,20 @@ export function learningRewards(p: Progress, at: number): Progress {
     && next.achievements?.[item.achievement] && item.test(next));
   return prizes.length ? { ...next, inventory: [...new Set([...(p.inventory ?? []), ...prizes.map(item => item.id)])] } : next;
 }
+
+// What each mode gives, in the order it is reached. The first one is the badge
+// of the mode; all six badges together unlock 全能貓 and its frame.
+export const MODE_REWARDS = {
+  ranked: ["first-duel-win"],
+  drill: ["drill-30", "drill-150", "drill-400", "drill-1000"],
+  brawl: ["brawl-3", "chain-30", "chain-50", "brawl-50"],
+  read: ["read-1", "read-5", "read-10", "read-20", "read-50"],
+  exam: ["exam-1", "exam-3", "papers-5", "rise-100"],
+  king: ["king-1", "king-8"],
+} as const;
+export type GameMode = keyof typeof MODE_REWARDS;
+export const modesTried = (p: Progress) =>
+  (Object.keys(MODE_REWARDS) as GameMode[]).filter(mode => p.achievements?.[MODE_REWARDS[mode][0]]);
 export function unlockedCollectibles(progress: Progress) {
   const owned = new Set(progress.inventory ?? []);
   return COLLECTIBLES.filter((item) => owned.has(item.id) || item.test(progress));

@@ -74,6 +74,22 @@ try {
     trained = scorePractice(trained, question, true, at(0), i+1);
     trained = reviewCard(trained, question.id, 4, at(0));
   }
+  // The third task asks for a different mode each day (V2.33), so it is played here.
+  const inMode = (p, now) => {
+    p = openDay(p, now);
+    const { title, goal } = dailyQuests(p, now)[2], day = p.quests.date;
+    return title.startsWith("自由練習") ? { ...p, quests: { ...p.quests, drills: goal } }
+      : title.startsWith("單字亂鬥") ? { ...p, brawl: { best: 1, combo: 1, rounds: 1, paid: goal, day, today: goal, filed: 0, recent: [] } }
+      : { ...p, readingDay: day };
+  };
+  assert.equal(new Set([0, 1, 2].map(n => dailyQuests(openDay(fresh, at(n)), at(n))[2].title)).size, 3);
+  for (const n of [0, 1, 2]) {
+    const before = openDay(fresh, at(n));
+    assert.ok(!dailyQuests(before, at(n))[2].ready);
+    assert.ok(dailyQuests(reload(inMode(before, at(n))), at(n))[2].ready, "day " + n);
+    assert.ok(!dailyQuests(openDay(inMode(before, at(n)), at(n + 3)), at(n + 3))[2].ready, "yesterday's play never counts");
+  }
+  trained = inMode(trained, at(0));
   assert.ok(dailyQuests(reload(trained), at(0)).every(t => t.ready));
   const claimed = claimDaily(trained, first.day, at(1)-1);
   assert.equal(claimed.coins, tasks.reduce((sum,t) => sum+t.gold, 0));

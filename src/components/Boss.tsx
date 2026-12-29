@@ -75,7 +75,7 @@ function Fight({ p, at }: { p: Progress; at: number }) {
     <article className="boss-prize">
       <AvatarSkin id={p.equipped?.avatar} frame={`frame-boss-${boss.id}`} size={74} tier={grade} label={`${boss.frame}預覽`}/>
       <div><strong>{boss.frame} · {TIERS[grade]}</strong>
-        <small>{dead ? "已經到手，到「戰績 → 寶箱收藏」換上" : met >= 3 ? "已經是金框，打倒仍有每週寶箱" : met ? `再打倒一次，從${TIERS[met]}升${TIERS[met + 1]}` : boss.look}</small></div>
+        <small>{dead ? "已經到手，到「戰績 → 收藏」換上" : met >= 3 ? "已經是金框，打倒仍有每週寶箱" : met ? `再打倒一次，從${TIERS[met]}升${TIERS[met + 1]}` : boss.look}</small></div>
     </article>
     <ul className="boss-loot">
       <li data-done={dead || status.run.hurt * 2 >= BOSS_HP || undefined}><b>打掉一半</b>{HALF_GOLD} 金幣</li>

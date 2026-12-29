@@ -31,7 +31,7 @@ import { RankUpOverlay } from "./components/RankUpOverlay";
 import { MatchSummaryModal } from "./components/MatchSummaryModal";
 import { spring } from "./components/presentation";
 import {
-  scorePractice, advancePlacement, DEFAULT_QUEUE, enqueue, enterVillage, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
+  scoreDrill, advancePlacement, DEFAULT_QUEUE, enqueue, enterVillage, matchLength, milestones, settleDuel, pauseRankedClock, rankedDeadline, repairPlacementOverlap, resumeRankedClock, scorePlacement, scoreRanked, setVerdictPending, openPlacement, startRankedClock,
   skipArticle,
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
@@ -43,7 +43,7 @@ import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
 import { ITEM_BY_ID } from "./data/wordBank";
 import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
-import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
+import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, learningRewards, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
 const loadProfileView = () => import("./views/ProfileView");
@@ -231,7 +231,7 @@ function revealMarker(progress: Progress): DuelRevealMarker | undefined {
     if (duelOk) marker.snapshot = {
       duelStats: duel as Progress["duelStats"], coins: snapshot.coins,
       achievements: snapshot.achievements as Record<string, number>,
-      inventory: (snapshot.inventory as string[]).slice(0, 200),
+      inventory: (snapshot.inventory as string[]).slice(0, 400),
     };
   }
   return marker;
@@ -734,7 +734,7 @@ export default function App() {
       if (settled.sound) void playSound("rankUp");
     }
     let enriched = quietAchievements ? settled
-      : creditRival(before, creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now));
+      : creditRival(before, learningRewards(creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now), now));
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -1490,8 +1490,8 @@ export default function App() {
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
               <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST}
-                aria-label={`金幣 ${balance ?? "結算中"}，前往寶箱收藏`}
-                onClick={() => { navigate("profile"); if (current.current.tab==="profile") setPage(1); }}>
+                aria-label={`金幣 ${balance ?? "結算中"}，前往商城`}
+                onClick={() => { navigate("profile"); if (current.current.tab==="profile") setPage(3); }}>
                 <span aria-hidden="true">🪙</span>{balance ?? "—"}</button>
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
                 title={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"}
@@ -1547,7 +1547,7 @@ export default function App() {
             {progress.tab === "ranked" && !lobby && !reads && <>
               <RankedView onSkip={passArticle} onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
-              const after = commit(old => scorePractice(old, q, ok, Date.now(), combo));
+              const after = commit(old => scoreDrill(old, q, ok, Date.now(), combo, drill?.campaign));
               return earningsBetween(before, after);
             }} drill={drill} casual={casual} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
