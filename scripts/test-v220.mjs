@@ -1,4 +1,5 @@
-// V2.20: one boss a week replaces the weekly goals. Checks the pace, that only
+// V2.20: a boss replaces the weekly goals. Since V2.34 it stays for a month and
+// is back at full health every Monday. Checks the pace, that only
 // real play hurts it, that a win pays exactly once, that nothing is lost when a
 // week is missed, and that the twelve frames cannot be mistaken for each other.
 import assert from "node:assert/strict";
@@ -138,8 +139,7 @@ try {
     const back = match(p, monday);
     assert.equal(back.boss.hurt, p.boss.hurt, "a day already seen gives nothing");
     p = b.startBoss(p, monday + WEEK);
-    const id = p.boss.id;
-    assert.notEqual(id, BOSSES[0].id);
+    assert.equal(p.boss.hurt, 0, "a new week starts at full health");
     assert.equal(b.startBoss(p, monday), p);
     assert.equal(match(p, monday).boss.hurt, 0);
     assert.equal(b.bossStatus(p, monday).active, false);
@@ -154,7 +154,7 @@ try {
     assert.equal(won.coins, b.HALF_GOLD);
     assert.deepEqual(won.trophies, { [id]: { kills: 1, last: weekKey(monday) } });
     const owned = unlockedCollectibles(won).map(item => item.id);
-    assert.ok(owned.includes(`frame-boss-${id}`) && owned.includes(`badge-boss-${id}`));
+    assert.ok(owned.includes(`frame-boss-${id}`) && owned.includes(`badge-boss-${id}`) && owned.includes(`title-boss-${id}`));
     const more = match(won, monday + DAY);
     assert.deepEqual([more.trophies, more.boss, more.coins], [won.trophies, won.boss, won.coins]);
     const opened = b.openBossChest(won, monday);
@@ -175,30 +175,36 @@ try {
     const one = b.openBossChest(both, monday + 3 * WEEK), two = b.openBossChest(one, monday + 3 * WEEK);
     assert.ok(two.coins > one.coins && one.coins > both.coins);
     assert.equal(b.bossStatus(two, monday + 3 * WEEK).chest, undefined);
-    const tried = match(base(), monday), away = b.startBoss(tried, monday + WEEK);
-    assert.equal(b.bossStatus(away, monday + WEEK).fled.id, tried.boss.id);
+    // The month's boss is back next Monday, so it only gets away with the month.
+    const january = monday + 4 * WEEK, february = monday + 5 * WEEK;
+    assert.equal(b.bossStatus(b.startBoss(match(base(), monday), monday + WEEK), monday + WEEK).fled, undefined);
+    const tried = match(base(january), january), away = b.startBoss(tried, february);
+    assert.equal(b.bossStatus(away, february).fled.id, tried.boss.id);
+    assert.equal(b.startBoss({ ...tried, trophies: { [tried.boss.id]: { kills: 1, last: weekKey(monday) } } }, february).boss.fled, undefined, "one beaten earlier that month did not get away");
     assert.deepEqual([away.coins, away.rank, away.trophies], [tried.coins, tried.rank, tried.trophies]);
-    assert.equal(b.bossStatus(b.startBoss(base(), monday + WEEK), monday + WEEK).fled, undefined, "one never fought did not flee");
+    assert.equal(b.bossStatus(b.startBoss(base(january), february), february).fled, undefined, "one never fought did not flee");
   });
-  await check("twelve weeks, then reruns: bronze, silver, gold", () => {
+  await check("a boss a month, beaten once a week: bronze, silver, gold, and all twelve in a year", () => {
     let p = base();
     const seen = [];
-    for (let week = 0; week < 48; week++) {
+    for (let week = 0; week < 105; week++) {
       const at = monday + week * WEEK + 3 * 3600000;
       p = b.startBoss(p, at);
-      seen.push(p.boss.id);
-      const due = b.nextVisit(p.boss.id, at);
-      assert.equal(due.weeks, 12);
-      // Storm is missed the first time round and simply comes back.
-      if (week === 1) continue;
+      if (seen.at(-1)?.id !== p.boss.id) seen.push({ id: p.boss.id, week, weeks: 0 });
+      seen.at(-1).weeks++;
+      // Storm is missed the first year and simply comes back.
+      if (seen.length === 2) continue;
+      const before = p.trophies?.[p.boss.id]?.kills ?? 0;
       p = b.openBossChest(kill(p, at), at);
+      assert.equal(p.trophies[p.boss.id].kills, before + 1, "every week can be won");
     }
-    assert.equal(new Set(seen.slice(0, 12)).size, 12);
-    assert.deepEqual(seen.slice(12, 24), seen.slice(0, 12));
-    assert.equal(p.trophies[seen[0]].kills, 4);
-    assert.equal(p.trophies[seen[1]].kills, 3);
+    assert.deepEqual(seen.slice(0, 12).map(month => month.id), BOSSES.map(boss => boss.id));
+    assert.deepEqual(seen.slice(12, 24).map(month => month.id), BOSSES.map(boss => boss.id));
+    assert.ok(seen.slice(0, 24).every(month => month.weeks >= 4 && month.weeks <= 5), "gold is within reach every month");
+    assert.equal(p.trophies[seen[0].id].kills, seen[0].weeks + seen[12].weeks);
+    assert.equal(p.trophies[seen[1].id].kills, seen[13].weeks);
     for (const kills of [1, 2, 3, 9]) assert.equal(b.frameTier({ lava: { kills, last: "" } }, "frame-boss-lava"), Math.min(3, kills));
-    for (const id of ["title-boss-office", "title-boss-arena", ...BOSSES.map(boss => `badge-boss-${boss.id}`)])
+    for (const id of ["title-boss-office", "title-boss-arena", ...BOSSES.flatMap(boss => [`badge-boss-${boss.id}`, `title-boss-${boss.id}`])])
       assert.ok(unlockedCollectibles(p).some(item => item.id === id), id);
     for (const item of GEAR.filter(gear => gear.bosses)) {
       assert.ok(gearOwned(p, item.id) && !gearOwned(base(), item.id), item.id);
@@ -237,7 +243,7 @@ try {
     assert.equal(next.boss.key, p.boss.key);
     assert.equal(next.boss.hurt, 2 * hit.boss.hurt, "both days count against the same boss");
     assert.equal(b.bossStatus(next, monday).days, 7);
-    assert.equal(b.nextVisit(BOSSES[1].id, sunday).label, b.nextVisit(BOSSES[1].id, monday).label);
+    assert.equal(b.nextVisit(BOSSES[1].id, sunday), "2 月");
     const won = kill(next, monday + DAY);
     assert.equal(won.trophies[BOSSES[0].id].kills, 1);
     assert.equal(b.startBoss(won, monday + 6 * DAY).boss, won.boss);
@@ -280,11 +286,46 @@ try {
     assert.equal(b.bossStatus(mergeSaves(next, phone), monday + WEEK).chest.id, start.boss.id, "a chest from another device is kept");
   });
 
+  await check("a week belongs to one month, and the calendar lines up with the year", () => {
+    const boss = (y, m, d, h = 10) => b.startBoss({ ...base(), boss: undefined, weekly: undefined }, new Date(y, m - 1, d, h).getTime()).boss.id;
+    const id = month => BOSSES[month - 1].id;
+    for (const [date, month] of [[[2026, 12, 20], 1], [[2026, 12, 31], 1], [[2027, 1, 31, 23], 1], [[2027, 2, 1, 0], 2], [[2027, 2, 28], 2], [[2027, 3, 1], 3],
+      // 3/29 to 4/4 has its Thursday in April, so April's boss arrives on Monday 3/29.
+      [[2027, 3, 28], 3], [[2027, 3, 29], 4], [[2027, 4, 4], 4], [[2027, 12, 31], 12], [[2028, 1, 2], 12], [[2028, 1, 3], 1]])
+      assert.equal(boss(...date), id(month), date.join("/"));
+    const at = new Date(2027, 1, 24, 10).getTime(), status = b.bossStatus(b.startBoss(base(), at), at);
+    assert.deepEqual([status.boss.id, status.again, status.then.id], [id(2), 0, id(3)]);
+    const early = new Date(2027, 1, 3, 10).getTime();
+    assert.equal(b.bossStatus(b.startBoss(base(), early), early).again, 3);
+    assert.deepEqual([b.nextVisit(id(2), at), b.nextVisit(id(1), at), b.nextVisit(id(5), at)], ["明年 2 月", "明年 1 月", "5 月"]);
+  });
+  await check("a save from the weekly calendar (V2.33 and earlier) keeps its damage, wins and chests", () => {
+    const at = monday + WEEK, key = weekKey(at);
+    const run = { key, id: "storm", hurt: 6000, day: localDay(at), today: 3000, opened: "", chests: [{ key: weekKey(monday), id: "overtime" }] };
+    const old = reload({ ...base(at), coins: 500, trophies: { overtime: { kills: 1, last: weekKey(monday) } }, boss: run });
+    const now = b.startBoss(old, at);
+    assert.deepEqual(now.boss, { ...run, id: "overtime" });
+    assert.deepEqual([now.coins, now.trophies], [old.coins, old.trophies]);
+    assert.equal(b.startBoss(now, at), now);
+    const won = kill(now, at);
+    assert.deepEqual(won.trophies, { overtime: { kills: 2, last: key } });
+    assert.equal(won.boss.chests.length, 2);
+    // Already beaten under the old calendar: the win, its frame and its chest stay.
+    const beaten = reload({ ...old, trophies: { ...old.trophies, storm: { kills: 1, last: key } }, boss: { ...run, hurt: b.BOSS_HP, chests: [...run.chests, { key, id: "storm" }] } });
+    assert.equal(b.startBoss(beaten, at), beaten);
+    assert.ok(unlockedCollectibles(beaten).some(item => item.id === "frame-boss-storm"));
+    assert.equal(b.startBoss(beaten, at + WEEK).boss.id, "overtime");
+    // One device updated, the other not yet.
+    for (const [x, z] of [[now, old], [old, now]]) assert.deepEqual(b.startBoss(mergeSaves(x, z), at).boss, { ...run, id: "overtime" });
+    // The title comes with a win from before it existed.
+    assert.ok(unlockedCollectibles(old).some(item => item.id === "title-boss-overtime"));
+  });
+
   // --- Content --------------------------------------------------------------
   await check("every boss has its own lines, theme round and place in the calendar", () => {
     assert.equal(BOSSES.length, 12);
     assert.equal(BOSSES.filter(boss => boss.side === "office").length, 6);
-    BOSSES.forEach((boss, i) => assert.ok(boss.topic !== BOSSES[(i + 1) % 12].topic, "themes change every week"));
+    BOSSES.forEach((boss, i) => assert.ok(boss.topic !== BOSSES[(i + 1) % 12].topic, "themes change every month"));
     const lines = BOSSES.flatMap(boss => Object.values(boss.lines));
     assert.equal(lines.length, 72);
     assert.equal(new Set(lines).size, 72);
@@ -344,7 +385,11 @@ try {
     assert.match(text(render(BossStrip, { p, at: monday + 6 * DAY })), /最後一天/);
     assert.match(text(render(BossHit, { p, at: monday, hit: 3000 })), /−3,000.*還剩/);
     assert.equal(render(BossHit, { p: b.openBossChest(won, monday + DAY), at: monday + DAY }), "", "nothing more to say once it is down");
-    assert.match(text(render(BossPage, { p, at: monday, close() {} })), /銅.*100 金幣.*練本週主題「職場辦公」/s);
+    const later = b.openBossChest(won, monday + DAY), sunday = monday + 34 * DAY;
+    assert.match(text(render(BossStrip, { p: later, at: monday + DAY })), /本週已打倒.*下週一再打倒，升銀框/);
+    assert.match(text(render(BossStrip, { p: b.openBossChest(kill(p, sunday), sunday), at: sunday })), new RegExp(`下週一換「${BOSSES[1].name}」登場`));
+    assert.match(text(render(BossPage, { p: later, at: monday + DAY, close() {} })), /這個月還能打倒 4 次/);
+    assert.match(text(render(BossPage, { p, at: monday, close() {} })), /銅.*100 金幣.*練本月主題「職場辦公」/s);
     assert.match(text(render(BossDown, { p: won, win: { id: boss.id, coins: 250 }, close() {}, onEquip() {} })), /最後一擊/);
     const lobby = progress => render(BattleLobby, { progress, at: monday, onBattle() {}, onPlacement() {}, onRevenge() {}, onWarmup() {}, onCasual() {}, onProfile() {}, onCards() {}, onNavigate() {} });
     assert.ok(lobby(p).includes("boss-strip"));
@@ -354,4 +399,4 @@ try {
   await server.close();
 }
 if (failures.length) { console.error(`\n${failures.length} 項沒過：${failures.join("、")}`); process.exit(1); }
-console.log("v2.20: the weekly boss, its rewards and its twelve frames hold");
+console.log("v2.20: the monthly boss, its rewards and its twelve frames hold");

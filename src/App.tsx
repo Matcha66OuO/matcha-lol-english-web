@@ -1442,7 +1442,7 @@ export default function App() {
         openBoss: () => setBossOpen(true),
         themeDrill: boss => {
           setBossOpen(false);
-          startDrill({ source: 0, ids: themeSet(current.current, boss), label: `本週主題・${BOSS_BY_ID.get(boss)?.topic}` });
+          startDrill({ source: 0, ids: themeSet(current.current, boss), label: `本月主題・${BOSS_BY_ID.get(boss)?.topic}` });
         },
         openMatcha: claim => { if (!claim || !levelUp()) navigate("cat"); },
         claimLevels: levelUp,

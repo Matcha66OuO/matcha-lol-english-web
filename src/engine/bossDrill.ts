@@ -3,7 +3,7 @@ import type { Progress, StudyItem } from "../types";
 import { itemMmr } from "./adaptiveEngine";
 import { BOSS_BY_ID } from "./bosses";
 
-// One round of short questions on this week's theme, at the player's own level. Listening
+// One round of short questions on this month's theme, at the player's own level. Listening
 // and passages stay out, so it also works with the sound off.
 export const THEME_SIZE = 7;
 export function themeSet(p: Progress, boss: string, random = Math.random) {
