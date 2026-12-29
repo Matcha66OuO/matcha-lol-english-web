@@ -1,15 +1,16 @@
 import { ITEM_BY_ID } from "../data/wordBank";
 import type { BossRun, Progress } from "../types";
 import { dayNumber, latestDay, localDay } from "./activity";
-import { BOSS_BY_ID, BOSSES, SEASON_START, tierOf, type Trophies } from "./bosses";
+import { BOSS_BY_ID, BOSSES, SEASON_START, SEASON_YEAR, tierOf, type Trophies } from "./bosses";
 import { weeklyPrize, WEEKLY_FALLBACK } from "./gifts";
 import { weekKey } from "./weekly";
 
-// One boss a week. Everything the player already does in a day hurts it, and
-// beating it opens the weekly chest. It replaces the three weekly goals.
+// One boss a month. Everything the player already does in a day hurts it, and
+// every Monday it is back at full health: each week it can be beaten once, for
+// the weekly chest and the next grade of its frame.
 //
-// The pressure is the week running out, never harder questions, and a boss that
-// gets away costs nothing.
+// The pressure is the week running out, never harder questions, and a week
+// without a win costs nothing.
 export const BOSS_HP = 13000;
 export const HIT = { right: 200, theme: 100, match: 1000, opener: 1000, campaign: 1500, step: 300, mastery: 1000, card: 100, brawl: 10 } as const;
 // The first part of a day hits in full and the rest for a third: five short
@@ -21,22 +22,29 @@ export const BOSS_GOLD = 250;
 
 const effective = (raw: number) => Math.min(raw, DAILY_FULL) + Math.floor(Math.max(0, raw - DAILY_FULL) / OVERTIME);
 
-const WEEKS = BOSSES.length;
 const weekNumber = (day: string) => Math.floor((dayNumber(day) - dayNumber(SEASON_START)) / 7);
 // The opening boss is already waiting for anyone who arrives before its week.
 const SEASON_KEY = weekKey(new Date(SEASON_START.replaceAll("-", "/")).getTime());
 const runKey = (at: number) => { const key = weekKey(at); return key > SEASON_KEY ? key : SEASON_KEY; };
-function weekAt(at: number) {
-  const week = Math.max(0, weekNumber(localDay(at)));
-  return { week, id: BOSSES[((week % WEEKS) + WEEKS) % WEEKS].id };
+// A week belongs to the month its Thursday is in, as in weekKey, so a boss
+// always arrives on a Monday and never changes half-way through a week.
+function monthAt(at: number) {
+  const day = dayNumber(localDay(at));
+  const thursday = new Date((day - (day + 3) % 7 + 3) * 86400000);
+  return Math.max(0, (thursday.getUTCFullYear() - SEASON_YEAR) * 12 + thursday.getUTCMonth());
 }
-// The Monday, as [month, day], on which this boss is next due after this week.
+const bossAt = (at: number) => BOSSES[monthAt(at) % BOSSES.length].id;
+// The month in which this boss is next due, not counting the one under way.
 export function nextVisit(id: string, at = Date.now()) {
-  const { week } = weekAt(at);
-  const place = BOSSES.findIndex(boss => boss.id === id);
-  const away = ((place - week - 1) % WEEKS + WEEKS) % WEEKS + 1;
-  const monday = new Date((dayNumber(SEASON_START) + (week + away) * 7) * 86400000);
-  return { weeks: away, label: `${monday.getUTCMonth() + 1}/${monday.getUTCDate()}` };
+  const place = BOSSES.findIndex(boss => boss.id === id), now = monthAt(at) % BOSSES.length;
+  return `${place > now ? "" : "明年 "}${place + 1} 月`;
+}
+// How many more Mondays bring this week's boss back, and who follows it.
+function ahead(at: number) {
+  const week = (n: number) => bossAt(at + n * 7 * 86400000), id = week(0);
+  let again = 0;
+  while (week(again + 1) === id) again++;
+  return { again, then: BOSS_BY_ID.get(week(again + 1))! };
 }
 
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -68,11 +76,15 @@ function fell(p: Progress, run: BossRun): Progress {
 
 // Brings this week's boss in. The clock can only move it forward.
 export function startBoss(p: Progress, at = Date.now()): Progress {
-  const key = runKey(at), run = p.boss;
+  const key = runKey(at), run = p.boss, id = bossAt(at);
+  // Until V2.34 the boss changed every week. One of those still standing in
+  // this week makes way for the month's, and keeps the damage already done.
+  if (run?.key === key && run.id !== id && run.hurt < BOSS_HP) return { ...p, boss: { ...run, id } };
   if (run && run.key >= key) return p;
   const hurt = run ? 0 : carried(p, at);
-  const boss: BossRun = { key, id: weekAt(at).id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run),
-    ...(run && run.hurt < BOSS_HP && run.hurt > 0 && { fled: run.id }) };
+  const boss: BossRun = { key, id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run),
+    // It only got away when its month is over and it never fell.
+    ...(run && run.id !== id && run.hurt < BOSS_HP && run.hurt > 0 && !p.trophies?.[run.id] && { fled: run.id }) };
   return { ...p, boss };
 }
 
@@ -120,7 +132,7 @@ export function bossStatus(p: Progress, at = Date.now()) {
     today: run.day === localDay(at) ? effective(run.today) : 0, tired: run.day === localDay(at) && run.today >= DAILY_FULL,
     days: 7 - (new Date(at).getDay() + 6) % 7 + 7 * Math.max(0, -weekNumber(localDay(at))), active: run.key === runKey(at),
     // What beating it this week turns the frame into.
-    next: Math.min(3, met + 1) as 1 | 2 | 3, met, fled: run.fled ? BOSS_BY_ID.get(run.fled) : undefined };
+    next: Math.min(3, met + 1) as 1 | 2 | 3, met, ...ahead(at), fled: run.fled ? BOSS_BY_ID.get(run.fled) : undefined };
 }
 
 // The weekly chest. It waits for as long as it takes to come back for it.
