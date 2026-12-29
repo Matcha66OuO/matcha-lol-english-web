@@ -36,7 +36,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.32 單字題的正解加上例句 | Claude | `src/data/wordExamples.json`（新）、`wordBank.ts`、`QuestionCard.tsx`、`study.ts`、`audit-bank.mjs` |
+| V2.32 單字題的正解加上例句（PR 44） | Claude | `src/data/wordExamples.json`（新）、`wordBank.ts`、`QuestionCard.tsx`、`study.ts`、`audit-bank.mjs` |
 
 ## 接下來
 
@@ -112,7 +112,7 @@
 
 ## 版本紀錄
 
-- **V2.32**：單字題的「看詳解」都有正解的例句和中文，補齊 3,938 句；加入單字卡時也存同一句。
+- **V2.32**（[PR 44](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/44)）：單字題的「看詳解」都有正解的例句和中文，補齊 3,938 句；加入單字卡時也存同一句。
 - **V2.30**（[PR 39](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/39)）：Matcha 的頭縮小、身體放大，畫風不變；今天還沒練習時會蜷起來蓋著披風睡；單字亂鬥答錯會難過。
 - **V2.29**（[PR 41](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/41)）：最低牌位改成真正的零基礎，從多益 100 分開始；新增 844 題、12 個生活主題、看圖題和聽音題；十個牌位改用貓咪名字、放寬分數級距，LP 改叫喵力；全部題目照牌位和分數分類（見 [RANKS.md](RANKS.md)）。
 - **V2.27**（[PR 38](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/38)）：大師以下的積分對戰只出短題；大師以上才出文章，可以跳過，讀完答對多加 LP。閱讀另開「閱讀模式」，金幣較多，有專屬稱號和特效框。
