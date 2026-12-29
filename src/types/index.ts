@@ -43,6 +43,10 @@ export type StudyItem = Explanation & {
   exampleEn?: string;
   collocation?: string;
   exampleZh?: string;
+  // An example that only illustrates the answer once it is known (V2.32).
+  // Kept apart from exampleEn, which also puts a word in the spelling deck and
+  // among the words the beginner village may teach.
+  usage?: { en: string; zh: string };
   // The question's own sentence in Chinese, shown once it is answered. Kept
   // apart from promptZh, which a beginner may ask to see before answering.
   sentenceZh?: string;

@@ -2680,6 +2680,35 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
   }
 }
 
+// Example sentences for single words (wordExamples.json, V2.32): every word has
+// one here, in recallExamples.json or borrowed from a grammar question.
+{
+  const read = name => JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url), "utf8"));
+  const examples = read("wordExamples.json");
+  const taught = read("recallExamples.json");
+  const borrowed = new Set(grammar.filter(row => row.cat === "商務搭配與易混字" && row.term === row.answer && /^[a-z]+$/.test(row.term)).map(row => row.term));
+  const terms = new Set(read("toeicVocab.json").map(([term]) => term));
+  const irregular = { fight: "fought", steal: "stole", mislead: "misled", undergo: "underwent", overcome: "overcame", dig: "dug", cling: "clung", flee: "fled",
+    grind: "ground", overpay: "overpaid", repay: "repaid", misunderstand: "misunderstood" };
+  const seen = new Set();
+  for (const term of terms) {
+    if (!examples[term] && !taught[term] && !borrowed.has(term)) errors.push(`Word example ${term}: missing, add it to wordExamples.json`);
+  }
+  for (const [term, [en, zh]] of Object.entries(examples)) {
+    const label = `Word example ${term}`;
+    if (!terms.has(term)) errors.push(`${label}: no such word`);
+    unique(seen, en, label);
+    auditText(label, zh);
+    // The word itself or a regular ending: s, es, ed, ing, y to ies, f to ves.
+    const stem = term.replace(/(?:e|y|f|fe|ie)$/, "");
+    const forms = new RegExp(`(?<![a-z])(?:${term}(?:s|es|d|ed|ing|${term.at(-1)}ed|${term.at(-1)}ing)?|${stem}(?:ing|ies|ied|ves|ying)${irregular[term] ? `|${irregular[term]}` : ""})(?![a-z])`, "i");
+    if (!forms.test(en)) errors.push(`${label}: the sentence does not use the word: ${en}`);
+    if (en.split(" ").length > 14) errors.push(`${label}: ${en.split(" ").length} words, expected at most 14`);
+    if (!/[.?!]"?$/.test(en) || !/[。？！」]$/.test(zh)) errors.push(`${label}: both sentences need an ending mark`);
+  }
+  console.log(`Word examples: ${Object.keys(examples).length}`);
+}
+
 // Option meanings shown with the answer (optionZh.json, V2.24): one per option,
 // in the order [answer, ...distractors]. option-zh.lock.json remembers which
 // English each meaning was written for, so an edited or reordered option cannot

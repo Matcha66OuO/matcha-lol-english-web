@@ -217,6 +217,7 @@ docs/RANKS.md                 牌位、多益分數與題數對照表（由 scri
 src/data/toeicMid.json        中篇閱讀 16 組 42 題
 src/data/toeicLong.json       長篇題組 20 組 60 題（長閱讀 208–270 字、長聽力 137–163 字；錄音由 scripts/generate-long-audio.py 以 Kokoro 產生）
 src/data/toeicWordSkills.json 單字文法專練 656 題，依 CEFR 與難度 1–6 分級
+src/data/wordExamples.json    單字題解答的例句：[英文, 中文]。加新單字時要一起寫（已在 recallExamples.json 的不用）
 src/data/sentenceZh.json      答題後顯示的中文翻譯：sentences（文法、同義替換、單字專練）、replies（Part 2 的回答）。改英文句子時要一起改
 src/data/optionZh.json         選項的中文意思，順序是 [正解, ...其他選項]。改了選項要一起改，再跑 node scripts/audit-bank.mjs --accept-options
 src/data/wordFrequency.json   單字常用程度，決定同級單字的難易順序
