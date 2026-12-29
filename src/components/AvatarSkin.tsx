@@ -757,6 +757,12 @@ function effects(frame: string, tone: string, light: string) {
   }
 }
 
+// Whether a frame draws outside the picture, so a layout can keep room for it.
+export function frameSpills(frame = "") {
+  const { behind, front } = effects(frame, "", "");
+  return frame.startsWith("frame-boss-") || !!behind || !!front;
+}
+
 // The player's boss wins, which set the grade of every boss frame on screen.
 export const TrophyContext = createContext<Progress["trophies"]>(undefined);
 

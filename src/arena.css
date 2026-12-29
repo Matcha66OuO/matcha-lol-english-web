@@ -43,6 +43,7 @@
 .duel-bar .duel-rival { grid-template-columns:minmax(0,1fr) var(--portrait); text-align:right }
 .duel-player :is(.avatar-frame,.opponent-avatar) { grid-row:1/5; width:var(--portrait)!important; height:var(--portrait)!important }
 .duel-rival .opponent-avatar { grid-column:2 }
+.duel-player:has(.frame-fx) { --portrait:44px; padding-left:6px; column-gap:20px!important }
 .duel-player :is(strong,b,small,.score-track) { grid-column:2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .duel-rival :is(strong,b,small,.score-track) { grid-column:1 }
 .duel-player strong { grid-row:1; color:#f0e6d2 }
@@ -70,6 +71,7 @@
 @media(max-width:640px) {
   .panel.duel-bar { --portrait:38px; grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr); padding:6px 7px; gap:3px }
   .duel-bar .duel-player { column-gap:5px }
+  .duel-player:has(.frame-fx) { --portrait:32px; padding-left:4px; column-gap:14px!important }
   .duel-center { font-size:11px }
   .duel-player small { font-size:10px }
   .training-column { gap:6px }
@@ -231,6 +233,7 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
   border-radius:0 0 12px 12px; box-shadow:inset 0 -1px #c8aa6e99,0 4px 12px #0005;
 }
 .mini-duel .duel-player { grid-template-rows:23px 5px; column-gap:8px }
+.mini-duel .duel-player:has(.frame-fx) { --portrait:28px }
 .mini-duel .duel-player b { grid-row:1; font-size:20px }
 .mini-duel .duel-player .score-track { grid-row:2 }
 .mini-duel .duel-player :is(.avatar-frame,.opponent-avatar) { grid-row:1/3 }
@@ -304,6 +307,7 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
   .result-body .match-header { padding-top:22px }
   .result-body .match-header h2 { font-size:min(12.5vw,66px) }
   .versus :is(.avatar-frame,.opponent-avatar) { width:min(22vw,96px)!important; height:min(22vw,96px)!important }
+  .versus .avatar-frame:has(.frame-fx) { width:min(17vw,74px)!important; height:min(17vw,74px)!important; margin:min(2.5vw,11px) 0 calc(7px + min(2.5vw,11px)) }
 }
 
 /* The chest and drop share one stage so the lid opens behind the card. */
@@ -564,8 +568,12 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 /* Home: one card that always names the single next thing to do. */
 .today { display:grid; gap:14px; padding:16px 14px; background:radial-gradient(ellipse at 14% 0,#916e354d,transparent 50%),linear-gradient(150deg,var(--control-glow,#17293a),var(--control-base,#081320) 75%) }
 .today-rank { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px }
-.today-avatar { position:relative; display:grid; padding:0; border:0; background:none; cursor:pointer }
+.today-avatar { position:relative; display:grid; margin-right:6px; padding:0; border:0; background:none; cursor:pointer }
 .today-avatar > svg { position:absolute; right:-6px; bottom:-6px; width:26px; height:26px; padding:5px; border-radius:50%; color:var(--ivory); background:#17263a; border:1px solid #4d6684 }
+/* Animated frames draw up to a third of their width outside the picture.
+   The picture shrinks and keeps that room, so nothing touches the text. */
+.today-avatar:has(.frame-fx) { margin:0 17px 0 7px }
+.today-avatar .avatar-frame:has(.frame-fx) { width:70px!important; height:70px!important }
 .today-crest { width:52px; height:52px }
 .today-rank strong { display:block; color:var(--ivory); font:800 24px/1.3 var(--display) }
 .today-rank small { display:block; margin-top:5px; color:#c5d3e4; font-size:13px }
@@ -651,6 +659,7 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
   .practice .segmented.sources { display:flex; overflow-x:auto; scrollbar-width:none }
   .practice .sources button { flex:none; padding-inline:12px; min-height:44px }
   .practice .practice-bar .avatar-skin { flex:none }
+  .practice-bar .avatar-frame:has(.frame-fx) { width:28px!important; height:28px!important; margin:4px 6px 4px auto }
 }
 
 /* Exam-length passages: comfortable type, most of the screen, page scroll. */
