@@ -139,7 +139,9 @@ try {
     console.log({skew,start,end,counts,mastered:mean(mastery)});
     if(skew){
       // Ten questions only hint at a lopsided profile; ranked play finds it.
-      assert.ok(Math.abs(end.vocab-2100)<200);
+      // V2.31: questions stop at the player's rank, so a skill far above it shows
+      // more slowly than when it pulled the questions up with it.
+      assert.ok(Math.abs(end.vocab-2100)<300);
       for(const key of e.abilities.filter(k=>k!=="vocab")){
         assert.ok(start.vocab-start[key]>50);
         assert.ok(end.vocab-end[key]>750 && Math.abs(end[key]-1000)<200);

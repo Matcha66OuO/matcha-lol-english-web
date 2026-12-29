@@ -89,11 +89,20 @@ try {
   // --- Difficulty --------------------------------------------------------
   assert.ok(e.cushion(1200, -2) > e.cushion(1200, 0) && e.cushion(1200, -3) > e.cushion(1200, -2));
   assert.ok(e.cushion(1200, 3) < e.cushion(1200, 0));
-  for (const [theta, believed] of [[800, 1400], [1400, 2000], [1700, 1100]]) {
+  for (const [theta, believed] of [[800, 1400], [1400, 2000]]) {
     const late = [];
     for (let i = 0; i < 14; i++) late.push(...play(at(believed), theta, 7)[1].slice(3).flat());
     const rate = mean(late);
     assert.ok(rate > .58 && rate < .88, `${theta} believed ${believed}: ${Math.round(rate * 100)}% in matches 4-7`);
+  }
+  // Since V2.31 someone placed too low keeps the questions of the rank shown,
+  // answers nearly all of them and climbs, instead of being served harder ones.
+  {
+    const runs = Array.from({ length: 14 }, () => play(at(1100), 1700, 7));
+    assert.ok(mean(runs.flatMap(([, rows]) => rows.slice(3).flat())) > .88);
+    const { rank: { step, lp } } = at(1100);
+    const climbed = mean(runs.map(([p]) => p.rank.step + p.rank.lp / 100)) - step - lp / 100;
+    assert.ok(climbed > 1.8, `seven matches climbed ${climbed.toFixed(1)} divisions`);
   }
   // Two misses in a row, even across matches, bring an easier question.
   {

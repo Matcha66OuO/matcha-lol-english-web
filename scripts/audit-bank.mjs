@@ -1632,7 +1632,7 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   // Weakness revenge: one serving per question per match, set-mates in
   // order, similar drills hard-capped to the level window.
   if (!adaptiveB.includes("answeredThisMatch") || !adaptiveB.includes("orderedMistakes")
-      || !adaptiveB.includes("Math.abs(itemMmr(item) - progress.mmr) <= 380"))
+      || !adaptiveB.includes("Math.abs(itemMmr(item) - level) <= 380"))
     errors.push("weakness: revenge must dedupe per match, keep set order and cap similar drills to the level window");
   // Legacy unanswered stranded Q1 is redrawn on load; answered sets are
   // never redrawn (that would unmask the deferred verdict).
