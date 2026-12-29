@@ -5,7 +5,7 @@ import { entersVillage, lessonPending, pickLesson, pickPhrase, pickRecall, taugh
 import { canBeHeard, CLEAR_WORDS, currentTheme, hasClearPicture, payStars, pictureOf, THEMES } from "./route";
 import { reviewWeakPoint } from "./srsEngine";
 import type { Ability, Challenge, Counts, Difficulty, ItemProgress, MatchAnswer, Mode, PlacementAnswer, PlacementRun, Progress, QuestionMode, Queue, RankedRound, Skill, Skills, StudyItem, Tier } from "../types";
-import { comboCount, newActivity, questsOpen } from "./activity";
+import { localDay, comboCount, newActivity, questsOpen } from "./activity";
 import { logMatch, logPlacement } from "./playLog";
 import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { predictedScore } from "./predictedScore";
@@ -1723,6 +1723,15 @@ export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, co
   // Personal cards have no calibrated difficulty. Assume an even match.
   const vocab = estimate(clamp(p.abilities.vocab.rating + (correct ? 21 : -21), MMR_MIN, MMR_MAX));
   return learningRewards({ ...p, ...activity, abilities: { ...p.abilities, vocab }, ...reviewWeakPoint(p, "custom:" + q.id, correct, at) }, at);
+}
+
+// 自由練習 itself. The campaign warm-up uses the same screen, and the reading mode
+// the same scoring, but neither counts towards the rewards of this mode.
+export function scoreDrill(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number, combo = 0, warmup = false): Progress {
+  const next = scorePractice(p, q, correct, at, combo);
+  if (next === p || !correct || warmup) return next;
+  const quests = next.quests.date === localDay(at) ? { ...next.quests, drills: (next.quests.drills ?? 0) + 1 } : next.quests;
+  return learningRewards({ ...next, drillCorrect: (next.drillCorrect ?? 0) + 1, quests }, at);
 }
 
 // Listening limits must fit the advertised two-play budget at real TTS

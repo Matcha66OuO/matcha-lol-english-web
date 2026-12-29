@@ -54,7 +54,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     "played",
     "wins",
     "best",
-    "doubleSets", "articlesRead", "talkCorrect", "recallCorrect", "bestDuelStreak", "rankClimbs",
+    "doubleSets", "articlesRead", "drillCorrect", "talkCorrect", "recallCorrect", "bestDuelStreak", "rankClimbs",
     "masteredWeakPoints", "weakSteps", "campaigns",
     "longestStreak",
     "timedCount",
@@ -106,6 +106,7 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
       reviews: Math.max(x.reviews, y.reviews),
       bestCombo: Math.max(x.bestCombo, y.bestCombo),
       duels: Math.max(x.duels ?? 0, y.duels ?? 0),
+      ...(x.drills || y.drills ? { drills: Math.max(x.drills ?? 0, y.drills ?? 0) } : {}),
       claimed: union(x.claimed, y.claimed),
     };
   p.inventory = union(a.inventory, b.inventory);

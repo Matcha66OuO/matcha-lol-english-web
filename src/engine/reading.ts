@@ -93,6 +93,7 @@ export function finishText(p: Progress, answers: readonly ReadingAnswer[], at = 
 }
 
 export const MILESTONES = [
-  { goal: 5, prize: "稱號「晨讀新芽」" }, { goal: 20, prize: "特效框「書頁翻飛框」" }, { goal: 50, prize: "稱號「閱覽室長」" },
+  { goal: 1, prize: "徽章「閱讀掃描徽章」" }, { goal: 5, prize: "稱號「晨讀新芽」" }, { goal: 10, prize: "頭像「讀書水獺」" },
+  { goal: 20, prize: "特效框「書頁翻飛框」" }, { goal: 50, prize: "稱號「閱覽室長」" },
 ] as const;
 export const nextMilestone = (p: Progress) => MILESTONES.find(entry => p.articlesRead < entry.goal);

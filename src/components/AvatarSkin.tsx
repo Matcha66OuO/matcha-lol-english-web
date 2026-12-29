@@ -52,6 +52,11 @@ const SKINS: Record<string, { bg: string; face: string; accent: string; kind: st
   "avatar-cat-25": { bg: "#0c3b33", face: "#e2ffd8", accent: "#48c27a", kind: "cat-2" },
   "avatar-cat-50": { bg: "#1c2f66", face: "#eaf4ff", accent: "#6fa8f0", kind: "cat-3" },
   "avatar-cat-100": { bg: "#5a1030", face: "#fff0c0", accent: "#ffb12e", kind: "cat-4" },
+  "avatar-beaver": { bg: "#43210f", face: "#ffe6c2", accent: "#b8703a", kind: "beaver" },
+  "avatar-cheetah": { bg: "#5a2c06", face: "#fff3cd", accent: "#ffb52e", kind: "cheetah" },
+  "avatar-otter": { bg: "#38261c", face: "#fbe9d2", accent: "#a5714b", kind: "otter" },
+  "avatar-giraffe": { bg: "#6b3a0c", face: "#fff1c4", accent: "#f0b23c", kind: "giraffe" },
+  "avatar-hound": { bg: "#1b1526", face: "#ffd9a8", accent: "#6d5a86", kind: "hound" },
   "avatar-comet": { bg: "#1e1b4b", face: "#e0e7ff", accent: "#facc15", kind: "comet" },
 };
 
@@ -87,6 +92,10 @@ const rims: Record<string, [string,string,string]> = {
   "frame-cat-leaf": ["#4fae4a","#dff7a0","M50 0C40 4 38 11 50 16 62 11 60 4 50 0Z"],
   "frame-cat-paw": ["#ff9f8f","#fff3e2","M43 5 47 1 53 1 57 5 55 13H45Z"],
   "frame-cat-king": ["#f2b433","#fff6cf","M36 12 34 0 43 6 50-2 57 6 66 0 64 12 50 16Z"],
+  "frame-dummy": ["#b87a3e","#ffe3ae","M38 4H62V13H38Z"],
+  "frame-spark": ["#ff5d38","#ffe75e","M50-1 54 6 62 5 57 10 61 16 50 13 39 16 43 10 38 5 46 6Z"],
+  "frame-countdown": ["#3fb6dd","#f2fcff","M44 7a6 6 0 1 0 12 0a6 6 0 1 0-12 0"],
+  "frame-hex": ["#8f8bff","#fff3bf","M50 0 57 4V12L50 16 43 12V4Z"],
   "frame-set-aurora": ["#38e0b8","#ffe3ff","M30 10 35 2 44 7 50 0 56 7 65 2 70 10 50 15Z"],
 };
 
@@ -425,6 +434,57 @@ function illustration(kind:string, enamel:string, light:string) {
       {shape("M31 48Q35 22 57 28L72 35 58 50 60 65 48 57 39 64 41 51Z",white)}
       {shape("M55 40Q80 34 75 53L67 47 57 51Z",gold)}{eye(53,37,3)}{line("M43 32 55 36M22 35 31 44M31 50 38 55")}
     </>;
+    case "beaver": return <>
+      {shape("M62 82Q97 82 92 45Q86 27 73 37Q62 52 60 76Z","#6d3f25")}{line("M66 70 90 52M65 58 86 40M72 80 74 38M83 76 84 34","#3f2214",2)}
+      {disc(26,28,9,enamel)}{disc(66,27,9,enamel)}{disc(26,28,4,"#6d3f25")}{disc(66,27,4,"#6d3f25")}
+      {shape("M17 52Q17 22 46 22T75 52Q78 76 46 77T17 52Z")}
+      {shape("M18 40Q46 27 74 39L75 48Q46 37 17 49Z","#e5473b")}{shape("M18 42 4 34 9 44 3 53 18 49Z","#c42f35")}{star(46,38,.85)}
+      {eye(34,54,4.5)}{eye(58,54,4.5)}
+      {shape("M29 65Q30 57 46 58T63 65Q60 76 46 75T29 65Z",light)}{shape("M39 57H53Q54 64 46 65T39 57Z",ink)}
+      {shape("M39 71H53V84H39Z",white)}{line("M46 71V84")}
+      {shape("M10 84H82V96H10Z","#cf8f4e")}{line("M18 88H42M52 92H74","#8a5327",2)}<ellipse cx="82" cy="90" rx="4" ry="6" fill="#ffdca6"/>
+    </>;
+    case "cheetah": return <>
+      {line("M2 40H18M0 54H14M4 68H20",white,4)}
+      {disc(29,25,10,enamel)}{disc(69,25,10,enamel)}{disc(29,26,5,ink)}{disc(69,26,5,ink)}
+      {shape("M20 50Q20 21 49 21T78 50Q79 70 63 78L49 84 35 78Q19 70 20 50Z")}
+      {[[40,30],[49,26],[58,30],[33,37],[65,37],[49,35],[26,48],[72,48],[27,59],[71,59]].map(([x,y])=><g key={x+"-"+y}>{disc(x,y,2.6,"#5b3010")}</g>)}
+      {shape("M29 45 44 50 41 57 32 55ZM69 45 54 50 57 57 66 55Z","#fffbe2")}{eye(38,51.5,3)}{eye(60,51.5,3)}
+      {line("M41 57Q36 66 41 74M57 57Q62 66 57 74",ink,3.4)}
+      {shape("M37 67Q49 56 61 67Q59 78 49 79T37 67Z",light)}{shape("M43 60H55L49 67Z",ink)}{line("M49 67V72Q44 75 42 72M49 72Q54 75 56 72")}
+      {shape("M80 40 64 70 75 68 66 94 93 60 81 62 90 41Z","#ffe75e")}
+    </>;
+    case "otter": return <>
+      {disc(27,30,7,enamel)}{disc(68,30,7,enamel)}
+      {shape("M18 49Q18 20 47 20T77 49Q78 71 47 72T18 49Z")}
+      {shape("M27 56Q28 47 47 50T68 56Q68 70 47 70T27 56Z",light)}
+      {disc(35,44,9,white)}{disc(60,44,9,white)}{eye(36,45,4)}{eye(59,45,4)}
+      <g fill="none" stroke="#e5473b" strokeWidth="3"><circle cx="35" cy="44" r="10"/><circle cx="60" cy="44" r="10"/><path d="M45 43Q47.5 40 50 43"/></g>
+      {shape("M41 52H54Q54 59 47.5 60T41 52Z",ink)}{line("M47.5 60V64Q42 67 39 64M47.5 64Q53 67 56 64M24 58 8 55M24 63 9 66M71 58 87 55M71 63 86 66")}
+      {shape("M47 76Q28 66 9 72V93Q28 88 47 96Q67 88 86 93V72Q67 66 47 76Z","#2f7d6b")}
+      {shape("M47 74Q30 66 14 70V88Q30 84 47 91Q65 84 81 88V70Q65 66 47 74Z",white)}{line("M47 74V91")}
+      {line("M20 75Q30 73 41 78M20 81Q30 79 41 84M75 75Q65 73 54 78M75 81Q65 79 54 84","#8a7a5c",2)}
+      {disc(12,82,6,enamel)}{disc(83,82,6,enamel)}
+    </>;
+    case "giraffe": return <>
+      {shape("M37 50 32 98H71L62 50Z")}{shape("M36 66 44 62 47 70 39 74ZM54 58 61 60 62 68 55 67ZM51 74 62 76 60 86 50 83ZM35 80 43 80 42 90 34 90Z","#a5561d")}
+      {line("M39 24 35 9M58 24 62 9","#a5561d",5)}{disc(35,8,4.5,"#5b3010")}{disc(62,8,4.5,"#5b3010")}
+      {shape("M29 32 9 24Q9 39 30 41ZM68 32 88 24Q88 39 67 41Z")}
+      {shape("M28 32Q31 19 48.5 19T69 32L65 53Q64 67 48.5 67T32 53Z")}
+      {shape("M31 53Q33 45 48.5 46T66 53Q66 69 48.5 69T31 53Z",light)}{shape("M43 23 54 23 51 33 45 32Z","#a5561d")}
+      {eye(38,38,4.5)}{eye(59,38,4.5)}{disc(43,54,1.8,ink)}{disc(54,54,1.8,ink)}{line("M41 61Q48.5 66 56 61")}
+      {shape("M30 73H70V85H30Z","#24477e")}{disc(50,79,13,gold)}{disc(50,79,9.5,white)}{line("M50 72V79L56 82",ink,2.6)}{disc(50,79,1.8,"#e5473b")}
+    </>;
+    case "hound": return <>
+      {shape("M30 34 16 4 45 24ZM66 34 80 4 51 24Z")}{shape("M30 29 22 13 39 25ZM66 29 74 13 57 25Z","#e07a8c")}
+      {shape("M22 46Q24 22 48 22T74 46L68 64 56 82H40L28 64Z")}
+      {shape("M48 24 55 46 60 70 48 80 36 70 41 46Z",light)}
+      {shape("M27 42 43 47 41 53 31 51ZM69 42 53 47 55 53 65 51Z","#fff27a")}{line("M35 45V52M61 45V52",ink,3)}
+      {line("M25 38 43 44M71 38 53 44",ink,3.4)}{line("M62 33 71 58","#ff8f8f",2.4)}
+      {shape("M39 60H57Q58 69 48 70T39 60Z",ink)}{line("M48 70V75Q42 79 37 74M48 75Q54 79 59 74")}{shape("M41 76 44 83 46 77ZM55 76 52 83 50 77Z",white)}
+      {shape("M22 82Q48 95 74 82L78 94Q48 106 18 94Z","#b62a3c")}{shape("M25 86 28 76 33 89ZM39 91 43 80 48 92ZM55 92 60 80 64 89ZM68 88 73 76 75 85Z","#dce7f2")}
+      {star(48,95,.9)}
+    </>;
     case "comet": return <>
       {line("M26 59 76 14M32 77 90 29M44 83 87 52","#b792ff",5)}
       {shape("M17 62Q17 41 38 36L81 19 61 46 84 41 53 74Q24 88 17 62",gold)}
@@ -483,6 +543,11 @@ const stages: Record<string, Stage> = {
   "cat-2":["#0e4a4a","#a8f08a","M0 100V60L14 20 26 58 34 34 46 70 62 40 72 62 86 18 100 60V100Z","M0 78Q27 68 54 82T100 76"],
   "cat-3":["#1b2a6e","#86b8ff","M0 100V30H9V40H17V30H26V60H74V30H83V40H91V30H100V100Z","M4 50H22M4 62H22M78 50H96M78 62H96"],
   "cat-4":["#6a1440","#ffc03d","M0 0H18Q24 40 8 100H0ZM100 0H82Q76 40 92 100H100Z","M8 0Q14 44 3 96M92 0Q86 44 97 96"],
+  beaver:["#1f5a4a","#ffc36b","M0 100V58L10 34 20 58 26 46 34 64H66L74 46 80 58 90 34 100 58V100Z","M0 71H22M72 71H100M4 80H18M80 82H96M10 34V22M90 34V22"],
+  cheetah:["#8a2c1d","#ffc94a","M0 100V70L30 62 60 68 100 56V100ZM74 56V38H70L80 26 90 38H86V54Z","M0 20H34M58 12H100M0 34H18M70 24H100M0 88H30M66 86H100"],
+  otter:["#1c5f86","#9be8e0","M0 62Q12 54 25 62T50 62T75 62T100 62V100H0Z","M0 68Q12 60 25 68T50 68T75 68T100 68M0 14H26V34H0M8 14V34M17 14V34M74 10H100V30H74M83 10V30M92 10V30"],
+  giraffe:["#2c5d8f","#ffd47a","M0 100V80Q30 70 100 78V100ZM8 80V50Q-4 50 0 40Q10 30 24 40Q28 50 14 50V80Z","M72 14A13 13 0 1 0 98 14M85 14V4M85 14L93 19M0 86H100"],
+  hound:["#2a1240","#ff5f7e","M0 100V46L14 60 20 40 30 66H70L80 40 86 60 100 46V100Z","M4 20 18 30M96 20 82 30M10 8 22 20M90 8 78 20M0 82H20M80 82H100"],
   comet:["#31215c","#ac57fb","M0 100V78L100 26V44L30 100","M0 46L72 0M0 62L95 0M26 100L100 52M62 100L100 75"],
 }
 
@@ -511,7 +576,7 @@ function atmosphere(kind:string) {
 
 // Position the original facial features independently of the larger poses.
 const poses: Record<string,string> = {
-  fox:"translate(1 -3) scale(.85) rotate(-7 50 50)", lion:"translate(11 1) scale(.78)",
+  giraffe:"translate(2 9) scale(.96)", fox:"translate(1 -3) scale(.85) rotate(-7 50 50)", lion:"translate(11 1) scale(.78)",
   panda:"translate(8 -5) scale(.84)", robot:"translate(17 19) scale(.66)",
   dragon:"translate(-3 0) scale(.9)", bat:"translate(-7 -5) scale(1.13) rotate(-10 50 50)",
   tiger:"translate(1 -4) scale(.88)", deer:"translate(5 -5) scale(.88)",
@@ -724,6 +789,46 @@ function KingTail({ tone, light }: { tone: string; light: string }) {
       <path d="M0 26C-6 4-5-12 1-22 13-20 30-10 38 6Z" fill="#4fb865" stroke={ink} strokeWidth="2" strokeLinejoin="round"/>
       <path d="M6 12C2 2 2-7 5-13 13-10 21-5 27 4Z" fill="#ffc4c0"/></g>)}</>;
 }
+// The rewards of each mode (V2.33).
+// Two training posts with pegs, bound with rope.
+function Posts({ tone, light }: { tone: string; light: string }) {
+  return <>{[1, -1].map(side => <g key={side} transform={side < 0 ? "translate(100 0) scale(-1 1)" : undefined} stroke={ink} strokeLinejoin="round">
+    <g className="fx-sway">{[[18, -12], [46, 10], [72, -8]].map(([y, turn]) => <g key={y} transform={`translate(-4 ${y}) rotate(${turn})`}>
+      <path d="M0-4H-17Q-20 0-17 4H0Z" fill={light} strokeWidth="1.4"/><path d="M-6-4V4" stroke="#8a5327" strokeWidth="1.4"/></g>)}</g>
+    <path d="M-8-9H7V108H-8Z" fill={tone} strokeWidth="1.8"/><path d="M-4-4V30M2 12V52M-4 60V100M2 78V102" stroke="#8a5327" strokeWidth="1.3"/>
+    <ellipse cx="-.5" cy="-9" rx="7.5" ry="3.2" fill={light} strokeWidth="1.5"/>
+    {[2, 88].map(y => <path key={y} d={`M-9 ${y}H8V${y + 9}H-9ZM-9 ${y + 3}H8M-9 ${y + 6}H8`} fill="#d8473a" strokeWidth="1.1"/>)}</g>)}
+    <path d="M7 98H93" stroke={ink} strokeWidth="9"/><path d="M7 98H93" stroke={tone} strokeWidth="6"/><path d="M14 97H42M56 99H86" stroke={light} strokeWidth="1.2"/>
+    {[[-14, 32], [114, 60], [112, 4], [-12, 88]].map(([x, y], i) => <g key={x} className="fx-twinkle" style={delay(i * .6)}><path transform={`translate(${x} ${y})`} d={STAR} fill={gold}/></g>)}</>;
+}
+// Comic-book impact lines, with a hit going off in each corner.
+function Impact({ tone, light }: { tone: string; light: string }) {
+  return <>{Array.from({ length: 24 }, (_, i) => <path key={i} transform={`rotate(${i * 15} 50 50)`} fill={i % 2 ? light : tone} stroke={ink} strokeWidth=".8"
+    d={i % 3 ? "M46 2 50-12 54 2Z" : "M45 2 50-19 55 2Z"}/>)}</>;
+}
+function Hits({ tone, light }: { tone: string; light: string }) {
+  return <>{[[2, 4, 1.15], [99, 12, .85], [97, 97, 1.15], [3, 92, .85]].map(([x, y, size], i) => <g key={i} transform={`translate(${x} ${y}) scale(${size})`}>
+    <g className="fx-flame" style={delay(i * .4)}><path d="M0-14 3-5 12-9 7-1 15 4 5 5 6 14 0 7-7 13-5 4-15 3-7-2-11-10-3-5Z" fill={tone} stroke={ink} strokeWidth="1.2"/>
+      <path transform="scale(.5)" d="M0-14 3-5 12-9 7-1 15 4 5 5 6 14 0 7-7 13-5 4-15 3-7-2-11-10-3-5Z" fill={light}/></g></g>)}</>;
+}
+// A stopwatch: the ticks stay put, the hand goes round.
+function Stopwatch({ tone, light }: { tone: string; light: string }) {
+  return <><g stroke={ink} strokeWidth="1.5"><path d="M44-14H56V-7H44Z" fill={tone}/><path d="M40-20H60V-13H40Z" fill={light}/><path d="M88-8 97 1 91 7 82-2Z" fill={tone}/></g>
+    <circle cx="50" cy="50" r="62" fill={ink}/><circle cx="50" cy="50" r="60" fill="none" stroke={tone} strokeWidth="4"/>
+    {Array.from({ length: 24 }, (_, i) => <path key={i} transform={`rotate(${i * 15} 50 50)`} d={i % 6 ? "M50-7V-2" : "M50-7V3"} stroke={light} strokeWidth={i % 6 ? 1.8 : 3.4}/>)}
+    <g className="fx-orbit"><path d="M50-10A60 60 0 0 1 106 29" fill="none" stroke="#ff6a4d" strokeWidth="4.5" strokeLinecap="round"/><circle cx="50" cy="-10" r="4.5" fill="#ff6a4d" stroke={ink} strokeWidth="1.4"/></g></>;
+}
+const MODE_GEMS = ["#ffcf55", "#ff9a4a", "#5fd4ff", "#6fdc8c", "#ff7fb4", "#c08bff"];
+// One gem for each of the six modes, on a turning hexagram.
+function Hexagram({ tone, light }: { tone: string; light: string }) {
+  return <g className="fx-orbit" fill="none" strokeLinejoin="round"><path d="M50-17 108 83.5H-8ZM50 117-8 16.5H108Z" stroke={ink} strokeWidth="7"/>
+    <path d="M50-17 108 83.5H-8ZM50 117-8 16.5H108Z" stroke={tone} strokeWidth="4.2"/><path d="M50-17 108 83.5H-8ZM50 117-8 16.5H108Z" stroke={light} strokeWidth="1.3"/></g>;
+}
+function ModeGems() {
+  return <>{MODE_GEMS.map((fill, i) => { const turn = i * 60 - 60; return <g key={fill} transform={`rotate(${turn} 50 50) translate(50 -7) rotate(${-turn})`}>
+    <path d="M0-9.5 8.2-4.700V4.700L0 9.5-8.2 4.700V-4.700Z" fill={fill} stroke={ink} strokeWidth="1.8"/><path d="M0-6 5-3 0 0-5-3Z" fill="#fff" opacity=".75"/>
+    <g className="fx-twinkle" style={delay(i * .37)}><path transform="translate(4 -5) scale(.7)" d={STAR} fill="#fff"/></g></g>; })}</>;
+}
 const CROWN = <path d="M32 3 28-15 40-7 50-20 60-7 72-15 68 3Z" fill={gold} stroke={ink} strokeWidth="1.8" strokeLinejoin="round"/>;
 
 const layers = (behind: ReactNode, front: ReactNode) => ({ behind, front });
@@ -749,6 +854,10 @@ function effects(frame: string, tone: string, light: string) {
     case "frame-set-ocean": return layers(null, <><Waves {...color}/><Dots {...color} rise/></>);
     case "frame-set-night": return layers(<Halo {...color}/>, <><path d="M6-9A15 15 0 1 0 20 9 12 12 0 0 1 6-9Z" fill={light} stroke={ink} strokeWidth="1.2"/><Dots {...color} rise={false}/></>);
     case "frame-set-aurora": return layers(<><Halo {...color}/><Wings {...color}/></>, <Dots {...color} rise={false}/>);
+    case "frame-dummy": return layers(null, <Posts {...color}/>);
+    case "frame-spark": return layers(<Impact {...color}/>, <Hits {...color}/>);
+    case "frame-countdown": return layers(<Stopwatch {...color}/>, null);
+    case "frame-hex": return layers(<Hexagram {...color}/>, <ModeGems/>);
     case "frame-reader": return layers(<Halo tone={tone} light={light}/>, <><Drift shape={PAGE} tone="#ffe7a8" light={light}/><OpenBook tone={tone} light={light}/></>);
     case "frame-cat-leaf": return layers(<LeafWind {...color}/>, null);
     case "frame-cat-paw": return layers(null, <Paws {...color}/>);

@@ -45,10 +45,16 @@ export function dailyQuests(p: Progress, at = Date.now()) {
   const today = localDay(at);
   const seed = dayNumber(today);
   const q = p.quests.date === today ? p.quests : emptyQuests(today);
+  // A different mode each day, so none of them is forgotten.
+  const pick = [
+    { title: "自由練習答對", value: q.drills ?? 0, goal: 5, gold: 15 },
+    { title: "單字亂鬥答對", value: p.brawl?.day === today ? p.brawl.today : 0, goal: 15, gold: 15 },
+    { title: "閱讀模式讀完一篇", value: Number(p.readingDay === today), goal: 1, gold: 15 },
+  ][seed % 3];
   return [
     { title: "完成每日目標", value: dailyCount(p, at), goal: p.goal, gold: 15 },
     { title: "對戰連對", value: q.bestCombo, goal: 3, gold: 20 },
-    { title: "複習單字卡或弱點", value: q.reviews, goal: 3 + seed % 3, gold: 15 },
+    pick,
   ].map((task, id) => ({ ...task, id, claimed: q.claimed.includes(id),
     ready: today === p.quests.date && dayNumber(today) >= latestDay(p) && task.value >= task.goal && !q.claimed.includes(id) }));
 }

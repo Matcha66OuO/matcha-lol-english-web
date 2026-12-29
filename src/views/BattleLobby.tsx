@@ -16,7 +16,8 @@ import { campaign, CAMPAIGN_GOLD, dueTomorrow } from "../engine/campaign";
 import { dailyQuests } from "../engine/daily";
 import { growthStatus } from "../engine/growth";
 import { harvest } from "../engine/harvest";
-import { COLLECTIBLES, COLLECTION, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
+import { nextModeReward } from "../engine/profile";
+import { COLLECTIBLES, COLLECTION, isRankBadge, unlockedCollectibles, wornBadge, type GameMode } from "../engine/duel";
 import { rankName, rankView } from "../engine/rankSystem";
 import { currentTheme } from "../engine/route";
 import { villageLevel } from "../engine/village";
@@ -66,6 +67,11 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
   const battle = fresh ? onPlacement : () => onMode(false);
   const hint = fresh ? "先用 10 題找出你的起點" : partial ? "上一場還沒打完，接著打" : owed ? "上一場打完了，先看結算"
     : progress.rank.promo?.active ? "晉級賽 · 三戰兩勝" : "1v1 對戰，贏了加喵力";
+  // Each mode says how far its next reward is.
+  const prize = (mode: GameMode) => {
+    const next = nextModeReward(progress, mode);
+    return next ? `${next.kind} ${next.value.toLocaleString("en-US")}/${next.goal.toLocaleString("en-US")} ${next.unit}` : "獎勵全拿到了";
+  };
   return (
     <div className="battle-lobby">
       <section className="panel framed today" aria-label="我的狀態與開始遊戲" data-done={today.complete || undefined}>
@@ -87,10 +93,10 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
         {!fresh && (villageLevel(progress) && currentTheme(progress) ? <RouteStrip progress={progress} /> : <ScoreEstimate p={progress} brief />)}
         <div className="lobby-modes" data-solo={!onBrawl || undefined}>
           <button type="button" className="mode-ranked" onClick={battle}><Swords /><span><strong>積分對戰</strong><small>{hint}</small></span></button>
-          <button type="button" onClick={() => onMode(true)}><Crosshair /><strong>自由練習</strong></button>
-          {onBrawl && <button type="button" onClick={onBrawl}><Zap /><strong>單字亂鬥</strong></button>}
-          {onReading && <button type="button" onClick={onReading}><BookOpen /><strong>閱讀模式</strong></button>}
-          {onExam && <button type="button" onClick={onExam}><ClipboardCheck /><strong>模擬考</strong></button>}
+          <button type="button" onClick={() => onMode(true)}><Crosshair /><span><strong>自由練習</strong><small>{prize("drill")}</small></span></button>
+          {onBrawl && <button type="button" onClick={onBrawl}><Zap /><span><strong>單字亂鬥</strong><small>{prize("brawl")}</small></span></button>}
+          {onReading && <button type="button" onClick={onReading}><BookOpen /><span><strong>閱讀模式</strong><small>{prize("read")}</small></span></button>}
+          {onExam && <button type="button" onClick={onExam}><ClipboardCheck /><span><strong>模擬考</strong><small>{prize("exam")}</small></span></button>}
         </div>
         {!fresh && <section className="today-quest" aria-label="今日戰役">
           <h2>今日戰役<small>{today.complete ? "完成了" : "打完三格，今天就夠了"}</small></h2>

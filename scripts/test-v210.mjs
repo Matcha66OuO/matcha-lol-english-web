@@ -83,17 +83,27 @@ try {
   console.log(cards.length,"unique single-blank examples");
   const {ProfileView}=await server.ssrLoadModule("/src/views/ProfileView.tsx");
   globalThis.window={matchMedia:()=>({matches:false})};
-  const wall = renderToStaticMarkup(createElement(ProfileView,{page:2,progress:fresh,at:Date.now(),saved:true}));
-  assert.match(wall,/目前進度 0 \/ 20/);
-  assert.match(wall,/專屬頭像框「破曉之冠」/);
-  assert.match(wall,/獎勵 · 🪙 100/);
-  assert.ok(wall.match(/<progress/g).length >= 47);
+  // One page per mode since V2.33: together they still show every goal and its prize.
+  const {AchievementWall}=await server.ssrLoadModule("/src/components/AchievementWall.tsx");
+  const {ACHIEVEMENT_PAGES,ACHIEVEMENTS}=await server.ssrLoadModule("/src/engine/duel.ts");
+  const wall = ACHIEVEMENT_PAGES.map(page=>renderToStaticMarkup(createElement(AchievementWall,{p:fresh,start:page.id}))).join("");
+  const near = {...fresh,masteredWeakPoints:5,achievements:{...fresh.achievements,"weak-1":1,"weak-5":1},claimed:["weak-1","weak-5"]};
+  const goal = renderToStaticMarkup(createElement(AchievementWall,{p:near,start:"habit"}));
+  assert.match(goal,/攻克 20 個弱點/);
+  assert.match(goal,/5 \/ 20/);
+  assert.match(goal,/專屬頭像框「破曉之冠」/);
+  assert.match(goal,/🪙 100/);
+  // A card per series, a step per goal, and nothing left out.
+  const lines = ACHIEVEMENT_PAGES.flatMap(page=>page.series);
+  assert.equal(wall.match(/<article/g).length,lines.length);
+  assert.equal(lines.flatMap(series=>series.steps).length,ACHIEVEMENTS.length);
+  for (const {name,steps} of lines) if (steps.length>1) assert.ok(wall.includes(`${name}：完成`) && wall.includes(`/ ${steps.length} 階`),name);
   const masked = renderToStaticMarkup(createElement(ProfileView,{page:2,progress:won,at:Date.now(),saved:true,
     duelReveal:{key:"test",snapshot:{coins:0,inventory:[],achievements:{}}}}));
   // With a pre-match snapshot the wall shows the snapshot (locked preview of
 // 破曉之冠 is fine), never the post-match unlock: no claim button, no 待領獎勵.
   assert.match(masked,/先顯示賽前快照/);
-  assert.doesNotMatch(masked,/待領獎勵|領取 \+/);
+  assert.doesNotMatch(masked,/待領獎勵|領取 \+|claim-count/);
   const neutral = renderToStaticMarkup(createElement(ProfileView,{page:2,progress:won,at:Date.now(),saved:true,
     duelReveal:{key:"test"}}));
   assert.match(neutral,/成就會在揭曉後公布/);

@@ -3,7 +3,7 @@ import type { Progress, Earnings } from "../types";
 import { rankTimeLimit } from "./adaptiveEngine";
 import { growthOf } from "./growth";
 import { predictedScore } from "./study";
-import { isRankBadge, tracks, ACHIEVEMENT_GROUPS, COLLECTIBLES, ACHIEVEMENTS, unlockedCollectibles } from "./duel";
+import { isRankBadge, tracks, ACHIEVEMENT_PAGES, COLLECTIBLES, ACHIEVEMENTS, MODE_REWARDS, unlockedCollectibles, type Collectible, type GameMode } from "./duel";
 
 export type Drill = { source:number; weaknessLabel?:string; ids?:string[]; campaign?:boolean; label?:string };
 export function radarStats(p:Progress) {
@@ -44,14 +44,13 @@ export function weakDrills(p:Progress, axes:ReturnType<typeof radarStats>) {
     .sort((a,b) => a.wins/a.total-b.wins/b.total || b.total-a.total).slice(0,2);
 }
 
-const tiers = ["青銅", "白銀", "黃金", "鑽石"] as const;
-const trackTiers = new Map<string, typeof tiers[number]>();
-for (const group of Object.values(ACHIEVEMENT_GROUPS)) {
-  group.forEach(([id], index) => {
-    if (Object.hasOwn(tracks, id.split("-")[0]))
-      trackTiers.set(id, id === "weak-20" || id === "spell-100" ? "鑽石" : tiers[index]);
-  });
-}
+const tiers = {
+  青銅: ["weak-1", "double-1", "talk-1", "spell-5", "duels-2", "climb-1", "read-1", "read-5", "drill-30", "brawl-3", "exam-1", "king-1"],
+  白銀: ["weak-5", "double-5", "talk-10", "spell-25", "duels-3", "climb-5", "read-10", "read-20", "drill-150", "chain-30", "exam-3"],
+  黃金: ["double-10", "talk-30", "duels-5", "climb-10", "read-50", "drill-400", "brawl-50", "chain-50", "papers-5", "king-8", "hunt-6"],
+  鑽石: ["weak-20", "spell-100", "drill-1000", "rise-100"],
+};
+const trackTiers = new Map(Object.entries(tiers).flatMap(([tier, ids]) => ids.map(id => [id, tier as keyof typeof tiers] as const)));
 export function rewardFor(id:string) {
   const tier = trackTiers.get(id);
   if (tier) return {青銅:25,白銀:50,黃金:75,鑽石:100}[tier];
@@ -75,7 +74,7 @@ export function achievementProgress(p:Progress,id:string) {
   const [kind,n] = id.split("-");
   const counters:Record<string,number> = {correct:p.wins, matches:p.duelStats?.matches ?? 0,
     wins:p.duelStats?.wins ?? 0, streak:p.best, daily:p.dailyStreak, deck:p.customCards.length, stars:p.bookmarks.length};
-  for (const [key,field] of Object.entries(tracks)) counters[key] = p[field];
+  if (Object.hasOwn(tracks, kind)) counters[kind] = tracks[kind](p);
   const ranks:Record<string,number> = {gold:12, platinum:16, diamond:24};
   let value=0, goal=1;
   if (kind in counters && Number(n)) { value=counters[kind]; goal=Number(n); }
@@ -116,4 +115,45 @@ export function closestAchievement(p: Progress) {
   return ACHIEVEMENTS.map(([id,name]) => ({id,name,...achievementProgress(p,id)}))
     .filter(a => !a.done && a.goal > 1 && a.value < a.goal)
     .sort((a,b) => b.ratio-a.ratio || (a.goal-a.value)-(b.goal-b.value))[0];
+}
+
+// Achievement pages --------------------------------------------------------------
+export type Award = ReturnType<typeof awardOf>;
+const awardOf = (p: Progress, id: string, name: string) => {
+  const state = achievementProgress(p, id);
+  return { id, name, ...state, ready: state.done && !p.claimed?.includes(id) };
+};
+/** Every page with its cards. A card shows the step being worked on, or the last one. */
+export function achievementPages(p: Progress) {
+  return ACHIEVEMENT_PAGES.map(page => {
+    const cards = page.series.map(({ name, steps }) => {
+      const awards = steps.map(([id, title]) => awardOf(p, id, title));
+      const ready = awards.filter(award => award.ready);
+      return { name, awards, ready, done: awards.filter(award => award.done).length,
+        now: awards.find(award => !award.done) ?? awards.at(-1)!, finished: !ready.length && awards.every(award => award.done) };
+    });
+    const awards = cards.flatMap(card => card.awards);
+    return { id: page.id, name: page.name, cards, total: awards.length,
+      done: awards.filter(award => award.done).length, ready: awards.filter(award => award.ready).length };
+  });
+}
+export type AchievementCard = ReturnType<typeof achievementPages>[number]["cards"][number];
+
+// The next reward of a mode, for the button that opens it.
+const units: Record<string, string> = { drill: "題", brawl: "場", chain: "連擊", read: "篇", exam: "回", papers: "回", rise: "分", king: "次" };
+export function nextModeReward(p: Progress, mode: GameMode) {
+  for (const id of MODE_REWARDS[mode]) {
+    const { done, value, goal } = achievementProgress(p, id);
+    if (done) continue;
+    const prize = COLLECTIBLES.find(item => item.achievement === id);
+    return { id, value, goal, unit: units[id.split("-")[0]] ?? "", kind: prize ? labels[prize.kind] : "金幣", name: prize?.name ?? "" };
+  }
+  return null;
+}
+
+// Where a collectible comes from: the collection groups what is still missing by this.
+export const SOURCES = ["寶箱", "模式獎勵", "魔王", "牌位", "養貓", "套組"] as const;
+export function sourceOf(item: Collectible): typeof SOURCES[number] {
+  return !item.limited ? "寶箱" : /-rank-/.test(item.id) ? "牌位" : /-boss-/.test(item.id) || item.id === "avatar-hound" ? "魔王"
+    : /-cat-/.test(item.id) ? "養貓" : /-set-/.test(item.id) ? "套組" : "模式獎勵";
 }

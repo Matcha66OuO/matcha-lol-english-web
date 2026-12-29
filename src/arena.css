@@ -564,6 +564,8 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .lobby-modes strong { font-size:17px }
 .lobby-modes .mode-ranked strong { font:800 23px/1.25 var(--display) }
 .lobby-modes small { font-size:13px; font-weight:600 }
+.lobby-modes button:not(.mode-ranked) { justify-content:flex-start; min-height:62px; padding:8px 8px 8px 13px; line-height:1.35 }
+.lobby-modes button:not(.mode-ranked) small { font-size:12px; color:#f2d797; white-space:nowrap }
 
 /* Home: one card that always names the single next thing to do. */
 .today { display:grid; gap:14px; padding:16px 14px; background:radial-gradient(ellipse at 14% 0,#916e354d,transparent 50%),linear-gradient(150deg,var(--control-glow,#17293a),var(--control-base,#081320) 75%) }

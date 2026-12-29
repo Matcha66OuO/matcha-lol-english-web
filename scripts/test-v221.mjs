@@ -113,9 +113,9 @@ try {
       done: placed(1100, { quests: { ...openDay(fresh(), NOW).quests, duels: 1 } }) };
     for (const [name, p] of Object.entries(states)) {
       const modes = text(lobby(p).match(/<div class="lobby-modes".*?<\/div>/s)[0]);
-      assert.match(modes, /^積分對戰.+自由練習$/, name);
+      assert.match(modes, /^積分對戰.+自由練習[^亂閱]*$/, name);
       assert.doesNotMatch(text(lobby(p)), /再打一場/, name);
-      assert.match(text(lobby(p, { onBrawl: noop }).match(/<div class="lobby-modes".*?<\/div>/s)[0]), /自由練習單字亂鬥$/, name);
+      assert.match(text(lobby(p, { onBrawl: noop }).match(/<div class="lobby-modes".*?<\/div>/s)[0]), /自由練習[^亂閱]*單字亂鬥[^閱]*$/, name);
     }
   });
 

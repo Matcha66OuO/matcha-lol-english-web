@@ -194,7 +194,7 @@ export type Progress = {
   onboarded: boolean; targetScore: number;
   currentStreak: number; longestStreak: number; lastActiveDate: string; streakShield: boolean;
   weekly?: Weekly;
-  quests: { date: string; bestCombo: number; reviews: number; claimed: number[]; duels?: number };
+  quests: { date: string; bestCombo: number; reviews: number; claimed: number[]; duels?: number; drills?: number };
   reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
   weakPoints: Record<string, { due: number; box: number }>;
@@ -207,6 +207,9 @@ export type Progress = {
   // double gold was paid (V2.27). See engine/reading.ts.
   articlesRead: number;
   readingDay?: string;
+  // Right answers in 自由練習 itself, counted since V2.33. casualWins also
+  // holds the reading mode, the mock exams and the campaign warm-up.
+  drillCorrect?: number;
   talkCorrect: number;
   recallCorrect: number;
   duelStreak: number;
