@@ -1,4 +1,4 @@
-// V2.30.1: animated frames draw outside the avatar, and the owner saw them
+// V2.32.1: animated frames draw outside the avatar, and the owner saw them
 // touch the rank, the score and the title. Wherever such a frame sits next to
 // text, the stylesheet has to keep more room than the drawing uses.
 import assert from "node:assert/strict";
@@ -43,5 +43,5 @@ try {
   const frames = COLLECTIBLES.filter(item => item.kind === "frame");
   for (const { id } of frames) assert.equal(frameSpills(id), draws(id).includes("frame-fx"), id);
   assert.ok(!draws("frame-blackgold").includes("frame-fx"), "a plain frame keeps the larger picture");
-  console.log("V2.30.1: animated frames keep clear of the text beside them.");
+  console.log("V2.32.1: animated frames keep clear of the text beside them.");
 } finally { await server.close(); }

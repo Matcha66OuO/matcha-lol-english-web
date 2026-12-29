@@ -88,7 +88,8 @@ try {
   assert.equal(select(.2, 0, [sample[2]]).tier, 2);
   profile.abilities.vocab = engine.seedAbilities(2700).vocab;
   assert.equal(select(.2).tier, 6);
-  const ranked = engine.enqueue(profile, { ...engine.DEFAULT_QUEUE, mode: "enZh" });
+  // Since V2.31 the rank decides what a ranked match asks, so give this one the rank to match.
+  const ranked = engine.enqueue({ ...profile, rank: { step: 30, lp: 50, zeroLosses: 0, promo: null } }, { ...engine.DEFAULT_QUEUE, mode: "enZh" });
   const rankedQ = ranked.round.question;
   assert.equal(ITEM_BY_ID.get(rankedQ.id).tier, 6);
   const scored = reload(engine.scoreRanked(ranked, rankedQ.options.indexOf(rankedQ.answer), Date.now()));

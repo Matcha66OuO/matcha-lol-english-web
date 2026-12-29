@@ -48,7 +48,7 @@ const met = (p: Progress, item: StudyItem) => (p.items[item.id]?.total ?? 0) > 0
 
 // Words missed recently come back first, taught again before they are asked.
 // The rest are new words, most common first, close to the player's level.
-export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, blocked: (item: StudyItem, taken: string[]) => boolean, theme?: string[]) {
+export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, blocked: (item: StudyItem, taken: string[]) => boolean, theme?: string[], ceiling = Infinity) {
   const taught = WORDS.filter(item => item.tier === 1 && item.exampleEn && item.exampleZh);
   const missed = taught.filter(item => p.weakPoints[item.id]?.box === 0 && item.id in p.mistakes)
     .sort((a, b) => p.weakPoints[a.id].due - p.weakPoints[b.id].due);
@@ -59,7 +59,9 @@ export function pickLesson(p: Progress, ratingOf: (item: StudyItem) => number, b
   // With a theme, its new words first, then the ones never answered right yet.
   const here = new Set(theme);
   const themed = [...fresh.filter(item => here.has(item.id)),
-    ...taught.filter(item => here.has(item.id) && met(p, item) && !p.items[item.id].wins)];
+    ...taught.filter(item => here.has(item.id) && met(p, item) && !p.items[item.id].wins)]
+    // Words of the player's own rank before the theme's harder ones.
+    .sort((a, b) => Number(ratingOf(a) > ceiling) - Number(ratingOf(b) > ceiling));
   const lesson: string[] = [];
   const add = (items: StudyItem[], upTo: number) => {
     for (const item of items) {
@@ -114,12 +116,12 @@ const byTerm = new Map(WORDS.map(item => [item.term.toLowerCase(), item]));
 // Phrases and sentences should be made of words the player has met, apart
 // from the one or two they are there to practise. Prefer the ones that use a
 // word taught in this match, so it moves from a word into a sentence.
-export function pickPhrase(p: Progress, kind: "phrase" | "sentence", ratingOf: (item: StudyItem) => number, excluded: ReadonlySet<string>) {
+export function pickPhrase(p: Progress, kind: "phrase" | "sentence", ratingOf: (item: StudyItem) => number, excluded: ReadonlySet<string>, ceiling = Infinity) {
   const lesson = new Set(p.matchRun.lesson);
   const target = p.abilities.vocab.rating - 150;
   let best: StudyItem | undefined, lowest = Infinity;
   for (const item of PHRASE_ITEMS) {
-    if (item.phrase !== kind || excluded.has(item.id)) continue;
+    if (item.phrase !== kind || excluded.has(item.id) || ratingOf(item) > ceiling) continue;
     const words = wordsIn(item.term).flatMap(word => byTerm.get(word) ?? []);
     const unknown = words.filter(word => !lesson.has(word.id) && !met(p, word)).length;
     const uses = words.some(word => lesson.has(word.id));

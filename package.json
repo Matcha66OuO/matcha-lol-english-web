@@ -1,7 +1,7 @@
 {
   "name": "matcha-lol-english-web",
   "private": true,
-  "version": "2.30.1",
+  "version": "2.32.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
