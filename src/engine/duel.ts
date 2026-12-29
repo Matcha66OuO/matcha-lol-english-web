@@ -4,7 +4,6 @@ import { catItems } from "./cat";
 import { setDone } from "./sets";
 import type { Equipped, MatchAnswer, Progress, Tier } from "../types";
 import { ITEM_BY_ID } from "../data/wordBank";
-import { RANKS, rankOfRating } from "./rankSystem";
 import { routeFinished } from "./route";
 
 export type Opponent = { id: string; name: string; title: string; minMs: number; maxMs: number; accuracy: number; tier: Tier; boss?: boolean };
@@ -28,17 +27,13 @@ export function opponentFor(progress: Progress): Opponent {
   const selected = OPPONENTS.find(o => o.id === progress.preferredOpponent);
   if (selected) return selected;
   if (progress.matchRun.village) return OPPONENTS.find(o => o.id === "sprout")!;
-  // New matches blend the visible rank with hidden MMR (which drives the
-  // question level): LP alone can lag or lead real ability after placement,
-  // promo series or demotion shields, and either signal alone mismatches.
+  // The opponent comes from the rank on screen, like the questions (V2.31).
   const rankIndex = progress.rank.step < 28
     ? Math.floor(progress.rank.step / 4)
     : progress.rank.step - 21;
-  const mmrIndex = RANKS.indexOf(rankOfRating(progress.mmr));
-  const blended = Math.round((rankIndex + mmrIndex) / 2);
   // Each rank meets an opponent of the tier its questions come from; two take
   // turns at the seventh.
-  const opponentIndex = [0, 0, 1, 1, 2, 3, 4 + progress.rank.step % 2, 6, 6, 7][blended] ?? 0;
+  const opponentIndex = [0, 0, 1, 1, 2, 3, 4 + progress.rank.step % 2, 6, 6, 7][rankIndex] ?? 0;
   return OPPONENTS[opponentIndex];
 }
 function hash(text: string) { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0) / 4294967295; }

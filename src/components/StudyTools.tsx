@@ -32,10 +32,10 @@ function RankVersusScore({ close }: { close: () => void }) {
   return <Sheet title="段位和預測分" close={close}>
     <div className="journey-stack">
       <article className="journey-tile"><Trophy/><div><strong>段位是競技成就</strong>
-        <small>只看積分對戰的輸贏。贏了加喵力，輸了可能扣喵力。自由練習不影響段位。</small></div></article>
+        <small>只看積分對戰的輸贏。對戰出的是你這個段位的題目，贏了加喵力，輸了可能扣喵力。自由練習不影響段位。</small></div></article>
       <article className="journey-tile"><ChartNoAxesColumnIncreasing/><div><strong>預測多益是英文能力</strong>
         <small>看你答對了多難的題目，和輸贏無關。積分對戰、熱身和自由練習都算。</small></div></article>
-      <p className="score-why">所以輸了幾場、掉了段位，<b>不代表英文變差</b>。實力比段位高的時候，贏一場會加比較多喵力，段位會慢慢追上來。</p>
+      <p className="score-why">所以輸了幾場、掉了段位，<b>不代表英文變差</b>。實力比段位高的時候，題目會比較簡單，贏一場也加比較多喵力，段位會追上來。</p>
       <small>預測分是練習用的估計，沒有和真實多益成績對照過。範圍的低標過了某個分數，就叫「站穩」。</small>
     </div>
   </Sheet>;
