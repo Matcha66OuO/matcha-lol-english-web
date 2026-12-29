@@ -10,7 +10,7 @@ import { GRAMMAR_CATEGORIES, ITEM_BY_ID, TIERS, TOPICS } from "../data/wordBank"
 import type { Challenge, Difficulty, Progress, Srs, Topic } from "../types";
 import { issues, scores } from "./daily";
 import { emptyQuests, localDay } from "./activity";
-import { seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_READING_LP, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, PROBE_MIN, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
+import { aboveRank, seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQuestionChoices, MATCH_LENGTH, matchLength, MAX_READING_LP, MAX_SAVED_RESPONSE_MS, MIXED_MODES, MODE_LABEL, MAX_PLACEMENT_LENGTH, PLACEMENT_LENGTH, PROBE_MIN, QUESTION_MODES, repairPlacementOverlap, SKILL_LABELS } from "./adaptiveEngine";
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { giftSeedOf } from "./gifts";
@@ -957,6 +957,11 @@ export function parseProgress(raw: string | null, markSeen = true): Progress | n
       const redrawn = enqueue(locked);
       if (redrawn.round && redrawn.round.question.id !== locked.round!.question.id)
         return repairPlacementOverlap(redrawn);
+    }
+    // A question queued before V2.31 may be from a rank above the player's.
+    if (aboveRank(locked)) {
+      const redrawn = enqueue(locked);
+      if (redrawn.round) return repairPlacementOverlap(redrawn);
     }
     // Both-active saves (placement + ranked) get their contaminated
     // unanswered side redrawn before any entry path renders it.

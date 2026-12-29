@@ -22,6 +22,7 @@ try {
   const { ITEM_BY_ID, PHRASE_ITEMS, WORDS, isStarter } = await load("data/wordBank.ts");
   const { glossOf, wordsIn } = await load("data/gloss.ts");
   const { duelScores } = await load("engine/duel.ts");
+  const { rankFromMmr } = await load("engine/rankSystem.ts");
   const { mergeSaves } = await load("services/saveMerge.ts");
   const { LessonPanel, HintBar } = await load("components/Beginner.tsx");
   const reload = p => parseProgress(JSON.stringify(p), false);
@@ -37,7 +38,9 @@ try {
   // The same draws every run. Unseeded, about one run in sixteen failed by chance:
   // the opponent also scored nothing, or an article came back because the harder
   // ones were still out of reach.
-  let seed = 218;
+  // V2.31 changed the draws. This seed's medium sets repeated early, which chance
+  // did for two of eight seeds before that change as well.
+  let seed = 231;
   Math.random = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 2 ** 32);
   Date.now = () => clock;
   const answer = (p, correct, ms = 5000) => {
@@ -182,11 +185,13 @@ try {
   });
 
   await check("normal players do not get starter questions", () => {
-    let p = at(1100);
+    // Since V2.31 the rank decides what a match asks.
+    const rank = rankFromMmr(1100);
+    let p = at(1100, { rank });
     for (let i = 0; i < 12; i++) {
       const played = match(p, n => n % 4 !== 1);
       for (const question of played.asked) assert.ok(!isStarter(ITEM_BY_ID.get(question.id)), question.id);
-      p = { ...played.end, mmr: 1100, abilities: seedAbilities(1100) };
+      p = { ...played.end, mmr: 1100, rank, abilities: seedAbilities(1100) };
     }
   });
 
