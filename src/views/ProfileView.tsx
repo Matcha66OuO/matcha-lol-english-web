@@ -1,4 +1,5 @@
 import { SETS, setOwned } from "../engine/sets";
+import { Shop } from "./Shop";
 import { openModal } from "../components/modal";
 import { AchievementWall } from "../components/AchievementWall";
 import { HexChest } from "../components/HexChest";
@@ -28,7 +29,7 @@ import { RANKS, signedLp } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
 import type { SaveSlotId, SaveSlotInfo } from "../engine/storage";
-import { exchangeCost, type Collectible, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, COLLECTION, duelMockMode, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
+import { type Collectible, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, COLLECTION, duelMockMode, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
 import type { Counts, DailyGoal, Progress } from "../types";
 import { AvatarSkin } from "../components/AvatarSkin";
 
@@ -38,7 +39,6 @@ const ZONES: { name: string; kinds: Kind[] }[] = [
   { name: "我的名片", kinds: ["avatar", "frame", "title", "badge"] },
   { name: "對戰外觀", kinds: ["cardSkin", "theme", "victory", "soundPack"] },
 ];
-const SHOP_KINDS: Kind[] = ["avatar", "frame", "cardSkin", "theme", "victory", "soundPack"];
 const RARITY_ORDER: Record<string, number> = { "傳說": 3, "史詩": 2, "稀有": 1, "普通": 0 };
 
 // A folded group draws its pictures only once it is opened.
@@ -48,7 +48,7 @@ function MissingGroup({ name, items, equipped, onShop }: { name: string; items: 
     <summary>{name}<small>{items.length} 件</small><ChevronRight size={17}/></summary>
     {open && <><div className="missing-list">{items.map(item => <article key={item.id}>
       <ItemArt item={item} size={60} gear={equipped} locked/><strong>{item.name}</strong><small>{onShop ? item.rarity : item.condition}</small></article>)}</div>
-      {onShop && <Action onClick={onShop}>到商城開寶箱或兌換</Action>}</>}
+      {onShop && <Action onClick={onShop}>到商城看看</Action>}</>}
   </details>;
 }
 
@@ -309,13 +309,13 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, wardrobe, onWardrobeShown, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onExchange, onOpenChest }: {
+export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, wardrobe, onWardrobeShown, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onShopVisit, onBuy, onWish, onOpenChest }: {
   onPlacement?: () => void;
   progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void;
   page:number; setPage:(page:number)=>void; wardrobe?:"avatar"|"badge"; onWardrobeShown?:()=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
-  onExchange: (id: string) => void;
+  onShopVisit: () => void; onBuy: (id: string) => void; onWish: (id: string) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
   onImport: (progress: Progress) => void; onReset: () => void;
 }) {
@@ -381,7 +381,6 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
     };
   }, []);
   const [collectionKind, setCollectionKind] = useState<Kind>(wardrobe || "avatar");
-  const [shopKind, setShopKind] = useState<Kind>("avatar");
   const zone = ZONES.find(entry => entry.kinds.includes(collectionKind))!;
   const pickKind = (kind: Kind) => { setCollectionKind(kind); setCollectionLimit(16); };
   const filters = useRef<HTMLDivElement>(null);
@@ -390,8 +389,6 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
     filters.current?.scrollIntoView({ block: "start" });
     onWardrobeShown?.();
   }, [wardrobe, onWardrobeShown]);
-  // An exchange spends a lot at once, so it takes a second tap.
-  const [wanted, setWanted] = useState("");
   const [dropInfo, setDropInfo] = useState({ guaranteed: false, duplicate: false, sequence: 0 });
   const [lastPrizeId, setLastPrizeId] = useState("");
   // Mounting every collectible (80 cards, dozens of avatar SVGs) at once
@@ -481,7 +478,6 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
         || a.index - b.index).map(({ item }) => item);
     return [kind.filter(item => unlockedIds.has(item.id)), kind.filter(item => !unlockedIds.has(item.id))];
   }, [collectionKind, unlockedIds, displayEquipped, freshPrizeId]);
-  const [shopLimit, setShopLimit] = useState(8);
 
   // Tier/topic accuracy in one pass over answered items instead of
   // rescanning the whole item record for every row on each render.
@@ -503,8 +499,6 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   }
   const prize = COLLECTIBLES.find(item=>item.id===freshPrizeId);
   const coins = duelView.coins ?? 0;
-  const forSale = pool.filter(item => item.kind === shopKind)
-    .sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
   const setsDone = SETS.filter(set => setOwned(duelView, set) === set.items.length).length;
   return (
     <>
@@ -640,7 +634,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             <h3>還沒拿到的{KIND_LABEL[collectionKind]} · {missing.length} 件</h3>
             {SOURCES.map(source => {
               const items = missing.filter(item => sourceOf(item) === source);
-              return !!items.length && <MissingGroup key={source} name={source} items={items} equipped={displayEquipped} onShop={source === "寶箱" ? () => { setShopKind(collectionKind); setPage(3); } : undefined}/>;
+              return !!items.length && <MissingGroup key={source} name={source} items={items} equipped={displayEquipped} onShop={source === "寶箱" || source === "商城" ? () => setPage(3) : undefined}/>;
             })}
           </section>}
           <details className="odds-detail"><summary>收藏套組 {setsDone} / {SETS.length} · 集滿送專屬特效框</summary><div className="set-list">
@@ -673,6 +667,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           {duelNeutralMask
             ? <p className="panel-note" role="status">1v1 結算揭曉中，金幣和寶箱會在揭曉後公布。</p>
             : <>
+          <Shop p={duelView} at={at} gear={displayEquipped} locked={!!duelReveal} onVisit={onShopVisit} onBuy={onBuy} onWish={onWish} onEquip={onEquip}>
           <div className="shop-chest"><HexChest/>
             <div><strong>收藏寶箱</strong><small>{pool.length ? `還有 ${pool.length} 件沒開到，開過的不會重複。` : "寶箱裡的收藏全部拿到了。"}
               {odds.epicRemaining ? odds.pityReady ? "下一箱保底史詩以上！" : `再 ${CHEST_PITY_LIMIT + 1 - (progress.chestPity ?? 0)} 箱內必出史詩以上。` : ""}</small></div>
@@ -687,27 +682,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
               <strong>{rarity} {oddsPercents[index] ? `${oddsPercents[index]}%` : "0%"}</strong>
               <small>剩 {remaining} 件</small></span>)}
           </div></details>
-          {!!pool.length && <>
-            <h3 className="shop-title">直接兌換<small>多花一點，選你要的</small></h3>
-            <div className="collection-filters" role="group" aria-label="兌換分類">
-              {SHOP_KINDS.map(kind => { const left = pool.filter(item => item.kind === kind).length;
-                return !!left && <button key={kind} type="button" className="training-chip" data-active={shopKind === kind || undefined} aria-pressed={shopKind === kind}
-                  onClick={() => { setShopKind(kind); setShopLimit(8); }}>{KIND_LABEL[kind]} {left}</button>; })}
-            </div>
-            <div className="collection-grid">{forSale.slice(0, shopLimit).map(item => {
-              const cost = exchangeCost(duelView, item.id)!;
-              return <article key={item.id} data-rarity={item.rarity} className="collectible loot-card">
-                <div className="owned-art"><ItemArt item={item} size={86} gear={displayEquipped}/></div>
-                <strong>{item.name}</strong><small>{item.rarity}</small>
-                <button type="button" className="exchange" disabled={!!duelReveal || coins < cost}
-                  onClick={() => wanted === item.id ? (setWanted(""), onExchange(item.id)) : setWanted(item.id)}>
-                  {wanted === item.id && coins >= cost ? `確定 −${cost}？` : `🪙 ${cost}`}</button>
-              </article>;
-            })}</div>
-            {forSale.length > shopLimit && <Action onClick={() => setShopLimit(limit => limit + 8)}>顯示更多（還有 {forSale.length - shopLimit} 件）</Action>}
-            {!forSale.length && <p className="panel-note">這一類都拿到了，看看其他分類。</p>}
-          </>}
-          <p className="panel-note">徽章和稱號不在商城賣，也不會從寶箱開出來，要在各個模式裡拿。</p>
+          </Shop>
           </>}
         </section>}
       </div>
