@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import jump from "../art/cat/jump.webp";
 import sad from "../art/cat/sad.webp";
 import sleep from "../art/cat/sleep.webp";
@@ -44,12 +44,16 @@ export const PAINTED_ROOMS: Record<string, { full: string; small: string }> = {
 
 // Standing around, it finds something to do every few seconds.
 const IDLE: Pose[] = ["tea", "stretch", "wave"];
-export function PaintedCat({ pose, name, outfit }: { pose: Pose; name: string; outfit?: string }) {
+// A jump leaves the ground and comes back: crouch, up, land. The standing picture
+// does the first and last part, the jumping one only the part in the air (cat.css).
+const HOP = 700;
+export function PaintedCat({ pose, name, outfit, turn = 0 }: { pose: Pose; name: string; outfit?: string; turn?: number }) {
   const poses = look(outfit);
   const [beat, tick] = useState(0);
   const wanted = pose === "stand" && beat % 2 ? IDLE[(beat >> 1) % IDLE.length] : pose;
-  const picture = poses[wanted];
-  const [shown, show] = useState({ pose, picture });
+  const hops = wanted === "jump", picture = poses[hops ? "stand" : wanted], air = poses.jump;
+  const [shown, show] = useState({ pose, picture, hop: 0 });
+  const hopped = useRef(0);
   useEffect(() => {
     if (pose !== "stand" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => tick(old => old + 1), 4500);
@@ -58,18 +62,24 @@ export function PaintedCat({ pose, name, outfit }: { pose: Pose; name: string; o
   // The old pose stays until the next one can be painted, so nothing flashes.
   useEffect(() => {
     let live = true;
-    const next = new Image();
-    const done = () => { if (live) show({ pose: wanted, picture }); };
-    next.src = picture;
-    next.decode().then(done, done);
+    // Tapping again in mid-air lets the jump finish.
+    if (hops && performance.now() - hopped.current < HOP) return;
+    const ready = (src: string) => { const next = new Image(); next.src = src; return next.decode().catch(() => {}); };
+    void Promise.all((hops ? [picture, air] : [picture]).map(ready)).then(() => {
+      if (!live) return;
+      if (hops) hopped.current = performance.now();
+      show(old => ({ pose: wanted, picture, hop: hops ? turn + 1 : old.hop }));
+    });
     return () => { live = false; };
-  }, [wanted, picture]);
+  }, [wanted, picture, air, hops, turn]);
   // The other poses wait until the page itself is on screen.
   useEffect(() => {
     const timer = window.setTimeout(() => { for (const src of Object.values(look(outfit))) new Image().src = src; }, 1500);
     return () => window.clearTimeout(timer);
   }, [outfit]);
-  return <span className="painted-cat"><img key={shown.picture} data-pose={shown.pose} src={shown.picture} width={768} height={900} alt={`Matcha，${name}`} draggable={false}/></span>;
+  return <span key={shown.hop} className="painted-cat" data-hop={shown.pose === "jump" || undefined}>
+    <span className="painted-ground"><img key={shown.picture} data-pose={shown.pose} src={shown.picture} width={768} height={900} alt={`Matcha，${name}`} draggable={false}/></span>
+    {shown.pose === "jump" && <img className="painted-air" src={air} alt="" draggable={false}/>}</span>;
 }
 // Outside its room: one pose at a time, cut close around the cat. The three
 // that a quick answer can ask for are all in place, so none arrives late.

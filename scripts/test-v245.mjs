@@ -60,7 +60,8 @@ try {
 
   await check("the pose follows the day", () => {
     const today = { ...at(30) };
-    assert.match(page(today), /data-pose="sleep"/);
+    // V2.47.2: sleep follows the clock, so a day without practice is only mentioned.
+    assert.match(page(today), /今天還沒練習.*data-pose="stand"/);
     today.growth = { ...today.growth, day: localDay(start), today: 20 };
     assert.match(page(today), /data-pose="stand"/);
     assert.match(page({ ...today, log: { ...today.log, matches: [[start - 60000, 1, 5, -1]] } }), /data-pose="sad"/);
