@@ -203,20 +203,20 @@ App 需要這些，是因為魔王、背景和特效要分開動。
 
 ## 做到一半的程式
 
-都還沒上線。畫圖用不到，想接程式的人才需要看。
+畫圖用不到，想接程式的人才需要看。這是 2026-12-30 下午的狀況，Claude 已經接著做；動手前先看[還開著的 PR](https://github.com/Matcha66OuO/matcha-lol-english-web/pulls)，有更新的版本就以 PR 為準。
 
 | 版本 | 內容 | 狀態 | 在哪裡 |
 | --- | --- | --- | --- |
-| V2.39.1 | 最高挑戰的門檻調高 | 做完，等業主決定 | [PR 51](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/51) |
+| V2.39.1 | 最高挑戰的門檻調高 | 已併入 `main` | [PR 51](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/51) |
 | V2.40 | 魔王對決 | 規則做完，畫面等新設計 | [PR 50](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/50) |
 | V2.41 | 再補 232 題短文和錄音 | 做到最後檢查，由 Claude 接著做 | 還沒推上 GitHub（含 104 段錄音，檔案較大） |
 | V2.42 | 貓咪 30／60／120／200 等換型態 | 做完，上次 `npm run check` 通過，等業主決定 | [v2.42-cat-forms.patch](wip/v2.42-cat-forms.patch) |
 | V2.43 | 每日商城 | **做到一半，還不能執行** | [v2.43-shop.patch](wip/v2.43-shop.patch) |
 
-取回 V2.42 和 V2.43：從 PR 51 的分支（commit `9b0c339`）依序套用。
+取回 V2.42 和 V2.43：從 commit `9b0c339`（PR 51，已在 `main` 裡）依序套用。
 
 ```bash
-git fetch origin claude/project-thread-1mhpp0
+git fetch origin main
 cp docs/handoff/wip/*.patch /tmp/          # 先複製出來，切換分支後這個資料夾會不見
 git switch -c <你的分支> 9b0c339
 git apply /tmp/v2.42-cat-forms.patch

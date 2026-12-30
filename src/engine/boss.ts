@@ -3,7 +3,7 @@ import type { BossRun, Progress } from "../types";
 import { dayNumber, latestDay, localDay } from "./activity";
 import { BOSS_BY_ID, BOSSES, SEASON_START, SEASON_YEAR, tierOf, type Trophies } from "./bosses";
 import { weeklyPrize, WEEKLY_FALLBACK } from "./gifts";
-import { weekKey } from "./weekly";
+import { weekIndex, weekKey } from "./weekly";
 
 // One boss a month. Everything the player already does in a day hurts it, and
 // every Monday it is back at full health: each week it can be beaten once, for
@@ -70,8 +70,13 @@ function fell(p: Progress, run: BossRun): Progress {
   const old = p.trophies?.[run.id];
   // One win a week at most, whatever two devices or a restored backup say.
   if (old && old.last >= run.key) return { ...p, boss: run };
+  // Weeks in a row with a win, whichever boss it was. A win from before this was
+  // counted starts the row at one.
+  const last = Object.values(p.trophies ?? {}).reduce((max, entry) => entry.last > max ? entry.last : max, "");
+  const gap = last ? weekIndex(run.key) - weekIndex(last) : Infinity;
+  const siegeRun = gap > 1 ? 1 : (p.records?.siegeRun ?? 1) + Number(gap === 1);
   return { ...p, boss: { ...run, chests: [...chestsOf(run), { key: run.key, id: run.id }].slice(-4) },
-    ...(run.days && { records: { ...p.records, hunt: Math.min(p.records?.hunt ?? Infinity, run.days) } }),
+    records: { ...p.records, siegeRun, siege: Math.max(p.records?.siege ?? 0, siegeRun), ...(run.days && { hunt: Math.min(p.records?.hunt ?? Infinity, run.days) }) },
     trophies: { ...p.trophies, [run.id]: { kills: (old?.kills ?? 0) + 1, last: run.key, } } };
 }
 
