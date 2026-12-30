@@ -1,10 +1,25 @@
 import { ITEM_BY_ID, PARAPHRASE_ITEMS, PHRASE_ITEMS, WORD_SKILL_ITEMS, WORDS, GRAMMAR_ITEMS, READING7_ITEMS, PART2_ITEMS, LISTENING34_ITEMS } from "../data/wordBank";
-import { longUnlocked, mediumUnlocked, adaptivePool, tagged, itemMmr, levelWindow, makeQuestion, weaknessLabels } from "./adaptiveEngine";
-import type { Progress, QuestionMode, Challenge, CustomCard, StudyItem } from "../types";
+import { cushion, FRESH_CHOICES, freshFor, longUnlocked, mediumUnlocked, adaptivePool, tagged, itemMmr, levelWindow, makeQuestion, weaknessLabels } from "./adaptiveEngine";
+import type { Ability, Progress, QuestionMode, Challenge, CustomCard, StudyItem } from "../types";
 
 const reading = READING7_ITEMS.filter(item => (item.passage?.questionIndex ?? 1) === 1);
 const audio = LISTENING34_ITEMS.filter(item => (item.passage?.questionIndex ?? 1) === 1);
 function random<T>(pool: T[]) { return pool[Math.floor(Math.random()*pool.length)]; }
+const KINDS: Record<number, [Ability, StudyItem[]][]> = {
+  1: [["vocab", WORDS]], 2: [["grammar", GRAMMAR_ITEMS], ["grammar", WORD_SKILL_ITEMS]], 3: [["reading", reading]],
+  4: [["listening", audio], ["listening", PART2_ITEMS]], 6: [["paraphrase", PARAPHRASE_ITEMS]],
+};
+function near(bank: StudyItem[], ability: Ability, p: Progress, fresh: (item: StudyItem) => boolean) {
+  const { rating } = p.abilities[ability], level = rating - cushion(rating, 0);
+  return bank.filter(item => !item.passage?.long && !item.passage?.medium && Math.abs(itemMmr(item) - level) <= 420 && fresh(item)).length >= FRESH_CHOICES;
+}
+// The mixed set skips a type with nothing new left near the player's level.
+function stocked(kinds: number[], p?: Progress) {
+  if (!p) return kinds;
+  const fresh = freshFor(p);
+  const left = kinds.filter(kind => KINDS[kind].some(([ability, bank]) => near(bank, ability, p, fresh)));
+  return left.length ? left : kinds;
+}
 export type Exercise = Challenge & { card?: CustomCard };
 export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 1000, previous?: string, weaknessLabel?:string, p?: Progress, form = 0): Exercise | null {
   function question(item: StudyItem, mode: QuestionMode) {
@@ -64,7 +79,7 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
       if (next) return question(next, listening ? "part34" : "reading7");
     }
   }
-  const kind = source === 4 && muted ? 1 : source || random(muted ? [1,2,3,6] : [1,2,3,4,6]);
+  const kind = source === 4 && muted ? 1 : source || random(stocked(muted ? [1,2,3,6] : [1,2,3,4,6], p));
   if (kind === 6) return question(pick(PARAPHRASE_ITEMS, "paraphrase"), "paraphrase");
   if (kind === 4) return audio.length && Math.random()<.5 ? question(pick(audio, "part34"),"part34") : question(pick(PART2_ITEMS, "part2"),"part2");
   if (kind === 3) return question(pick(reading, "reading7"),"reading7");
@@ -75,7 +90,7 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
     return question(item, item.part === 6 ? "cloze" : "grammar");
   }
   // Beginners meet words inside short phrases and sentences as well.
-  const phrases = !!p && p.abilities.vocab.rating < 660 && Math.random() < .35;
+  const phrases = !!p && p.abilities.vocab.rating < 660 && Math.random() < .35 && near(PHRASE_ITEMS, "vocab", p, freshFor(p));
   return question(pick(phrases ? PHRASE_ITEMS : WORDS, "enZh"),"enZh");
 }
 

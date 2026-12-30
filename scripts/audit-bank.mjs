@@ -541,7 +541,8 @@ for (const [label, quantity, minimum] of tier6Minimums) {
   const preposition = new Set("to for of in on at by with from about into over off against through between among upon".split(" "));
   const starter = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
   const bridge = JSON.parse(readFileSync(new URL("../src/data/toeicBridge.json", import.meta.url), "utf8"));
-  for (const row of [...grammar, ...starter.grammar, ...bridge.grammar, ...wordSkills, ...starter.wordSkill, ...bridge.wordSkill]) {
+  const more = JSON.parse(readFileSync(new URL("../src/data/toeicMore.json", import.meta.url), "utf8"));
+  for (const row of [...grammar, ...starter.grammar, ...bridge.grammar, ...wordSkills, ...starter.wordSkill, ...bridge.wordSkill, ...more.grammar, ...more.wordSkill]) {
     const beside = String(row.prompt).match(/([\w'-]*) ?_____ ?([\w'-]*)/);
     if (!beside) continue;
     const [before, after] = beside.slice(1).map(word => word.toLowerCase());
@@ -2567,12 +2568,27 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
 // (Part 2: three). test-v218 checks that every word can be tapped for Chinese.
 // The bridge bank (toeicBridge.json, V2.29) follows the same rules one step up:
 // the questions between the lowest rank and the ordinary bank.
+// Later additions (toeicMore.json, V2.35) name the rank they were written for,
+// and that rank sets the label and how long the English may be.
+const written = {
+  iron: { cefr: "A1", tier: 1, sentence: [4, 8], short: 16, passage: 32 },
+  bronze: { cefr: "A2", tier: 1, sentence: [4, 11], short: 20, passage: 42 },
+  silver: { cefr: "A2", tier: 1, sentence: [5, 12], short: 20, passage: 50 },
+  gold: { cefr: "A2", tier: 1, sentence: [5, 12], short: 20, passage: 55 },
+  grandmaster: { cefr: "C1", tier: 5, sentence: [6, 16], short: 24, passage: 90 },
+};
 const starterIds = new Set(ids);
 const starterPrompts = new Set(prompts);
 for (const { name, file, cefr, digit, sentence, short, passage } of [
   { name: "Starter", file: "toeicStarter.json", cefr: "A1", digit: "3", sentence: [4, 8], short: 16, passage: 32 },
   { name: "Bridge", file: "toeicBridge.json", cefr: "A2", digit: "6", sentence: [5, 11], short: 20, passage: 50 },
+  { name: "More", file: "toeicMore.json", digit: "7" },
 ]) {
+  const levelOf = row => {
+    if (cefr) return { cefr, tier: 1, sentence, short, passage };
+    if (!written[row.rank]) errors.push(`${name} ${row.id}: unknown rank ${row.rank}`);
+    return written[row.rank] ?? written.gold;
+  };
   const { words: bankWords = [], gloss = {}, ...bank } = JSON.parse(readFileSync(new URL(`../src/data/${file}`, import.meta.url), "utf8"));
   const audio = JSON.parse(readFileSync(new URL("../src/data/listeningAudioManifest.json", import.meta.url), "utf8"));
   const terms = new Set(vocab.map(([word]) => canonical(word)));
@@ -2592,15 +2608,17 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
   }
   for (const row of bank.phrases) {
     const label = `${name} ${row.id}`;
-    if (row.cefr !== cefr || row.tier !== 1) errors.push(`${label}: expected ${cefr}, tier 1`);
+    const level = levelOf(row);
+    if (row.cefr !== level.cefr || row.tier !== level.tier) errors.push(`${label}: expected ${level.cefr}, tier ${level.tier}`);
+    if (!cefr && !topics.includes(row.topic)) errors.push(`${label}: unknown topic`);
     unique(starterIds, row.id, label);
     unique(starterPrompts, row.term, label);
     zhOptions(label, [row.zh, ...row.distractorsZh]);
-    const [min, max] = row.kind === "phrase" ? [2, 4] : sentence;
+    const [min, max] = row.kind === "phrase" ? [2, cefr ? 4 : 5] : level.sentence;
     if (wordCount(row.term) < min || wordCount(row.term) > max) errors.push(`${label}: ${wordCount(row.term)} words, expected ${min}-${max}`);
   }
   const kinds = [["grammar", `^g${digit}\\d{3}$`, 3], ["wordSkill", `^ws_${digit}\\d{3}$`, 3], ["paraphrase", `^pp_${digit}\\d{3}$`, 3], ["part2", `^p2_${digit}\\d{3}$`, 2],
-    ["passages", `^p(34|7)_${cefr === "A1" ? 5 : 6}\\d{5}$`, 3]];
+    ["passages", `^p(34|7)_${cefr === "A1" ? 5 : digit}\\d{5}$`, 3]];
   for (const [kind, idPattern, distractors] of kinds) {
     const rows = bank[kind];
     for (const row of rows) {
@@ -2609,11 +2627,12 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
       if (!new RegExp(idPattern).test(row.id)) errors.push(`${label}: invalid ID`);
       unique(starterIds, row.id, label);
       unique(starterPrompts, text, label);
-      if (row.cefr !== cefr || row.tier !== 1 || !topics.includes(row.topic)) errors.push(`${label}: expected ${cefr}, tier 1 and a known topic`);
+      const level = levelOf(row);
+      if (row.cefr !== level.cefr || row.tier !== level.tier || !topics.includes(row.topic)) errors.push(`${label}: expected ${level.cefr}, tier ${level.tier} and a known topic`);
       for (const value of [row.note, row.passageZh ?? row.questionZh ?? row.promptZh]) auditText(label, value);
       auditOptions(row, distractors, label);
       const words = wordCount(text.replaceAll("Woman: ", "").replaceAll("Man: ", ""));
-      if (words > (row.passage ? passage : short)) errors.push(`${label}: ${words} words is too long`);
+      if (words > (row.passage ? level.passage : level.short)) errors.push(`${label}: ${words} words is too long`);
       if ((kind === "grammar" || kind === "wordSkill" && row.skill !== "同義反義") && text.split("_____").length !== 2) errors.push(`${label}: expected exactly one blank`);
       if (row.passage) {
         const quote = row.note.match(/「([^「」]*[A-Za-z0-9][^「」]*)」/)?.[1];
@@ -2666,8 +2685,9 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
   const { sentences, replies } = JSON.parse(readFileSync(new URL("../src/data/sentenceZh.json", import.meta.url), "utf8"));
   const starter = JSON.parse(readFileSync(new URL("../src/data/toeicStarter.json", import.meta.url), "utf8"));
   const bridge = JSON.parse(readFileSync(new URL("../src/data/toeicBridge.json", import.meta.url), "utf8"));
+  const more = JSON.parse(readFileSync(new URL("../src/data/toeicMore.json", import.meta.url), "utf8"));
   const mainland = /視頻|軟件|硬件|信息|網絡|打印|默認|質量|短信|出租車|地鐵站台|優化|激活/;
-  for (const [name, lines, rows] of [["Sentence", sentences, [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json")]], ["Reply", replies, [...part2, ...starter.part2, ...bridge.part2]]]) {
+  for (const [name, lines, rows] of [["Sentence", sentences, [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json")]], ["Reply", replies, [...part2, ...starter.part2, ...bridge.part2, ...more.part2]]]) {
     const wanted = new Set(rows.map(row => row.id));
     for (const id of wanted) {
       const zh = lines[id];
@@ -2720,11 +2740,12 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
   const read = name => JSON.parse(readFileSync(new URL(`../src/data/${name}`, import.meta.url), "utf8"));
   const starter = read("toeicStarter.json");
   const bridge = read("toeicBridge.json");
+  const more = read("toeicMore.json");
   const meanings = read("optionZh.json");
   const lockUrl = new URL("./option-zh.lock.json", import.meta.url);
   const rows = [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json"), ...starter.wordSkill, ...bridge.wordSkill, ...part2, ...starter.part2, ...bridge.part2,
-    ...["toeicListeningFoundation.json", "toeicListeningAdvanced.json", "toeicReadingFoundation.json", "toeicReadingAdvanced.json", "toeicMid.json", "toeicLong.json"].flatMap(loadBank), ...starter.passages, ...bridge.passages];
-  const byId = new Map([...starter.grammar, ...starter.paraphrase, ...bridge.grammar, ...bridge.paraphrase, ...rows].map(row => [row.id, row]));
+    ...["toeicListeningFoundation.json", "toeicListeningAdvanced.json", "toeicReadingFoundation.json", "toeicReadingAdvanced.json", "toeicMid.json", "toeicLong.json"].flatMap(loadBank), ...starter.passages, ...bridge.passages, ...more.wordSkill, ...more.part2, ...more.passages];
+  const byId = new Map([...starter.grammar, ...starter.paraphrase, ...bridge.grammar, ...bridge.paraphrase, ...more.grammar, ...more.paraphrase, ...rows].map(row => [row.id, row]));
   const lock = Object.fromEntries([...byId].map(([id, row]) => [id,
     createHash("sha256").update(JSON.stringify([row.answer, ...row.distractors])).digest("hex").slice(0, 8)]));
   if (process.argv.includes("--accept-options")) writeFileSync(lockUrl, JSON.stringify(lock).replaceAll(",", ",\n") + "\n");

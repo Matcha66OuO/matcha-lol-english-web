@@ -4,7 +4,8 @@
 Long sets come from src/data/toeicLong.json. With --starter it records the
 Part 2 questions and short talks of src/data/toeicStarter.json instead, more
 slowly, for people who know only a few words. --bridge does the same for
-src/data/toeicBridge.json, at a pace between the two.
+src/data/toeicBridge.json, at a pace between the two, and --more for
+src/data/toeicMore.json, at the pace of the rank each row was written for.
 
 Kokoro is Apache-2.0, so these recordings carry no service terms. Each
 question gets one MP3: the whole passage, a pause, then the question, the
@@ -16,7 +17,7 @@ Needs: pip install kokoro-onnx soundfile, ffmpeg, and from the kokoro-onnx
 
 The entries go to /tmp/long-audio-*.json; --merge adds them to the manifest.
 
-Usage: python scripts/generate-long-audio.py <model-dir> [--starter | --bridge] [--merge] [group-id ...]
+Usage: python scripts/generate-long-audio.py <model-dir> [--starter | --bridge | --more] [--merge] [group-id ...]
 """
 import json, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -41,10 +42,10 @@ def turns(passage):
 
 def main():
     models, args = Path(sys.argv[1]), sys.argv[2:]
-    starter, bridge, merge = "--starter" in args, "--bridge" in args, "--merge" in args
+    starter, bridge, more, merge = (flag in args for flag in ("--starter", "--bridge", "--more", "--merge"))
     only = {arg for arg in args if not arg.startswith("--")}
-    if starter or bridge:
-        bank = json.loads((ROOT / "src/data" / ("toeicStarter.json" if starter else "toeicBridge.json")).read_text())
+    if starter or bridge or more:
+        bank = json.loads((ROOT / "src/data" / ("toeicStarter.json" if starter else "toeicBridge.json" if bridge else "toeicMore.json")).read_text())
         rows = bank["part2"] + [r for r in bank["passages"] if r["kind"] == "listening"]
     else:
         rows = [r for r in json.loads((ROOT / "src/data/toeicLong.json").read_text()) if r["kind"] == "listening"]
@@ -63,6 +64,8 @@ def main():
         kind = "talk" if questions[0].get("passage") else "part2"
         index = counted[kind]
         counted[kind] += 1
+        if more:
+            speed = {"iron": .85, "bronze": .88, "silver": .92, "gold": .94}.get(questions[0]["rank"], .97)
         accent = "US" if (index % 2 == 0) != (group in SWITCHED) else "UK"
         if only and group not in only:
             continue
@@ -100,7 +103,7 @@ def main():
             entries[row["id"]] = {"accent": accent, "voices": sorted({voice(label) for label, _ in script}),
                                   "duration": round(len(full) / rate, 2)}
         print(group, accent, round(len(passage) / rate, 1), "s", flush=True)
-    name = "-".join(sorted(only))[:80] or ("starter" if starter else "bridge" if bridge else "all")
+    name = "-".join(sorted(only))[:80] or ("starter" if starter else "bridge" if bridge else "more" if more else "all")
     Path(f"/tmp/long-audio-{name}.json").write_text(json.dumps(entries))
     if merge:
         manifest = json.loads(MANIFEST.read_text()) | entries
