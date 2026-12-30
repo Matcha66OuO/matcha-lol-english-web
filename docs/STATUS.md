@@ -37,7 +37,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| 目前沒有 | | |
+| V2.47.2 養貓：作息、跳躍、貓的大小、收起舊咖啡館、銀白盔甲去藍裙（等業主決定上線） | Claude | `src/components/PaintedCat.tsx`、`Matcha.tsx`、`cat.css`、`src/engine/cat.ts`、`src/art/cat/outfits/armor-*` |
 
 ## 接下來
 
