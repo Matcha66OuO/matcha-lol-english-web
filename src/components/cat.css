@@ -1,7 +1,7 @@
 /* Matcha the cat: room, page and level-up ceremony. */
 .matcha-cat { display:block; overflow:visible }
 .cat-room { position:relative; display:block; overflow:hidden; border-radius:10px; isolation:isolate }
-.cat-room>svg:first-child { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+.cat-room>svg:first-child,.cat-room>img:first-child { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
 .cat-stars { color:#ffd54d; font-size:12px; letter-spacing:1px; text-shadow:0 0 8px #ffb20099 }
 
 @media (prefers-reduced-motion:no-preference) {
@@ -11,9 +11,11 @@
   .matcha-cat:not([data-still]) .cat-steam { animation:cat-steam 2.6s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-float { animation:cat-float 1.9s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-aura { transform-origin:100px 98px; animation:cat-turn 26s linear infinite }
+  .painted-cat img { animation:painted-in .28s cubic-bezier(.3,1.6,.5,1),painted-breath 2.6s .28s ease-in-out infinite alternate }
+  .painted-cat img[data-pose=jump] { animation:painted-jump .5s ease-in-out infinite alternate }
   .cat-hearts i { animation:cat-heart 1.4s ease-out forwards }
-  .cat-stage:active .matcha-cat { transform:scale(1.04,.95); transform-origin:50% 100% }
-  .cat-stage .matcha-cat { transition:transform .18s cubic-bezier(.3,1.7,.6,1) }
+  .cat-stage:active .painted-cat { transform:scale(1.03,.96); transform-origin:50% 93% }
+  .cat-stage .painted-cat { transition:transform .18s cubic-bezier(.3,1.7,.6,1) }
   .cat-rays { animation:cat-turn 40s linear infinite }
   .cat-ceremony-cat[data-charging] { animation:cat-charge .11s linear infinite alternate }
   .cat-ceremony-cat:not([data-charging]) { animation:cat-pop .55s cubic-bezier(.3,1.6,.5,1) }
@@ -21,6 +23,9 @@
   .cat-loot li:nth-child(2) { animation-delay:.12s }
   .cat-loot li:nth-child(n+3) { animation-delay:.22s }
 }
+@keyframes painted-in { from { transform:scale(1.03,.95) } }
+@keyframes painted-breath { to { transform:scale(.994,1.014) } }
+@keyframes painted-jump { from { transform:translateY(7%) } to { transform:translateY(-2%) } }
 @keyframes cat-blink { 0%,93%,100% { transform:scaleY(1) } 96.5% { transform:scaleY(.08) } }
 @keyframes cat-nod { from { transform:rotate(-1.6deg) } to { transform:translateY(1.6px) rotate(1.8deg) } }
 @keyframes cat-tail { from { transform:rotate(-5deg) } to { transform:rotate(6deg) } }
@@ -51,9 +56,19 @@
 .cat-title h1 { margin:0; color:#d9ffa8; font:800 28px/1.2 var(--display) }
 .cat-title span { color:#cfeec6; font-size:13px }
 .cat-stage { display:block; width:100%; padding:0; border-radius:12px }
-.cat-stage .cat-room { height:262px; display:grid; place-items:end center; padding-bottom:6px; border:1px solid #6fae5a8c; border-radius:12px }
+.cat-room>img:first-child { object-fit:cover; background:#3a2418 }
+.cat-stage .cat-room { aspect-ratio:1170/1540; display:grid; place-items:end center; padding-bottom:17%; border:1px solid #6fae5a8c; border-radius:12px }
 .cat-bubble { position:absolute; top:10px; left:10px; max-width:58%; padding:6px 11px; color:#1b2a22; font-size:13px; font-weight:700; text-align:left; background:#fffdf2; border-radius:12px 12px 12px 3px; box-shadow:0 3px 10px #0005 }
-.cat-hearts { position:absolute; left:50%; bottom:140px; width:0 }
+/* The painted cat stands where Codex placed it in the room. */
+.painted-cat { position:absolute; left:6.24%; top:8.44%; width:87.5% }
+.painted-cat::before { content:""; position:absolute; left:27%; right:27%; bottom:4%; height:5%; border-radius:50%; background:radial-gradient(#0009,#0000 70%) }
+.painted-cat:has([data-pose=sleep])::before { left:8%; right:8% }
+.painted-cat img { position:relative; display:block; width:100%; height:auto; transform-origin:50% 93% }
+.painted-figure { position:relative; display:block; flex:none }
+.painted-figure img { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; max-width:none; transform:translateX(-52%) }
+.gear-art { display:block }
+.gear-room { display:block } .gear-room .cat-room { width:100%; height:100% }
+.cat-hearts { position:absolute; left:50%; bottom:62%; width:0 }
 .cat-hearts i { position:absolute; left:-9px; font-size:24px; font-style:normal; color:#ff7d9c; text-shadow:0 0 6px #fff6 }
 .cat-hearts i:nth-child(1) { left:-72px; animation-delay:.1s }
 .cat-hearts i:nth-child(3) { left:54px; animation-delay:.2s }
@@ -65,7 +80,7 @@
 .cat-tabs { margin:4px 0 }
 .quest-tabs.cat-tabs button { min-height:48px }
 .cat-tabs button[aria-pressed=true] { color:var(--pale-gold); background:linear-gradient(#c89b3c33,#76522120); box-shadow:inset 0 0 0 1px var(--bronze) }
-.cat-slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
+.cat-slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
 .cat-slots button { min-height:48px; font-size:14px; font-weight:700; color:#c5d3dd; border:1px solid var(--control-edge,#53678272); border-radius:9px; background:var(--control-glass,#071326ae) }
 .cat-slots button[aria-pressed=true] { color:#eaffd8; border-color:#8fdb63; background:#8fdb6326 }
 .cat-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
@@ -75,11 +90,13 @@
 .cat-options span { font-size:13px; font-weight:700 }
 .cat-options small { display:inline-flex; align-items:center; gap:3px }
 .cat-options [aria-pressed=true] small { color:#b9f08d }
-.cat-options [data-locked] .matcha-cat,.cat-forms [data-locked] .matcha-cat { filter:grayscale(.92) brightness(.75) opacity(.5) }
+.cat-options [data-locked] .gear-art,.cat-forms [data-locked] img { filter:grayscale(.92) brightness(.75) opacity(.5) }
 .cat-options [data-locked] .cat-room { filter:grayscale(1) brightness(.45) }
 .cat-options [data-locked] span { color:#8fa0b0 }
 .cat-forms { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:0; padding:0; list-style:none }
 .cat-forms li { display:grid; justify-items:center; gap:2px; text-align:center }
+.cat-forms img,.cat-forms i { display:grid; place-items:center; width:56px; height:56px; border-radius:12px; background:#1b3a35 }
+.cat-forms i { color:#6f8f86; font:800 24px var(--numbers) }
 .cat-forms b { font:800 14px var(--numbers); color:#c9f59b }
 .cat-road,.cat-earn { display:grid; gap:0; margin:0; padding:0; list-style:none; border:1px solid var(--control-edge,#53678272); border-radius:10px; overflow:hidden }
 .cat-road li { display:grid; grid-template-columns:62px 1fr; padding:10px 12px; font-size:14px }
@@ -101,7 +118,7 @@
 .cat-ceremony-body { position:relative; display:grid; align-content:safe center; justify-items:center; gap:10px; height:100%; max-width:440px; margin:auto; padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom)); text-align:center; overflow-y:auto }
 .cat-ceremony-tag { margin:0 0 6px; font-weight:800; color:#dfffc0 }
 .cat-ceremony[data-shown] .cat-ceremony-tag { font-size:26px; color:#ffe59a; text-shadow:0 0 18px #ffbf3b }
-.cat-ceremony-cat[data-charging] .matcha-cat { filter:brightness(6) saturate(0) drop-shadow(0 0 20px #dfffb0) }
+.cat-ceremony-cat[data-charging] .painted-figure { filter:brightness(6) saturate(0) drop-shadow(0 0 20px #dfffb0) }
 .cat-ceremony h2 { display:flex; align-items:center; gap:10px; margin:0; font:800 24px var(--numbers); color:#bcd2c0 }
 .cat-ceremony h2 b { font-size:42px; line-height:1; color:#d9ffa8 }
 .cat-ceremony-name { margin:0; font-size:15px }

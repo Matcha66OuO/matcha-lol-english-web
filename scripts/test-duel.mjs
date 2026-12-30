@@ -25,7 +25,8 @@ try {
   for (const [, attr, ref] of gallery.matchAll(/([\w-]+)="url\(#([^)]+)\)"/g)) {
     assert.ok((attr === "clip-path" ? clips : ids).includes(ref), ref);
   }
-  const illustrations = [...gallery.matchAll(/<g stroke="#10172e"[^>]+>(.*?)<g fill="none" stroke="url/g)]
+  // Drawn as shapes, or since V2.45 as one picture. Every avatar has to match one of the two.
+  const illustrations = [...gallery.matchAll(/(?:<g stroke="#10172e"[^>]+>|(?=<image href=))(.*?)<g fill="none" stroke="url/g)]
     .map(match => match[1].replaceAll(/url\(#[^)]+\)/g, "paint"));
   assert.equal(new Set(illustrations).size, avatars.length);
   console.log(avatars.length, "unique avatar illustrations and scoped gradients passed.");

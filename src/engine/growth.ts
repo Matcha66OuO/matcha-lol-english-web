@@ -100,6 +100,10 @@ export function growthStatus(p: Progress) {
     stars: Math.max(starsAt(level), starsAt(growth.kept, LAST.was)), wear: growth.wear };
 }
 
+// The name goes by the level. An older form someone picked before V2.45 stays in
+// the save for when the painted Matcha has every form.
+export const topForm = (p: Progress) => formAt(growthOf(p).claimed, growthOf(p).kept);
+
 export function waitingRewards(p: Progress) {
   const { level, claimed } = growthStatus(p);
   const { kept } = growthOf(p);
