@@ -1,6 +1,7 @@
 import { ITEM_BY_ID, READING7_ITEMS } from "../data/wordBank";
 import type { Challenge, Progress, StudyItem } from "../types";
 import { dayNumber, localDay } from "./activity";
+import { learningRewards } from "./duel";
 import { cushion, itemMmr, longUnlocked, makeQuestion, mediumUnlocked, scorePractice } from "./adaptiveEngine";
 
 // 閱讀模式: one text at a time, picked by length, with every question it has.
@@ -70,7 +71,11 @@ export function answerGold(p: Progress, id: string, correct: boolean, at: number
 export function scoreReading(p: Progress, question: Challenge, correct: boolean, at: number, combo = 0): Progress {
   const { practiceTurn: _, ...plain } = question;
   const recent = Object.entries(p.practicePaid ?? {}).filter(([, time]) => at - time < COOLDOWN);
-  return scorePractice({ ...p, practicePaid: { ...Object.fromEntries(recent), [question.id]: at } }, plain, correct, at, combo);
+  const next = scorePractice({ ...p, practicePaid: { ...Object.fromEntries(recent), [question.id]: at } }, plain, correct, at, combo);
+  // Only a text read for the first time adds to the row, or ends it.
+  if (p.items[question.id]?.total) return next;
+  const readRun = correct ? (p.records?.readRun ?? 0) + 1 : 0;
+  return learningRewards({ ...next, records: { ...next.records, readRun, read: Math.max(next.records?.read ?? 0, readRun) } }, at);
 }
 
 // The first text of a day that earns gold pays double. Turning the clock back

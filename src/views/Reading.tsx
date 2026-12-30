@@ -107,7 +107,8 @@ export function Reading({ p, at, onAnswer, onFinish, onLeave, onAccent, onStar }
 function Milestone({ p }: { p: Progress }) {
   const next = nextMilestone(p);
   return <div className="reading-goal">
-    <span><strong>{next ? `讀懂 ${p.articlesRead} / ${next.goal} 篇` : `讀懂 ${p.articlesRead} 篇`}</strong><small>{next ? `送${next.prize}` : "閱讀獎勵全部拿到了"}</small></span>
+    <span><strong>{next ? `讀懂 ${p.articlesRead} / ${next.goal} 篇` : `讀懂 ${p.articlesRead} 篇`}</strong><small>{next ? `送${next.prize}` : "閱讀獎勵全部拿到了"}</small>
+      {!!p.records?.read && <small>新文章連對 {p.records.readRun ?? 0} 題，最佳 {p.records.read} 題</small>}</span>
     <Meter label="讀懂的篇數" value={next ? 100 * p.articlesRead / next.goal : 100}/>
   </div>;
 }

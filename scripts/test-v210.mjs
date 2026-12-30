@@ -95,7 +95,9 @@ try {
   assert.match(goal,/🪙 100/);
   // A card per series, a step per goal, and nothing left out.
   const lines = ACHIEVEMENT_PAGES.flatMap(page=>page.series);
-  assert.equal(wall.match(/<article/g).length,lines.length);
+  // The hardest goal of each mode has a panel of its own (V2.35).
+  assert.equal(wall.match(/<article/g).length+wall.match(/class="summit"/g).length,lines.length);
+  assert.equal(wall.match(/class="summit"/g).length,6);
   assert.equal(lines.flatMap(series=>series.steps).length,ACHIEVEMENTS.length);
   for (const {name,steps} of lines) if (steps.length>1) assert.ok(wall.includes(`${name}：完成`) && wall.includes(`/ ${steps.length} 階`),name);
   const masked = renderToStaticMarkup(createElement(ProfileView,{page:2,progress:won,at:Date.now(),saved:true,

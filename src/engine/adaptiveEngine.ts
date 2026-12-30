@@ -1755,9 +1755,17 @@ export function scorePractice(p: Progress, q: Challenge & { card?: unknown }, co
 
 // 自由練習 itself. The campaign warm-up uses the same screen, and the reading mode
 // the same scoring, but neither counts towards the rewards of this mode.
-export function scoreDrill(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number, combo = 0, warmup = false): Progress {
-  const next = scorePractice(p, q, correct, at, combo);
-  if (next === p || !correct || warmup) return next;
+// A row of right answers is one sitting on questions the app picked. A set list
+// of old mistakes, the player's own cards and a question seen in the last ten
+// minutes do not add to it.
+export function scoreDrill(p: Progress, q: Challenge & { card?: unknown }, correct: boolean, at: number, combo = 0, warmup = false, listed = false): Progress {
+  const answered = scorePractice(p, q, correct, at, combo);
+  if (answered === p || warmup) return answered;
+  const seen = q.card || at - (p.practicePaid?.[q.id] ?? -Infinity) < 600_000;
+  const before = combo > 1 && !listed ? p.records?.drillRun ?? 0 : 0;
+  const drillRun = !correct || listed ? 0 : before + Number(!seen);
+  const next = { ...answered, records: { ...answered.records, drillRun, drill: Math.max(answered.records?.drill ?? 0, drillRun) } };
+  if (!correct) return next;
   const quests = next.quests.date === localDay(at) ? { ...next.quests, drills: (next.quests.drills ?? 0) + 1 } : next.quests;
   return learningRewards({ ...next, drillCorrect: (next.drillCorrect ?? 0) + 1, quests }, at);
 }
