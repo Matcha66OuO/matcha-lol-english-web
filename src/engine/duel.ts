@@ -274,7 +274,7 @@ export const COLLECTIBLES: Collectible[] = [
   shopItem("frame-pixel", "frame", "像素愛心框", "史詩"),
   shopItem("frame-firework", "frame", "夜空煙火框", "史詩"),
   shopItem("frame-dragon", "frame", "金龍盤繞框", "傳說"),
-  // --- Festivals (V2.44): looks only, and back every year ---
+  // --- Festivals (V2.46): looks only, and back every year ---
   { id:"avatar-festival-spring",limited:true,festival:"spring",kind:"avatar",name:"醒獅貓",rarity:"史詩",condition:`春節活動集滿 ${AVATAR_AT} 個紅包`,test:p=>tokensOf(p,"spring")>=AVATAR_AT },
   { id:"frame-festival-spring",limited:true,festival:"spring",kind:"frame",name:"燈籠鞭炮框",rarity:"傳說",condition:`春節活動集滿 ${FRAME_AT} 個紅包`,test:p=>tokensOf(p,"spring")>=FRAME_AT },
   { id:"title-festival-spring",limited:true,festival:"spring",kind:"title",name:"年獸剋星",rarity:"史詩",condition:"春節活動學會 20 個節日單字",test:p=>festivalWordsDone(p,"spring") },

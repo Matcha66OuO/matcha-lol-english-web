@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-// Festival pictures (V2.44). Until the finished pictures arrive each reward is
+// Festival pictures (V2.46). Until the finished pictures arrive each reward is
 // an emoji stand-in. To swap one in, put the file in src/assets and set `image`:
-// avatars are a full square, frames a transparent ring around the avatar.
+// avatars are a full square (import with ?inline or shared cards come out blank), frames a transparent ring around the avatar.
 type Picture = { image?: string; emoji: string };
 const PICTURES: Record<string, Picture> = {
   "avatar-festival-spring": { emoji: "🦁" },

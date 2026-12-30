@@ -2,7 +2,7 @@ import { FESTIVALS, type Festival, type FestivalWord } from "../data/festivals";
 import type { FestivalRun, Progress } from "../types";
 import { dayNumber, latestDay, localDay } from "./activity";
 
-// A festival (V2.44) starts and ends by the phone's calendar. Five right
+// A festival (V2.46) starts and ends by the phone's calendar. Five right
 // answers in any mode earn the day's token. Tokens and words are kept for
 // good, so whatever is missing can be finished the next time it comes round.
 export const TODAY_GOAL = 5;

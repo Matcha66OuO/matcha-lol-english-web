@@ -7,8 +7,7 @@ import { COLLECTIBLES } from "../engine/duel";
 import { playSound } from "../engine/sfx";
 import { AvatarSkin } from "./AvatarSkin";
 import { JourneyActions } from "./journeyActions";
-import { MatchaCat } from "./MatchaCat";
-import { growthStatus } from "../engine/growth";
+import { PaintedFigure } from "./PaintedCat";
 import { Sheet } from "./Sheet";
 import { Action, AudioControls, Meter } from "./ui";
 import "./festival.css";
@@ -73,14 +72,13 @@ export function FestivalPage({ p, at, close }: { p: Progress; at: number; close:
   const status = festivalStatus(p, at);
   if (!status) return <Sheet title="節日活動" close={close}><p className="fest-note">活動結束了，拿到的東西都會留著。沒集滿的明年接著集。</p></Sheet>;
   const { festival, tokens, got, right, left, known, total, open } = status, { rewards, token } = festival;
-  const cat = growthStatus(p);
   const prize = (id: string, at: number) => <li data-done={tokens >= at || undefined}>
     {id === rewards.avatar ? <AvatarSkin id={id} size={58}/> : <AvatarSkin id={p.equipped?.avatar} frame={id} size={50} label={nameOf(id)}/>}
     <span><strong>{nameOf(id)}</strong><small>{tokens >= at ? "拿到了，到「戰績 → 收藏」換上" : `集滿 ${at} 個${token}，還差 ${at - tokens} 個`}</small></span></li>;
   return <Sheet title={`${festival.name}活動`} close={close}>
     <div className="fest-page" style={paint(festival)}>
       {lesson !== undefined ? <Lesson key={lesson} festival={festival} group={lesson} accent={p.accent} got={got} back={() => study(undefined)}/> : <>
-        <div className="fest-stage"><span className="cat-bubble">{festival.hello}</span><MatchaCat form={cat.form} wear={cat.wear} mood="happy" size={128}/><b>{clock(left)}</b></div>
+        <div className="fest-stage"><span className="cat-bubble">{festival.hello}</span><PaintedFigure pose="jump" size={112} name="過年"/><b>{clock(left)}</b></div>
         <section><h3>今天的{token}<small>{got ? "拿到了，明天再來" : `${right} / ${TODAY_GOAL} 題`}</small></h3>
           <Meter className="fest-meter" label={`今天的${token}`} value={right * 100 / TODAY_GOAL}/>
           <p className="fest-note">{open ? `任何模式答對 ${TODAY_GOAL} 題就有一個，裡面有 ${TOKEN_GOLD} 金幣。` : "手機日期比你上次玩的還早，今天先不計算。請確認裝置日期。"}</p></section>

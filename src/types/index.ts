@@ -141,7 +141,7 @@ export type Inventory = string[];
 // The daily shop: the last day it was stocked and what was on the shelf, what the
 // player is waiting for, and every coin spent there. See engine/shop.ts.
 export type Shop = { day: string; items: string[]; spent: number; wish?: { id: string; day: string } };
-// One festival (V2.44): the days a token was earned, words learned, and today's count.
+// One festival (V2.46): the days a token was earned, words learned, and today's count.
 export type FestivalRun = { days: string[]; words: string[]; day?: string; right?: number };
 export type Equipped = { title: string; frame: string; badges: string[];
   // Skin slots are optional so pre-skin saves stay valid under the same key.

@@ -609,7 +609,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             <AvatarSkin id={displayEquipped?.avatar} frame={displayEquipped?.frame} size={84}/>
             <div><strong>{progress.playerName}</strong>
               <p>{COLLECTIBLES.find(item => item.id === displayEquipped?.title)?.name ?? "初出茅廬"}{wornBadge(displayEquipped) && <BadgeArt id={wornBadge(displayEquipped)!} size={30}/>}</p>
-              <small>Matcha 的配件和毛色在「養貓」換。</small></div>
+              <small>Matcha 的房間在「養貓」換，配件和毛色也收在那裡。</small></div>
           </div>
           <div className="segmented collection-zones" role="group" aria-label="收藏分區">
             {ZONES.map(entry => <button key={entry.name} type="button" aria-pressed={zone === entry} onClick={() => pickKind(entry.kinds[0])}>{entry.name}</button>)}

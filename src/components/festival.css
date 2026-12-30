@@ -1,4 +1,4 @@
-/* Festival activity (V2.44). Each festival only brings its two colours. */
+/* Festival activity (V2.46). Each festival only brings its two colours. */
 .fest-strip { display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; max-width:640px; min-height:76px; margin:0 0 8px; padding:10px; text-align:left; color:var(--ivory); border:1px solid color-mix(in srgb,var(--fest) 70%,#ffd98a); border-radius:14px; background:linear-gradient(115deg,var(--fest-deep),color-mix(in srgb,var(--fest) 62%,var(--fest-deep))) }
 .fest-strip:active { transform:scale(.985) }
 .fest-strip>svg { color:#ffe08a }
@@ -16,8 +16,9 @@
 .fest-page h3 { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 7px; font-size:16px; color:var(--ivory) }
 .fest-page small { font-size:13px; line-height:1.5; font-weight:400; color:#d3dbea }
 .fest-note { margin:7px 0 0; font-size:14px; line-height:1.6; color:#d3dbea }
-.fest-stage { position:relative; display:grid; place-items:end center; height:172px; overflow:hidden; border:1px solid color-mix(in srgb,var(--fest) 70%,#ffd98a); border-radius:12px; background:radial-gradient(circle at 50% 60%,var(--fest),var(--fest-deep) 74%) }
-.fest-stage .cat-bubble { z-index:1; max-width:44% }
+.fest-stage { position:relative; display:grid; place-items:end center; height:188px; overflow:hidden; border:1px solid color-mix(in srgb,var(--fest) 70%,#ffd98a); border-radius:12px; background:radial-gradient(circle at 50% 60%,var(--fest),var(--fest-deep) 74%) }
+.fest-stage .cat-bubble { z-index:1; max-width:38% }
+.fest-stage .painted-figure { translate:34px -4px }
 .fest-stage>b { position:absolute; right:10px; top:10px; padding:3px 10px; font-size:13px; color:#3a1206; border-radius:99px; background:#ffe08a }
 .fest-slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:0; padding:0; list-style:none }
 .fest-slots li { display:grid; place-items:center; height:46px; font:700 15px var(--numbers); color:#a9b4c8; border:1px dashed #7d8aa688; border-radius:10px; background:#0b1424 }

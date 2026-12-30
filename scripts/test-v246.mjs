@@ -1,4 +1,4 @@
-// V2.44: festivals. They start and end by the calendar, one token a day has to
+// V2.46: festivals. They start and end by the calendar, one token a day has to
 // be earned by answering, nothing earned is ever lost, and old saves are safe.
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -174,4 +174,4 @@ try {
   });
 } finally { await server.close(); }
 if (failures.length) { console.error(`\n${failures.length} check(s) failed`); process.exit(1); }
-console.log("V2.44 festivals: all checks passed");
+console.log("V2.46 festivals: all checks passed");

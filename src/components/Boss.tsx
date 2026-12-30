@@ -12,7 +12,7 @@ import { weekReview } from "../engine/weekly";
 import { AvatarSkin } from "./AvatarSkin";
 import { BossArt } from "./BossArt";
 import { JourneyActions } from "./journeyActions";
-import { MatchaCat } from "./MatchaCat";
+import { GearArt } from "./MatchaCat";
 import { Sheet } from "./Sheet";
 import { Action, Meter } from "./ui";
 import "./cat.css";
@@ -102,9 +102,9 @@ function Album({ p, at }: { p: Progress; at: number }) {
         <strong>{boss.name}</strong>
         <small>{now ? "本月登場" : tier === 3 ? "金框達成" : `${nextVisit(boss.id, at)}登場`}</small></article>;
     })}</div>
-    <strong>打倒不同的魔王，Matcha 有新造型</strong>
+    <strong>打倒不同的魔王，Matcha 有新配件</strong>
     <ul className="boss-gear">{gear.map(item => <li key={item.id} data-locked={total < item.bosses! || undefined}>
-      <MatchaCat still form={1} wear={item.slot === "scene" ? {} : { [item.slot]: item.id }} size={46}/>
+      <GearArt id={item.id} slot={item.slot} size={46}/>
       <span>{item.name}</span><small>{total >= item.bosses! ? "已解鎖" : <><Lock size={11}/>{item.bosses} 隻</>}</small></li>)}</ul>
     <small>打倒全部 6 隻職場魔王得到稱號「職場生存王」，全部 6 隻電競魔王得到「討伐隊長」。</small>
   </>;
@@ -173,7 +173,7 @@ export function BossDown({ win, p, close, onEquip }: { win: BossWin; p: Progress
             : <span aria-hidden="true">🎁</span>}{win.item.name}</li>}
           {trophy?.kills === 1 && <li><BossArt still id={win.id} size={50}/>{boss.name}徽章</li>}
           {trophy?.kills === 1 && <li><span aria-hidden="true">🏅</span>稱號「{boss.honor}」</li>}
-          {gear && <li><MatchaCat still form={1} wear={gear.slot === "scene" ? {} : { [gear.slot]: gear.id }} size={46}/>{gear.name}</li>}
+          {gear && <li><GearArt id={gear.id} slot={gear.slot} size={46}/>{gear.name}</li>}
         </ul>
         <div className="cat-ceremony-actions"><Action onClick={close}>收下</Action>
           <Action className="action-primary" onClick={onEquip}><Swords size={17}/>換上這個框</Action></div>
