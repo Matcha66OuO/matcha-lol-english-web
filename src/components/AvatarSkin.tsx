@@ -14,6 +14,7 @@ import { KING_BY_ID } from "../engine/kingList";
 import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
+const KING_FACES = import.meta.glob<string>("../assets/kings/*/avatar.webp", { eager: true, query: "?inline", import: "default" });
 const PAINTED: Record<string, string> = { "avatar-matcha": tea, "avatar-cat-10": wave, "avatar-cat-25": sword };
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
   ...SHOP_SKINS,
@@ -931,7 +932,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const stage = stages[skin.kind];
   const [sky, glow, silhouette, lights] = king ? [king.deep, king.color, stage[2], stage[3]] : stage;
   const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
-  const picture = king ? undefined : PAINTED[SKINS[id ?? ""] ? id! : "avatar-matcha"];
+  const picture = king ? KING_FACES[`../assets/kings/${king.id}/avatar.webp`] : PAINTED[SKINS[id ?? ""] ? id! : "avatar-matcha"];
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
     <defs>

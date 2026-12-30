@@ -173,7 +173,7 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 - **卷軸：** 最多存 30 張，多的一張換 30 金幣。卷軸、王之印加成和傳說武器要等打怪小遊戲做好才用得到。
 - **貓咪戰力：** 由等級和王之印算出來，存檔只記來源、不記數字。
 
-規則在 `src/engine/kingList.ts`（魔王和數字）、`kingFight.ts`（對決）、`kings.ts`（獎勵和存檔）、`power.ts`（戰力）。圖放在 `src/assets/kings/<魔王 id>/`：`scene`、`body`、`sweat`、`rage`（後兩張只有臉）、`thumb`、`seal-intact`、`seal-cracked`、`seal-shattered`，都是 webp。放進資料夾就會用上，還沒有圖的魔王先用程式畫的版本。勝率模擬：`node scripts/sim-v246.mjs`。
+規則在 `src/engine/kingList.ts`（魔王和數字）、`kingFight.ts`（對決）、`kings.ts`（獎勵和存檔）、`power.ts`（戰力）。圖放在 `src/assets/kings/<魔王 id>/`：`scene`、`body`、`sweat`、`rage`（後兩張只有臉）、`thumb`、`avatar`、`seal-intact`、`seal-cracked`、`seal-shattered`，都是 webp。用 `scripts/king-art.py` 從原圖產生（縮小、切臉、替空白蠟封上色和加圖案），再把臉的位置寫進 `src/components/KingFigure.tsx` 的 `FACE`。還沒有圖的魔王先用程式畫的版本。勝率模擬：`node scripts/sim-v246.mjs`。
 
 ## 單字亂鬥（V2.22）
 

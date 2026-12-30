@@ -69,6 +69,17 @@ try {
     }
   });
 
+  await check("every painted boss has all its pictures", async () => {
+    const { readdirSync } = await import("node:fs");
+    const { painted, KingFigure } = await server.ssrLoadModule("/src/components/KingFigure.tsx");
+    const folders = readdirSync(new URL("../src/assets/kings", import.meta.url)).filter(name => name !== "common");
+    for (const id of folders) {
+      assert.ok(ALL_KINGS.some(king => king.id === id), id);
+      for (const piece of ["scene", "body", "sweat", "rage", "thumb", "avatar", "seal-intact", "seal-cracked", "seal-shattered"]) assert.ok(painted(id, piece), `${id} lacks ${piece}`);
+      assert.equal(renderToStaticMarkup(createElement(KingFigure, { id, mood: "rage" })).split("left:").length, 3, `${id} has no face box`);
+    }
+  });
+
   await check("what a hit and a miss do", () => {
     const p = at(17);
     const { blows, fight } = play(p, "gargoyle", 1, { share: .9 });

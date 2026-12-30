@@ -37,7 +37,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.46 週王和終極魔王對決（業主喜歡合約吸血鬼的新畫面；等 Codex 畫好其他 7 隻再一起上線） | Claude | 新檔 `src/engine/king*.ts`、`src/engine/power.ts`、`src/components/King*.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`AvatarSkin.tsx`、`BossArt.tsx` |
+| V2.46 週王和終極魔王對決（新畫面做好 3 隻：合約吸血鬼、墨水魔導師、貪睡史萊姆；等 Codex 畫好其他 5 隻再一起上線） | Claude | 新檔 `src/engine/king*.ts`、`src/engine/power.ts`、`src/components/King*.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`AvatarSkin.tsx`、`BossArt.tsx` |
 
 ## 接下來
 
