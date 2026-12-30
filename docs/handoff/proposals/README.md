@@ -236,3 +236,9 @@
 紙雕風，共 4 張：`boss/ghost/{background,boss-smug,boss-sweat,boss-rage}.png`。
 
 總覽圖：boss/ghost/v4-group-6-ghost-contact-sheet.png。
+
+## 報表九頭蛇（00:51 順序第 6 組，boss/hydra）
+
+紙雕風，共 4 張：`boss/hydra/{background,boss-smug,boss-sweat,boss-rage}.png`。
+
+總覽圖：boss/hydra/v4-group-6-hydra-contact-sheet.png。
