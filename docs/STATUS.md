@@ -37,7 +37,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| 目前沒有 | | |
+| V2.45.1 第一批 8 個新頭像（等業主決定上線） | Claude | `src/art/avatar/`、`AvatarSkin.tsx`、`Showcase.tsx`、`src/services/packPictures.ts` |
 
 ## 接下來
 

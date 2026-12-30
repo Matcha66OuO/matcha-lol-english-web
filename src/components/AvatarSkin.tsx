@@ -3,16 +3,14 @@ import { frameTier } from "../engine/boss";
 import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
-// Kept inside the script: the shared card is drawn from the SVG alone, and a
-// picture it had to fetch would come out blank.
-import sword from "../art/cat/avatar-sword.webp?inline";
-import tea from "../art/cat/avatar-tea.webp?inline";
-import wave from "../art/cat/avatar-wave.webp?inline";
 import { bossFrame } from "./BossFrames";
 import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
-const PAINTED: Record<string, string> = { "avatar-matcha": tea, "avatar-cat-10": wave, "avatar-cat-25": sword };
+// A file named after the item's id is all a painted avatar needs. Each loads
+// when it is first shown; the shared card packs its own copy (Showcase).
+const PAINTED = Object.fromEntries(Object.entries(import.meta.glob<string>("../art/avatar/*.webp", { eager: true, query: "?url", import: "default" }))
+  .map(([file, url]) => [file.slice(file.lastIndexOf("/") + 1, -5), url]));
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
   ...SHOP_SKINS,
   "avatar-rank-challenger": { bg: "#521591", face: "#fff5ce", accent: "#ffab16", kind: "challenger" },
