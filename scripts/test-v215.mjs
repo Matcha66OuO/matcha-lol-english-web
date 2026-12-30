@@ -15,7 +15,8 @@ try {
   const { rankFromMmr } = await load("engine/rankSystem");
   const { predictedScore } = await load("engine/predictedScore");
   const { draw } = await load("engine/practice");
-  const { COLLECTIBLES, chestPool, unlockedCollectibles, exchange } = await load("engine/duel");
+  const { COLLECTIBLES, chestPool, unlockedCollectibles } = await load("engine/duel");
+  const { buy } = await load("engine/shop");
   const { SETS, setDone, newSets } = await load("engine/sets");
   const { dailyChest, openDailyChest, DAILY_CHEST_CLAIM } = await load("engine/gifts");
   const { creditCampaign, CAMPAIGN_GOLD } = await load("engine/campaign");
@@ -203,15 +204,15 @@ try {
     assert.ok(set.items.every(id => chestItems.has(id)), `${set.id}: every piece must be obtainable from a chest`);
     assert.ok(COLLECTIBLES.some(item => item.id === set.frame && item.limited && item.kind === "frame"));
     const last = COLLECTIBLES.find(item => item.id === set.items.at(-1));
-    const almost = { ...initialProgress(), coins: 5000, inventory: set.items.slice(0, -1) };
+    const almost = { ...initialProgress(), coins: 5000, inventory: set.items.slice(0, -1), shop: { day: "2099-1-1", items: [last.id], spent: 0 } };
     assert.ok(!setDone(almost, set.frame));
-    const done = exchange(almost, last.id);
+    const done = buy(almost, last.id);
     assert.deepEqual(newSets(almost, done).map(entry => entry.id), [set.id]);
     assert.ok(unlockedCollectibles(done).some(item => item.id === set.frame));
     const worn = { ...done, equipped: { ...done.equipped, title: "title-rookie", frame: set.frame, badges: [] } };
     assert.equal(reload(worn).equipped.frame, set.frame);
   }
-  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 49, "28, three from Matcha's levels (V2.19), twelve from the weekly bosses (V2.20), one from the reading mode (V2.27) four from the modes (V2.33) and one for the hardest goals (V2.35)");
+  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 53, "28, three from Matcha's levels (V2.19), twelve from the weekly bosses (V2.20), one from the reading mode (V2.27) four from the modes (V2.33) and one for the hardest goals (V2.35) and four from the daily shop (V2.43)");
 
   // The lobby shows what the player wears, not only the rank.
   const { BattleLobby } = await server.ssrLoadModule("/src/views/BattleLobby.tsx");
