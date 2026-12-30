@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import type { RankView } from "../types";
 import { rankName } from "../engine/rankSystem";
+import { packPictures } from "../services/packPictures";
 import { AvatarSkin, frameSpills } from "./AvatarSkin";
 import { BadgeArt, badgeName } from "./BadgeArt";
 import { RankCrest } from "./RankCrest";
@@ -36,7 +37,11 @@ export function Showcase({ playerName, rank, avatar, frame, title, badge, wins, 
         else setPreview({ key });
       }, "image/png");
     };
-    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg.current!));
+    // Copied now, before React can change it.
+    const card = svg.current!.cloneNode(true) as SVGSVGElement;
+    void packPictures(card).then(() => {
+      if (active) image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(card));
+    }).catch(() => { if (active) setPreview({ key }); });
     return () => { active = false; };
   }, [key]);
 
