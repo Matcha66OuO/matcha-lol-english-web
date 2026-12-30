@@ -12,6 +12,7 @@ import { Activity, ArrowRight, Check, ChevronRight, CloudOff, Copy, Crosshair, D
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BackupButtons, BackupDialog } from "../components/BackupDialog";
 import type { BackupMode } from "../components/BackupDialog";
+import { BackupStatus } from "../components/BackupReminder";
 import { DailyRing, TrainingBadges } from "../components/RankDisplay";
 import { SkillRadar } from "../components/SkillRadar";
 import { HexRadar } from "../components/HexRadar";
@@ -182,7 +183,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
         // Revoking after 1s can cancel a slow blob download (large raw
         // slot on a busy phone) before the browser has taken the file.
         window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-        setMessage(parsed ? `已下載${SLOT_LABEL[info.slot]}的備份碼檔案，可用「匯入存檔碼」還原。`
+        setMessage(parsed ? `已下載${SLOT_LABEL[info.slot]}的備份碼檔案，可用「還原進度」換回來。`
           : `已下載${SLOT_LABEL[info.slot]}的原始內容；此版本讀不懂它，請保留檔案、更新 App 後再試還原。`);
       } else {
         // navigator.clipboard is absent on older iOS / non-secure
@@ -209,7 +210,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
           area.remove();
           if (!copied) throw new Error("copy failed");
         }
-        setMessage(parsed ? `已複製${SLOT_LABEL[info.slot]}的備份碼，可用「匯入存檔碼」還原。`
+        setMessage(parsed ? `已複製${SLOT_LABEL[info.slot]}的備份碼，可用「還原進度」換回來。`
           : `已複製${SLOT_LABEL[info.slot]}的原始內容；此版本讀不懂它，請先保存、更新 App 後再試還原。`);
       }
     } catch {
@@ -229,7 +230,7 @@ function SaveSlotPanel({ progress, at, duelMasked = false, onImport }: {
         : result.reason === "unseen"
           ? "另一分頁剛更新了進度，未覆蓋任何進度。請等畫面同步到最新進度後，再試還原。"
           : result.reason === "backup-failed"
-            ? "無法先備份目前進度（本機儲存空間不足），未覆蓋任何進度。請先匯出目前存檔碼，再試還原。"
+            ? "無法先備份目前進度（本機儲存空間不足），未覆蓋任何進度。請先備份目前進度，再試還原。"
             : result.reason === "same"
               ? `${SLOT_LABEL[info.slot]}與目前進度相同，不需要還原。`
               : `${SLOT_LABEL[info.slot]}已不存在，未覆蓋目前進度。`);
@@ -346,7 +347,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
     setSeenDuelRevealKey(duelRevealKey);
     if (backup === "export" && duelReveal) {
       setBackup(null);
-      setNotice("本場 1v1 結算還沒揭曉，先回排位揭曉後再匯出存檔碼。");
+      setNotice("本場 1v1 結算還沒揭曉，先回排位揭曉後再備份。");
     }
   }
   const [canInstall, setCanInstall] = useState(() => !!installPrompt());
@@ -731,13 +732,14 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           <AccountCard />
           <section className="panel profile-section backup-panel">
             <SectionTitle title="進度與備份" icon={<Save size={18} />} />
-            <p className={`save-state ${saved ? "" : "save-failed"}`}>{saved ? <ShieldCheck size={17} /> : <CloudOff size={17} />}{saved ? "已自動儲存至此裝置" : "無法寫入本機儲存，請匯出存檔碼"}</p>
+            <p className={`save-state ${saved ? "" : "save-failed"}`}>{saved ? <ShieldCheck size={17} /> : <CloudOff size={17} />}{saved ? "已自動儲存至此裝置" : "無法寫入本機儲存，請先備份進度"}</p>
+            <BackupStatus p={progress} at={at} />
             <BackupButtons onChoose={(mode) => {
               // The export code encodes the credited duelStats/coins, so
               // exporting (or reading the code in the dialog) before the
               // reveal discloses the result; import/reset stay available.
               if (mode === "export" && duelReveal) {
-                setNotice("本場 1v1 結算還沒揭曉，先回排位揭曉後再匯出存檔碼。");
+                setNotice("本場 1v1 結算還沒揭曉，先回排位揭曉後再備份。");
                 return;
               }
               setNotice(""); setBackup(mode);
@@ -747,7 +749,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
               {standalone ? <p className="panel-note">已以 App 模式開啟（進度存在此裝置）。離線能否開啟取決於離線包是否完整，可用下方「下載離線包」確認。</p>
                 : canInstall ? <Action onClick={() => { const prompt = installPrompt(); if (!prompt) { setCanInstall(false); return; } void prompt.prompt().then(() => prompt.userChoice).catch(() => undefined).finally(() => { delete (window as Window & { __matchaInstallPrompt?: InstallPrompt }).__matchaInstallPrompt; setCanInstall(false); window.dispatchEvent(new Event("matcha-install-ready")); }); }}>
                     安裝到主畫面，離線也能玩</Action>
-                : <p className="panel-note">想離線玩：iPhone 先匯出存檔碼，再用 Safari 分享按鈕 →「加入主畫面」，安裝後在 App 內匯入（iOS 主畫面 App 與 Safari 進度分開）；Android 用 Chrome 選單 →「安裝應用程式」。題庫會在首次開啟時自動快取供離線使用；下方按鈕可補齊背景圖等剩餘離線檔案。</p>}
+                : <p className="panel-note">想離線玩：iPhone 先備份進度，再用 Safari 分享按鈕 →「加入主畫面」，打開後選「還原進度」（iOS 主畫面 App 與 Safari 進度分開）；Android 用 Chrome 選單 →「安裝應用程式」。題庫會在首次開啟時自動快取供離線使用；下方按鈕可補齊背景圖等剩餘離線檔案。</p>}
             </div>
             <Action onClick={() => {
               if (!("serviceWorker" in navigator)) { setNotice("此瀏覽器不支援離線包。"); return; }
@@ -788,7 +790,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
       {backup && !(backup === "export" && duelReveal) && <BackupDialog key={backup} mode={backup} progress={progress} onClose={() => setBackup(null)} onImport={(value) => {
         onImport(value);
         setBackup(null);
-        setNotice("已匯入訓練進度。");
+        setNotice("進度已還原。");
       }} onReset={() => {
         onReset();
         setBackup(null);

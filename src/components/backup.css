@@ -1,0 +1,36 @@
+.backup-reminder { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 12px; align-items:start; padding:13px 14px; text-align:left; border-color:#c8a05b80 }
+.backup-reminder > svg { width:24px; height:24px; margin-top:2px; color:#ffe1a0 }
+.backup-reminder strong { color:var(--ivory); font-size:16px; line-height:1.4 }
+.backup-reminder p { margin:3px 0 0; color:#c5d3e4; font-size:14px; line-height:1.55 }
+.backup-reminder-actions { grid-column:1/-1; display:grid; grid-template-columns:1fr 1.6fr; gap:8px }
+.backup-reminder-actions button { min-height:48px; border:1px solid var(--control-edge,#53678272); border-radius:8px; color:#c5d3e4; background:var(--control-glass,#071326ae); font-size:15px; font-weight:700 }
+.backup-reminder-actions .go { color:#1c1406; border-color:#ffe6a6; background:linear-gradient(135deg,#f6dd9a,#cda047 60%,#b98a37) }
+
+.in-app-notice { display:grid; gap:6px; padding:13px 14px; text-align:left; border:1px solid #c8a05b80; border-radius:10px; background:#c89b3c1a }
+.in-app-notice strong { color:#ffe1a0; font-size:15px }
+.in-app-notice p { margin:0!important; color:#d5e0ec!important; font-size:14px!important; line-height:1.6 }
+.in-app-notice a { display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px; margin-top:4px; border:1px solid #ffe6a6; border-radius:8px; color:#1c1406; background:linear-gradient(135deg,#f6dd9a,#cda047 60%,#b98a37); font-weight:800; text-decoration:none }
+
+.guide-restore { display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px!important; color:#a4e6e7!important; font-size:14px; text-decoration:underline; text-underline-offset:3px }
+
+.vault { display:grid; gap:12px }
+.vault p { margin:0; font-size:14px }
+.vault .action { width:100%; min-height:50px; justify-content:center }
+.vault-now { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin:0; overflow:hidden; border:1px solid var(--line); border-radius:9px; background:var(--line) }
+.vault-now div { display:grid; gap:2px; padding:10px 4px; text-align:center; background:var(--control-base,#0a1426) }
+.vault-now dt { color:var(--slate); font-size:12px }
+.vault-now dd { margin:0; color:var(--ivory); font-size:15px; font-weight:750 }
+.vault table { width:100%; border-collapse:collapse; font-size:14px; table-layout:fixed }
+.vault th,.vault td { padding:9px 6px; border-bottom:1px solid var(--line); text-align:left; overflow-wrap:anywhere }
+.vault thead th { color:var(--slate); font-size:13px; font-weight:600 }
+.vault tbody th { width:26%; color:var(--slate); font-weight:500 }
+.vault td:nth-of-type(1),.vault thead th:nth-of-type(2) { color:#ffe1a0; font-weight:750 }
+.vault .vault-warn { padding:10px 12px; border-radius:8px; color:#ffd9b0; background:#7a3f1a4d }
+.vault-pick { position:relative; cursor:pointer }
+.vault-pick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px }
+.vault-pick:focus-within { outline:2px solid var(--cyan); outline-offset:2px }
+.vault details summary { display:flex; align-items:center; min-height:48px; color:#a9bdd3; font-size:14px; cursor:pointer }
+.vault details textarea { margin:0 0 10px }
+.vault details p { margin:0 0 10px }
+.vault details summary::after { content:"›"; margin-left:7px; font-size:18px; rotate:90deg }
+.vault details[open] summary::after { rotate:-90deg }

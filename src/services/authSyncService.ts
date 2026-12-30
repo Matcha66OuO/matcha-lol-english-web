@@ -4,6 +4,7 @@ import type { Progress } from "../types";
 import { getClient, cloudStatus } from "./supabaseClient";
 import { mergeSaves } from "./saveMerge";
 import { track, queueKey } from "./analyticsService";
+import { BACKUP_KEY } from "./backup";
 
 export const hint =
   "雲端服務尚未啟用，待填入 Supabase 專案金鑰後即可登入與跨裝置同步。目前進度仍保存在本機。";
@@ -277,6 +278,7 @@ function wipeLocalData() {
   try {
     localStorage.removeItem(metaKey);
     localStorage.removeItem(queueKey);
+    localStorage.removeItem(BACKUP_KEY);
     const backup = clearSaveSlot("backup");
     const quarantine = clearSaveSlot("quarantine");
     localStorage.removeItem(STORAGE_KEY);
