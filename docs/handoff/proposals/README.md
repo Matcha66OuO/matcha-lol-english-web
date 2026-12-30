@@ -230,3 +230,9 @@
 水彩繪本風，共 4 張：`boss/yeti/{background,boss-smug,boss-sweat,boss-rage}.png`。
 
 總覽圖：boss/yeti/v4-group-6-yeti-contact-sheet.png。
+
+## 考場幽靈（00:51 順序第 6 組，boss/ghost）
+
+紙雕風，共 4 張：`boss/ghost/{background,boss-smug,boss-sweat,boss-rage}.png`。
+
+總覽圖：boss/ghost/v4-group-6-ghost-contact-sheet.png。
