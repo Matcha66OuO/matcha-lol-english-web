@@ -201,33 +201,12 @@ App 需要這些，是因為魔王、背景和特效要分開動。
 - 交 PNG 原圖就好，放在 PR 的 `docs/handoff/final/`。Claude 會去背檢查、壓成 WebP 再放進 `src/art/`，手機下載才不會太久。
 - 如果工具不能輸出透明背景，請用一個角色身上沒有的純色當背景，Claude 再去背。
 
-## 做到一半的程式
+## 程式的進度
 
-畫圖用不到，想接程式的人才需要看。這是 2026-12-30 下午的狀況，Claude 已經接著做；動手前先看[還開著的 PR](https://github.com/Matcha66OuO/matcha-lol-english-web/pulls)，有更新的版本就以 PR 為準。
+畫圖用不到。程式由 Claude 接著做，最新狀況看 [STATUS.md](../STATUS.md) 的「進行中」和[還開著的 PR](https://github.com/Matcha66OuO/matcha-lol-english-web/pulls)。和美術有關的：
 
-| 版本 | 內容 | 狀態 | 在哪裡 |
-| --- | --- | --- | --- |
-| V2.39.1 | 最高挑戰的門檻調高 | 已併入 `main` | [PR 51](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/51) |
-| V2.40 | 魔王對決 | 規則做完，畫面等新設計 | [PR 50](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/50) |
-| V2.41 | 再補 232 題短文和錄音 | 做到最後檢查，由 Claude 接著做 | 還沒推上 GitHub（含 104 段錄音，檔案較大） |
-| V2.42 | 貓咪 30／60／120／200 等換型態 | 做完，上次 `npm run check` 通過，等業主決定 | [v2.42-cat-forms.patch](wip/v2.42-cat-forms.patch) |
-| V2.43 | 每日商城 | **做到一半，還不能執行** | [v2.43-shop.patch](wip/v2.43-shop.patch) |
-
-取回 V2.42 和 V2.43：從 commit `9b0c339`（PR 51，已在 `main` 裡）依序套用。
-
-```bash
-git fetch origin main
-cp docs/handoff/wip/*.patch /tmp/          # 先複製出來，切換分支後這個資料夾會不見
-git switch -c <你的分支> 9b0c339
-git apply /tmp/v2.42-cat-forms.patch
-git apply /tmp/v2.43-shop.patch
-```
-
-V2.43 還缺：
-
-- `src/App.tsx` 補 `useCallback` 的 import；`src/views/Shop.tsx` 拿掉沒用到的 `Action`。
-- 養貓頁把商城賣的毛色和房間標成「商城」（現在會顯示 `Lv.Infinity`）。
-- `test-v214`、`test-v215`、`test-v233` 還在測舊的指定兌換，要改成新規則；新增 `test-v243`。
-- README、STATUS、手機截圖。整版還沒跑過任何測試。
+- **魔王對決（[PR 50](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/50)）：** 規則做好了，畫面等新設計。
+- **每日商城（V2.43）：** Claude 正在做，先用現有草圖，之後可以換成新圖。
+- **打怪小遊戲和職業服裝：** 還沒放進 App，等畫風選定。
 
 — Claude
