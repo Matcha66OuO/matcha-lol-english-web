@@ -200,3 +200,9 @@
 `boss/mummy/boss-{sweat,rage}.png`（紙雕風）、`boss/gargoyle/boss-{sweat,rage}.png`（漫畫風），共 4 張，1254 × 1254，透明背景。
 
 總覽圖：`boss/v4-group-2-contact-sheet.png`。
+
+## 雷霆龍王戰袍重畫（00:51 順序第 3 組）
+
+覆蓋 `outfits/storm-armor-{stand,jump,sleep}.png`，共 3 張，1024 × 1200，透明背景。紫色龍鱗胸甲、大龍角、閃電披風，俐落修長，無布裙。
+
+總覽圖：`outfits/v4-group-3-contact-sheet.png`。
