@@ -15,6 +15,7 @@
 .shop-wish strong { display:block; color:var(--ivory); font-size:16px; line-height:1.4 }
 .shop-wish small { display:block; margin-top:3px; color:#c5d3e4; font-size:13px; line-height:1.5 }
 .shop-wish button { min-height:48px; padding:0 14px; border:1px solid #b78bff; border-radius:9px; color:#f3e6ff; background:#3b2268; font-weight:700; white-space:nowrap }
+.shop-shelf .outfit-art { margin-top:-4px }
 .wish-art { display:grid; place-items:center; width:72px; min-height:72px }
 .wish-art[data-empty] { border:2px dashed #b78bff99; border-radius:14px; color:#e3c8ff }
 .wish-note { margin:0; color:#c5d3e4; font-size:14px; line-height:1.6 }

@@ -3,6 +3,7 @@ import { dayNumber, localDay } from "./activity";
 import { beaten } from "./bosses";
 import { brawlHalf } from "./brawl";
 import { catItems, FORMS, GEAR, opened, type Slot } from "./cat";
+import { roadStep } from "./rankRewards";
 
 // Matcha the cat is the account level. Experience comes from practice, win or
 // lose, so it keeps moving when the rank is stuck. It never drops, and it never
@@ -120,8 +121,13 @@ export function claimLevels(p: Progress): Progress {
     growth: { ...growth, claimed: rewards.at(-1)!.level, wear: rewards.some(reward => reward.form) ? wear : growth.wear } };
 }
 
-export const gearOwned = (p: Progress, id: string) => GEAR.some(item => item.id === id
-  && (item.sale ? !!p.inventory?.includes(id) : item.bosses ? beaten(p.trophies) >= item.bosses : opened(item, growthOf(p).claimed, growthOf(p).kept)));
+type Reached = { claimed: number; kept: number; bosses: number; inventory: string[]; step: number };
+const owns = (item: typeof GEAR[number], has: Reached) => has.inventory.includes(item.id)
+  || (item.bosses ? has.bosses >= item.bosses : item.rank ? has.step >= item.rank : opened(item, has.claimed, has.kept));
+export function gearOwned(p: Progress, id: string) {
+  const item = GEAR.find(entry => entry.id === id), { claimed, kept } = growthOf(p);
+  return !!item && owns(item, { claimed, kept, bosses: beaten(p.trophies), inventory: p.inventory ?? [], step: roadStep(p) });
+}
 
 // Passing nothing takes the slot back to how Matcha looks by default.
 export function dress(p: Progress, slot: Slot | "form", choice?: string | number): Progress {
@@ -136,7 +142,7 @@ export function dress(p: Progress, slot: Slot | "form", choice?: string | number
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 // Repairs field by field: a damaged entry can cost a hat, never the level.
-export function cleanGrowth(value: unknown, past: number, bosses = 0, inventory: string[] = []): Growth {
+export function cleanGrowth(value: unknown, past: number, bosses = 0, inventory: string[] = [], step = 0): Growth {
   if (!value || typeof value !== "object" || Array.isArray(value)) return newGrowth(past);
   const raw = value as Record<string, unknown>;
   const xp = whole(raw.xp) ? raw.xp : past;
@@ -147,7 +153,7 @@ export function cleanGrowth(value: unknown, past: number, bosses = 0, inventory:
   const saved = raw.wear && typeof raw.wear === "object" ? raw.wear as Record<string, unknown> : {};
   const wear: GrowthWear = {};
   if (whole(saved.form) && FORMS[saved.form] && opened(FORMS[saved.form], claimed, kept)) wear.form = saved.form;
-  for (const item of GEAR) if (saved[item.slot] === item.id && (item.sale ? inventory.includes(item.id) : item.bosses ? bosses >= item.bosses : opened(item, claimed, kept))) wear[item.slot] = item.id;
+  for (const item of GEAR) if (saved[item.slot] === item.id && owns(item, { claimed, kept, bosses, inventory, step })) wear[item.slot] = item.id;
   const day = typeof raw.day === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.day) ? raw.day : "";
   return { xp, claimed, kept, day, today: day && whole(raw.today) ? raw.today : 0, wear };
 }

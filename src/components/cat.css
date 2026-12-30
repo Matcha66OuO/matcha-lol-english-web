@@ -67,6 +67,7 @@
 .painted-figure { position:relative; display:block; flex:none }
 .painted-figure img { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; max-width:none; transform:translateX(-52%) }
 .gear-art { display:block }
+.outfit-art { display:block; width:auto; margin:0 auto }
 .gear-room { display:block } .gear-room .cat-room { width:100%; height:100% }
 .cat-hearts { position:absolute; left:50%; bottom:62%; width:0 }
 .cat-hearts i { position:absolute; left:-9px; font-size:24px; font-style:normal; color:#ff7d9c; text-shadow:0 0 6px #fff6 }
@@ -80,7 +81,7 @@
 .cat-tabs { margin:4px 0 }
 .quest-tabs.cat-tabs button { min-height:48px }
 .cat-tabs button[aria-pressed=true] { color:var(--pale-gold); background:linear-gradient(#c89b3c33,#76522120); box-shadow:inset 0 0 0 1px var(--bronze) }
-.cat-slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+.cat-slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
 .cat-slots button { min-height:48px; font-size:14px; font-weight:700; color:#c5d3dd; border:1px solid var(--control-edge,#53678272); border-radius:9px; background:var(--control-glass,#071326ae) }
 .cat-slots button[aria-pressed=true] { color:#eaffd8; border-color:#8fdb63; background:#8fdb6326 }
 .cat-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
@@ -90,7 +91,7 @@
 .cat-options span { font-size:13px; font-weight:700 }
 .cat-options small { display:inline-flex; align-items:center; gap:3px }
 .cat-options [aria-pressed=true] small { color:#b9f08d }
-.cat-options [data-locked] .gear-art,.cat-forms [data-locked] img { filter:grayscale(.92) brightness(.75) opacity(.5) }
+.cat-options [data-locked] .gear-art,.cat-options [data-locked] .outfit-art,.cat-forms [data-locked] img { filter:grayscale(.92) brightness(.75) opacity(.5) }
 .cat-options [data-locked] .cat-room { filter:grayscale(1) brightness(.45) }
 .cat-options [data-locked] span { color:#8fa0b0 }
 .cat-forms { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:0; padding:0; list-style:none }

@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from "react";
 import type { GrowthWear } from "../types";
 import { FORMS, type Slot } from "../engine/cat";
-import { PAINTED_ROOMS } from "./PaintedCat";
+import { OutfitArt, PAINTED_ROOMS } from "./PaintedCat";
 import "./cat.css";
 
 // Matcha, drawn flat so the same shapes work at 40px, full screen and inside
@@ -248,6 +248,7 @@ const ROOMS: Record<string, ReactNode> = {
 };
 // A piece of gear on its own, for lists and rewards.
 export function GearArt({ id, slot, size }: { id: string; slot: Slot; size: number }) {
+  if (slot === "outfit") return <OutfitArt id={id} size={size}/>;
   if (slot === "scene") return <span className="gear-room" style={{ width: size * 1.3, height: size }}><CatRoom scene={id}/></span>;
   const pen = { stroke: ink, strokeWidth: 3, strokeLinejoin: "round", strokeLinecap: "round" } as const, coat = COATS[id];
   return <svg className="gear-art" width={size} height={size} viewBox={slot === "hat" ? "-78 -96 156 156" : slot === "neck" ? "54 108 92 92" : "0 0 100 100"} aria-hidden="true"><g {...pen}>
