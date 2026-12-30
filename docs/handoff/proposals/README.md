@@ -188,3 +188,9 @@
 ## 銀白盔甲重畫（新版 TODO 第 1 組，outfits）
 
 覆蓋 `outfits/silver-armor-{stand,jump,sleep}.png`，共 3 張 PNG（1024 × 1200，RGBA 透明背景）。金屬裙甲加長，新增銀色護膝與護腿靴，胸甲為圓弧整片，甲片下沒有布裙。總覽圖：`outfits/silver-armor-v3-contact-sheet.png`。
+
+## 史萊姆 c 冒汗和背景（00:51 順序第 1 組，boss/slime-v2）
+
+`boss/slime-v2/c-sweat.png`（1254 × 1254，透明）及 `boss/slime-v2/c-background.png`（941 × 1672，不透明），漫畫風。
+
+總覽圖：`boss/slime-v2/v4-group-1-contact-sheet.png`。
