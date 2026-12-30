@@ -7,7 +7,7 @@ import { peakStep } from "./rankRewards";
 import { reviewWeakPoint } from "./srsEngine";
 import { weekKey } from "./weekly";
 
-// What the weekly bosses keep in the save and what they pay (V2.40).
+// What the weekly bosses keep in the save and what they pay (V2.44).
 //
 // Only where things came from is stored: wins, seals and scrolls. How strong
 // they make the cat is worked out each time (power.ts), so the numbers can

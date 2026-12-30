@@ -1,4 +1,4 @@
-// V2.40：週王和終極魔王。題目只出自己牌位的短題、傷害和掉心照規則、一週最多領三隻、
+// V2.44：週王和終極魔王。題目只出自己牌位的短題、傷害和掉心照規則、一週最多領三隻、
 // 重開和改日期刷不出獎勵、舊存檔不受影響、牌位喵力和預測分完全不動。
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -227,4 +227,4 @@ try {
   });
 } finally { await server.close(); }
 if (failures.length) { console.error(`\n${failures.length} failed`); process.exit(1); }
-console.log("V2.40 kings: all checks passed");
+console.log("V2.44 kings: all checks passed");
