@@ -38,7 +38,9 @@ try {
         assert.deepEqual(kinds(items), [true, true, false, false]);
         const left = new Set(s.goodsLeft(p).map(item => item.id));
         assert.ok(items.every(id => left.has(id)));
-        assert.ok(!items.some(id => before.includes(id)), "yesterday's four take a rest");
+        // V2.47 keeps one place for an outfit or a room: the last one left stays on it.
+        const dressing = [...left].filter(id => ["outfit", "scene"].includes(s.goodOf(id).kind));
+        assert.ok(!items.some(id => before.includes(id) && !(dressing.length === 1 && dressing[0] === id)), "yesterday's four take a rest");
         before = items;
         p = s.buy(p, items[day % 4], start + day * DAY);
       }
@@ -50,7 +52,7 @@ try {
     for (const item of COLLECTIBLES) if (item.limited && !item.sale || ["badge", "title"].includes(item.kind)) assert.ok(!sold.has(item.id), item.id);
     for (const item of GEAR) assert.equal(sold.has(item.id), !!item.sale, item.id);
     const fresh = s.GOODS.filter(item => item.fresh);
-    assert.equal(fresh.length, 17, "16 of V2.43 and the music room of V2.45");
+    assert.equal(fresh.length, 18, "16 of V2.43, the music room of V2.45 and the dress of V2.47");
     const chest = new Set(chestPool(player()).map(item => item.id));
     assert.equal(chest.size, 51, "the chest is what it was");
     for (const item of fresh) {
@@ -61,8 +63,9 @@ try {
   });
 
   await check("rarity on the shelf follows the published odds", () => {
+    // Place 0 is the one for outfits and rooms since V2.47; the next is open to everything.
     const seen = {};
-    for (let seed = 1; seed <= 4000; seed++) { const rarity = s.goodOf(s.openShop(player(seed), start).shop.items[0]).rarity; seen[rarity] = (seen[rarity] ?? 0) + 1; }
+    for (let seed = 1; seed <= 4000; seed++) { const rarity = s.goodOf(s.openShop(player(seed), start).shop.items[1]).rarity; seen[rarity] = (seen[rarity] ?? 0) + 1; }
     for (const [rarity, odds] of Object.entries(s.SHOP_ODDS)) assert.ok(Math.abs(seen[rarity] / 40 - odds) < 3.5, `${rarity} ${seen[rarity] / 40}`);
   });
 
@@ -174,7 +177,7 @@ try {
     for (const item of s.GOODS.filter(item => item.fresh)) {
       const plain = item.kind === "scene" ? createElement(CatRoom, {}) : createElement(AvatarSkin, {});
       const art = item.kind === "scene" ? createElement(CatRoom, { scene: item.id }) : item.kind === "avatar" ? createElement(AvatarSkin, { id: item.id }) : createElement(AvatarSkin, { frame: item.id });
-      if (item.kind !== "fur") assert.notEqual(renderToStaticMarkup(art), renderToStaticMarkup(plain), `${item.id} has its own picture`);
+      if (item.kind !== "fur" && item.kind !== "outfit") assert.notEqual(renderToStaticMarkup(art), renderToStaticMarkup(plain), `${item.id} has its own picture`);
     }
   });
 } finally { await server.close(); }

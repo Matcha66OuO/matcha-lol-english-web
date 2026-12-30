@@ -5,9 +5,12 @@ import { COLLECTIBLES, unlockedCollectibles, type Collectible } from "./duel";
 import { seeded } from "./gifts";
 
 // The daily shop (V2.43): four things a day, two made for the shop and two from
-// the old collection, at a price that only depends on how rare they are. Titles,
+// the old collection, at a price that only depends on how rare they are. One of
+// the four is always an outfit or a room (V2.47). Titles,
 // badges and everything won from a boss, a rank or a mode are never sold.
 export const PRICE: Record<string, number> = { "普通": 200, "稀有": 400, "史詩": 900, "傳說": 2000 };
+// An outfit changes the whole cat in every pose, so it costs about twice as much.
+export const OUTFIT_PRICE: Record<string, number> = { "稀有": 900, "史詩": 1800, "傳說": 3000 };
 export const SHOP_ODDS: Record<string, number> = { "普通": 50, "稀有": 32, "史詩": 14, "傳說": 4 };
 export const SHELF = 4;
 const FRESH = 2;
@@ -19,6 +22,8 @@ export const GOODS: Good[] = [
   ...COLLECTIBLES.filter(item => item.sale || !item.limited && item.kind !== "title" && item.kind !== "badge").map(({ id, kind, name, rarity, sale }) => ({ id, kind, name, rarity, fresh: !!sale })),
   ...GEAR.filter(item => item.sale).map(({ id, slot, name, sale }) => ({ id, kind: slot, name, rarity: sale!, fresh: true })),
 ];
+export const priceOf = (item: Good) => (item.kind === "outfit" ? OUTFIT_PRICE : PRICE)[item.rarity];
+const dressing = (item: Good) => item.kind === "outfit" || item.kind === "scene";
 export const goodOf = (id?: string) => GOODS.find(item => item.id === id);
 export function goodsLeft(p: Progress) {
   const owned = new Set([...(p.inventory ?? []), ...unlockedCollectibles(p).map(item => item.id)]);
@@ -62,6 +67,8 @@ function restock(p: Progress, day: string): string[] {
     const item = draw(other.length ? other : open, random);
     if (item) picked.push(item);
   };
+  // While there is one to sell, even if it was here yesterday.
+  if (!picked.some(dressing)) take(left.filter(dressing));
   for (const fresh of [true, false]) {
     const pool = left.filter(item => item.fresh === fresh);
     while (picked.filter(item => item.fresh === fresh).length < Math.min(FRESH, pool.length)) take(pool);
@@ -83,10 +90,10 @@ export const shopIsNew = (p: Progress, at = Date.now()) => openShop(p, at) !== p
 export function buy(p: Progress, id: string, at = Date.now()): Progress {
   const open = openShop(p, at), shop = shopOf(open);
   const item = goodsLeft(open).find(entry => entry.id === id);
-  if (!item || !shop.items.includes(id) || (p.coins ?? 0) < PRICE[item.rarity]) return p;
+  if (!item || !shop.items.includes(id) || (p.coins ?? 0) < priceOf(item)) return p;
   const { wish, ...rest } = shop;
-  return { ...open, coins: (p.coins ?? 0) - PRICE[item.rarity], inventory: [...(p.inventory ?? []), id],
-    shop: { ...rest, spent: shop.spent + PRICE[item.rarity], ...(wish && wish.id !== id ? { wish } : {}) } };
+  return { ...open, coins: (p.coins ?? 0) - priceOf(item), inventory: [...(p.inventory ?? []), id],
+    shop: { ...rest, spent: shop.spent + priceOf(item), ...(wish && wish.id !== id ? { wish } : {}) } };
 }
 
 // Changing your mind is free, but the wait starts again.

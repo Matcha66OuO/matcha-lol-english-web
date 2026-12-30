@@ -13,19 +13,25 @@ export const FORMS = [
 ] as const;
 export const opened = (item: { level: number; was: number }, claimed: number, kept: number) => item.level <= claimed || item.was <= kept;
 
-export type Slot = "hat" | "neck" | "fur" | "scene";
+export type Slot = "outfit" | "hat" | "neck" | "fur" | "scene";
 export const SLOTS: Record<Slot, { name: string; plain: string }> = {
+  outfit: { name: "服裝", plain: "抹茶圍裙" },
   hat: { name: "頭飾", plain: "原本的樣子" }, neck: { name: "頸飾", plain: "不戴" },
   fur: { name: "毛色", plain: "抹茶奶油" }, scene: { name: "房間", plain: "晨光茶屋" },
 };
-// The painted Matcha (V2.45) has one outfit so far. Everything in these slots is
-// still earned and kept in the save; it only waits to be painted.
+// The painted Matcha (V2.45) comes with her own hat and collar in every outfit.
+// Everything in these slots is still earned and kept in the save; it only waits to be painted.
 export const STORED: Slot[] = ["hat", "neck", "fur"];
 export const stored = (slot: string) => STORED.includes(slot as Slot);
 // Levels give these. None of them is in a chest.
 // The ones with `sale` are bought in the daily shop (V2.43), at that rarity.
 // The ones with `bosses` come from beating that many different weekly bosses.
-export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number; sale?: string }[] = [
+// Outfits (V2.47) change how the whole cat looks and never how strong it is.
+// `from` says where one comes from; `rank` is the step on the rank ladder.
+// Whatever the source, an id in the inventory is owned, so a new source only
+// has to put it there and no save needs a new field.
+export type OutfitSource = "shop" | "rank";
+export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number; sale?: string; rank?: number; from?: OutfitSource }[] = [
   { id: "scene-cafe", slot: "scene", level: 1, was: 1, name: "抹茶咖啡館" },
   { id: "neck-bell", slot: "neck", level: 5, was: 5, name: "金鈴鐺" },
   { id: "hat-headset", slot: "hat", level: 12, was: 15, name: "電競耳機" },
@@ -53,6 +59,8 @@ export const GEAR: { id: string; slot: Slot; level: number; was: number; name: s
   { id: "scene-beach", slot: "scene", level: Infinity, was: Infinity, sale: "稀有", name: "海邊小屋" },
   { id: "scene-music", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "海風琴房" },
   { id: "scene-market", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "夜市小攤" },
+  { id: "outfit-pink-dress", slot: "outfit", level: Infinity, was: Infinity, from: "shop", sale: "史詩", name: "粉色洋裝" },
+  { id: "outfit-silver-armor", slot: "outfit", level: Infinity, was: Infinity, from: "rank", rank: 16, name: "銀白盔甲" },
 ];
 
 // Worn on the player's own avatar, so they live with the other collectibles.
