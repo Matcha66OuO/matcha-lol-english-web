@@ -166,3 +166,11 @@
 | avatars/avatar-rank-master.png | 星環祭司（大師牌） |
 | avatars/avatar-rank-grandmaster.png | 烈焰鬼武者（宗師牌） |
 | avatars/avatar-rank-challenger.png | 天翼獅皇（菁英牌） |
+
+## 抹茶貓成長型態試畫（TODO v2 第 7 組，forms）
+
+依清單「先試畫」規則完成 Lv.60 `ranger` 茶刃遊俠 3 張 PNG（1024 × 1200，RGBA 透明背景，姿勢與落點對齊 `ref/cat/home-*.png`）＋ 1 張總覽圖（`forms/forms-ranger-contact-sheet.png`）。手臂與腳全白、白尾僅尾端綠色、條紋只在臉與額頭。
+
+| 代號 | 檔案 | 說明 |
+| --- | --- | --- |
+| ranger（Lv.60 試畫） | forms/ranger-{stand,jump,sleep}.png | 茶刃遊俠（茶綠遊俠披風、皮帶腰包、茶葉劍） |
