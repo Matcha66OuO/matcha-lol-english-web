@@ -242,3 +242,9 @@
 紙雕風，共 4 張：`boss/hydra/{background,boss-smug,boss-sweat,boss-rage}.png`。
 
 總覽圖：boss/hydra/v4-group-6-hydra-contact-sheet.png。
+
+## 月影刺客（00:51 順序第 6 組，boss/shade）
+
+漫畫風，共 4 張：`boss/shade/{background,boss-smug,boss-sweat,boss-rage}.png`。
+
+總覽圖：boss/shade/v4-group-6-shade-contact-sheet.png。
