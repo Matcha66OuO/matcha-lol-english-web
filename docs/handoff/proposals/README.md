@@ -302,3 +302,9 @@
 7 張 1024×1024 透明背景：`avatars/{avatar-seal,avatar-hedgehog,avatar-squirrel,avatar-otter,avatar-capybara,avatar-dino,avatar-flamingo}.png`。
 
 總覽圖：avatars/v4-group-8-avatars-d-contact-sheet.png。
+
+## 其他頭像第三批 E：普通 8（00:51 順序第 8 項，avatars）
+
+8 張 1024×1024 透明背景：`avatars/{avatar-frog,avatar-deer,avatar-bee,avatar-duck,avatar-sheep,avatar-mouse,avatar-chick,avatar-sloth}.png`。第三批 39 張頭像全部完成。
+
+總覽圖：avatars/v4-group-8-avatars-e-contact-sheet.png。
