@@ -320,3 +320,9 @@
 4 張 960×800 透明背景：`jobs/{warrior-60-stand,mage-60-stand,archer-60-stand,thief-60-stand}.png`。總覽圖上排是 Lv.10 參考。
 
 總覽圖：jobs/v4-group-10-jobs60-contact-sheet.png。
+
+## 高階職業服裝 120 等 4 張（00:51 順序第 8 項，清單第 10 組）
+
+4 張 960×800 透明背景：`jobs/{warrior-120-stand,mage-120-stand,archer-120-stand,thief-120-stand}.png`。總覽圖由上而下是 Lv.10、Lv.60、Lv.120。
+
+總覽圖：jobs/v4-group-10-jobs120-contact-sheet.png。
