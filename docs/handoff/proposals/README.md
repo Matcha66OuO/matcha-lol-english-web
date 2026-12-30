@@ -248,3 +248,9 @@
 漫畫風，共 4 張：`boss/shade/{background,boss-smug,boss-sweat,boss-rage}.png`。
 
 總覽圖：boss/shade/v4-group-6-shade-contact-sheet.png。
+
+## 深淵海妖（00:51 順序第 6 組，boss/kraken）
+
+水彩繪本風，共 4 張：`boss/kraken/{background,boss-smug,boss-sweat,boss-rage}.png`。
+
+總覽圖：boss/kraken/v4-group-6-kraken-contact-sheet.png。
