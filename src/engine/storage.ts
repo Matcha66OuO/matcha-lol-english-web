@@ -15,6 +15,7 @@ import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { giftSeedOf } from "./gifts";
 import { cleanShop } from "./shop";
+import { cleanFestivals } from "./festival";
 import { cleanBoss, cleanTrophies } from "./boss";
 import { beaten } from "./bosses";
 import { cleanRivals } from "./rivals";
@@ -645,6 +646,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const shop = cleanShop(value.shop);
   if (shop) repaired.shop = shop;
   else delete repaired.shop;
+  const festivals = cleanFestivals(value.festivals);
+  if (festivals) repaired.festivals = festivals; else delete repaired.festivals;
   // The reveal marker rides along untouched at legitimate sizes (a
   // newer build's extra marker fields survive), but past the unknown-
   // field budget it gets the bounded whitelist rebuild: as a known key
@@ -758,7 +761,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "boss", "trophies", "rivals", "brawl", "exams", "route", "growth", "shop", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
+  "boss", "trophies", "rivals", "brawl", "exams", "route", "growth", "shop", "festivals", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

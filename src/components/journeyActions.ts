@@ -13,6 +13,9 @@ export const JourneyActions = createContext<{
   // The weekly boss: its page, and one round on its theme.
   openBoss: () => void;
   themeDrill: (boss: string) => void;
+  // The festival: its page, and one festival word answered right.
+  openFestival: () => void;
+  learnFestival: (term: string) => void;
   // Matcha the cat: the page, the level-up ceremony and what the cat wears.
   openMatcha: (claim: boolean) => void;
   claimLevels: () => boolean;

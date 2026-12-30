@@ -5,6 +5,7 @@ import { setDone } from "./sets";
 import type { Equipped, MatchAnswer, Progress, Tier } from "../types";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { routeFinished } from "./route";
+import { AVATAR_AT, festivalOn, festivalWordsDone, FRAME_AT, tokensOf } from "./festival";
 import { GOLD_SCORE, scorable } from "./examForms";
 
 export type Opponent = { id: string; name: string; title: string; minMs: number; maxMs: number; accuracy: number; tier: Tier; boss?: boolean };
@@ -123,7 +124,7 @@ export function duelScores(progress: Progress) {
 
 // limited items are rank, achievement or Boss rewards (SPEC V2 §2): the coin
 // chest must never hand them out, or beating the 990 boss becomes optional.
-export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; sale?: boolean; achievement?: string; test: (p: Progress) => boolean };
+export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; festival?: string; sale?: boolean; achievement?: string; test: (p: Progress) => boolean };
 const achievementItem = (achievement: string) => ({
   achievement, test: (p: Progress) => Object.hasOwn(p.achievements ?? {}, achievement),
 });
@@ -273,11 +274,19 @@ export const COLLECTIBLES: Collectible[] = [
   shopItem("frame-pixel", "frame", "像素愛心框", "史詩"),
   shopItem("frame-firework", "frame", "夜空煙火框", "史詩"),
   shopItem("frame-dragon", "frame", "金龍盤繞框", "傳說"),
+  // --- Festivals (V2.44): looks only, and back every year ---
+  { id:"avatar-festival-spring",limited:true,festival:"spring",kind:"avatar",name:"醒獅貓",rarity:"史詩",condition:`春節活動集滿 ${AVATAR_AT} 個紅包`,test:p=>tokensOf(p,"spring")>=AVATAR_AT },
+  { id:"frame-festival-spring",limited:true,festival:"spring",kind:"frame",name:"燈籠鞭炮框",rarity:"傳說",condition:`春節活動集滿 ${FRAME_AT} 個紅包`,test:p=>tokensOf(p,"spring")>=FRAME_AT },
+  { id:"title-festival-spring",limited:true,festival:"spring",kind:"title",name:"年獸剋星",rarity:"史詩",condition:"春節活動學會 20 個節日單字",test:p=>festivalWordsDone(p,"spring") },
 ];
 // The rank crest already stands next to the name, so rank badges stay on the
 // reward road as milestones: they are not listed, counted or worn as badges.
 export const isRankBadge = (id: string) => id.startsWith("badge-rank-");
 export const COLLECTION = COLLECTIBLES.filter(item => !isRankBadge(item.id));
+// What the collection lists and counts. A festival reward that cannot be had
+// today stays out of it, so nobody chases a gap that opens once a year.
+export const collectionOf = (p: Progress, at = Date.now()) =>
+  COLLECTION.filter(item => !item.festival || item.test(p) || festivalOn(at)?.id === item.festival);
 // One badge is worn. Saves from before V2.21 may hold three: the latest counts.
 export const wornBadge = (equipped?: Pick<Equipped, "badges">) => equipped?.badges?.findLast(id => !isRankBadge(id));
 // The hardest goal of each mode (V2.35): one outstanding try, never a total.

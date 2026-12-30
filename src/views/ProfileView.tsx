@@ -29,7 +29,7 @@ import { RANKS, signedLp } from "../engine/rankSystem";
 import { masteryOf } from "../engine/srsEngine";
 import { clearSaveSlot, encodeSaveCode, parseSaveSlot, restoreSaveSlot, saveSlotInfo, saveSlotRaw, STORAGE_KEY } from "../engine/storage";
 import type { SaveSlotId, SaveSlotInfo } from "../engine/storage";
-import { type Collectible, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, COLLECTION, duelMockMode, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
+import { type Collectible, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, COLLECTIBLES, collectionOf, duelMockMode, isRankBadge, unlockedCollectibles, wornBadge } from "../engine/duel";
 import type { Counts, DailyGoal, Progress } from "../types";
 import { AvatarSkin } from "../components/AvatarSkin";
 
@@ -424,7 +424,8 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
     : progress;
   const unlocked = useMemo(() => duelNeutralMask ? [] : unlockedCollectibles(duelView),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [duelNeutralMask, duelView.rank, duelView.placements, duelView.peakStep, duelView.inventory, duelView.achievements, duelView.duelStats, duelView.growth, duelView.campaigns, duelView.trophies]);
+    [duelNeutralMask, duelView.rank, duelView.placements, duelView.peakStep, duelView.inventory, duelView.achievements, duelView.duelStats, duelView.growth, duelView.campaigns, duelView.trophies, duelView.festivals]);
+  const listed = useMemo(() => collectionOf(progress, at), [progress, at]);
   const found = useMemo(() => unlocked.filter((item) => !isRankBadge(item.id)), [unlocked]);
   const unlockedIds = useMemo(() => new Set(unlocked.map((item) => item.id)), [unlocked]);
   // Equipped display follows the same mask: a legacy/imported save can
@@ -471,13 +472,13 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
       displayEquipped?.cardSkin, displayEquipped?.theme, displayEquipped?.victory,
       displayEquipped?.soundPack, wornBadge(displayEquipped)]);
     // A fresh drop leads even when it is common, then what is worn, then the rarest.
-    const kind = COLLECTION.map((item, index) => ({ item, index })).filter(({ item }) => item.kind === collectionKind)
+    const kind = listed.map((item, index) => ({ item, index })).filter(({ item }) => item.kind === collectionKind)
       .sort((a, b) => Number(b.item.id === freshPrizeId) - Number(a.item.id === freshPrizeId)
         || Number(equippedIds.has(b.item.id)) - Number(equippedIds.has(a.item.id))
         || (RARITY_ORDER[b.item.rarity] ?? 0) - (RARITY_ORDER[a.item.rarity] ?? 0)
         || a.index - b.index).map(({ item }) => item);
     return [kind.filter(item => unlockedIds.has(item.id)), kind.filter(item => !unlockedIds.has(item.id))];
-  }, [collectionKind, unlockedIds, displayEquipped, freshPrizeId]);
+  }, [listed, collectionKind, unlockedIds, displayEquipped, freshPrizeId]);
 
   // Tier/topic accuracy in one pass over answered items instead of
   // rescanning the whole item record for every row on each render.
@@ -600,7 +601,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
         </>}
         {page === 1 && <section className="panel profile-section">
           <SectionTitle title="我的收藏" icon={<Trophy size={18} />}>{!duelNeutralMask &&
-            <span className="small-count">{found.length} / {COLLECTION.length}</span>}</SectionTitle>
+            <span className="small-count">{found.length} / {listed.length}</span>}</SectionTitle>
           {duelNeutralMask
             ? <p className="panel-note" role="status">1v1 結算揭曉中，金幣、寶箱與圖鑑會在揭曉後公布。</p>
             : <>
@@ -615,7 +616,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           </div>
           <div ref={filters} className="kind-tabs" role="group" aria-label="收藏分類">
             {zone.kinds.map(kind => <button key={kind} type="button" aria-pressed={collectionKind === kind} onClick={() => pickKind(kind)}>
-              <strong>{KIND_LABEL[kind]}</strong><small>{found.filter(item => item.kind === kind).length} / {COLLECTION.filter(item => item.kind === kind).length}</small></button>)}
+              <strong>{KIND_LABEL[kind]}</strong><small>{found.filter(item => item.kind === kind).length} / {listed.filter(item => item.kind === kind).length}</small></button>)}
           </div>
           {collectionKind === "badge" && <p className="panel-note">徽章一次戴一個，會顯示在首頁、對戰和結算畫面的名字旁邊。</p>}
           <div className="collection-grid">{shownCollectibles.map(item => {

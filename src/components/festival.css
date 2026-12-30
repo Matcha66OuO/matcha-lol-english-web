@@ -1,0 +1,49 @@
+/* Festival activity (V2.44). Each festival only brings its two colours. */
+.fest-strip { display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; max-width:640px; min-height:76px; margin:0 0 8px; padding:10px; text-align:left; color:var(--ivory); border:1px solid color-mix(in srgb,var(--fest) 70%,#ffd98a); border-radius:14px; background:linear-gradient(115deg,var(--fest-deep),color-mix(in srgb,var(--fest) 62%,var(--fest-deep))) }
+.fest-strip:active { transform:scale(.985) }
+.fest-strip>svg { color:#ffe08a }
+.fest-token { display:grid; place-items:center; height:52px; font-size:34px; border-radius:12px; background:#0003 }
+.fest-token[data-got] { box-shadow:inset 0 0 0 2px #ffe08a }
+.fest-strip-text { display:grid; gap:5px; min-width:0 }
+.fest-strip-text>span { display:flex; justify-content:space-between; gap:8px }
+.fest-strip strong { font-size:16px }
+.fest-strip b { font-size:12px; color:#ffe5b0 }
+.fest-strip small { font-size:13px; line-height:1.4; color:#ffeede }
+.meter.fest-meter { height:9px; border-radius:99px }
+.meter.fest-meter>div { background:linear-gradient(90deg,#ffb23f,#ffe99a) }
+
+.fest-page { display:grid; gap:14px; margin-top:12px; min-width:0 }
+.fest-page h3 { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 7px; font-size:16px; color:var(--ivory) }
+.fest-page small { font-size:13px; line-height:1.5; font-weight:400; color:#d3dbea }
+.fest-note { margin:7px 0 0; font-size:14px; line-height:1.6; color:#d3dbea }
+.fest-stage { position:relative; display:grid; place-items:end center; height:172px; overflow:hidden; border:1px solid color-mix(in srgb,var(--fest) 70%,#ffd98a); border-radius:12px; background:radial-gradient(circle at 50% 60%,var(--fest),var(--fest-deep) 74%) }
+.fest-stage .cat-bubble { z-index:1; max-width:44% }
+.fest-stage>b { position:absolute; right:10px; top:10px; padding:3px 10px; font-size:13px; color:#3a1206; border-radius:99px; background:#ffe08a }
+.fest-slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:0; padding:0; list-style:none }
+.fest-slots li { display:grid; place-items:center; height:46px; font:700 15px var(--numbers); color:#a9b4c8; border:1px dashed #7d8aa688; border-radius:10px; background:#0b1424 }
+.fest-slots li[data-prize] { border:2px solid #ffd978; color:#ffe08a }
+.fest-slots li[data-got] { font-size:26px; border-style:solid; border-color:var(--fest); background:color-mix(in srgb,var(--fest) 28%,#0b1424) }
+.fest-prizes { display:grid; gap:9px; margin:12px 0 0; padding:0; list-style:none }
+.fest-prizes li { display:grid; grid-template-columns:66px minmax(0,1fr); align-items:center; justify-items:center; gap:12px; min-height:72px; padding:8px; border:1px solid var(--line); border-radius:12px }
+.fest-prizes li[data-done] { border-color:#ffd978 }
+.fest-prizes li>span:last-child { display:grid; justify-self:start }
+.fest-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:10px }
+.fest-groups button { display:grid; gap:2px; min-height:64px; padding:10px 12px; text-align:left; color:var(--ivory); border:1px solid color-mix(in srgb,var(--fest) 65%,transparent); border-radius:12px; background:color-mix(in srgb,var(--fest-deep) 55%,#0b1424) }
+.fest-groups button[data-done] { border-color:#ffd978 }
+.fest-groups small { display:inline-flex; align-items:center; gap:4px }
+.fest-lesson { display:grid; gap:12px }
+.fest-lesson-head { display:flex; justify-content:space-between; align-items:baseline }
+.fest-card { display:grid; justify-items:center; gap:8px; padding:20px 14px; text-align:center; border:1px solid color-mix(in srgb,var(--fest) 65%,transparent); border-radius:14px; background:color-mix(in srgb,var(--fest-deep) 50%,#0b1424) }
+.fest-page .fest-card h3 { margin:0; font-size:28px; justify-content:center }
+.fest-card>strong { font-size:21px; color:#ffe08a }
+.fest-card p { margin:0; font-size:15px; line-height:1.55; color:#e6ebf5 }
+.fest-choices { display:grid; gap:9px }
+.fest-choices button { display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 16px; font-size:16px; text-align:left; color:var(--ivory); border:1px solid var(--line); border-radius:11px; background:#101b30 }
+.fest-choices button:disabled { opacity:1 }
+.fest-choices button[data-state=right] { border-color:#4fdc97; background:#12402f }
+.fest-choices button[data-state=wrong] { border-color:#ff7b78; background:#4a1a24 }
+.fest-done { margin:0; font-size:18px; font-weight:700; color:#ffe08a; text-align:center }
+.fest-done small { display:block; margin-top:4px }
+.fest-words { display:grid; gap:6px; margin:0; padding:0; list-style:none }
+.fest-words li { display:flex; align-items:center; gap:9px; padding:9px 12px; font-size:15px; border:1px solid var(--line); border-radius:9px }
+.fest-words svg { color:#4fdc97 } .fest-words span { margin-left:auto; color:#d3dbea }

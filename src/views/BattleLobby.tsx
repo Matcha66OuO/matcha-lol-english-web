@@ -7,6 +7,7 @@ import { RankCrest } from "../components/RankCrest";
 import { BackupReminder, InAppNotice } from "../components/BackupReminder";
 import { backupDay, useBackup } from "../components/useBackup";
 import { BossStrip } from "../components/Boss";
+import { FestivalStrip } from "../components/Festival";
 import { RouteStrip } from "../components/Route";
 import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
@@ -19,7 +20,7 @@ import { dailyQuests } from "../engine/daily";
 import { growthStatus } from "../engine/growth";
 import { harvest } from "../engine/harvest";
 import { nextModeReward } from "../engine/profile";
-import { COLLECTIBLES, COLLECTION, isRankBadge, unlockedCollectibles, wornBadge, type GameMode } from "../engine/duel";
+import { COLLECTIBLES, collectionOf, isRankBadge, unlockedCollectibles, wornBadge, type GameMode } from "../engine/duel";
 import { rankName, rankView } from "../engine/rankSystem";
 import { currentTheme } from "../engine/route";
 import { villageLevel } from "../engine/village";
@@ -119,6 +120,7 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
         </section>}
         {note && <p className="today-note">{note}。</p>}
       </section>
+      {!fresh && <FestivalStrip p={progress} at={at} />}
       {!fresh && <BossStrip p={progress} at={at} />}
       {quests && <DailyEntry p={progress} at={at} />}
       <details className="panel lobby-card">
@@ -139,7 +141,7 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
             wins={progress.duelStats?.wins ?? 0} matches={progress.duelStats?.matches ?? 0}
             average={progress.timedCount ? (progress.totalResponseMs / progress.timedCount / 1000).toFixed(1) : "—"}
             level={growthStatus(progress).level}
-            completion={Math.round(100 * unlocked.length / COLLECTION.length)} />
+            completion={Math.round(100 * unlocked.length / collectionOf(progress, at).length)} />
       </details>
       {onBackup && <button type="button" className="tester-entry" onClick={() => onBackup(played ? "export" : "import")}><ShieldCheck size={16} />
         {!played ? "在別的地方玩過？還原進度" : last ? `備份進度（上次 ${backupDay(last)}）` : "備份進度，換手機也能接著玩"}</button>}

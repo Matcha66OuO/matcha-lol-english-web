@@ -8,7 +8,9 @@ import { Reading } from "./views/Reading";
 import { themeSet } from "./engine/bossDrill";
 import { BOSS_BY_ID } from "./engine/bosses";
 import { creditRival } from "./engine/rivals";
+import { creditFestival, festivalStatus, learnFestivalWord, TOKEN_GOLD } from "./engine/festival";
 import { BossDown, BossPage, type BossWin } from "./components/Boss";
+import { FestivalPage } from "./components/Festival";
 import { SummitContext, TrophyContext } from "./components/AvatarSkin";
 import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
@@ -465,6 +467,7 @@ export default function App() {
   const [toast, setToast] = useState<string | string[]>("");
   const [gift, setGift] = useState<{ item?: Collectible; coins: number; title: string } | null>(null);
   const [bossOpen, setBossOpen] = useState(false);
+  const [festivalOpen, setFestivalOpen] = useState(false);
   const [vault, setVault] = useState<BackupMode | null>(null);
   const [slain, setSlain] = useState<BossWin | null>(null);
   const [grown, setGrown] = useState<LevelReward[] | null>(null);
@@ -737,7 +740,7 @@ export default function App() {
       if (settled.sound) void playSound("rankUp");
     }
     let enriched = quietAchievements ? settled
-      : creditRival(before, learningRewards(creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now), now));
+      : creditRival(before, learningRewards(creditFestival(before, creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now), now), now));
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -829,6 +832,10 @@ export default function App() {
     }
     if (!quietAchievements && !announced && campaign(next, now).credited && !campaign(before, now).credited)
       showToast(`今日戰役完成 · +${CAMPAIGN_GOLD} 金幣，還有一個每日寶箱`);
+    // While a verdict is hidden the token stays quiet: it would give it away.
+    const feast = quietAchievements || announced || setVerdictPending(next) || revealPending ? undefined : festivalStatus(next, now);
+    if (feast?.got && !festivalStatus(before, now)?.got)
+      showToast(`今天的${feast.festival.token}到手 · 第 ${feast.tokens} 個 · +${TOKEN_GOLD} 金幣`);
     const sets = quietAchievements ? [] : newSets(before, next);
     if (sets.length) showToast(`集滿「${sets.map(set => set.name).join("、")}」，解鎖專屬特效框！`);
     if (next.equipped?.soundPack !== before.equipped?.soundPack) setSoundPack(next.equipped?.soundPack);
@@ -1474,6 +1481,8 @@ export default function App() {
         },
         openGift,
         openBoss: () => setBossOpen(true),
+        openFestival: () => setFestivalOpen(true),
+        learnFestival: term => commit(old => learnFestivalWord(old, term)),
         themeDrill: boss => {
           setBossOpen(false);
           startDrill({ source: 0, ids: themeSet(current.current, boss), label: `本月主題・${BOSS_BY_ID.get(boss)?.topic}` });
@@ -1743,6 +1752,7 @@ export default function App() {
         {gift && !promotion && <ChestCeremony title={gift.title} item={gift.item} coins={gift.coins} progress={progress} closeLabel="收下"
           onEquip={gift.item && (() => equip(gift.item!.id, gift.item!.kind))} onClose={() => setGift(null)} />}
         {bossOpen && !slain && <BossPage p={progress} at={at} close={() => setBossOpen(false)}/>}
+        {festivalOpen && <FestivalPage p={progress} at={at} close={() => setFestivalOpen(false)}/>}
         {slain && !promotion && <BossDown win={slain} p={progress} close={() => setSlain(null)}
           onEquip={() => { equip(`frame-boss-${slain.id}`, "frame"); setSlain(null); }}/>}
         {grown && !promotion && <LevelUp rewards={grown} p={progress} close={() => setGrown(null)}
