@@ -65,6 +65,8 @@ export type StudyItem = Explanation & {
   archived?: true;
   // Written for the step between the starters and the bank (toeicBridge.json).
   bridge?: true;
+  // The rank a later addition was written for (toeicMore.json).
+  rank?: RankId;
   // Starter phrases and short sentences: read the English, pick the Chinese.
   phrase?: "phrase" | "sentence";
 };

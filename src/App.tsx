@@ -329,7 +329,7 @@ function AchievementBanner({ names }: { names: string[] }) {
     <Medal size={34} aria-hidden="true"/>
     <div><small>{awards.length ? "成就解鎖" : "弱點攻克"}{names.includes("✦ 已攻克弱點！") && awards.length > 0 && " · 已攻克弱點"}</small>
       <strong>{awards[0]?.[1] ?? "已攻克弱點！"}{awards.length > 1 && ` 等 ${awards.length} 項`}</strong>
-      <span>{coins ? `🪙 +${coins} 待領取` : "下次複習 · 7 天後"}{exclusive.length > 0 && " · "+exclusive[0]}</span>
+      <span>{coins ? `🪙 +${coins} 待領取` : "下次複習 · 30 天後"}{exclusive.length > 0 && " · "+exclusive[0]}</span>
     </div>
   </div>;
 }

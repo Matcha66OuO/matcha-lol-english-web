@@ -29,6 +29,7 @@ export default defineConfig({
             { name: 'word-frequency', test: /\/wordFrequency\.json$/ },
             { name: 'saved-legacy-items', test: /\/legacyWordBank\.ts$/ },
             { name: 'toeic-grammar', test: /\/toeicGrammar\.json$/ },
+            { name: 'toeic-more', test: /\/toeicMore\.json$/ },
             { name: 'listening-manifest', test: /\/listeningAudioManifest\.json$/ },
             { name: 'toeic-part2', test: /\/toeicPart2\.json$/ },
             { name: 'toeic-paraphrase', test: /\/toeicParaphrase\.json$/ },
