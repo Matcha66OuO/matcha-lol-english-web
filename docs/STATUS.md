@@ -37,7 +37,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.44 週王和終極魔王對決（合約吸血鬼已換新圖，等業主看畫面；其他 7 隻等圖） | Claude | 新檔 `src/engine/king*.ts`、`src/engine/power.ts`、`src/components/King*.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`AvatarSkin.tsx`、`BossArt.tsx` |
+| V2.44 週王和終極魔王對決（業主喜歡合約吸血鬼的新畫面；等 Codex 畫好其他 7 隻再一起上線） | Claude | 新檔 `src/engine/king*.ts`、`src/engine/power.ts`、`src/components/King*.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`AvatarSkin.tsx`、`BossArt.tsx` |
 | V2.41 第二批短文、題組不再整篇重來、單字選項不再有第二個答案（等業主看畫面） | Claude | `src/data/toeicMore.json`、`optionZh.json`、`brawlSets.json`、`vocabChoices.ts`、`src/engine/adaptiveEngine.ts`、`practice.ts`、`brawl.ts`、`speech.ts` |
 
 ## 接下來
