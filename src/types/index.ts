@@ -154,7 +154,7 @@ export type PlayLog = { since: number; whole: boolean; placed: [started: number,
 // whose reward was taken; `today` is the experience earned on `day` before the
 // daily limit. See engine/growth.ts.
 export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
-export type Growth = { xp: number; claimed: number; day: string; today: number; wear: GrowthWear };
+export type Growth = { xp: number; claimed: number; kept: number; day: string; today: number; wear: GrowthWear };
 // This week's fight with the monthly boss. `today` is the damage dealt on `day` before the
 // daily limit, `chests` the wins not opened yet, `opened` the last week whose
 // chest was. See engine/boss.ts.
