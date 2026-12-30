@@ -6,7 +6,10 @@ import { ACHIEVEMENTS, CHEST_COST, chestPool, COLLECTION } from "../engine/duel"
 import { closestAchievement } from "../engine/profile";
 import { scoreRange } from "../engine/study";
 import { READING_LP } from "../engine/adaptiveEngine";
+import { GEAR } from "../engine/cat";
+import { gearOwned } from "../engine/growth";
 import { ItemArt } from "./ItemArt";
+import { OutfitArt } from "./PaintedCat";
 import { RankCrest } from "./RankCrest";
 import { AvatarSkin } from "./AvatarSkin";
 import "./rewards.css";
@@ -66,6 +69,11 @@ export function RewardRoad({p, compact=false}:{p:Progress; compact?:boolean}) {
         <Thumbnail item={r} size={44}/>
         <span>{r.name} · {r.rarity}<small>{labels[r.kind]} · {r.condition}</small></span>
         <b>{r.test(p) || p.inventory?.includes(r.id) ? "✓ 已取得" : t === item ? "下一階" : "未取得"}</b>
+      </div>)}
+      {GEAR.filter(g => g.rank === t.step).map(g => <div key={g.id} data-grade={t.rarity}>
+        <span className="road-art" style={{width:44,height:44}} aria-hidden="true"><OutfitArt id={g.id} size={44}/></span>
+        <span>{g.name} · {t.rarity}<small>貓咪服裝 · {t.condition} · 在「養貓」換上</small></span>
+        <b>{gearOwned(p, g.id) ? "✓ 已取得" : t === item ? "下一階" : "未取得"}</b>
       </div>)}</Fragment>)}
     </dialog>
   </>;
