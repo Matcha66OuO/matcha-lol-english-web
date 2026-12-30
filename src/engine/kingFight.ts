@@ -12,6 +12,8 @@ export const FAST = .45;        // answered within this share of the time: a cri
 export const CRITICAL = 1.5;
 export const CHARGE_EVERY = 5;  // every fifth question the boss winds up
 export const BREAK = 2;         // answering that one hits twice as hard, missing it costs two hearts
+export const SEAL_EVERY = 3;    // this many right answers in a row burst the seal
+export const SEAL_HIT = HIT;     // and the burst lands one more plain hit
 export const MODE_BONUS = .05;  // for each other mode played this week
 
 export type FightQuestion = Challenge & { limit: number; charge: boolean };
@@ -22,7 +24,7 @@ export type Fight = {
   over?: "win" | "lose";
   q: FightQuestion;
 };
-export type Blow = { correct: boolean; damage: number; fast: boolean; broke: boolean; hearts: number };
+export type Blow = { correct: boolean; damage: number; fast: boolean; broke: boolean; burst: boolean; hearts: number };
 
 const words = (text: string) => text.trim().split(/\s+/).length;
 const promptOf = (item: StudyItem) => item.grammar?.prompt ?? item.wordSkill?.prompt ?? item.paraphrase?.prompt ?? item.term;
@@ -75,14 +77,14 @@ export function newFight(p: Progress, id: string, modes = 0, random: Random = Ma
 export function strike(p: Progress, fight: Fight, option: string | undefined, ms: number, random: Random = Math.random): { fight: Fight; blow: Blow } {
   const { q } = fight;
   const correct = option === q.answer, fast = correct && ms <= q.limit * FAST, broke = correct && q.charge;
-  const damage = correct ? Math.round(HIT * (1 + fight.bonus) * (fast ? CRITICAL : 1) * (broke ? BREAK : 1)) : 0;
+  const combo = correct ? fight.combo + 1 : 0, burst = correct && combo % SEAL_EVERY === 0;
+  const damage = correct ? Math.round((1 + fight.bonus) * (HIT * (fast ? CRITICAL : 1) * (broke ? BREAK : 1) + (burst ? SEAL_HIT : 0))) : 0;
   const lost = correct ? 0 : Math.min(fight.hearts, q.charge ? 2 : 1);
   const hp = Math.max(0, fight.hp - damage), hearts = fight.hearts - lost;
-  const combo = correct ? fight.combo + 1 : 0;
   const next = { ...fight, hp, hearts, combo, best: Math.max(fight.best, combo), asked: fight.asked + 1, right: fight.right + Number(correct),
     crits: fight.crits + Number(fast), seen: [...fight.seen, q.id], missed: correct ? fight.missed : [...fight.missed, q.id],
     ...(hp === 0 ? { over: "win" as const } : hearts === 0 ? { over: "lose" as const } : {}) };
-  return { fight: next.over ? next : { ...next, q: draw(p, next, random) }, blow: { correct, damage, fast, broke, hearts: lost } };
+  return { fight: next.over ? next : { ...next, q: draw(p, next, random) }, blow: { correct, damage, fast, broke, burst, hearts: lost } };
 }
 
 /** A pause may have been used to look the question up, so it is swapped for another. */

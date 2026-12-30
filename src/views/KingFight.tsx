@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Heart, Play, RotateCcw, X } from "lucide-react";
 import { AvatarSkin } from "../components/AvatarSkin";
-import { KingArt } from "../components/KingArt";
+import { CAT_FACE, CAT_SLASH, KingFigure, painted, WaxSeal, type KingMood } from "../components/KingFigure";
 import { CatPower, MarkBar, Scroll } from "../components/Kings";
-import { MatchaCat } from "../components/MatchaCat";
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { growthStatus } from "../engine/growth";
-import { BREAK, newFight, reshuffle, solution, strike, type Blow, type Fight } from "../engine/kingFight";
+import { BREAK, newFight, reshuffle, SEAL_EVERY, solution, strike, type Blow, type Fight } from "../engine/kingFight";
 import { INK, KING_BY_ID } from "../engine/kingList";
 import { kingStatus, SEAL_POWER, type KingPrize } from "../engine/kings";
 import { powerAt, sealCount } from "../engine/power";
@@ -19,12 +18,15 @@ import "./brawl.css";
 import "./king.css";
 
 const INTRO_MS = 1500;
-const HIT_MS = 620, BREAK_MS = 950; // the blow lands before the next question
+const HIT_MS = 620, BREAK_MS = 950, BURST_MS = 1450; // the blow lands before the next question
 const WRONG_MS = 1700;  // long enough to read the right answer; a tap moves on
 const SKIP_MS = 550;
-const DEATH_MS = 1300;
+const DEATH_MS = 1500, CUT_MS = 650; // the cat's cut-in comes first
 const DEBOUNCE_MS = 150;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Three claw marks, thick in the middle and sharp at both ends.
+const CLAWS = ["M8 62Q34 40 66 6 44 48 8 62Z", "M14 84Q50 58 88 12 60 66 14 84Z", "M38 94Q66 72 94 40 74 80 38 94Z"];
 
 type Phase = "intro" | "play" | "paused" | "falling" | "done";
 type Flash = { picked?: string; blow: Blow; combo: number; hp: number; hearts: number };
@@ -108,13 +110,13 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
     latest.current = result.fight;
     setFlash({ picked: option, blow, combo: result.fight.combo, hp: result.fight.hp, hearts: result.fight.hearts });
     if (!blow.correct) void playSound("wrong");
-    else void playSound(blow.broke || result.fight.over ? "blast" : "hit", blow.broke ? 2 : result.fight.combo);
+    else void playSound(blow.broke || blow.burst || result.fight.over ? "blast" : "hit", blow.broke ? 2 : result.fight.combo);
     if (result.fight.over) settle();
     clock.current.shown = now;
     if (result.fight.over === "win") {
       setPhase("falling");
-      timer.current = window.setTimeout(finish, calm() ? 300 : DEATH_MS);
-    } else timer.current = window.setTimeout(next, blow.correct ? blow.broke ? BREAK_MS : HIT_MS : WRONG_MS);
+      timer.current = window.setTimeout(finish, calm() ? 300 : DEATH_MS + (blow.burst ? CUT_MS : 0));
+    } else timer.current = window.setTimeout(next, blow.correct ? blow.burst ? BURST_MS : blow.broke ? BREAK_MS : HIT_MS : WRONG_MS);
   }
   // Read the right answer already? A tap goes on.
   function skip() {
@@ -172,50 +174,52 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
     return () => { document.removeEventListener("visibilitychange", hidden); window.removeEventListener("keydown", key); };
   });
 
-  const cat = growthStatus(p);
   const color = { "--king": king.color, "--king-deep": king.deep } as CSSProperties;
   if (phase === "done") return <Result p={p} at={at} fight={fight} prize={prize} had={had} color={color} again={again} leave={onLeave}/>;
 
   const { q } = fight;
   const hp = flash?.hp ?? fight.hp, hearts = flash?.hearts ?? fight.hearts, combo = flash?.combo ?? fight.combo;
   const blow = flash?.blow;
-  const weak = hp * 3 <= fight.full;
+  const share = hp / fight.full, weak = share <= 1 / 3;
+  // It smirks, then sweats, then loses its temper; a hit wipes the smirk off for a moment.
+  const mood: KingMood = weak ? "rage" : share <= 2 / 3 || blow?.correct ? "sweat" : "smug";
   const act = !blow ? undefined : blow.correct ? blow.broke ? "break" : blow.fast ? "crit" : "hit" : blow.hearts > 1 ? "smash" : "claw";
+  const big = blow?.fast || blow?.broke || blow?.burst;
   const speech = phase === "intro" ? king.lines.meet : phase === "falling" ? king.lines.beat : q.charge && !blow ? king.lines.charge : weak && blow?.correct ? king.lines.hurt : "";
-  return <section className="brawl king-fight" aria-label={`挑戰${king.name}`} style={color} data-act={act} data-phase={phase} data-charge={(q.charge && !blow) || undefined}
+  const seal = blow?.burst ? 3 : combo % SEAL_EVERY as 0 | 1 | 2;
+  const scene = painted(id, "scene");
+  return <section className="brawl king-fight" aria-label={`挑戰${king.name}`} style={color} data-act={act} data-phase={phase} data-burst={blow?.burst || undefined} data-charge={(q.charge && !blow) || undefined}
     data-weak={weak || undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
+    {scene && <img className="king-scene" src={scene} alt="" draggable={false}/>}
     <header>
       <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><X size={20}/></button>
-      <div className="king-health"><span><strong>{king.name}</strong><b>{Math.ceil(100 * hp / fight.full)}%</b></span>
-        <div role="progressbar" aria-label={`${king.name}的血量`} aria-valuenow={Math.round(100 * hp / fight.full)} aria-valuemin={0} aria-valuemax={100}>
-          <i style={{ transform: `scaleX(${hp / fight.full})` }}/><em style={{ transform: `scaleX(${hp / fight.full})` }}/></div></div>
+      <div className="king-health"><span><strong>{king.name}</strong><b>{Math.ceil(100 * share)}%</b></span>
+        <div role="progressbar" aria-label={`${king.name}的血量`} aria-valuenow={Math.round(100 * share)} aria-valuemin={0} aria-valuemax={100}>
+          <i style={{ transform: `scaleX(${share})` }}/><em style={{ transform: `scaleX(${share})` }}/></div></div>
     </header>
     <div className="king-stage">
-      <div className="king-foe"><KingArt id={id} size={226} mood={phase === "falling" ? "down" : blow?.correct ? "hurt" : undefined}/>
-        {blow?.correct && <><svg className="king-slash" viewBox="0 0 100 100" aria-hidden="true"><path d="M6 78Q46 58 94 14 62 66 6 78Z"/>{(blow.fast || blow.broke) && <path d="M10 18Q52 40 90 88 44 62 10 18Z"/>}</svg>
-          <span className="king-damage" data-big={blow.fast || blow.broke || undefined}>{blow.broke ? "打斷！" : blow.fast ? "會心一擊！" : ""}<b>−{blow.damage}</b></span></>}
-      </div>
+      <div className="king-foe"><div><KingFigure id={id} mood={mood} down={phase === "falling"}/></div></div>
+      {blow?.correct && <><svg className="king-slash" viewBox="0 0 100 100" aria-hidden="true">{CLAWS.map((d, i) => <g key={i}><path d={d}/><path d={d}/></g>)}</svg>
+        <span className="king-damage" data-big={big || undefined}>{blow.burst ? "破封！" : blow.broke ? "打斷！" : blow.fast ? "會心一擊！" : ""}<b>{blow.damage}</b></span></>}
       {speech && <span className="king-says" key={speech}>{speech}</span>}
       {q.charge && !blow && phase === "play" && <span className="king-warning">蓄力中：答對打斷，傷害 ×{BREAK}</span>}
-      <div className="king-cat">
-        <MatchaCat form={cat.form} wear={cat.wear} mood={!blow ? hearts <= 1 ? "sad" : "calm" : blow.correct ? "happy" : "sad"} size={118}/>
-        {blow && !blow.correct && <><svg className="king-claw" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 8Q34 46 22 92 46 50 32 6ZM46 4Q60 46 48 98 74 50 58 4ZM72 8Q86 46 76 92 98 50 84 8Z"/></svg>
-          <span className="king-damage king-ouch"><b>−{blow.hearts}</b><Heart size={20} fill="currentColor"/></span></>}
-        <span className="king-hearts" role="img" aria-label={`剩下 ${hearts} 顆心`}>{Array.from({ length: fight.most }, (_, i) => <Heart key={i} size={19} data-lost={i >= hearts || undefined} fill="currentColor"/>)}</span>
-      </div>
       {combo >= 2 && <span className="king-combo" key={combo}><b>{combo}</b>連擊</span>}
+      <div className="king-cutin" aria-hidden="true"><i/><img src={CAT_SLASH} alt="" draggable={false}/></div>
     </div>
-    <div className="king-ask">
-      <div className="king-time" aria-hidden="true"><div ref={bar}/></div>
+    <div className="king-ask" data-asked={fight.asked}>
+      <div className="king-me"><span><img src={hearts <= 1 || (blow && !blow.correct) ? CAT_FACE.sad : CAT_FACE.calm} alt="你的貓咪" draggable={false}/></span>
+        <b role="img" aria-label={`剩下 ${hearts} 顆心`}>{Array.from({ length: fight.most }, (_, i) => <Heart key={i} size={19} data-lost={i >= hearts || undefined} data-gone={(blow && !blow.correct && i >= hearts && i < hearts + blow.hearts) || undefined} fill="currentColor"/>)}</b></div>
+      <WaxSeal id={id} stage={seal}/>
       <Prompt key={`${fight.asked}-${q.id}`} id={q.id} mode={q.mode} answer={flash ? q.answer : undefined}/>
-      <p className="king-note" role="status">{!blow ? "" : blow.correct ? "" : !flash?.picked ? "時間到！" : "正解是綠色那個"}</p>
+      <p className="king-note" role="status">{!blow ? fight.asked ? "" : `連對 ${SEAL_EVERY} 題，敲碎蠟封` : blow.correct ? "" : !flash?.picked ? "時間到！" : "正解是綠色那個"}</p>
+      <div className="king-time" aria-hidden="true"><div ref={bar}/></div>
     </div>
-    <div className="brawl-options king-options" data-long={q.options.some(option => option.length > (q.mode === "enZh" ? 8 : 13)) || undefined}>{q.options.map(option => <button key={`${fight.asked}-${option}`} type="button" lang={q.mode === "enZh" ? undefined : "en"}
+    <div className="brawl-options king-options" data-long={q.options.some(option => option.length > (q.mode === "enZh" ? 8 : 13) || /[a-z]{10}/i.test(option)) || undefined}>{q.options.map(option => <button key={`${fight.asked}-${option}`} type="button" lang={q.mode === "enZh" ? undefined : "en"}
       className={flash ? option === q.answer ? "right" : option === flash.picked ? "wrong" : "dim" : undefined}
       onPointerDown={event => { if (event.isPrimary && !event.button) answer(option); }}
       onClick={event => { if (!event.detail) answer(option); }}>{option}</button>)}</div>
     {phase === "falling" && <strong className="king-ko">打倒了！</strong>}
-    {blow && !blow.correct && <div className="king-hurt" aria-hidden="true"/>}
+    {blow && !blow.correct && <div className="king-hurt" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">{CLAWS.map((d, i) => <path key={i} d={d}/>)}</svg></div>}
     {phase === "intro" && <div className="king-intro" aria-hidden="true"><small>{king.title}</small><strong>{king.name}</strong></div>}
     {phase === "paused" && <div className="brawl-pause" role="dialog" aria-label="暫停中">
       <h2>暫停中</h2><p>繼續時會換一題</p>
@@ -252,9 +256,9 @@ function Result({ p, at, fight, prize, had, color, again, leave }: {
   const cat = growthStatus(p);
   const percent = Math.ceil(100 * fight.hp / fight.full);
   return <section className="brawl brawl-done king-done" aria-label="魔王對決結算" style={color} data-won={won || undefined}>
+    {painted(king.id, "scene") && <img className="king-scene" src={painted(king.id, "scene")} alt="" draggable={false}/>}
     <div className="brawl-scroll">
-      <div className="king-end"><KingArt id={king.id} size={won ? 150 : 170} mood={won ? "down" : undefined} still={won}/>
-        <MatchaCat form={cat.form} wear={cat.wear} mood={won ? "happy" : "sad"} size={104}/></div>
+      <div className="king-end"><KingFigure id={king.id} mood={won ? "sweat" : "smug"} down={won}/>{won && <WaxSeal id={king.id} stage={3}/>}</div>
       <div className="king-verdict"><h2>{won ? `打倒${king.name}！` : percent <= 25 ? "只差一點！" : "被打敗了"}</h2>
         <p>{won ? `「${king.lines.beat}」` : `牠還剩 ${percent}% 的血。輸了不扣東西，馬上可以再打。`}</p></div>
       {won && prize && <ul className="king-loot">

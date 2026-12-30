@@ -72,7 +72,10 @@ try {
   await check("what a hit and a miss do", () => {
     const p = at(17);
     const { blows, fight } = play(p, "gargoyle", 1, { share: .9 });
-    assert.deepEqual(blows.slice(0, 5).map(b => b.damage), [100, 100, 100, 100, 200]);
+    // The third in a row bursts the seal for one more hit; the fifth breaks the charge.
+    assert.deepEqual(blows.slice(0, 6).map(b => b.damage), [100, 100, 200, 100, 200, 200]);
+    assert.deepEqual(blows.slice(0, 6).map(b => b.burst), [false, false, true, false, false, true]);
+    assert.ok(play(p, "gargoyle", n => n % 3 !== 2, { share: .9 }).blows.every(b => !b.burst), "a miss mends the seal");
     assert.ok(blows[4].broke && blows[4].charge && fight.over === "win" && fight.hp === 0);
     assert.equal(play(p, "gargoyle", 1, { share: .2 }).blows[0].damage, 150);
     assert.equal(play(p, "gargoyle", 1, { share: .9, modes: 3 }).blows[0].damage, 115);

@@ -37,7 +37,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.44 週王和終極魔王對決（等業主挑畫面方向，會重做畫面） | Claude | 新檔 `src/engine/king*.ts`、`src/engine/power.ts`、`src/components/King*.tsx`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`AvatarSkin.tsx`、`BossArt.tsx` |
+| V2.44 週王和終極魔王對決（合約吸血鬼已換新圖，等業主看畫面；其他 7 隻等圖） | Claude | 新檔 `src/engine/king*.ts`、`src/engine/power.ts`、`src/components/King*.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`AvatarSkin.tsx`、`BossArt.tsx` |
 | V2.41 第二批短文、題組不再整篇重來、單字選項不再有第二個答案（等業主看畫面） | Claude | `src/data/toeicMore.json`、`optionZh.json`、`brawlSets.json`、`vocabChoices.ts`、`src/engine/adaptiveEngine.ts`、`practice.ts`、`brawl.ts`、`speech.ts` |
 
 ## 接下來
@@ -59,7 +59,7 @@
 
 ## 已知限制
 
-- V2.44 的魔王血量、秒數和勝率只用模擬玩家算過（自己牌位那隻，答對率 70% 的人約贏 56% 到 85%；終極魔王約 29%，答對率 80% 約 73%），沒有真人手感。重跑：`node scripts/sim-v244.mjs`。要改就改 `src/engine/kingList.ts` 的 `hits` 和 `src/engine/kingFight.ts` 開頭的數字。
+- V2.44 的魔王血量、秒數和勝率只用模擬玩家算過（自己牌位那隻，答對率 70% 的人約贏 54% 到 85%；終極魔王約三成五，答對率 80% 約 63% 到 71%），沒有真人手感。重跑：`node scripts/sim-v244.mjs`。要改就改 `src/engine/kingList.ts` 的 `hits` 和 `src/engine/kingFight.ts` 開頭的數字。
 - V2.44 的卷軸、王之印加成和終極魔王的傳說武器，要等打怪小遊戲做好才用得到，現在只先存著。「貓咪戰力」照小遊戲設計的公式算，小遊戲改了公式，`src/engine/power.ts` 要一起改。
 - V2.41 的 232 題短文由 Claude 手寫，遮住答案重看過一次，還沒有別家 AI 或真人校對；104 段錄音只用語音辨識核對。
 - V2.41 的單字選項用規則排除：意思在題庫裡互通，或有共同的關鍵字，就不會同題出現。完全不同字的同義詞可能還有漏，看到請開 issue，補進 `src/data/vocabChoices.ts` 的同義詞表。單字亂鬥的 33 對是 Claude 逐組看過挑的。
@@ -139,7 +139,7 @@
 
 ## 版本紀錄
 
-- **V2.44**（[PR 50](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/50)，還沒上線）：魔王對決。7 隻週王照牌位開放，終極魔王「墨水魔導師」大師貓才能打；答對貓咪攻擊、答錯被反擊，一場約 30 到 70 秒。每週最多領 3 隻的獎勵，集滿印記換王之印；顯示「貓咪戰力」。AI 對手「990 終極魔王」改名「990 滿分王」，避免同名。
+- **V2.44**（[PR 50](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/50)，還沒上線）：魔王對決。7 隻週王照牌位開放，終極魔王「墨水魔導師」大師貓才能打；答對魔王受傷、答錯被反擊，連對 3 題敲碎蠟封、抹茶貓切入揮劍，一場約 30 到 70 秒。每週最多領 3 隻的獎勵，集滿印記換王之印；顯示「貓咪戰力」。AI 對手「990 終極魔王」改名「990 滿分王」，避免同名。
 - **V2.43**（[PR 54](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/54)）：每日商城，每天四件用金幣買，可以許願；寶箱移進商城，拿掉指定兌換。新增 16 件頭像、特效框、毛色和房間。
 - **V2.42**（[PR 53](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/53)）：貓咪改成 30、60、120、200 等換型態，升級需要的經驗變少，配件攤開到 Lv.5～188。以前拿到的造型和配件都保留。
 - **V2.41**（[PR 55](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/55)，還沒上線）：補 232 題短文（騎士貓以上，聽 104、讀 128）和 104 段錄音；一篇問好幾題的文章整篇只出一次，錯的那題單獨複習；單字選項不再出現第二個說得通的答案；修好引號後面的「Man／Woman」會被念出來。模擬一年練到 860 分的認真玩家，重複從 229 到 323 次降到 0 到 2 次。存檔格式沒有改。

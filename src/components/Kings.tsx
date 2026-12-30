@@ -6,7 +6,7 @@ import { kingStatus, MODE_NAMES, PRIZES_PER_WEEK, SCROLLS, SEAL_POWER, type Scro
 import { catPower, sealCount } from "../engine/power";
 import { RANKS } from "../engine/rankSystem";
 import type { Progress } from "../types";
-import { KingArt } from "./KingArt";
+import { KingThumb } from "./KingFigure";
 import { Sheet } from "./Sheet";
 import "./boss.css";
 import "../views/king.css";
@@ -41,13 +41,13 @@ export function KingsPage({ p, at, close, fight }: { p: Progress; at: number; cl
   return <Sheet title="魔王對決" close={close}><div className="kings-page">
     <p className="kings-week"><strong>{!active ? "請確認裝置日期" : left ? `這週還能領 ${left} 隻` : "這週的獎勵領完了"}</strong><span>{days > 1 ? `剩 ${days} 天重置` : "明天重置"}</span></p>
     <ul className="kings-list">{[...open, ...shut].map(({ king, open: ready, won, marks, sealed, pays }) => <li key={king.id} style={paint(king)} data-shut={!ready || undefined} data-won={won || undefined}>
-      <KingArt still hidden={!ready} id={king.id} size={74}/>
+      <KingThumb hidden={!ready} id={king.id} size={74}/>
       <div><strong>{king.name}{ready && <em>{sealed ? "王之印到手" : `印記 ${marks}/${king.marks}`}</em>}</strong>{ready ? <><MarkBar king={king} marks={marks} sealed={sealed}/><small>{won ? "這週已打贏" : pays ? `打贏：${king.coins} 金幣、卷軸` : "這週領完了，可以當練習"}</small></>
         : <small>升到{RANKS[king.rank].zh}就開放</small>}</div>
       {ready ? <button type="button" className="king-go" data-quiet={!pays || undefined} onClick={() => fight(king.id)} aria-label={`挑戰${king.name}`}>{won ? <Check size={18}/> : <Swords size={18}/>}{won ? "再打" : "挑戰"}</button> : <Lock size={18} aria-hidden="true"/>}
     </li>)}</ul>
     <button type="button" className="king-final" style={paint(INK)} data-shut={!final.open || undefined} disabled={!final.open} onClick={() => fight(INK.id)}>
-      <KingArt still hidden={!final.open} id={INK.id} size={112}/>
+      <KingThumb hidden={!final.open} id={INK.id} size={112}/>
       <span><small>終極魔王</small><strong>{final.open ? INK.name : "？？？"}</strong>
         <em>{!final.open ? `升到${RANKS[INK.rank].zh}，牠才會現身` : final.won ? "這週已打贏，還能再練" : final.sealed ? `${INK.coins} 金幣和 2 張卷軸` : "第一次打贏：專屬框、稱號、傳說武器"}</em></span>
       {final.open && <ChevronRight size={20} aria-hidden="true"/>}</button>
@@ -67,5 +67,5 @@ export function KingButton({ p, at, onClick }: { p: Progress; at: number; onClic
   const top = list.findLast(entry => entry.open) ?? list[0];
   const { form } = growthStatus(p);
   return <button type="button" className="king-mode" style={paint(top.king)} data-form={form} onClick={onClick}><Swords/><span><strong>魔王對決</strong>
-    <small>{left ? `這週還能領 ${left} 隻的獎勵` : "這週領完了，下週一重置"}</small></span><KingArt still id={top.king.id} size={58}/></button>;
+    <small>{left ? `這週還能領 ${left} 隻的獎勵` : "這週領完了，下週一重置"}</small></span><KingThumb id={top.king.id} size={58}/></button>;
 }
