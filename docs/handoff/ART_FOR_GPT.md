@@ -2,6 +2,10 @@
 
 更新日期：2026-12-30（台北時間）。這份不需要看過先前的對話就能接手。
 
+> **目前要畫的：** 方向已經選好，請直接看清單。這份是最早的概念說明，和清單不一致時以清單為準。
+> - 職業、技能、時裝：[CAT_FOR_GPT.md](CAT_FOR_GPT.md)
+> - 其他七隻魔王：[BOSS_FOR_GPT.md](https://github.com/Matcha66OuO/matcha-lol-english-web/blob/claude/project-thread-8w33jn/docs/handoff/BOSS_FOR_GPT.md)
+
 **一句話：** 請幫一款學英文的貓咪遊戲重新設計戰鬥畫面、貓咪職業服裝和商城商品。現有的圖只是參考，概念差不多就好，整個重新設計也可以。業主的原話是「搞不好他有突破的想法，不要限制他太多」。
 
 ## 分工和順序
