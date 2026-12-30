@@ -12,9 +12,11 @@
   .matcha-cat:not([data-still]) .cat-float { animation:cat-float 1.9s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-aura { transform-origin:100px 98px; animation:cat-turn 26s linear infinite }
   .painted-cat img { animation:painted-in .28s cubic-bezier(.3,1.6,.5,1),painted-breath 2.6s .28s ease-in-out infinite alternate }
-  .painted-cat img[data-pose=jump] { animation:painted-jump .5s ease-in-out infinite alternate }
+  .painted-cat[data-hop] .painted-ground { animation:hop-ground .7s both }
+  .painted-cat[data-hop] .painted-air { animation:hop-air .7s both }
+  .painted-cat[data-hop]::before { animation:hop-shadow .7s both }
   .cat-hearts i { animation:cat-heart 1.4s ease-out forwards }
-  .cat-stage:active .painted-cat { transform:scale(1.03,.96); transform-origin:50% 93% }
+  .cat-stage:active .painted-cat { transform:translateX(-50%) scale(1.03,.96); transform-origin:50% 93% }
   .cat-stage .painted-cat { transition:transform .18s cubic-bezier(.3,1.7,.6,1) }
   .cat-rays { animation:cat-turn 40s linear infinite }
   .cat-ceremony-cat[data-charging] { animation:cat-charge .11s linear infinite alternate }
@@ -25,7 +27,12 @@
 }
 @keyframes painted-in { from { transform:scale(1.03,.95) } }
 @keyframes painted-breath { to { transform:scale(.994,1.014) } }
-@keyframes painted-jump { from { transform:translateY(7%) } to { transform:translateY(-2%) } }
+/* The jumping picture is drawn 12% above the floor, so it starts and ends that much lower. */
+@keyframes hop-ground { 0% { transform:none } 15% { transform:scale(1.06,.9) } 21% { transform:scale(.97,1.05); opacity:1 } 21.1%,71.9% { opacity:0 }
+  72% { transform:scale(1.08,.88); opacity:1 } 87% { transform:scale(.985,1.025) } 100% { transform:none } }
+@keyframes hop-air { 0%,20.9% { opacity:0; transform:translateY(11%) } 21% { opacity:1; transform:translateY(11%); animation-timing-function:cubic-bezier(.2,.7,.5,1) }
+  46% { opacity:1; transform:translateY(-5%); animation-timing-function:cubic-bezier(.5,0,.8,.3) } 72% { opacity:1; transform:translateY(11%) } 72.1%,100% { opacity:0 } }
+@keyframes hop-shadow { 0%,21% { transform:none } 15%,72% { transform:scaleX(1.08) } 46% { transform:scale(.62,.7); opacity:.4 } 100% { transform:none } }
 @keyframes cat-blink { 0%,93%,100% { transform:scaleY(1) } 96.5% { transform:scaleY(.08) } }
 @keyframes cat-nod { from { transform:rotate(-1.6deg) } to { transform:translateY(1.6px) rotate(1.8deg) } }
 @keyframes cat-tail { from { transform:rotate(-5deg) } to { transform:rotate(6deg) } }
@@ -59,11 +66,14 @@
 .cat-room>img:first-child { object-fit:cover; background:#3a2418 }
 .cat-stage .cat-room { aspect-ratio:1170/1540; display:grid; place-items:end center; padding-bottom:17%; border:1px solid #6fae5a8c; border-radius:12px }
 .cat-bubble { position:absolute; top:10px; left:10px; max-width:58%; padding:6px 11px; color:#1b2a22; font-size:13px; font-weight:700; text-align:left; background:#fffdf2; border-radius:12px 12px 12px 3px; box-shadow:0 3px 10px #0005 }
-/* The painted cat stands where Codex placed it in the room. */
-.painted-cat { position:absolute; left:6.24%; top:8.44%; width:87.5% }
+/* The canvas is centred on the cat; its feet (93% down) stay on the same spot of
+   the floor whatever --cat is, so one number sets how big she looks in the room. */
+.painted-cat { --cat:61%; position:absolute; left:50%; bottom:calc(20% - var(--cat) * .06); width:var(--cat); transform:translateX(-50%) }
 .painted-cat::before { content:""; position:absolute; left:27%; right:27%; bottom:4%; height:5%; border-radius:50%; background:radial-gradient(#0009,#0000 70%) }
 .painted-cat:has([data-pose=sleep])::before { left:8%; right:8% }
+.painted-ground { position:relative; display:block; transform-origin:50% 93% }
 .painted-cat img { position:relative; display:block; width:100%; height:auto; transform-origin:50% 93% }
+.painted-cat .painted-air { position:absolute; inset:0; opacity:0 }
 .painted-figure { position:relative; display:block; flex:none }
 .painted-figure img { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; max-width:none; transform:translateX(-52%) }
 .gear-art { display:block }
