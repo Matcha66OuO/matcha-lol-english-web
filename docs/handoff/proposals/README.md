@@ -70,3 +70,14 @@
 | boss/slime/ | background.png | 941 × 1672 | 貪睡史萊姆臥房場景（不透明） |
 | boss/slime/ | boss-smug.png、boss-sweat.png、boss-rage.png | 1254 × 1254 | 貪睡史萊姆三表情（透明背景、身體對齊） |
 | boss/seal-blank/ | seal-intact.png、seal-cracked.png、seal-shattered.png | 1254 × 1254 | 共用空白淺灰白蠟封（透明背景、無蝙蝠） |
+
+## 職業、技能、時裝與職業房間第一批（jobs、skills、outfits、rooms）
+
+共 12 張 PNG。抹茶貓皆依 `ref/cat/` 繪製：手臂與腳全白無條紋、白尾僅尾端綠色、條紋僅在臉與額頭。
+
+| 資料夾 | 檔案 | 尺寸（像素） | 說明 |
+| --- | --- | --- | --- |
+| jobs/ | warrior-10-stand.png、mage-10-stand.png、archer-10-stand.png、thief-10-stand.png | 960 × 800 | 四職業一階站姿（透明背景、打怪畫法） |
+| skills/ | skill-icons-sheet.png | 1254 × 1254 | 4 列 × 3 行共 12 個技能圖示風格總覽（無文字） |
+| outfits/ | pink-dress-stand/jump/sleep.png、silver-armor-stand/jump/sleep.png | 1024 × 1200 | 粉色洋裝、銀白盔甲三動作（透明背景、養貓畫法） |
+| rooms/ | room-warrior-dojo.png | 1170 × 2532 | 劍士道場房間（不透明、無貓、站位 (585, 1630) 留空） |
