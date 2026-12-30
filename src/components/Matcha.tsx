@@ -3,8 +3,8 @@ import { ArrowRight, Lock, Sparkles } from "lucide-react";
 import type { Progress } from "../types";
 import { localDay } from "../engine/activity";
 import { campaign } from "../engine/campaign";
-import { FORMS, GEAR, SLOTS, type Slot } from "../engine/cat";
-import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, type LevelReward, XP } from "../engine/growth";
+import { FORMS, GEAR, opened, SLOTS, type Slot } from "../engine/cat";
+import { DAILY_FULL, formAt, gearOwned, growthOf, growthStatus, nextTreat, type LevelReward, XP } from "../engine/growth";
 import { playSound } from "../engine/sfx";
 import { AvatarSkin } from "./AvatarSkin";
 import { JourneyActions } from "./journeyActions";
@@ -53,17 +53,17 @@ function Wardrobe({ p }: { p: Progress }) {
   const actions = useContext(JourneyActions)!;
   const [slot, select] = useState<Slot | "form">("form");
   const cat = growthStatus(p);
-  const { claimed, wear } = growthOf(p);
-  const newest = FORMS.findLastIndex(form => form.level <= claimed);
+  const { claimed, kept, wear } = growthOf(p);
+  const newest = formAt(claimed, kept);
   const options = slot === "form"
-    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, bosses: undefined as number | undefined, on: cat.form === i, choice: i === newest ? undefined : i }))
-    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, on: !wear[slot], choice: undefined },
-      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, bosses: item.bosses, on: wear[slot] === item.id, choice: item.id }))];
+    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, owned: opened(form, claimed, kept), bosses: undefined as number | undefined, on: cat.form === i, choice: i === newest ? undefined : i }))
+    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, owned: true, bosses: undefined, on: !wear[slot], choice: undefined },
+      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, owned: gearOwned(p, item.id), bosses: item.bosses, on: wear[slot] === item.id, choice: item.id }))];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{id === "form" ? "造型" : SLOTS[id].name}</button>)}</div>
     <div className="cat-options">{options.map(option => {
-      const owned = option.bosses ? gearOwned(p, String(option.key)) : option.level <= claimed;
+      const { owned } = option;
       const look = slot === "form" ? {} : { [slot]: option.key };
       return <button key={option.key ?? "plain"} type="button" aria-pressed={option.on} disabled={!owned} data-locked={!owned || undefined}
         onClick={() => { actions.dress(slot, option.choice); void playSound("equip"); }}>
@@ -78,16 +78,16 @@ function Wardrobe({ p }: { p: Progress }) {
 
 function Road({ p }: { p: Progress }) {
   const { level } = growthStatus(p);
-  const { claimed } = growthOf(p);
+  const { claimed, kept } = growthOf(p);
   const ahead: LevelReward[] = [];
-  for (let at = level; ahead.length < 6;) { const reward = nextTreat(at); ahead.push(reward); at = reward.level; }
+  for (let at = level; ahead.length < 6;) { const reward = nextTreat(at, kept); ahead.push(reward); at = reward.level; }
   return <>
-    <ol className="cat-forms">{FORMS.map((form, i) => <li key={form.level} data-locked={form.level > claimed || undefined}>
+    <ol className="cat-forms">{FORMS.map((form, i) => <li key={form.level} data-locked={!opened(form, claimed, kept) || undefined}>
       <MatchaCat still form={i} size={52}/><b>Lv.{form.level}</b><small>{form.name}</small></li>)}</ol>
     <ul className="cat-road">{ahead.map(reward => <li key={reward.level}><b>Lv.{reward.level}</b>
       <span>{[...reward.form ? [treatName(reward)] : [], ...reward.star ? [`第 ${reward.star} 顆覺醒星`] : [], ...reward.gear.map(item => `${SLOTS[item.slot].name}・${item.name}`),
         ...reward.items.map(item => `${item.kind === "avatar" ? "頭像" : "特效框"}・${item.name}`)].join("、")}</span></li>)}</ul>
-    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些造型只有升級拿得到，寶箱不會開出來。等級沒有上限：Lv.100 之後，每 50 級點亮一顆覺醒星。</small>
+    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些造型只有升級拿得到，寶箱不會開出來。等級沒有上限：Lv.200 開始，每 50 級點亮一顆覺醒星。</small>
   </>;
 }
 
@@ -116,7 +116,8 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
     const timer = window.setTimeout(() => setPetted(false), 1500);
     return () => window.clearTimeout(timer);
   }, [pets]);
-  const treat = nextTreat(cat.level);
+  const { claimed, kept } = growthOf(p);
+  const treat = nextTreat(cat.level, kept);
   return <section className="cat-page panel" aria-label="養貓">
       <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
       <button type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { pet(pets + 1); setPetted(true); void playSound("spark"); }}>
@@ -129,6 +130,7 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
       <div className="cat-level"><b>Lv.{cat.level}</b><span><strong>{FORMS[cat.form].name}<Stars count={cat.stars}/></strong><small>{FORMS[cat.form].line}</small></span></div>
       <Meter label="Matcha 經驗值" value={100 * cat.into / cat.need}/>
       <small className="cat-need"><span>還差 {cat.left} 經驗升到 Lv.{cat.level + 1}</span><span>下個獎勵 Lv.{treat.level} {treatName(treat)}</span></small>
+      {cat.waiting > 0 && kept > 1 && claimed === kept && <p className="cat-today"><strong>升級變快了</strong>等級照新的算法換算，經驗沒有變少。原本的造型和配件都還在。</p>}
       {cat.waiting > 0 && <Action className="action-primary claim-glow" onClick={() => actions.claimLevels()}><Sparkles size={18}/>領取 {cat.waiting} 級的獎勵</Action>}
       <div className="quest-tabs cat-tabs" role="group" aria-label="Matcha 頁面">{pages.map((label, i) =>
         <button key={label} type="button" aria-pressed={page === i} onClick={() => turn(i)}>{label}</button>)}</div>
@@ -144,6 +146,7 @@ export function LevelUp({ rewards, p, close, onWardrobe }: {
   const level = rewards.at(-1)!.level;
   const evolved = rewards.findLast(reward => reward.form)?.form;
   const { wear, form, stars } = growthStatus(p);
+  const { kept } = growthOf(p);
   const [shown, reveal] = useState(evolved === undefined);
   const gear = rewards.flatMap(reward => reward.gear), items = rewards.flatMap(reward => reward.items);
   const starred = rewards.some(reward => reward.star);
@@ -165,7 +168,7 @@ export function LevelUp({ rewards, p, close, onWardrobe }: {
     <div className="cat-ceremony-body">
       <p className="cat-ceremony-tag">{evolved !== undefined ? shown ? "變身！" : "Matcha 的樣子不太對勁…" : starred ? "覺醒" : "升級"}</p>
       <div className="cat-ceremony-cat" data-charging={!shown || undefined}>
-        <MatchaCat form={shown ? form : FORMS.findLastIndex(entry => entry.level < rewards[0].level)} wear={wear} mood={shown ? "happy" : "asleep"} size={190}/></div>
+        <MatchaCat form={shown ? form : formAt(rewards[0].level - 1, kept)} wear={wear} mood={shown ? "happy" : "asleep"} size={190}/></div>
       {shown && <>
         <h2>Lv.{rewards[0].level - 1}<ArrowRight size={22} aria-label="升到"/><b>Lv.{level}</b></h2>
         <p className="cat-ceremony-name">{evolved !== undefined ? `${FORMS[evolved].name}・${FORMS[evolved].line}` : <>Matcha 又長大了一點 <Stars count={starred ? stars : 0}/></>}</p>

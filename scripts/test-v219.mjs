@@ -62,10 +62,10 @@ try {
       let p = fresh();
       const days = {};
       let gap = 0, last = 0;
-      for (let i = 0; i < 400; i++) {
+      for (let i = 0; i < 420; i++) {
         p = day(p, matches, start + i * DAY);
         const { level } = g.levelAt(p.growth.xp);
-        for (const goal of [2, 10, 25, 50, 100]) if (level >= goal) days[goal] ??= i + 1;
+        for (const goal of [2, 30, 60, 120, 200]) if (level >= goal) days[goal] ??= i + 1;
         if (level > (last.level ?? 1)) { gap = Math.max(gap, i - (last.day ?? 0)); last = { level, day: i }; }
       }
       return { days, gap };
@@ -73,11 +73,12 @@ try {
     const light = reach(1), keen = reach(3);
     console.log("每天短短一次：", light.days, "每天三場：", keen.days);
     assert.equal(light.days[2], 1, "the first level lands on day one");
-    assert.ok(light.days[10] >= 4 && light.days[10] <= 10);
-    assert.ok(light.days[50] >= 70 && light.days[100] >= 200 && light.days[100] <= 365);
+    // V2.42 moved the forms to 30, 60, 120 and 200 and made the early levels cheaper.
+    assert.ok(light.days[30] >= 8 && light.days[30] <= 14);
+    assert.ok(light.days[60] >= 30 && light.days[120] >= 110 && light.days[200] >= 300 && light.days[200] <= 390);
     assert.ok(light.gap <= 4, "a short visit a day still levels within four days");
-    assert.ok(keen.days[100] >= 100, "three matches a day cannot burn through it");
-    assert.ok(keen.days[100] < light.days[100]);
+    assert.ok(keen.days[200] >= 200, "three matches a day cannot burn through it");
+    assert.ok(keen.days[200] < light.days[200]);
   });
 
   await check("the daily limit pays a fifth past the line and ignores the clock", () => {
@@ -114,20 +115,20 @@ try {
   });
 
   await check("rewards are paid once and the new look waits for the ceremony", () => {
-    let p = { ...fresh(), growth: g.newGrowth(g.xpFor(12)) };
+    let p = { ...fresh(), growth: g.newGrowth(g.xpFor(32)) };
     assert.equal(g.growthStatus(p).form, 0);
-    assert.equal(g.waitingRewards(p).length, 11);
+    assert.equal(g.waitingRewards(p).length, 31);
     p = g.claimLevels(p);
-    assert.equal(p.coins, 10 * 20 + 200);
+    assert.equal(p.coins, 28 * 20 + 3 * 200);
     assert.equal(g.growthStatus(p).form, 1);
     assert.equal(g.claimLevels(p), p, "a second tap changes nothing");
     assert.equal(g.claimLevels(reload(p)).coins, p.coins);
     // An old look chosen on purpose gives way once, when a new form arrives.
     p = g.dress(p, "form", 0);
     assert.equal(g.growthStatus(p).form, 0);
-    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(13) } });
+    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(33) } });
     assert.equal(g.growthStatus(p).form, 0);
-    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(25) } });
+    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(60) } });
     assert.equal(g.growthStatus(p).form, 2);
   });
 
@@ -148,7 +149,7 @@ try {
       assert.ok(!unlockedCollectibles(at(item.level - 1)).some(entry => entry.id === item.id));
       assert.ok(unlockedCollectibles(at(item.level)).some(entry => entry.id === item.id));
     }
-    const p = reload({ ...at(30), equipped: { ...fresh().equipped, avatar: "avatar-cat-25", frame: "frame-cat-leaf" } });
+    const p = reload({ ...at(60), equipped: { ...fresh().equipped, avatar: "avatar-cat-25", frame: "frame-cat-leaf" } });
     assert.deepEqual([p.equipped.avatar, p.equipped.frame], ["avatar-cat-25", "frame-cat-leaf"], "and survive a reload");
     const looks = catItems.map(item => renderToStaticMarkup(createElement(AvatarSkin, item.kind === "avatar" ? { id: item.id } : { frame: item.id })).replace(/_R_\w+_|«\w+»|:\w+:/g, ""));
     assert.equal(new Set(looks).size, catItems.length);
@@ -170,8 +171,8 @@ try {
     const p = { ...at(30), played: 500, wins: 300 };
     for (const junk of [null, 7, "x", [], true]) assert.equal(reload({ ...p, growth: junk }).growth.xp, g.pastXp(p));
     for (const xp of [-1, 1.5, "9", null, 1e300]) assert.equal(reload({ ...p, growth: { ...p.growth, xp } }).growth.xp, g.pastXp(p));
-    const odd = reload({ ...p, growth: { xp: p.growth.xp, claimed: 999, day: "soon", today: -4, wear: { hat: "hat-halo", neck: 3, form: 4, fur: "fur-hojicha" } } }).growth;
-    assert.deepEqual(odd, { xp: p.growth.xp, claimed: 30, day: "", today: 0, wear: { fur: "fur-hojicha" } });
+    const odd = reload({ ...p, growth: { xp: p.growth.xp, claimed: 999, kept: 1, day: "soon", today: -4, wear: { hat: "hat-halo", neck: 3, form: 4, fur: "fur-hojicha" } } }).growth;
+    assert.deepEqual(odd, { xp: p.growth.xp, claimed: 30, kept: 1, day: "", today: 0, wear: { fur: "fur-hojicha" } });
   });
 
   await check("two devices keep the further cat", () => {
@@ -204,8 +205,8 @@ try {
         const count = rest.match(/-?(?:\d+\.?\d*|\.\d+)/g)?.length ?? 0, size = takes[command.toUpperCase()];
         assert.ok(size ? count && count % size === 0 : !count, `${command}${rest} in ${d}`);
       }
-    for (let level = 1; level < 100; level++) assert.ok(g.nextTreat(level).level - level <= 5, `nothing new for a while after ${level}`);
-    for (let level = 100; level < 400; level++) assert.ok(g.nextTreat(level).level - level <= 50);
+    for (let level = 1; level < 200; level++) assert.ok(g.nextTreat(level).level - level <= 20, `nothing new for a while after ${level}`);
+    for (let level = 200; level < 500; level++) assert.ok(g.nextTreat(level).level - level <= 50);
   });
 
   const noop = () => {};
