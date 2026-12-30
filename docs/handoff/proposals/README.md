@@ -58,3 +58,15 @@
 | cat-run.png | 向右跑步 |
 | cat-slash.png | 揮劍 |
 | cat-hit.png | 受擊後仰 |
+
+## 魔王對決第一批擴充（boss/ink、boss/slime、boss/seal-blank）
+
+共 11 張 PNG。
+
+| 資料夾 | 檔案 | 尺寸（像素） | 說明 |
+| --- | --- | --- | --- |
+| boss/ink/ | background.png | 941 × 1672 | 墨水魔導師書房場景（不透明） |
+| boss/ink/ | boss-smug.png、boss-sweat.png、boss-rage.png | 1254 × 1254 | 墨水魔導師三表情（透明背景、身體對齊） |
+| boss/slime/ | background.png | 941 × 1672 | 貪睡史萊姆臥房場景（不透明） |
+| boss/slime/ | boss-smug.png、boss-sweat.png、boss-rage.png | 1254 × 1254 | 貪睡史萊姆三表情（透明背景、身體對齊） |
+| boss/seal-blank/ | seal-intact.png、seal-cracked.png、seal-shattered.png | 1254 × 1254 | 共用空白淺灰白蠟封（透明背景、無蝙蝠） |
