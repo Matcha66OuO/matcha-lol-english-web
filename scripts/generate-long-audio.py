@@ -29,10 +29,11 @@ OUT = ROOT / "public" / "audio" / "listening"
 MANIFEST = ROOT / "src" / "data" / "listeningAudioManifest.json"
 VOICES = {"US": {"F": "af_heart", "M": "am_michael"}, "UK": {"F": "bf_emma", "M": "bm_george"}}
 LANG = {"US": "en-us", "UK": "en-gb"}
-SPOKEN = {"Ms.": "Miz", "Mr.": "Mister", "Dr.": "Doctor"}
+SPOKEN = {"Mrs.": "Missus", "Ms.": "Miz", "Mr.": "Mister", "Dr.": "Doctor"}
 # Checked by speech recognition; these came out clearer in the other accent.
 SWITCHED = {"p2_3007", "p2_3018", "p34_500008"}
-TURN = re.compile(r"(?:^|(?<=[.!?]\s))(Woman|Man|Announcement|Speaker): ")
+# A line may end with a closing quote; without it the label is read aloud.
+TURN = re.compile(r"(?:^|(?<=[.!?]\s)|(?<=[.!?][\"”]\s))(Woman|Man|Announcement|Speaker): ")
 
 
 def turns(passage):

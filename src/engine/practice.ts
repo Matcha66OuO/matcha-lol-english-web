@@ -1,5 +1,5 @@
 import { ITEM_BY_ID, PARAPHRASE_ITEMS, PHRASE_ITEMS, WORD_SKILL_ITEMS, WORDS, GRAMMAR_ITEMS, READING7_ITEMS, PART2_ITEMS, LISTENING34_ITEMS } from "../data/wordBank";
-import { cushion, FRESH_CHOICES, freshFor, longUnlocked, mediumUnlocked, adaptivePool, tagged, itemMmr, levelWindow, makeQuestion, weaknessLabels } from "./adaptiveEngine";
+import { cushion, FRESH_CHOICES, freshFor, unreadSet, longUnlocked, mediumUnlocked, adaptivePool, tagged, itemMmr, levelWindow, makeQuestion, weaknessLabels } from "./adaptiveEngine";
 import type { Ability, Progress, QuestionMode, Challenge, CustomCard, StudyItem } from "../types";
 
 const reading = READING7_ITEMS.filter(item => (item.passage?.questionIndex ?? 1) === 1);
@@ -30,8 +30,8 @@ export function draw(source: number, cards: CustomCard[], muted: boolean, mmr = 
     // One draw in five goes to a full-length text once they are unlocked. The
     // mixed set keeps to short texts: the reading mode has the longer ones.
     const texts = source !== 0 || mode !== "reading7";
-    const long = texts && !!p && longUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.long);
-    const medium = texts && !!p && !long && mediumUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.medium);
+    const long = texts && !!p && longUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.long && unreadSet(p)(item));
+    const medium = texts && !!p && !long && mediumUnlocked(p) && Math.random() < .2 && bank.some(item => item.passage?.medium && unreadSet(p)(item));
     const pool = bank.filter(item => !!item.passage?.long === long && !!item.passage?.medium === medium);
     const eligible = pool.filter(item => item.id !== p?.active?.question.id && item.id !== p?.round?.question.id);
     const allowed = eligible.length ? eligible : pool;
