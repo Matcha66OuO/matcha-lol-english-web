@@ -96,3 +96,12 @@
 | avatar-shiba.png | 珍奶柴犬 |
 | avatar-owl.png | 符文貓頭鷹 |
 | avatar-dragon.png | 990 緋龍 |
+
+## 魔王對決第二批（TODO 第 1 組，進行中）
+
+目前已完成 1 / 5 隻（4 張 PNG），剩餘 4 隻（mummy、yeti、gargoyle、ghost）將於額度重置後接續補齊。
+
+| 資料夾 | 檔案 | 尺寸（像素） | 說明 |
+| --- | --- | --- | --- |
+| boss/worm/ | background.png | 941 × 1672 | 拼字書蟲老圖書館場景（不透明） |
+| boss/worm/ | boss-smug.png、boss-sweat.png、boss-rage.png | 1254 × 1254 | 拼字書蟲三表情（透明背景、身體與眼鏡框逐像素對齊） |
