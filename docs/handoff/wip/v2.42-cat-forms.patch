@@ -1,0 +1,630 @@
+diff --git a/README.md b/README.md
+index 31220d6..3a82e62 100644
+--- a/README.md
++++ b/README.md
+@@ -105,20 +105,21 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
+ - 點「看詳解」才出現全部選項的中文、為什麼是這個答案、例句和加入單字卡。答對、答錯、超時都能點；題組每一題的解析也在這裡。
+ - 限時和 990 模擬的聽力題，對戰中不顯示中文，賽後檢討才看得到。
+ 
+-## Matcha 養成與等級（V2.19）
++## Matcha 養成與等級（V2.19，V2.42 改等級）
+ 
+ - 長相照舊（業主 2026-12-28 看過五種新畫風後決定留著）：粗線條、蝴蝶結、綠條紋。有平常、開心、難過、睡覺四種樣子，頭的大小由 `HEAD`、`NAP_HEAD` 決定，都畫在 `src/components/MatchaCat.tsx`。
+ - 抹茶貓 Matcha 就是帳號等級。輸贏都會長大，永遠不會掉級，也不影響配對、喵力、預測分和出題。
+ - 經驗值（`src/engine/growth.ts`）：答一題 1、答對再加 1、對戰一場 10、贏了再加 5、今日戰役 40、弱點前進一步 5、攻克弱點 25、第一次定級 40、單字卡一張 1。
+ - 每天前 300 點全拿，之後算五分之一；攻克和定級不受限。改手機日期不會重算。
+-- 升級需要的經驗從 40 慢慢增加到 320 為止，所以每天玩一點的人，最久大約 4 天升一級。測試模擬的天數：
++- 第一級要 15 經驗，之後每級多 1.5，到 320 為止。前期一天升好幾級，後期每天玩一點的人最久大約 4 天升一級。測試模擬的天數：
+ 
+-| | Lv.10 | Lv.25 | Lv.50 | Lv.100 |
++| | Lv.30 | Lv.60 | Lv.120 | Lv.200 |
+ | --- | --- | --- | --- | --- |
+-| 每天今日戰役加一場 | 8 天 | 35 天 | 117 天 | 293 天 |
+-| 每天三場 | 5 天 | 23 天 | 76 天 | 191 天 |
++| 每天今日戰役加一場 | 12 天 | 38 天 | 136 天 | 357 天 |
++| 每天三場 | 8 天 | 25 天 | 88 天 | 233 天 |
+ 
+-- Lv.1、10、25、50、100 各有一個造型，五階的名字和配件在 `src/engine/cat.ts`。Lv.100 之後等級繼續往上，每 50 級多一顆「覺醒星」，150 和 200 級各有一種稀有毛色。
++- Lv.1、30、60、120、200 各有一個造型（業主 2026-12-29 決定），五階的名字和配件在 `src/engine/cat.ts`。Lv.200 開始，每 50 級多一顆「覺醒星」。
++- V2.42 以前的等級是 10、25、50、100 換造型。經驗值不變，等級換算後只會變高（Lv.10 變成 Lv.22）。已經領過的造型、配件、頭像和框都留著：`growth.kept` 記下更新前領到第幾級，`cat.ts` 的 `was` 是舊的等級。多出來的等級照常領獎，已經有的東西不會再送一次。
+ - 每級 20 金幣、每 10 級 200 金幣，另外每隔幾級有專屬的配件、毛色、房間、頭像或特效框，寶箱不會開出來。
+ - V2.19 之前的存檔會用過去的作答、對戰、複習紀錄換算經驗值，第一次點 Matcha 時一次領完。
+ 
+diff --git a/docs/STATUS.md b/docs/STATUS.md
+index b8b4f37..f36ab7b 100644
+--- a/docs/STATUS.md
++++ b/docs/STATUS.md
+@@ -38,7 +38,7 @@
+ | 工作 | 誰 | 會動到哪裡 |
+ | --- | --- | --- |
+ | V2.39.1 調高最高挑戰的門檻，等業主同意 | Claude | `src/engine/duel.ts`、`profile.ts`、`records.ts`、`boss.ts`、`weekly.ts`、`scripts/test-v235.mjs` |
+-| V2.37 貓咪換型態等級改成 30／60／120／200 | Claude | `src/engine/cat.ts`、`growth.ts`、`src/components/Matcha.tsx` |
++| V2.42 貓咪換型態等級改成 30／60／120／200 | Claude | `src/engine/cat.ts`、`growth.ts`、`src/components/Matcha.tsx` |
+ 
+ ## 接下來
+ 
+diff --git a/package-lock.json b/package-lock.json
+index 27b1b6d..430f3b3 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "matcha-lol-english-web",
+-  "version": "2.39.1",
++  "version": "2.42.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "matcha-lol-english-web",
+-      "version": "2.39.1",
++      "version": "2.42.0",
+       "dependencies": {
+         "@supabase/supabase-js": "^2.121.0",
+         "framer-motion": "^15.0.3",
+diff --git a/package.json b/package.json
+index 490642e..ad02f76 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "matcha-lol-english-web",
+   "private": true,
+-  "version": "2.39.1",
++  "version": "2.42.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+diff --git a/scripts/test-v219.mjs b/scripts/test-v219.mjs
+index 03c035b..bca1981 100644
+--- a/scripts/test-v219.mjs
++++ b/scripts/test-v219.mjs
+@@ -62,10 +62,10 @@ try {
+       let p = fresh();
+       const days = {};
+       let gap = 0, last = 0;
+-      for (let i = 0; i < 400; i++) {
++      for (let i = 0; i < 420; i++) {
+         p = day(p, matches, start + i * DAY);
+         const { level } = g.levelAt(p.growth.xp);
+-        for (const goal of [2, 10, 25, 50, 100]) if (level >= goal) days[goal] ??= i + 1;
++        for (const goal of [2, 30, 60, 120, 200]) if (level >= goal) days[goal] ??= i + 1;
+         if (level > (last.level ?? 1)) { gap = Math.max(gap, i - (last.day ?? 0)); last = { level, day: i }; }
+       }
+       return { days, gap };
+@@ -73,11 +73,12 @@ try {
+     const light = reach(1), keen = reach(3);
+     console.log("每天短短一次：", light.days, "每天三場：", keen.days);
+     assert.equal(light.days[2], 1, "the first level lands on day one");
+-    assert.ok(light.days[10] >= 4 && light.days[10] <= 10);
+-    assert.ok(light.days[50] >= 70 && light.days[100] >= 200 && light.days[100] <= 365);
++    // V2.42 moved the forms to 30, 60, 120 and 200 and made the early levels cheaper.
++    assert.ok(light.days[30] >= 8 && light.days[30] <= 14);
++    assert.ok(light.days[60] >= 30 && light.days[120] >= 110 && light.days[200] >= 300 && light.days[200] <= 390);
+     assert.ok(light.gap <= 4, "a short visit a day still levels within four days");
+-    assert.ok(keen.days[100] >= 100, "three matches a day cannot burn through it");
+-    assert.ok(keen.days[100] < light.days[100]);
++    assert.ok(keen.days[200] >= 200, "three matches a day cannot burn through it");
++    assert.ok(keen.days[200] < light.days[200]);
+   });
+ 
+   await check("the daily limit pays a fifth past the line and ignores the clock", () => {
+@@ -114,20 +115,20 @@ try {
+   });
+ 
+   await check("rewards are paid once and the new look waits for the ceremony", () => {
+-    let p = { ...fresh(), growth: g.newGrowth(g.xpFor(12)) };
++    let p = { ...fresh(), growth: g.newGrowth(g.xpFor(32)) };
+     assert.equal(g.growthStatus(p).form, 0);
+-    assert.equal(g.waitingRewards(p).length, 11);
++    assert.equal(g.waitingRewards(p).length, 31);
+     p = g.claimLevels(p);
+-    assert.equal(p.coins, 10 * 20 + 200);
++    assert.equal(p.coins, 28 * 20 + 3 * 200);
+     assert.equal(g.growthStatus(p).form, 1);
+     assert.equal(g.claimLevels(p), p, "a second tap changes nothing");
+     assert.equal(g.claimLevels(reload(p)).coins, p.coins);
+     // An old look chosen on purpose gives way once, when a new form arrives.
+     p = g.dress(p, "form", 0);
+     assert.equal(g.growthStatus(p).form, 0);
+-    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(13) } });
++    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(33) } });
+     assert.equal(g.growthStatus(p).form, 0);
+-    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(25) } });
++    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(60) } });
+     assert.equal(g.growthStatus(p).form, 2);
+   });
+ 
+@@ -148,7 +149,7 @@ try {
+       assert.ok(!unlockedCollectibles(at(item.level - 1)).some(entry => entry.id === item.id));
+       assert.ok(unlockedCollectibles(at(item.level)).some(entry => entry.id === item.id));
+     }
+-    const p = reload({ ...at(30), equipped: { ...fresh().equipped, avatar: "avatar-cat-25", frame: "frame-cat-leaf" } });
++    const p = reload({ ...at(60), equipped: { ...fresh().equipped, avatar: "avatar-cat-25", frame: "frame-cat-leaf" } });
+     assert.deepEqual([p.equipped.avatar, p.equipped.frame], ["avatar-cat-25", "frame-cat-leaf"], "and survive a reload");
+     const looks = catItems.map(item => renderToStaticMarkup(createElement(AvatarSkin, item.kind === "avatar" ? { id: item.id } : { frame: item.id })).replace(/_R_\w+_|«\w+»|:\w+:/g, ""));
+     assert.equal(new Set(looks).size, catItems.length);
+@@ -170,8 +171,8 @@ try {
+     const p = { ...at(30), played: 500, wins: 300 };
+     for (const junk of [null, 7, "x", [], true]) assert.equal(reload({ ...p, growth: junk }).growth.xp, g.pastXp(p));
+     for (const xp of [-1, 1.5, "9", null, 1e300]) assert.equal(reload({ ...p, growth: { ...p.growth, xp } }).growth.xp, g.pastXp(p));
+-    const odd = reload({ ...p, growth: { xp: p.growth.xp, claimed: 999, day: "soon", today: -4, wear: { hat: "hat-halo", neck: 3, form: 4, fur: "fur-hojicha" } } }).growth;
+-    assert.deepEqual(odd, { xp: p.growth.xp, claimed: 30, day: "", today: 0, wear: { fur: "fur-hojicha" } });
++    const odd = reload({ ...p, growth: { xp: p.growth.xp, claimed: 999, kept: 1, day: "soon", today: -4, wear: { hat: "hat-halo", neck: 3, form: 4, fur: "fur-hojicha" } } }).growth;
++    assert.deepEqual(odd, { xp: p.growth.xp, claimed: 30, kept: 1, day: "", today: 0, wear: { fur: "fur-hojicha" } });
+   });
+ 
+   await check("two devices keep the further cat", () => {
+@@ -204,8 +205,8 @@ try {
+         const count = rest.match(/-?(?:\d+\.?\d*|\.\d+)/g)?.length ?? 0, size = takes[command.toUpperCase()];
+         assert.ok(size ? count && count % size === 0 : !count, `${command}${rest} in ${d}`);
+       }
+-    for (let level = 1; level < 100; level++) assert.ok(g.nextTreat(level).level - level <= 5, `nothing new for a while after ${level}`);
+-    for (let level = 100; level < 400; level++) assert.ok(g.nextTreat(level).level - level <= 50);
++    for (let level = 1; level < 200; level++) assert.ok(g.nextTreat(level).level - level <= 20, `nothing new for a while after ${level}`);
++    for (let level = 200; level < 500; level++) assert.ok(g.nextTreat(level).level - level <= 50);
+   });
+ 
+   const noop = () => {};
+diff --git a/scripts/test-v242.mjs b/scripts/test-v242.mjs
+new file mode 100644
+index 0000000..becb344
+--- /dev/null
++++ b/scripts/test-v242.mjs
+@@ -0,0 +1,120 @@
++// V2.42: the cat changes at 30, 60, 120 and 200. Checks that nobody loses a look,
++// a level or a coin in the change, and that nothing is given twice.
++import assert from "node:assert/strict";
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { createServer } from "vite";
++
++const server = await createServer({ configFile: false, logLevel: "error",
++  server: { middlewareMode: true, watch: null, ws: false, hmr: false }, optimizeDeps: { noDiscovery: true } });
++const load = name => server.ssrLoadModule(`/src/${name}`);
++const failures = [];
++async function check(name, run) {
++  try { await run(); } catch (error) { failures.push(name); console.error(`✗ ${name}\n`, error); }
++}
++try {
++  const { initialProgress, parseProgress } = await load("engine/storage.ts");
++  const { unlockedCollectibles } = await load("engine/duel.ts");
++  const { mergeSaves } = await load("services/saveMerge.ts");
++  const { FORMS, GEAR, catItems } = await load("engine/cat.ts");
++  const g = await load("engine/growth.ts");
++  const { JourneyActions } = await load("components/journeyActions.ts");
++  const { MatchaPage, LevelUp } = await load("components/Matcha.tsx");
++  const start = new Date(2027, 0, 11, 10).getTime();
++  const fresh = () => ({ ...initialProgress(start), onboarded: true });
++  const reload = p => parseProgress(JSON.stringify(p), false);
++  const text = html => html.replace(/<[^>]+>/g, "");
++  const noop = () => {};
++  const wrap = child => text(renderToStaticMarkup(createElement(JourneyActions.Provider, { value: { cards: [], openGift: noop, openMatcha: noop, claimLevels: noop, dress: noop } }, child)));
++
++  // The curve every version from V2.19 to V2.41 used.
++  const oldXp = level => { let sum = 0; for (let i = 1; i < level; i++) sum += Math.min(320, 40 + 8 * (i - 1)); return sum; };
++  const oldSave = (level, claimed = level, wear = {}) => ({ ...fresh(), coins: 500, growth: { xp: oldXp(level), claimed, day: "", today: 0, wear } });
++
++  await check("the forms Julius chose", () => {
++    assert.deepEqual(FORMS.map(form => form.level), [1, 30, 60, 120, 200]);
++    for (const item of [...GEAR, ...catItems]) assert.ok(item.level === Infinity || item.level <= 200, item.id);
++    const stops = [...GEAR, ...catItems, ...FORMS].filter(item => item.level < Infinity).map(item => item.level);
++    assert.ok(new Set(stops).size >= 22, "rewards are spread out, not piled on a few levels");
++  });
++
++  await check("an old level only ever turns into a higher one", () => {
++    for (let level = 1; level <= 600; level++) assert.ok(g.levelAt(oldXp(level)).level >= level, `Lv.${level}`);
++    assert.equal(g.levelAt(oldXp(10)).level, 22);
++  });
++
++  await check("everything an old save had opened stays open", () => {
++    for (const level of [1, 4, 10, 24, 25, 30, 49, 50, 70, 99, 100, 150, 200]) {
++      const p = reload(oldSave(level));
++      assert.deepEqual([p.growth.xp, p.growth.claimed, p.growth.kept, p.coins], [oldXp(level), level, level, 500]);
++      for (const item of GEAR) if (item.was <= level) assert.ok(g.gearOwned(p, item.id), `${item.id} at old Lv.${level}`);
++      const have = unlockedCollectibles(p).map(item => item.id);
++      for (const item of catItems) assert.equal(have.includes(item.id), item.was <= level || item.level <= level, `${item.id} at old Lv.${level}`);
++      assert.equal(g.growthStatus(p).form, FORMS.findLastIndex(form => form.was <= level), `form at old Lv.${level}`);
++      assert.deepEqual(reload(p), p, "and converting happens once");
++    }
++    assert.ok(g.growthStatus(reload(oldSave(150))).stars >= 2, "a star is not taken back");
++    const worn = reload(oldSave(50, 50, { form: 2, hat: "hat-scholar", neck: "neck-scarf", fur: "fur-hojicha", scene: "scene-bamboo" }));
++    assert.deepEqual(worn.growth.wear, { form: 2, hat: "hat-scholar", neck: "neck-scarf", fur: "fur-hojicha", scene: "scene-bamboo" });
++  });
++
++  await check("an unopened old level is not opened for free", () => {
++    // Reached Lv.25 the old way but never tapped the gift past Lv.9.
++    const p = reload(oldSave(25, 9));
++    assert.equal(p.growth.kept, 9);
++    assert.equal(g.growthStatus(p).form, 0);
++    assert.ok(!g.gearOwned(p, "hat-headset"));
++  });
++
++  await check("the new levels pay once and never announce what is already owned", () => {
++    for (const level of [10, 25, 50]) {
++      let p = reload(oldSave(level));
++      const waiting = g.waitingRewards(p);
++      assert.equal(waiting.length, g.levelAt(oldXp(level)).level - level);
++      for (const reward of waiting) {
++        assert.ok(reward.form === undefined || FORMS[reward.form].was > level);
++        for (const item of [...reward.gear, ...reward.items]) assert.ok(item.was > level, item.id);
++      }
++      p = g.claimLevels(p);
++      assert.equal(p.coins, 500 + waiting.reduce((sum, reward) => sum + reward.coins, 0));
++      assert.equal(g.claimLevels(reload(p)).coins, p.coins);
++      assert.equal(p.growth.kept, level, "what was kept stays known");
++      // A form that was kept does not play its transformation again.
++      p = { ...p, growth: { ...p.growth, xp: g.xpFor(level === 10 ? 30 : level === 25 ? 60 : 120) } };
++      assert.ok(g.waitingRewards(p).every(reward => reward.form === undefined || FORMS[reward.form].was > level));
++    }
++  });
++
++  await check("a new player opens things at the new levels only", () => {
++    let p = { ...fresh(), growth: g.newGrowth(g.xpFor(29)) };
++    p = g.claimLevels(p);
++    assert.equal(p.growth.kept, 1);
++    assert.equal(g.growthStatus(reload(p)).form, 0);
++    p = g.claimLevels({ ...p, growth: { ...p.growth, xp: g.xpFor(30) } });
++    assert.equal(g.growthStatus(p).form, 1);
++    assert.ok(!g.gearOwned(p, "scene-bamboo"));
++  });
++
++  await check("two devices: one converted, one not", () => {
++    const old = reload(oldSave(50)), young = reload({ ...fresh(), growth: g.newGrowth(200) });
++    for (const merged of [mergeSaves(old, young), mergeSaves(young, old)]) {
++      const p = reload(merged);
++      assert.deepEqual([p.growth.kept, p.growth.claimed], [50, 50]);
++      assert.equal(g.growthStatus(p).form, 3);
++    }
++  });
++
++  await check("the page explains the jump once", () => {
++    const page = p => wrap(createElement(MatchaPage, { p, at: start }));
++    const p = reload(oldSave(10));
++    assert.match(page(p), /升級變快了.*領取 12 級的獎勵/);
++    assert.doesNotMatch(page(g.claimLevels(p)), /升級變快了/);
++    assert.doesNotMatch(page({ ...fresh(), growth: g.newGrowth(g.xpFor(12)) }), /升級變快了/);
++    const before = { ...p, growth: { ...p.growth, xp: g.xpFor(60) } };
++    assert.match(wrap(createElement(LevelUp, { rewards: g.waitingRewards(before), p: g.claimLevels(before), close: noop, onWardrobe: noop })), /Matcha 的樣子不太對勁/);
++  });
++} finally {
++  await server.close();
++}
++if (failures.length) { console.error(`\n${failures.length} 項沒過：${failures.join("、")}`); process.exit(1); }
++console.log("v2.42: the cat changes at 30, 60, 120 and 200, and every old save keeps what it had");
+diff --git a/src/components/Matcha.tsx b/src/components/Matcha.tsx
+index b015940..737718c 100644
+--- a/src/components/Matcha.tsx
++++ b/src/components/Matcha.tsx
+@@ -3,8 +3,8 @@ import { ArrowRight, Lock, Sparkles } from "lucide-react";
+ import type { Progress } from "../types";
+ import { localDay } from "../engine/activity";
+ import { campaign } from "../engine/campaign";
+-import { FORMS, GEAR, SLOTS, type Slot } from "../engine/cat";
+-import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, type LevelReward, XP } from "../engine/growth";
++import { FORMS, GEAR, opened, SLOTS, type Slot } from "../engine/cat";
++import { DAILY_FULL, formAt, gearOwned, growthOf, growthStatus, nextTreat, type LevelReward, XP } from "../engine/growth";
+ import { playSound } from "../engine/sfx";
+ import { AvatarSkin } from "./AvatarSkin";
+ import { JourneyActions } from "./journeyActions";
+@@ -53,17 +53,17 @@ function Wardrobe({ p }: { p: Progress }) {
+   const actions = useContext(JourneyActions)!;
+   const [slot, select] = useState<Slot | "form">("form");
+   const cat = growthStatus(p);
+-  const { claimed, wear } = growthOf(p);
+-  const newest = FORMS.findLastIndex(form => form.level <= claimed);
++  const { claimed, kept, wear } = growthOf(p);
++  const newest = formAt(claimed, kept);
+   const options = slot === "form"
+-    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, bosses: undefined as number | undefined, on: cat.form === i, choice: i === newest ? undefined : i }))
+-    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, on: !wear[slot], choice: undefined },
+-      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, bosses: item.bosses, on: wear[slot] === item.id, choice: item.id }))];
++    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, owned: opened(form, claimed, kept), bosses: undefined as number | undefined, on: cat.form === i, choice: i === newest ? undefined : i }))
++    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, owned: true, bosses: undefined, on: !wear[slot], choice: undefined },
++      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, owned: gearOwned(p, item.id), bosses: item.bosses, on: wear[slot] === item.id, choice: item.id }))];
+   return <>
+     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
+       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{id === "form" ? "造型" : SLOTS[id].name}</button>)}</div>
+     <div className="cat-options">{options.map(option => {
+-      const owned = option.bosses ? gearOwned(p, String(option.key)) : option.level <= claimed;
++      const { owned } = option;
+       const look = slot === "form" ? {} : { [slot]: option.key };
+       return <button key={option.key ?? "plain"} type="button" aria-pressed={option.on} disabled={!owned} data-locked={!owned || undefined}
+         onClick={() => { actions.dress(slot, option.choice); void playSound("equip"); }}>
+@@ -78,16 +78,16 @@ function Wardrobe({ p }: { p: Progress }) {
+ 
+ function Road({ p }: { p: Progress }) {
+   const { level } = growthStatus(p);
+-  const { claimed } = growthOf(p);
++  const { claimed, kept } = growthOf(p);
+   const ahead: LevelReward[] = [];
+-  for (let at = level; ahead.length < 6;) { const reward = nextTreat(at); ahead.push(reward); at = reward.level; }
++  for (let at = level; ahead.length < 6;) { const reward = nextTreat(at, kept); ahead.push(reward); at = reward.level; }
+   return <>
+-    <ol className="cat-forms">{FORMS.map((form, i) => <li key={form.level} data-locked={form.level > claimed || undefined}>
++    <ol className="cat-forms">{FORMS.map((form, i) => <li key={form.level} data-locked={!opened(form, claimed, kept) || undefined}>
+       <MatchaCat still form={i} size={52}/><b>Lv.{form.level}</b><small>{form.name}</small></li>)}</ol>
+     <ul className="cat-road">{ahead.map(reward => <li key={reward.level}><b>Lv.{reward.level}</b>
+       <span>{[...reward.form ? [treatName(reward)] : [], ...reward.star ? [`第 ${reward.star} 顆覺醒星`] : [], ...reward.gear.map(item => `${SLOTS[item.slot].name}・${item.name}`),
+         ...reward.items.map(item => `${item.kind === "avatar" ? "頭像" : "特效框"}・${item.name}`)].join("、")}</span></li>)}</ul>
+-    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些造型只有升級拿得到，寶箱不會開出來。等級沒有上限：Lv.100 之後，每 50 級點亮一顆覺醒星。</small>
++    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些造型只有升級拿得到，寶箱不會開出來。等級沒有上限：Lv.200 開始，每 50 級點亮一顆覺醒星。</small>
+   </>;
+ }
+ 
+@@ -116,7 +116,8 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
+     const timer = window.setTimeout(() => setPetted(false), 1500);
+     return () => window.clearTimeout(timer);
+   }, [pets]);
+-  const treat = nextTreat(cat.level);
++  const { claimed, kept } = growthOf(p);
++  const treat = nextTreat(cat.level, kept);
+   return <section className="cat-page panel" aria-label="養貓">
+       <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
+       <button type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { pet(pets + 1); setPetted(true); void playSound("spark"); }}>
+@@ -129,6 +130,7 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
+       <div className="cat-level"><b>Lv.{cat.level}</b><span><strong>{FORMS[cat.form].name}<Stars count={cat.stars}/></strong><small>{FORMS[cat.form].line}</small></span></div>
+       <Meter label="Matcha 經驗值" value={100 * cat.into / cat.need}/>
+       <small className="cat-need"><span>還差 {cat.left} 經驗升到 Lv.{cat.level + 1}</span><span>下個獎勵 Lv.{treat.level} {treatName(treat)}</span></small>
++      {cat.waiting > 0 && kept > 1 && claimed === kept && <p className="cat-today"><strong>升級變快了</strong>等級照新的算法換算，經驗沒有變少。原本的造型和配件都還在。</p>}
+       {cat.waiting > 0 && <Action className="action-primary claim-glow" onClick={() => actions.claimLevels()}><Sparkles size={18}/>領取 {cat.waiting} 級的獎勵</Action>}
+       <div className="quest-tabs cat-tabs" role="group" aria-label="Matcha 頁面">{pages.map((label, i) =>
+         <button key={label} type="button" aria-pressed={page === i} onClick={() => turn(i)}>{label}</button>)}</div>
+@@ -144,6 +146,7 @@ export function LevelUp({ rewards, p, close, onWardrobe }: {
+   const level = rewards.at(-1)!.level;
+   const evolved = rewards.findLast(reward => reward.form)?.form;
+   const { wear, form, stars } = growthStatus(p);
++  const { kept } = growthOf(p);
+   const [shown, reveal] = useState(evolved === undefined);
+   const gear = rewards.flatMap(reward => reward.gear), items = rewards.flatMap(reward => reward.items);
+   const starred = rewards.some(reward => reward.star);
+@@ -165,7 +168,7 @@ export function LevelUp({ rewards, p, close, onWardrobe }: {
+     <div className="cat-ceremony-body">
+       <p className="cat-ceremony-tag">{evolved !== undefined ? shown ? "變身！" : "Matcha 的樣子不太對勁…" : starred ? "覺醒" : "升級"}</p>
+       <div className="cat-ceremony-cat" data-charging={!shown || undefined}>
+-        <MatchaCat form={shown ? form : FORMS.findLastIndex(entry => entry.level < rewards[0].level)} wear={wear} mood={shown ? "happy" : "asleep"} size={190}/></div>
++        <MatchaCat form={shown ? form : formAt(rewards[0].level - 1, kept)} wear={wear} mood={shown ? "happy" : "asleep"} size={190}/></div>
+       {shown && <>
+         <h2>Lv.{rewards[0].level - 1}<ArrowRight size={22} aria-label="升到"/><b>Lv.{level}</b></h2>
+         <p className="cat-ceremony-name">{evolved !== undefined ? `${FORMS[evolved].name}・${FORMS[evolved].line}` : <>Matcha 又長大了一點 <Stars count={starred ? stars : 0}/></>}</p>
+diff --git a/src/engine/cat.ts b/src/engine/cat.ts
+index 136a143..0bbeeb7 100644
+--- a/src/engine/cat.ts
++++ b/src/engine/cat.ts
+@@ -2,13 +2,16 @@ import type { Progress } from "../types";
+ 
+ // What Matcha the cat can become and wear. Only data lives here: duel.ts reads
+ // it while loading, so this file must not import another engine module.
++// `was` is the level it took before V2.42. Whoever had opened that level keeps
++// what it gave, even where the new level is further away.
+ export const FORMS = [
+-  { level: 1, name: "抹茶幼貓", line: "剛從茶碗裡醒來" },
+-  { level: 10, name: "見習茶師", line: "繫上圍裙，開始認真了" },
+-  { level: 25, name: "茶刃遊俠", line: "帶著茶葉劍出門闖蕩" },
+-  { level: 50, name: "翠玉騎士", line: "一路練出來的盔甲" },
+-  { level: 100, name: "茶園貓王", line: "站上頂點的貓" },
++  { level: 1, was: 1, name: "抹茶幼貓", line: "剛從茶碗裡醒來" },
++  { level: 30, was: 10, name: "見習茶師", line: "繫上圍裙，開始認真了" },
++  { level: 60, was: 25, name: "茶刃遊俠", line: "帶著茶葉劍出門闖蕩" },
++  { level: 120, was: 50, name: "翠玉騎士", line: "一路練出來的盔甲" },
++  { level: 200, was: 100, name: "茶園貓王", line: "站上頂點的貓" },
+ ] as const;
++export const opened = (item: { level: number; was: number }, claimed: number, kept: number) => item.level <= claimed || item.was <= kept;
+ 
+ export type Slot = "hat" | "neck" | "fur" | "scene";
+ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
+@@ -17,40 +20,40 @@ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
+ };
+ // Levels give these. None of them is in a chest or for sale.
+ // The ones with `bosses` come from beating that many different weekly bosses.
+-export const GEAR: { id: string; slot: Slot; level: number; name: string; bosses?: number }[] = [
+-  { id: "neck-bell", slot: "neck", level: 5, name: "金鈴鐺" },
+-  { id: "hat-headset", slot: "hat", level: 15, name: "電競耳機" },
+-  { id: "fur-hojicha", slot: "fur", level: 20, name: "焙茶色" },
+-  { id: "neck-scarf", slot: "neck", level: 35, name: "紅圍巾" },
+-  { id: "scene-bamboo", slot: "scene", level: 40, name: "晨霧竹林" },
+-  { id: "hat-scholar", slot: "hat", level: 45, name: "學士帽" },
+-  { id: "neck-tie", slot: "neck", level: 55, name: "上班族領帶" },
+-  { id: "fur-sesame", slot: "fur", level: 60, name: "黑芝麻色" },
+-  { id: "hat-shades", slot: "hat", level: 65, name: "大佬墨鏡" },
+-  { id: "scene-stage", slot: "scene", level: 75, name: "決賽舞台" },
+-  { id: "fur-berry", slot: "fur", level: 80, name: "草莓牛奶色" },
+-  { id: "neck-medal", slot: "neck", level: 85, name: "冠軍金牌" },
+-  { id: "scene-stars", slot: "scene", level: 90, name: "銀河屋頂" },
+-  { id: "hat-halo", slot: "hat", level: 95, name: "天使光環" },
+-  { id: "fur-night", slot: "fur", level: 150, name: "星夜色" },
+-  { id: "fur-aurora", slot: "fur", level: 200, name: "極光色" },
+-  { id: "neck-spikes", slot: "neck", level: Infinity, bosses: 3, name: "魔王項圈" },
+-  { id: "hat-horns", slot: "hat", level: Infinity, bosses: 6, name: "魔王角" },
+-  { id: "scene-lair", slot: "scene", level: Infinity, bosses: 9, name: "魔王城" },
+-  { id: "fur-ember", slot: "fur", level: Infinity, bosses: 12, name: "餘燼黑" },
++export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number }[] = [
++  { id: "neck-bell", slot: "neck", level: 5, was: 5, name: "金鈴鐺" },
++  { id: "hat-headset", slot: "hat", level: 12, was: 15, name: "電競耳機" },
++  { id: "fur-hojicha", slot: "fur", level: 20, was: 20, name: "焙茶色" },
++  { id: "neck-scarf", slot: "neck", level: 36, was: 35, name: "紅圍巾" },
++  { id: "scene-bamboo", slot: "scene", level: 44, was: 40, name: "晨霧竹林" },
++  { id: "hat-scholar", slot: "hat", level: 68, was: 45, name: "學士帽" },
++  { id: "neck-tie", slot: "neck", level: 76, was: 55, name: "上班族領帶" },
++  { id: "fur-sesame", slot: "fur", level: 84, was: 60, name: "黑芝麻色" },
++  { id: "hat-shades", slot: "hat", level: 92, was: 65, name: "大佬墨鏡" },
++  { id: "scene-stage", slot: "scene", level: 100, was: 75, name: "決賽舞台" },
++  { id: "fur-berry", slot: "fur", level: 130, was: 80, name: "草莓牛奶色" },
++  { id: "neck-medal", slot: "neck", level: 140, was: 85, name: "冠軍金牌" },
++  { id: "scene-stars", slot: "scene", level: 150, was: 90, name: "銀河屋頂" },
++  { id: "hat-halo", slot: "hat", level: 160, was: 95, name: "天使光環" },
++  { id: "fur-night", slot: "fur", level: 175, was: 150, name: "星夜色" },
++  { id: "fur-aurora", slot: "fur", level: 188, was: 200, name: "極光色" },
++  { id: "neck-spikes", slot: "neck", level: Infinity, was: Infinity, bosses: 3, name: "魔王項圈" },
++  { id: "hat-horns", slot: "hat", level: Infinity, was: Infinity, bosses: 6, name: "魔王角" },
++  { id: "scene-lair", slot: "scene", level: Infinity, was: Infinity, bosses: 9, name: "魔王城" },
++  { id: "fur-ember", slot: "fur", level: Infinity, was: Infinity, bosses: 12, name: "餘燼黑" },
+ ];
+ 
+ // Worn on the player's own avatar, so they live with the other collectibles.
+-const catItem = (id: string, kind: "avatar" | "frame", level: number, name: string, rarity: string) => ({
+-  id, kind, name, rarity, level, limited: true as const, condition: `Matcha 升到 Lv.${level}`,
+-  test: (p: Progress) => (p.growth?.claimed ?? 1) >= level,
++const catItem = (id: string, kind: "avatar" | "frame", level: number, was: number, name: string, rarity: string) => ({
++  id, kind, name, rarity, level, was, limited: true as const, condition: `Matcha 升到 Lv.${level}`,
++  test: (p: Progress) => opened({ level, was }, p.growth?.claimed ?? 1, p.growth?.kept ?? 1),
+ });
+ export const catItems = [
+-  catItem("avatar-cat-10", "avatar", 10, "Matcha・見習茶師", "稀有"),
+-  catItem("avatar-cat-25", "avatar", 25, "Matcha・茶刃遊俠", "史詩"),
+-  catItem("frame-cat-leaf", "frame", 30, "茶葉旋風框", "史詩"),
+-  catItem("avatar-cat-50", "avatar", 50, "Matcha・翠玉騎士", "史詩"),
+-  catItem("frame-cat-paw", "frame", 70, "貓掌印記框", "史詩"),
+-  catItem("avatar-cat-100", "avatar", 100, "Matcha・茶園貓王", "傳說"),
+-  catItem("frame-cat-king", "frame", 100, "茶園貓王框", "傳說"),
++  catItem("avatar-cat-10", "avatar", 30, 10, "Matcha・見習茶師", "稀有"),
++  catItem("avatar-cat-25", "avatar", 60, 25, "Matcha・茶刃遊俠", "史詩"),
++  catItem("frame-cat-leaf", "frame", 52, 30, "茶葉旋風框", "史詩"),
++  catItem("avatar-cat-50", "avatar", 120, 50, "Matcha・翠玉騎士", "史詩"),
++  catItem("frame-cat-paw", "frame", 110, 70, "貓掌印記框", "史詩"),
++  catItem("avatar-cat-100", "avatar", 200, 100, "Matcha・茶園貓王", "傳說"),
++  catItem("frame-cat-king", "frame", 200, 100, "茶園貓王框", "傳說"),
+ ];
+diff --git a/src/engine/growth.ts b/src/engine/growth.ts
+index 2b11327..ca4b692 100644
+--- a/src/engine/growth.ts
++++ b/src/engine/growth.ts
+@@ -2,7 +2,7 @@ import type { Growth, GrowthWear, Progress } from "../types";
+ import { dayNumber, localDay } from "./activity";
+ import { beaten } from "./bosses";
+ import { brawlHalf } from "./brawl";
+-import { catItems, FORMS, GEAR, type Slot } from "./cat";
++import { catItems, FORMS, GEAR, opened, type Slot } from "./cat";
+ 
+ // Matcha the cat is the account level. Experience comes from practice, win or
+ // lose, so it keeps moving when the rank is stuck. It never drops, and it never
+@@ -14,9 +14,10 @@ export const XP = { answer: 1, correct: 1, card: 1, match: 10, win: 5, campaign:
+ export const DAILY_FULL = 300;
+ const OVERTIME = 5;
+ 
+-// Quick at first, then never more than about three days for one short daily visit.
+-const FIRST = 40, STEP = 8, MOST = 320;
+-export const levelCost = (level: number) => Math.min(MOST, FIRST + STEP * (level - 1));
++// Several levels a day at first, then never more than about four days for one
++// short daily visit. Lv.200 is about a year of that.
++const FIRST = 15, STEP = 1.5, MOST = 320;
++export const levelCost = (level: number) => Math.min(MOST, Math.floor(FIRST + STEP * (level - 1)));
+ const RAMP = Math.ceil((MOST - FIRST) / STEP) + 1;
+ 
+ export function levelAt(xp: number) {
+@@ -31,22 +32,25 @@ export function xpFor(level: number) {
+   return total;
+ }
+ 
+-// From Lv.100 on the number keeps rising and a star marks every fifty levels.
+-export const starsAt = (level: number) => level < 100 ? 0 : 1 + Math.floor((level - 100) / 50);
+-export const formAt = (level: number) => FORMS.findLastIndex(form => level >= form.level);
++// From the last form on the number keeps rising and a star marks every fifty levels.
++const LAST = FORMS.at(-1)!;
++export const starsAt = (level: number, from: number = LAST.level) => level < from ? 0 : 1 + Math.floor((level - from) / 50);
++export const formAt = (level: number, kept = 1) => FORMS.findLastIndex(form => opened(form, level, kept));
+ 
+-export function rewardAt(level: number) {
+-  const form = FORMS.findIndex(entry => entry.level === level);
++// `kept` leaves out what an older save already has.
++export function rewardAt(level: number, kept = 1) {
++  const fresh = (item: { level: number; was: number }) => item.level === level && item.was > kept;
++  const form = FORMS.findIndex(fresh);
+   return { level, coins: level % 10 ? 20 : 200, form: form > 0 ? form : undefined,
+-    star: level >= 100 && level % 50 === 0 ? starsAt(level) : undefined,
+-    gear: GEAR.filter(item => item.level === level), items: catItems.filter(item => item.level === level) };
++    star: level >= LAST.level && level % 50 === 0 ? starsAt(level) : undefined,
++    gear: GEAR.filter(fresh), items: catItems.filter(fresh) };
+ }
+ export type LevelReward = ReturnType<typeof rewardAt>;
+ // The next level that gives something to look at, not only coins.
+-export function nextTreat(level: number) {
++export function nextTreat(level: number, kept = 1) {
+   let next = level + 1;
+   for (; ; next++) {
+-    const reward = rewardAt(next);
++    const reward = rewardAt(next, kept);
+     if (reward.form || reward.star || reward.gear.length || reward.items.length) return reward;
+   }
+ }
+@@ -60,7 +64,7 @@ export function pastXp(p: Pick<Progress, "played" | "casualPlayed" | "wins" | "c
+     + (p.duelStats?.matches ?? 0) * XP.match + (p.duelStats?.wins ?? 0) * XP.win + (p.campaigns ?? 0) * XP.campaign
+     + p.weakSteps * XP.step + p.masteredWeakPoints * XP.mastery + Math.min(1, p.placements.length) * XP.placement);
+ }
+-export const newGrowth = (xp = 0): Growth => ({ xp, claimed: 1, day: "", today: 0, wear: {} });
++export const newGrowth = (xp = 0): Growth => ({ xp, claimed: 1, kept: 1, day: "", today: 0, wear: {} });
+ export const growthOf = (p: Progress): Growth => p.growth ?? newGrowth(pastXp(p));
+ 
+ const paid = (raw: number) => Math.min(raw, DAILY_FULL) + Math.floor(Math.max(0, raw - DAILY_FULL) / OVERTIME);
+@@ -92,12 +96,14 @@ export function growthStatus(p: Progress) {
+   const { level, into, need } = levelAt(growth.xp);
+   return { level, into, need, left: need - into, claimed: growth.claimed, waiting: Math.max(0, level - growth.claimed),
+     // The new look waits for the ceremony, so opening it is never spoiled.
+-    form: Math.min(formAt(growth.claimed), growth.wear.form ?? Infinity), stars: starsAt(level), wear: growth.wear };
++    form: Math.min(formAt(growth.claimed, growth.kept), growth.wear.form ?? Infinity),
++    stars: Math.max(starsAt(level), starsAt(growth.kept, LAST.was)), wear: growth.wear };
+ }
+ 
+ export function waitingRewards(p: Progress) {
+   const { level, claimed } = growthStatus(p);
+-  return Array.from({ length: Math.max(0, level - claimed) }, (_, i) => rewardAt(claimed + 1 + i));
++  const { kept } = growthOf(p);
++  return Array.from({ length: Math.max(0, level - claimed) }, (_, i) => rewardAt(claimed + 1 + i, kept));
+ }
+ 
+ export function claimLevels(p: Progress): Progress {
+@@ -111,12 +117,12 @@ export function claimLevels(p: Progress): Progress {
+ }
+ 
+ export const gearOwned = (p: Progress, id: string) => GEAR.some(item => item.id === id
+-  && (item.bosses ? beaten(p.trophies) >= item.bosses : item.level <= growthOf(p).claimed));
++  && (item.bosses ? beaten(p.trophies) >= item.bosses : opened(item, growthOf(p).claimed, growthOf(p).kept)));
+ 
+ // Passing nothing takes the slot back to how Matcha looks by default.
+ export function dress(p: Progress, slot: Slot | "form", choice?: string | number): Progress {
+   const growth = growthOf(p);
+-  if (slot === "form" ? choice !== undefined && !(typeof choice === "number" && FORMS[choice] && FORMS[choice].level <= growth.claimed)
++  if (slot === "form" ? choice !== undefined && !(typeof choice === "number" && FORMS[choice] && opened(FORMS[choice], growth.claimed, growth.kept))
+     : choice !== undefined && !(typeof choice === "string" && gearOwned(p, choice) && GEAR.some(item => item.id === choice && item.slot === slot))) return p;
+   const wear = { ...growth.wear, [slot]: choice };
+   if (choice === undefined) delete wear[slot];
+@@ -131,19 +137,22 @@ export function cleanGrowth(value: unknown, past: number, bosses = 0): Growth {
+   const raw = value as Record<string, unknown>;
+   const xp = whole(raw.xp) ? raw.xp : past;
+   const claimed = Math.min(levelAt(xp).level, whole(raw.claimed) && raw.claimed ? raw.claimed : 1);
++  // Saves from before V2.42 count their levels the old way: the ones already
++  // opened then still open the same things.
++  const kept = Math.min(claimed, whole(raw.kept) && raw.kept ? raw.kept : claimed);
+   const saved = raw.wear && typeof raw.wear === "object" ? raw.wear as Record<string, unknown> : {};
+   const wear: GrowthWear = {};
+-  if (whole(saved.form) && FORMS[saved.form] && FORMS[saved.form].level <= claimed) wear.form = saved.form;
+-  for (const item of GEAR) if (saved[item.slot] === item.id && (item.bosses ? bosses >= item.bosses : item.level <= claimed)) wear[item.slot] = item.id;
++  if (whole(saved.form) && FORMS[saved.form] && opened(FORMS[saved.form], claimed, kept)) wear.form = saved.form;
++  for (const item of GEAR) if (saved[item.slot] === item.id && (item.bosses ? bosses >= item.bosses : opened(item, claimed, kept))) wear[item.slot] = item.id;
+   const day = typeof raw.day === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.day) ? raw.day : "";
+-  return { xp, claimed, day, today: day && whole(raw.today) ? raw.today : 0, wear };
++  return { xp, claimed, kept, day, today: day && whole(raw.today) ? raw.today : 0, wear };
+ }
+ 
+ // Two devices: the further one counts, and a claimed level stays claimed.
+ export function mergeGrowth(a: Progress, b: Progress): Growth {
+   const x = growthOf(a), y = growthOf(b);
+   const days = [x, y].map(growth => growth.day ? dayNumber(growth.day) : 0);
+-  return { xp: Math.max(x.xp, y.xp), claimed: Math.max(x.claimed, y.claimed), wear: x.wear,
++  return { xp: Math.max(x.xp, y.xp), claimed: Math.max(x.claimed, y.claimed), kept: Math.max(x.kept, y.kept), wear: x.wear,
+     ...(days[0] === days[1] ? { day: x.day, today: Math.max(x.today, y.today) }
+       : days[0] > days[1] ? { day: x.day, today: x.today } : { day: y.day, today: y.today }) };
+ }
+diff --git a/src/types/index.ts b/src/types/index.ts
+index 4fc029a..2293d88 100644
+--- a/src/types/index.ts
++++ b/src/types/index.ts
+@@ -154,7 +154,7 @@ export type PlayLog = { since: number; whole: boolean; placed: [started: number,
+ // whose reward was taken; `today` is the experience earned on `day` before the
+ // daily limit. See engine/growth.ts.
+ export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
+-export type Growth = { xp: number; claimed: number; day: string; today: number; wear: GrowthWear };
++export type Growth = { xp: number; claimed: number; kept: number; day: string; today: number; wear: GrowthWear };
+ // This week's fight with the monthly boss. `today` is the damage dealt on `day` before the
+ // daily limit, `chests` the wins not opened yet, `opened` the last week whose
+ // chest was. See engine/boss.ts.

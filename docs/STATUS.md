@@ -37,7 +37,8 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| （目前沒有） | | |
+| 戰鬥畫面、貓咪職業服裝、商城商品重新設計，先出圖給業主選，說明見 [handoff/ART_FOR_GPT.md](handoff/ART_FOR_GPT.md) | GPT 出圖，Claude 放進 App | 出圖只放 `docs/handoff/`，不動程式 |
+| V2.39.1、V2.40 到 V2.43（最高挑戰、魔王對決、第二批短文、貓咪換型態、每日商城），業主 2026-12-30 先暫停 | Claude | 進度和半成品見 [handoff/ART_FOR_GPT.md](handoff/ART_FOR_GPT.md#做到一半的程式) |
 
 ## 接下來
 
