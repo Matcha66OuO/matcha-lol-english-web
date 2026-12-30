@@ -64,6 +64,8 @@
 .painted-cat::before { content:""; position:absolute; left:27%; right:27%; bottom:4%; height:5%; border-radius:50%; background:radial-gradient(#0009,#0000 70%) }
 .painted-cat:has([data-pose=sleep])::before { left:8%; right:8% }
 .painted-cat img { position:relative; display:block; width:100%; height:auto; transform-origin:50% 93% }
+.painted-figure { position:relative; display:block; flex:none }
+.painted-figure img { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; max-width:none; transform:translateX(-52%) }
 .painted-face { display:block; width:76px; height:76px; overflow:hidden; border-radius:10px }
 .painted-face img { display:block; width:136px; max-width:none; margin:-14px 0 0 -31px }
 .cat-hearts { position:absolute; left:50%; bottom:62%; width:0 }

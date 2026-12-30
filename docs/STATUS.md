@@ -37,7 +37,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.45 養貓畫面換上新畫風的 Matcha（七個動作）和三個房間（等業主看畫面） | Claude | `src/components/PaintedCat.tsx`、`Matcha.tsx`、`MatchaCat.tsx`、`cat.css`、`src/engine/cat.ts`、`growth.ts`、`src/art/cat/` |
+| V2.45 養貓畫面、單字亂鬥和三個抹茶貓頭像換上新畫風的 Matcha，加三個房間（等業主看畫面） | Claude | `src/components/PaintedCat.tsx`、`AvatarSkin.tsx`、`src/views/Brawl.tsx`、`Matcha.tsx`、`MatchaCat.tsx`、`cat.css`、`src/engine/cat.ts`、`growth.ts`、`src/art/cat/` |
 | V2.41 第二批短文、題組不再整篇重來、單字選項不再有第二個答案（等業主看畫面） | Claude | `src/data/toeicMore.json`、`optionZh.json`、`brawlSets.json`、`vocabChoices.ts`、`src/engine/adaptiveEngine.ts`、`practice.ts`、`brawl.ts`、`speech.ts` |
 
 ## 接下來
@@ -59,7 +59,7 @@
 
 ## 已知限制
 
-- V2.45 的新畫風 Matcha 只有一套衣服，不能換毛色和配件，也只用在養貓畫面；結算、單字亂鬥、商城和頭像還是原本畫風。選了配件或毛色就會換回原本畫風，舊存檔裡的東西都還在。圖由 Codex 畫，Claude 去掉手臂和尾巴的條紋並壓縮。
+- V2.45 的新畫風 Matcha 只有一套衣服，不能換毛色和配件。用在養貓、單字亂鬥、結算，和三個頭像（抹茶咖啡師貓、見習茶師、茶刃遊俠）；商城、升級動畫、翠玉騎士和茶園貓王頭像，以及其他動物頭像還是原本畫風。選了配件或毛色就會換回原本畫風，舊存檔裡的東西都還在。圖由 Codex 畫，Claude 去掉手臂和尾巴的條紋並壓縮。
 - V2.41 的 232 題短文由 Claude 手寫，遮住答案重看過一次，還沒有別家 AI 或真人校對；104 段錄音只用語音辨識核對。
 - V2.41 的單字選項用規則排除：意思在題庫裡互通，或有共同的關鍵字，就不會同題出現。完全不同字的同義詞可能還有漏，看到請開 issue，補進 `src/data/vocabChoices.ts` 的同義詞表。單字亂鬥的 33 對是 Claude 逐組看過挑的。
 - V2.36 的 495 題由 Claude 手寫，另外遮住答案重看過一次，還沒有別家 AI 或真人校對；130 段錄音只用語音辨識核對。多久開始重複是用模擬玩家算的，沒有真人紀錄。

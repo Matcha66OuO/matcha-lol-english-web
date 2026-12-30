@@ -9,7 +9,7 @@ import { playSound } from "../engine/sfx";
 import { AvatarSkin } from "./AvatarSkin";
 import { JourneyActions } from "./journeyActions";
 import { CatRoom, MatchaCat, type CatMood } from "./MatchaCat";
-import { PaintedCat, PaintedFace, type Pose } from "./PaintedCat";
+import { PaintedCat, PaintedFace, PaintedFigure, type Pose } from "./PaintedCat";
 import { Action, Meter } from "./ui";
 import "./cat.css";
 
@@ -31,12 +31,19 @@ function today(p: Progress, at: number) {
   return { mood, pose, line, used: awake ? today : 0 };
 }
 
+// The player's own cat anywhere outside its room, in the look they chose.
+export function TheCat({ p, mood, size, still }: { p: Progress; mood: "calm" | "happy" | "sad"; size: number; still?: boolean }) {
+  const { form, wear } = growthStatus(p);
+  return painted(wear) ? <PaintedFigure pose={mood === "happy" ? "jump" : mood === "sad" ? "sad" : "stand"} size={size} name={FORMS[form].name}/>
+    : <MatchaCat still={still} form={form} wear={wear} mood={mood} size={size}/>;
+}
+
 // Settlement and practice results: the level moves even when the rank does not.
 export function MatchaGain({ p, xp }: { p: Progress; xp?: number }) {
   const actions = useContext(JourneyActions);
   const cat = growthStatus(p);
   return <section className="cat-gain">
-    <MatchaCat form={cat.form} wear={cat.wear} mood={cat.waiting ? "happy" : "calm"} size={50}/>
+    <TheCat p={p} mood={cat.waiting ? "happy" : "calm"} size={50}/>
     <div>
       <span><strong>Matcha Lv.{cat.level}</strong>{!!xp && <b>+{xp} 經驗</b>}</span>
       <Meter label="Matcha 經驗值" value={100 * cat.into / cat.need}/>

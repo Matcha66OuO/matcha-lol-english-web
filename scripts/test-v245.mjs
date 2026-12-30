@@ -18,7 +18,8 @@ try {
   const g = await load("engine/growth.ts");
   const { localDay } = await load("engine/activity.ts");
   const { JourneyActions } = await load("components/journeyActions.ts");
-  const { MatchaPage } = await load("components/Matcha.tsx");
+  const { AvatarSkin } = await load("components/AvatarSkin.tsx");
+  const { MatchaGain, MatchaPage } = await load("components/Matcha.tsx");
   const start = new Date(2027, 0, 11, 10).getTime();
   const at = (level, wear = {}) => ({ ...initialProgress(start), onboarded: true, growth: { ...g.newGrowth(g.xpFor(level)), claimed: level, kept: level, wear } });
   const reload = p => parseProgress(JSON.stringify(p), false);
@@ -65,6 +66,18 @@ try {
     assert.ok(g.gearOwned(at(1), "scene-cafe"));
     assert.ok(!g.gearOwned(at(29), "scene-attic") && g.gearOwned(at(30), "scene-attic"));
     assert.ok(!g.gearOwned(at(200), "scene-music") && g.gearOwned({ ...at(1), inventory: ["scene-music"] }, "scene-music"));
+  });
+
+  await check("word brawl and results show the same cat as its room", () => {
+    const small = p => renderToStaticMarkup(createElement(MatchaGain, { p, xp: 3 }));
+    assert.match(small(at(30)), /painted-figure/);
+    assert.doesNotMatch(small(at(30, { hat: "hat-headset" })), /painted-figure/);
+  });
+
+  await check("the cat avatars are pictures the shared card can carry, the rest are untouched", () => {
+    const draw = id => renderToStaticMarkup(createElement(AvatarSkin, { id }));
+    for (const id of ["avatar-matcha", "avatar-cat-10", "avatar-cat-25", undefined, "gone"]) assert.match(draw(id), /<image href="data:image\/webp;base64,/, `${id}`);
+    for (const id of ["avatar-fox", "avatar-mooncat", "avatar-cat-50", "avatar-cat-100"]) assert.doesNotMatch(draw(id), /<image/, id);
   });
 
   await check("the pictures stay light enough for a phone", () => {

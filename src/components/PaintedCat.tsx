@@ -48,4 +48,11 @@ export function PaintedCat({ pose, name }: { pose: Pose; name: string }) {
   }, []);
   return <span className="painted-cat"><img key={shown} data-pose={shown} src={POSES[shown]} width={768} height={900} alt={`Matcha，${name}`} draggable={false}/></span>;
 }
+// Outside its room: one pose at a time, cut close around the cat. The three
+// that a quick answer can ask for are all in place, so none arrives late.
+const QUICK: Pose[] = ["stand", "jump", "sad"];
+export function PaintedFigure({ pose, size, name }: { pose: Pose; size: number; name: string }) {
+  return <span className="painted-figure" style={{ width: size * .94, height: size * 1.4 }} role="img" aria-label={`Matcha，${name}`}>
+    {QUICK.map(id => <img key={id} src={POSES[id]} alt="" hidden={id !== pose} draggable={false}/>)}</span>;
+}
 export const PaintedFace = () => <span className="painted-face"><img src={stand} alt="" loading="lazy"/></span>;
