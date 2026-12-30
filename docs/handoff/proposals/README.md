@@ -326,3 +326,9 @@
 4 張 960×800 透明背景：`jobs/{warrior-120-stand,mage-120-stand,archer-120-stand,thief-120-stand}.png`。總覽圖由上而下是 Lv.10、Lv.60、Lv.120。
 
 總覽圖：jobs/v4-group-10-jobs120-contact-sheet.png。
+
+## 活動王第 2 批：加班魔王、誤點機長、會議黑洞（00:51 順序第 8 項，清單第 7 組）
+
+3 張 1254×1254 透明背景：`boss-monthly/{overtime,delay,meeting}.png`。總覽圖最左是已完成的 seen 參考。
+
+總覽圖：boss-monthly/v4-group-7-monthly-b-contact-sheet.png。
