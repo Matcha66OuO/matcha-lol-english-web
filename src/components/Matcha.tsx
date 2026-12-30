@@ -6,7 +6,7 @@ import { campaign } from "../engine/campaign";
 import tea from "../art/avatar/avatar-matcha.webp";
 import wave from "../art/avatar/avatar-cat-10.webp";
 import sword from "../art/avatar/avatar-cat-25.webp";
-import { bedtime, FORMS, GEAR, opened, roomShown, SLOTS, stored, type Slot } from "../engine/cat";
+import { bedtime, FORMS, GEAR, opened, SLOTS, stored, type Slot } from "../engine/cat";
 import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, topForm, type LevelReward, XP } from "../engine/growth";
 import { RANKS } from "../engine/rankSystem";
 import { playSound } from "../engine/sfx";
@@ -62,13 +62,13 @@ function Wardrobe({ p }: { p: Progress }) {
   const [slot, select] = useState<Slot>("outfit");
   const { wear } = growthOf(p);
   const waits = stored(slot);
-  const options = [...waits ? [] : [{ id: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, sale: undefined, rank: undefined }], ...GEAR.filter(item => item.slot === slot && (slot !== "scene" || roomShown(item.id)))];
+  const options = [...waits ? [] : [{ id: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, sale: undefined, rank: undefined }], ...GEAR.filter(item => item.slot === slot)];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{SLOTS[id].name}</button>)}</div>
     {waits && <small>{SLOTS[slot].name}正在重畫成新畫風，畫好就能換上。你拿到的都收在衣櫃裡，不會不見。</small>}
     <div className="cat-options">{options.map(({ id, name, level, bosses, sale, rank }) => {
-      const owned = !id || gearOwned(p, id), on = !waits && (slot === "scene" ? roomShown(wear.scene) : wear[slot]) === id;
+      const owned = !id || gearOwned(p, id), on = !waits && wear[slot] === id;
       return <button key={id ?? "plain"} type="button" aria-pressed={on} disabled={!owned || waits} data-locked={!owned || undefined}
         onClick={() => { actions.dress(slot, id); void playSound("equip"); }}>
         {slot === "scene" ? <CatRoom scene={id}/> : slot === "outfit" ? <OutfitArt id={id} size={132}/> : <GearArt id={id!} slot={slot} size={68}/>}
@@ -135,7 +135,7 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   return <section className="cat-page panel" aria-label="養貓">
       <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
       <button type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { upUntil = Date.now() + UP_FOR; wake(true); pet(pets + 1); setPetted(true); void playSound("spark"); }}>
-        <CatRoom big scene={roomShown(cat.wear.scene)}>
+        <CatRoom big scene={cat.wear.scene}>
           <span className="cat-bubble">{petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
           <PaintedCat turn={pets} outfit={cat.wear.outfit} pose={petted ? cat.wear.outfit ? "jump" : (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={form.name}/>
           {petted && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}

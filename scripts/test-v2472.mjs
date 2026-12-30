@@ -1,4 +1,4 @@
-// V2.47.2: Matcha sleeps at night, wakes when petted, and the old café is put away.
+// V2.47.2: Matcha sleeps at night, wakes when petted, and every room is painted.
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -28,10 +28,13 @@ try {
     }
   }
 
-  // The café is still the old drawing: its owner sees the tea house and keeps the choice.
+  // V2.47.4: every room is painted, the café that was put away for a day included.
+  const { GEAR } = await load("engine/cat.ts");
+  const { PAINTED_ROOMS } = await load("components/PaintedCat.tsx");
+  for (const { id } of GEAR.filter(item => item.slot === "scene")) assert.ok(PAINTED_ROOMS[id]?.full && PAINTED_ROOMS[id].small, id);
+  assert.equal(new Set(Object.values(PAINTED_ROOMS).map(room => room.full)).size, Object.keys(PAINTED_ROOMS).length);
   const cafe = parseProgress(JSON.stringify(player({ scene: "scene-cafe" })), false);
-  assert.equal(cafe.growth.wear.scene, "scene-cafe", "the save is untouched");
-  assert.match(page(cafe, clock(10)), /class="cat-stage"[^>]*><span class="cat-room "><img src="[^"]*room-tea\.webp/);
+  assert.match(page(cafe, clock(10)), /class="cat-stage"[^>]*><span class="cat-room "><img src="[^"]*room-cafe\.webp/);
   assert.match(page(player({ scene: "scene-attic" }), clock(10)), /room-star\.webp/, "a painted room stays on");
 
   // A jump begins and ends on the ground, in every outfit.
@@ -42,4 +45,4 @@ try {
     assert.match(html, /<img class="painted-air"[^>]*jump\.webp/);
   }
 } finally { await server.close(); }
-console.log("v2.47.2: Matcha keeps the night, lands her jumps and has moved out of the old café");
+console.log("v2.47.2: Matcha keeps the night, lands her jumps and lives in painted rooms");

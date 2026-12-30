@@ -19,13 +19,15 @@ try {
   const files = readdirSync(folder);
   const first = ["avatar-cat-50", "avatar-cat-100", "avatar-mooncat", "avatar-fox", "avatar-panda", "avatar-shiba", "avatar-owl", "avatar-dragon"];
   for (const id of first) assert.ok(files.includes(`${id}.webp`), id);
+  // Everything is painted but the unicorn, which is being redrawn.
+  assert.deepEqual(COLLECTIBLES.filter(c => c.kind === "avatar" && !files.includes(`${c.id}.webp`)).map(c => c.id), ["avatar-aurora"]);
   for (const file of files) {
     const id = file.replace(/\.webp$/, "");
     assert.ok(COLLECTIBLES.some(c => c.kind === "avatar" && c.id === id), `${file} is not named after an avatar`);
     assert.ok(renderToStaticMarkup(createElement(AvatarSkin, { id })).includes(`/${file}`), `${id} does not show its picture`);
     assert.ok(statSync(new URL(file, folder)).size < 40_000, `${file} is too heavy for a phone`);
   }
-  assert.doesNotMatch(renderToStaticMarkup(createElement(AvatarSkin, { id: "avatar-frog" })), /<image/, "an avatar without a picture keeps its drawing");
+  assert.doesNotMatch(renderToStaticMarkup(createElement(AvatarSkin, { id: "avatar-aurora" })), /<image/, "an avatar without a picture keeps its drawing");
 
   // The card is an SVG shown as an image, so a picture left as a link would come out blank.
   const real = { fetch: globalThis.fetch, FileReader: globalThis.FileReader };

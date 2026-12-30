@@ -201,51 +201,6 @@ export const MatchaCat = memo(function MatchaCat({ form, wear, mood, size = 120,
 });
 
 // Rooms. The floor sits at y=170 of 240, so a cat placed at the bottom stands on it.
-const ROOMS: Record<string, ReactNode> = {
-  "scene-cafe": <><rect width="360" height="240" fill="#5b3a2c" /><path d="M0 0H360V24H0Z" fill="#3d251d" />
-    <path d="M24 44H128V138H24Z" fill="#ffd98f" /><path d="M24 104Q60 84 128 108V138H24Z" fill="#7fae62" /><path d="M24 44H128V138H24ZM76 44V138M24 90H128" fill="none" stroke="#3d251d" strokeWidth="6" />
-    <path d="M232 62H344V70H232ZM232 112H344V120H232Z" fill="#8a5a3c" /><path d="M240 40H258V62H240ZM264 46H278V62H264ZM312 38H332V62H312Z" fill="#4f8f5f" /><path d="M286 44H302V62H286ZM246 92H270V112H246Z" fill="#e8d3a4" /><path d="M280 88H296V112H280ZM304 94H334V112H304Z" fill="#c2694a" />
-    <g fill="#ffe7a6"><circle cx="180" cy="52" r="13" /><circle cx="180" cy="52" r="34" opacity=".18" /><circle cx="180" cy="52" r="60" opacity=".1" /></g><path d="M180 24V40" stroke="#3d251d" strokeWidth="4" />
-    <path d="M0 170H360V240H0Z" fill="#a4683f" /><path d="M0 170H360V177H0Z" fill="#7a482b" /><path d="M0 204H360M60 177V204M150 177V204M250 177V204M330 177V204M20 204V240M110 204V240M205 204V240M295 204V240" stroke="#8b5533" strokeWidth="2.5" /></>,
-  "scene-bamboo": <><rect width="360" height="240" fill="#bfe6cf" /><circle cx="266" cy="58" r="34" fill="#fffbe0" /><path d="M0 128Q80 86 170 120T360 104V240H0Z" fill="#8cc9a4" />
-    <g fill="#5aa874">{[34, 72, 300, 338].map(x => <path key={x} d={`M${x - 6} 0H${x + 6}V176H${x - 6}Z`} />)}</g><g fill="#2f7f55">{[12, 54, 320, 352].map(x => <path key={x} d={`M${x - 8} 0H${x + 8}V180H${x - 8}Z`} />)}</g>
-    <path d="M4 46H20M4 98H20M4 146H20M46 30H62M46 82H62M46 132H62M312 38H328M312 90H328M312 140H328M344 60H360M344 114H360" stroke="#1f5f3f" strokeWidth="3" />
-    <path d="M62 34Q92 26 104 46 78 50 62 34ZM62 84Q86 70 104 82 84 96 62 84ZM312 42Q286 28 266 44 292 56 312 42ZM312 94Q290 84 274 98 296 108 312 94Z" fill="#3f9a63" />
-    <path d="M0 170Q180 156 360 170V240H0Z" fill="#4c9a5f" /><path d="M120 240Q150 196 172 166H196Q220 196 248 240Z" fill="#d9cfa8" /><path d="M0 150Q90 138 180 150T360 148V168Q270 160 180 168T0 166Z" fill="#fff" opacity=".35" /></>,
-  "scene-stage": <><rect width="360" height="240" fill="#141038" /><path d="M84 28H276V120H84Z" fill="#2b2f86" stroke="#6cf0ff" strokeWidth="4" /><path d="M180 44 204 62 214 48 208 84H152L146 48 156 62Z" fill="#ffd45e" /><path d="M104 104H256" stroke="#ff5fd0" strokeWidth="5" strokeDasharray="26 10" />
-    <path d="M10 0 130 176H60ZM350 0 230 176H300Z" fill="#7cf3ff" opacity=".2" /><path d="M96 0 178 176H120ZM264 0 182 176H240Z" fill="#ff8be0" opacity=".16" />
-    <path d="M0 132H54V176H0ZM306 132H360V176H306Z" fill="#241d5c" /><path d="M8 142H46V166H8ZM314 142H352V166H314Z" fill="#6a5cff" />
-    <path d="M0 170H360V240H0Z" fill="#2a1f66" /><ellipse cx="180" cy="206" rx="142" ry="24" fill="#463aa6" /><ellipse cx="180" cy="203" rx="142" ry="24" fill="none" stroke="#6cf0ff" strokeWidth="4" /></>,
-  "scene-lair": <><rect width="360" height="240" fill="#2a1230" /><path d="M0 0H360V60Q180 110 0 60Z" fill="#5a1b3c" /><circle cx="180" cy="66" r="42" fill="#ff7a4d" /><circle cx="180" cy="66" r="62" fill="#ff7a4d" opacity=".2" />
-    <path d="M0 170V84L22 60 44 84V120H70V76L90 50 110 76V170ZM250 170V76L270 50 290 76V120H316V84L338 60 360 84V170Z" fill="#170a20" /><path d="M16 100H28V122H16ZM84 92H96V114H84ZM264 92H276V114H264ZM332 100H344V122H332Z" fill="#ffb347" />
-    <path d="M0 170H360V240H0Z" fill="#3a1c44" /><path d="M0 196Q60 184 120 198T240 196 360 198V212Q300 202 240 210T120 212 0 210Z" fill="#ff6a2b" /><path d="M0 201Q60 190 120 203T240 201 360 203" fill="none" stroke="#ffd36b" strokeWidth="3" /><path d="M146 170 154 146H206L214 170Z" fill="#5b2fb0" /></>,
-  "scene-beach": <><rect width="360" height="240" fill="#8fe0f5" /><circle cx="292" cy="44" r="24" fill="#fff3b0" /><circle cx="292" cy="44" r="38" fill="#fff3b0" opacity=".3" />
-    <path d="M22 50Q24 38 38 40 46 28 60 36 74 32 76 46 88 48 84 56H26Q18 54 22 50ZM196 34Q200 24 212 27 220 18 232 25 244 23 245 34 252 38 248 42H200Q192 40 196 34Z" fill="#fff" opacity=".9" />
-    <path d="M0 96H360V176H0Z" fill="#2fa9cf" /><path d="M0 96H360V104H0Z" fill="#7fdcee" /><path d="M18 118H64M96 130H150M210 114H262M286 134H342M40 142H84M176 146H226" stroke="#bff3fb" strokeWidth="3" strokeLinecap="round" />
-    <path d="M118 96 132 64 146 96ZM134 96V60" fill="#fff" stroke="#1b5f7c" strokeWidth="2" /><path d="M108 96H156L148 106H116Z" fill="#e8604c" />
-    <path d="M0 158Q46 148 92 160T184 160 276 160 360 156V176H0Z" fill="#f4fdff" /><path d="M0 164Q46 154 92 166T184 166 276 166 360 162V240H0Z" fill="#f6dfa4" /><path d="M0 214Q90 200 180 212T360 208V240H0Z" fill="#e8c885" />
-    <path d="M40 200Q48 130 30 70L42 66Q62 130 56 200Z" fill="#a9733f" /><path d="M36 92 48 88M40 112 52 109M43 134 55 132M44 156 57 155" stroke="#7a4d26" strokeWidth="3" />
-    <path d="M36 68Q8 46-14 62 8 60 36 72ZM36 68Q14 26-10 24 16 38 34 70ZM36 68Q44 26 76 22 54 38 42 70ZM38 68Q72 46 98 68 68 60 38 74ZM36 68Q58 78 66 106 50 88 34 74ZM36 70Q12 78 2 104 20 88 38 76Z" fill="#2f9d5c" /><circle cx="33" cy="76" r="6" fill="#8a5527" /><circle cx="43" cy="78" r="6" fill="#74441d" />
-    <path d="M300 96V196" stroke="#f7f3e4" strokeWidth="6" /><path d="M240 104Q250 62 300 60 350 62 360 104 346 94 330 104 316 94 300 104 284 94 270 104 254 94 240 104Z" fill="#ff6f61" /><path d="M270 104Q276 68 300 60 324 68 330 104 316 94 300 104 284 94 270 104Z" fill="#fff6e6" />
-    <path d="M270 190H346L336 200H280Z" fill="#4ec3c0" /><path d="M118 224Q124 214 132 222 142 220 138 230H120Q112 230 118 224Z" fill="#ff9f80" /><path d="M226 218 230 226 238 227 232 232 234 240 226 236 219 240 221 232 215 227 223 226Z" fill="#ff8a5c" /></>,
-  "scene-market": <><rect width="360" height="240" fill="#231345" /><path d="M0 60Q90 30 180 62T360 52V150H0Z" fill="#5a2470" opacity=".7" />
-    <path d="M0 150V84H26V66H54V96H76V58H108V104H134V80H160V104H198V70H226V96H252V54H286V88H306V72H332V92H360V150Z" fill="#160b30" />
-    <path d="M8 96H14V102H8ZM34 78H40V84H34ZM34 92H40V98H34ZM84 70H90V76H84ZM94 84H100V90H94ZM142 92H148V98H142ZM206 82H212V88H206ZM260 66H266V72H260ZM270 82H276V88H270ZM314 84H320V90H314Z" fill="#ffd97a" />
-    <path d="M-4 14Q90 54 180 28T364 18" fill="none" stroke="#0d0620" strokeWidth="3" />
-    {[[24, 26], [72, 37], [122, 37], [172, 31], [222, 24], [272, 19], [324, 19]].map(([x, y], i) => <g key={x}><circle cx={x} cy={y + 15} r="24" fill="#ff8a3c" opacity=".16" /><path d={`M${x - 5} ${y}H${x + 5}V${y + 4}H${x - 5}ZM${x - 4} ${y + 26}H${x + 4}V${y + 31}H${x - 4}Z`} fill="#ffcf5a" /><ellipse cx={x} cy={y + 15} rx="13" ry="12" fill={i % 2 ? "#ffab3d" : "#f0402f"} /><path d={`M${x - 5} ${y + 4}Q${x - 9} ${y + 15} ${x - 5} ${y + 26}M${x + 5} ${y + 4}Q${x + 9} ${y + 15} ${x + 5} ${y + 26}`} fill="none" stroke="#ffe39a" strokeWidth="1.6" /></g>)}
-    {[[0, "#ef4b3f", 118], [242, "#2fae7e", 118]].map(([x, tone, width]) => <g key={x as number} transform={`translate(${x} 0)`}>
-      <path d={`M6 100H${(width as number) - 6}V176H6Z`} fill="#ffcf7a" /><path d={`M6 100H${(width as number) - 6}V112H6Z`} fill="#c8803a" opacity=".5" />
-      {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${i * 19.600} 82H${(i + 1) * 19.600}V104Q${i * 19.600 + 9.800} 114 ${i * 19.600} 104Z`} fill={i % 2 ? "#fff6e2" : tone as string} />)}
-      <path d={`M0 142H${width}V178H0Z`} fill="#7a3f26" /><path d={`M0 142H${width}V149H0Z`} fill="#a55c36" /></g>)}
-    <path d="M16 142V130H40V142ZM22 130V118M28 130V114M34 130V118" fill="#e8edf5" stroke="#b8552c" strokeWidth="3" /><circle cx="22" cy="118" r="4" fill="#ff7a4a" /><circle cx="28" cy="114" r="4" fill="#ffcf5a" /><circle cx="34" cy="118" r="4" fill="#ff7a4a" />
-    <path d="M60 142 64 124H78L82 142ZM88 142 91 128H102L105 142Z" fill="#fff6e2" /><path d="M71 124 75 112M96 128 99 118" stroke="#ff5a7a" strokeWidth="3" />
-    <path d="M256 142Q256 128 272 128T288 142ZM298 142V126H318V142ZM326 142V122H342V142Z" fill="#ffdf9a" /><path d="M262 132Q272 122 282 132M302 126Q308 116 314 126M330 122H338V116H330Z" fill="#d9632e" />
-    <path d="M0 172H360V240H0Z" fill="#3a2650" /><path d="M0 172H360V178H0Z" fill="#5b3d74" /><ellipse cx="180" cy="210" rx="150" ry="22" fill="#ffae57" opacity=".18" /><path d="M0 206H360M50 178V206M130 178V206M228 178V206M308 178V206M90 206V240M180 206V240M270 206V240" stroke="#2c1b40" strokeWidth="2.5" /></>,
-  "scene-stars": <><rect width="360" height="240" fill="#141b4d" /><path d="M0 60Q120 10 210 70T360 40V110Q260 140 170 100T0 124Z" fill="#6b4ec2" opacity=".55" /><path d="M0 84Q120 40 210 92T360 70V92Q260 116 170 84T0 106Z" fill="#ff9ddc" opacity=".35" />
-    <path d="M292 26A28 28 0 1 0 316 66 23 23 0 0 1 292 26Z" fill="#fff0b0" /><g fill="#fff">{Array.from({ length: 34 }, (_, i) => <circle key={i} cx={(i * 97) % 356} cy={(i * i * 7 + 13 * i) % 150} r={i % 4 ? 1.3 : 2.3} />)}</g>
-    <path d="M0 150H40V128H70V150H110V138H132V170H0ZM228 170V140H254V152H290V122H322V150H360V170Z" fill="#0d1236" /><path d="M10 156H18V162H10ZM50 138H58V146H50ZM118 146H124V154H118ZM298 132H306V140H298ZM336 156H344V162H336Z" fill="#ffd97a" />
-    <path d="M0 170H360V240H0Z" fill="#33407f" /><path d="M0 170H360V178H0Z" fill="#5464ad" /><path d="M0 206H360M40 178V206M130 178V206M220 178V206M310 178V206M84 206V240M176 206V240M266 206V240" stroke="#28336b" strokeWidth="3" /></>,
-};
 // A piece of gear on its own, for lists and rewards.
 export function GearArt({ id, slot, size }: { id: string; slot: Slot; size: number }) {
   if (slot === "outfit") return <OutfitArt id={id} size={size}/>;
@@ -260,7 +215,6 @@ export function GearArt({ id, slot, size }: { id: string; slot: Slot; size: numb
   </g></svg>;
 }
 export function CatRoom({ scene, children, className = "", big = false }: { scene?: string; children?: ReactNode; className?: string; big?: boolean }) {
-  const drawn = ROOMS[scene ?? ""], picture = PAINTED_ROOMS[scene ?? ""] ?? PAINTED_ROOMS.plain;
-  return <span className={`cat-room ${className}`}>{drawn ? <svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{drawn}</svg>
-    : <img src={big ? picture.full : picture.small} alt="" draggable={false}/>}{children}</span>;
+  const picture = PAINTED_ROOMS[scene ?? ""] ?? PAINTED_ROOMS.plain;
+  return <span className={`cat-room ${className}`}><img src={big ? picture.full : picture.small} alt="" draggable={false}/>{children}</span>;
 }

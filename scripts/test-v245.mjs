@@ -88,7 +88,8 @@ try {
     const folder = new URL("../src/art/cat/", import.meta.url);
     const sizes = readdirSync(folder).map(file => [file, statSync(new URL(file, folder)).size]);
     for (const [file, size] of sizes) assert.ok(size < (file.startsWith("room-") ? 180_000 : 60_000), `${file} ${size}`);
-    assert.ok(sizes.reduce((sum, [, size]) => sum + size, 0) < 900_000);
+    // Only the room she is in is downloaded in full, so the rest are not part of the sum (ten rooms since V2.47.4).
+    assert.ok(sizes.filter(([file]) => !file.startsWith("room-") || file.endsWith("-small.webp")).reduce((sum, [, size]) => sum + size, 0) < 500_000);
   });
 } finally { await server.close(); }
 if (failures.length) { console.error(`${failures.length} failed`); process.exit(1); }
