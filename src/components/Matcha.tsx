@@ -56,9 +56,9 @@ function Wardrobe({ p }: { p: Progress }) {
   const { claimed, kept, wear } = growthOf(p);
   const newest = formAt(claimed, kept);
   const options = slot === "form"
-    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, owned: opened(form, claimed, kept), bosses: undefined as number | undefined, on: cat.form === i, choice: i === newest ? undefined : i }))
-    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, owned: true, bosses: undefined, on: !wear[slot], choice: undefined },
-      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, owned: gearOwned(p, item.id), bosses: item.bosses, on: wear[slot] === item.id, choice: item.id }))];
+    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, owned: opened(form, claimed, kept), bosses: undefined as number | undefined, sale: false, on: cat.form === i, choice: i === newest ? undefined : i }))
+    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, owned: true, bosses: undefined, sale: false, on: !wear[slot], choice: undefined },
+      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, owned: gearOwned(p, item.id), bosses: item.bosses, sale: !!item.sale, on: wear[slot] === item.id, choice: item.id }))];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{id === "form" ? "造型" : SLOTS[id].name}</button>)}</div>
@@ -70,7 +70,7 @@ function Wardrobe({ p }: { p: Progress }) {
         {slot === "scene" ? <CatRoom scene={option.key as string | undefined}/>
           : <MatchaCat still form={slot === "form" ? option.key as number : cat.form} wear={look} size={68}/>}
         <span>{option.name}</span>
-        <small>{owned ? option.on ? "使用中" : "可換" : <><Lock size={12}/>{option.bosses ? `打倒 ${option.bosses} 隻魔王` : `Lv.${option.level}`}</>}</small>
+        <small>{owned ? option.on ? "使用中" : "可換" : <><Lock size={12}/>{option.sale ? "商城" : option.bosses ? `打倒 ${option.bosses} 隻魔王` : `Lv.${option.level}`}</>}</small>
       </button>;
     })}</div>
   </>;

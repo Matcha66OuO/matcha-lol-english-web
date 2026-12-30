@@ -154,9 +154,9 @@ export function nextModeReward(p: Progress, mode: GameMode) {
 }
 
 // Where a collectible comes from: the collection groups what is still missing by this.
-export const SOURCES = ["寶箱", "模式獎勵", "魔王", "牌位", "養貓", "套組"] as const;
+export const SOURCES = ["寶箱", "商城", "模式獎勵", "魔王", "牌位", "養貓", "套組"] as const;
 export function sourceOf(item: Collectible): typeof SOURCES[number] {
-  return !item.limited ? "寶箱" : /-rank-/.test(item.id) ? "牌位" : /-boss-/.test(item.id) || item.id === "avatar-hound" ? "魔王"
+  return !item.limited ? "寶箱" : item.sale ? "商城" : /-rank-/.test(item.id) ? "牌位" : /-boss-/.test(item.id) || item.id === "avatar-hound" ? "魔王"
     : /-cat-/.test(item.id) ? "養貓" : /-set-/.test(item.id) ? "套組" : "模式獎勵";
 }
 

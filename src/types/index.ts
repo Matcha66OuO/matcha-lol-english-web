@@ -138,6 +138,9 @@ export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: n
 export type MatchRun = { shortOnly?: boolean; readingLp?: number; village?: boolean; theme?: string; stars?: number; catchUp?: number; lesson?: string[]; lessonDone?: boolean; earnings?: Earnings; length?: 5 | 7; pendingLp?: boolean; answers: MatchAnswer[]; firstWinBonus: number; opponentId?: string; nonce?: string; mock?: boolean; mockValid?: boolean };
 export type DuelStats = { matches: number; wins: number; losses: number; draws: number; bestScore: number; bossWins: string[]; lastMatchKey?: string };
 export type Inventory = string[];
+// The daily shop: the last day it was stocked and what was on the shelf, what the
+// player is waiting for, and every coin spent there. See engine/shop.ts.
+export type Shop = { day: string; items: string[]; spent: number; wish?: { id: string; day: string } };
 export type Equipped = { title: string; frame: string; badges: string[];
   // Skin slots are optional so pre-skin saves stay valid under the same key.
   avatar?: string; cardSkin?: string; theme?: string; victory?: string; soundPack?: string };
@@ -189,6 +192,7 @@ export type Progress = {
   rivals?: Record<string, { met: number; won: number }>;
   // Absent before V2.19: those saves start from their lifetime counters.
   growth?: Growth;
+  shop?: Shop;
   // Fixed when the save is created: free chests draw from it, never from the
   // nickname. Optional for saves from before V2.16.
   giftSeed?: number;

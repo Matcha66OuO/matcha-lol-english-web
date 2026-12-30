@@ -1,0 +1,23 @@
+.shop-today { margin-top:4px }
+.shop-today small { display:inline-flex; align-items:center; gap:5px; font-family:inherit }
+.shop-shelf .loot-card { position:relative; padding-top:38px }
+.shop-tag { position:absolute; top:8px; left:8px; padding:2px 8px; border-radius:99px; color:#c5d3e4!important; background:#0b1730; border:1px solid #6d7f9b88; font-size:12px }
+.shop-tag[data-kind=fresh] { color:#241403!important; background:linear-gradient(#ffe9a8,#e8b14c); border-color:#ffe9a8; font-weight:700 }
+.shop-tag[data-kind=wish] { color:#fff!important; background:linear-gradient(120deg,#a34dff,#ff5fae); border-color:#ffc4ee; font-weight:700 }
+.shop-shelf .owned-art { min-height:112px; width:100% }
+.shop-shelf .loot-card button { min-height:48px; font-size:14px }
+.shop-shelf .loot-card button.exchange:disabled { opacity:1; color:#a9bdd3; background:#121c2e; border-color:#52618066 }
+.shop-shelf .loot-card button[data-sure] { color:#251605; background:linear-gradient(#ffe8a4,#d7a344) }
+.good-room { display:block; width:100%; max-width:150px; aspect-ratio:3/2; overflow:hidden; border-radius:9px; border:1px solid #fff3 }
+.good-room svg { display:block; width:100%; height:100% }
+.shop-wish { display:grid; grid-template-columns:72px minmax(0,1fr) auto; align-items:center; gap:12px; margin:14px 0; padding:12px; border:1px solid #a879ff88; border-radius:12px; background:radial-gradient(ellipse at 10% 40%,#7b3fd455,transparent 60%),var(--control-base,#0a1322) }
+.shop-wish[data-arrived] { border-color:#ff9ede }
+.shop-wish strong { display:block; color:var(--ivory); font-size:16px; line-height:1.4 }
+.shop-wish small { display:block; margin-top:3px; color:#c5d3e4; font-size:13px; line-height:1.5 }
+.shop-wish button { min-height:48px; padding:0 14px; border:1px solid #b78bff; border-radius:9px; color:#f3e6ff; background:#3b2268; font-weight:700; white-space:nowrap }
+.wish-art { display:grid; place-items:center; width:72px; min-height:72px }
+.wish-art[data-empty] { border:2px dashed #b78bff99; border-radius:14px; color:#e3c8ff }
+.wish-note { margin:0; color:#c5d3e4; font-size:14px; line-height:1.6 }
+.wish-grid .loot-card button { min-height:48px }
+.coin-bank[data-fresh=true] { position:relative }
+.coin-bank[data-fresh=true]::after { content:""; position:absolute; top:-3px; right:-3px; width:11px; height:11px; border:2px solid #0b1424; border-radius:50%; background:#ff5a6e }

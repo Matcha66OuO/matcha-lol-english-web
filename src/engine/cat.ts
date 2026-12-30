@@ -18,9 +18,10 @@ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
   hat: { name: "頭飾", plain: "原本的樣子" }, neck: { name: "頸飾", plain: "不戴" },
   fur: { name: "毛色", plain: "抹茶奶油" }, scene: { name: "房間", plain: "抹茶咖啡館" },
 };
-// Levels give these. None of them is in a chest or for sale.
+// Levels give these. None of them is in a chest.
+// The ones with `sale` are bought in the daily shop (V2.43), at that rarity.
 // The ones with `bosses` come from beating that many different weekly bosses.
-export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number }[] = [
+export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number; sale?: string }[] = [
   { id: "neck-bell", slot: "neck", level: 5, was: 5, name: "金鈴鐺" },
   { id: "hat-headset", slot: "hat", level: 12, was: 15, name: "電競耳機" },
   { id: "fur-hojicha", slot: "fur", level: 20, was: 20, name: "焙茶色" },
@@ -41,6 +42,10 @@ export const GEAR: { id: string; slot: Slot; level: number; was: number; name: s
   { id: "hat-horns", slot: "hat", level: Infinity, was: Infinity, bosses: 6, name: "魔王角" },
   { id: "scene-lair", slot: "scene", level: Infinity, was: Infinity, bosses: 9, name: "魔王城" },
   { id: "fur-ember", slot: "fur", level: Infinity, was: Infinity, bosses: 12, name: "餘燼黑" },
+  { id: "fur-calico", slot: "fur", level: Infinity, was: Infinity, sale: "稀有", name: "三花色" },
+  { id: "fur-neon", slot: "fur", level: Infinity, was: Infinity, sale: "史詩", name: "霓虹色" },
+  { id: "scene-beach", slot: "scene", level: Infinity, was: Infinity, sale: "稀有", name: "海邊小屋" },
+  { id: "scene-market", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "夜市小攤" },
 ];
 
 // Worn on the player's own avatar, so they live with the other collectibles.
