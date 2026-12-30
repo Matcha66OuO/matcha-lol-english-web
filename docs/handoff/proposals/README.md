@@ -1,0 +1,60 @@
+# 抹茶貓美術素材
+
+共 40 張 PNG。四張背景為不透明全圖，其餘 36 張皆有透明通道。檢查用總覽在上一層的 `proposals-contact-sheet.png`，左側原圖僅供比對。
+
+## 魔王對決（boss）
+
+| 檔案 | 尺寸（像素） | 用途 |
+| --- | --- | --- |
+| background.png | 941 × 1672 | 對決場景 |
+| boss-smug.png、boss-sweat.png、boss-rage.png | 1254 × 1254 | 魔王得意、冒汗、暴怒 |
+| cat-sword-closeup.png | 1254 × 1254 | 抹茶貓揮劍特寫 |
+| seal-intact.png、seal-cracked.png、seal-shattered.png | 1254 × 1254 | 封蠟完整、裂開、碎裂 |
+
+## 小怪（mobs）
+
+每張 384 × 384 像素。
+
+| 小怪 | 行走 | 受擊 | 倒下 |
+| --- | --- | --- | --- |
+| 信封 | mail-walk.png | mail-hit.png | mail-down.png |
+| 鉛筆 | pencil-walk.png | pencil-hit.png | pencil-down.png |
+| 釘書機 | stapler-walk.png | stapler-hit.png | stapler-down.png |
+| 膠帶 | tape-walk.png | tape-hit.png | tape-down.png |
+| 書本 | book-walk.png | book-hit.png | book-down.png |
+| 剪刀 | scissors-walk.png | scissors-hit.png | scissors-down.png |
+
+## 空房間（rooms）
+
+每張 1170 × 2532 像素。三間房共用同一組養貓動作。原先被角色及介面遮住的部分已補畫。
+
+| 檔案 | 場景 |
+| --- | --- |
+| room-1-morning-tea.png | 晨光茶屋 |
+| room-2-star-attic.png | 觀星閣樓 |
+| room-3-seaside-music.png | 海風琴房 |
+
+## 養貓抹茶貓（home-cat）
+
+每張 1024 × 1200 像素。以左上角為原點，落腳基準點為 (512, 1120)。將畫布左上角放在原尺寸房間的 (73, 510)，就能讓貓站在地毯上。切換動作時保留透明留白，跳躍的高度已包含在圖內。
+
+| 檔案 | 動作 |
+| --- | --- |
+| home-stand.png | 站立，取自觀星閣樓原圖 |
+| home-wave.png | 揮手 |
+| home-tea.png | 喝茶 |
+| home-stretch.png | 伸懶腰 |
+| home-jump.png | 開心跳起來 |
+| home-sleep.png | 睡覺 |
+| home-sad.png | 難過 |
+
+## 打怪抹茶貓（minigame-cat）
+
+每張 960 × 800 像素，朝右。以 (480, 730) 為落腳基準點，保留披風和劍周圍的透明留白。
+
+| 檔案 | 動作 |
+| --- | --- |
+| cat-stand.png | 站立備戰 |
+| cat-run.png | 向右跑步 |
+| cat-slash.png | 揮劍 |
+| cat-hit.png | 受擊後仰 |
