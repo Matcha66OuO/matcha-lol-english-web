@@ -314,3 +314,9 @@
 4 張：`minigame/arena-night.png`（1170×2532 不透明）、`minigame/{cutlet-idle,cutlet-hurt,cutlet-attack}.png`（1254×1254 透明背景，三張大小與底部落點一致）。
 
 總覽圖：minigame/v4-group-9-night-contact-sheet.png。
+
+## 高階職業服裝 60 等 4 張（00:51 順序第 8 項，清單第 10 組）
+
+4 張 960×800 透明背景：`jobs/{warrior-60-stand,mage-60-stand,archer-60-stand,thief-60-stand}.png`。總覽圖上排是 Lv.10 參考。
+
+總覽圖：jobs/v4-group-10-jobs60-contact-sheet.png。
