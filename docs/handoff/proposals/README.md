@@ -212,3 +212,9 @@
 覆蓋 `outfits/silver-armor-{stand,jump,sleep}.png`，共 3 張，1024 × 1200，透明背景。輕盈俐落的銀色騎士：單片胸甲、小肩甲、修長護腕與靴子，沒有層疊裙甲或布裙。
 
 總覽圖：`outfits/v4-group-3b-silver-contact-sheet.png`。
+
+## 商城寶箱（00:51 順序第 4 組，chests）
+
+`chests/shop-closed.png`、`chests/shop-open.png`，1254 × 1254，透明背景，關著與打開的箱身大小和位置一致。
+
+總覽圖：chests/v4-group-4-contact-sheet.png。
