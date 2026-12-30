@@ -173,6 +173,7 @@ for (const group of [
   ["喜歡", "熱愛", "愛"], ["拿", "搬", "提", "帶來"], ["家", "家庭", "住處", "家人"],
   ["小孩", "孩子", "寶寶", "嬰兒"], ["說", "講"], ["結束", "停止", "停下"], ["老闆", "上司"],
   ["煮飯", "烹煮", "製作", "做"], ["來", "抵達", "到達"], ["離開", "出發", "去", "前往"], ["工作", "職業", "差事"],
+  ["步道", "小徑", "小路", "路徑", "途徑", "路線"],
   ["肉", "肉類", "雞肉", "魚"], ["米飯", "米", "食物"], ["水果", "蘋果"], ["人們", "男人", "女人"],
 ]) for (const sense of group) SENSE_SYNONYMS.set(sense, group[0]);
 
@@ -206,6 +207,24 @@ export function sensesOverlap(a: string, b: string) {
   return true;
 }
 
+// Two glosses can both be right without sharing a whole sense: trail's
+// 步道、小徑 once stood beside 路徑、途徑. Senses that the bank glosses one word
+// with (路徑、途徑、路線) count as the same meaning, and so do senses with a
+// telling character in common. The pool is large, so nothing is lost by leaving
+// such a word out; confusable pairs made by hand are not affected.
+const together = new Map<string, Set<string>>();
+for (const word of WORDS) {
+  const meanings = senses(word.zh);
+  for (const meaning of meanings) together.set(meaning, new Set([...together.get(meaning) ?? [], ...meanings]));
+}
+const COMMON = new Set("的地得使不性人者化有無可被一在成為自以員家力物事品學器機會公");
+const opposite = (a: string, b: string) => ["非", "不", "無", "未"].some(no => a === no + b || b === no + a);
+/** Whether both senses could answer for the same word. */
+export function sensesClose(a: string, b: string) {
+  return sensesOverlap(a, b) || !!together.get(a)?.has(b)
+    || (!opposite(a, b) && [...a].some(char => !COMMON.has(char) && b.includes(char)));
+}
+
 function nearbyWords(item: StudyItem) {
   const index = CEFR_LEVELS.indexOf(item.cefr);
   // A beginner is only tested against other starter words, and nobody else is
@@ -227,11 +246,11 @@ export function vocabChoices(item: StudyItem, mode: "enZh" | "zhEn") {
   const accepted: Gloss[] = [item];
   const seenTerms = new Set([item.term]);
   const seenSenses = new Set(senses(item.zh));
-  function add(candidate: Gloss, compoundCheck = true) {
+  function add(candidate: Gloss, compoundCheck = true, close = sensesClose) {
     if (seenTerms.has(candidate.term)) return;
     const meanings = senses(candidate.zh);
     const overlaps = compoundCheck
-      ? meanings.some((meaning) => [...seenSenses].some((seen) => sensesOverlap(meaning, seen)))
+      ? meanings.some((meaning) => [...seenSenses].some((seen) => close(meaning, seen)))
       : meanings.some((meaning) => seenSenses.has(meaning));
     if (overlaps) return;
     accepted.push(candidate);
@@ -256,11 +275,12 @@ export function vocabChoices(item: StudyItem, mode: "enZh" | "zhEn") {
     nearby,
     WORDS.filter((word) => word.pos === item.pos && (word.cefr !== "A1" || item.cefr === "A1")),
   ];
-  for (const stage of stages) {
+  // The small parts of speech may have nothing else left: then the plain check.
+  for (const [stage, close] of [...stages.map(stage => [stage, sensesClose] as const), [stages[2], sensesOverlap] as const]) {
     const pool = [...stage];
     for (let remaining = pool.length; accepted.length < 4 && remaining > 0; remaining -= 1) {
       const random = Math.floor(Math.random() * remaining);
-      add(pool[random]);
+      add(pool[random], true, close);
       pool[random] = pool[remaining - 1];
     }
     if (accepted.length >= 4) break;

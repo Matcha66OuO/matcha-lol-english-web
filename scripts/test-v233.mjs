@@ -57,7 +57,7 @@ try {
   await check("every achievement sits on one page, can be reached and keeps its pay", () => {
     const ids = d.ACHIEVEMENTS.map(([id]) => id);
     assert.equal(new Set(ids).size, ids.length);
-    assert.equal(ids.length, 72); // 66 here, and the six hardest goals of V2.35
+    assert.equal(ids.length, 77); // 66 here, the six hardest goals, and the five easier ones they were in V2.35
     // What each one paid in V2.32. A changed amount would move old players' coins.
     const paid = { "weak-1": 25, "weak-5": 50, "weak-20": 100, "double-1": 25, "double-5": 50, "double-10": 75, "talk-1": 25, "talk-10": 50, "talk-30": 75,
       "spell-5": 25, "spell-25": 50, "spell-100": 100, "duels-2": 25, "duels-3": 50, "duels-5": 75, "climb-1": 25, "climb-5": 50, "climb-10": 75,

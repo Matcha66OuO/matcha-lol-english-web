@@ -164,8 +164,8 @@ export type BossRun = { key: string; id: string; hurt: number; day: string; toda
   days?: number };
 // The best single tries, for the hardest goal of a mode (V2.35). `drill` and
 // `read` are right answers in a row, each with the row under way; `hunt` is the
-// fewest days a boss was beaten in.
-export type Records = { drill?: number; drillRun?: number; read?: number; readRun?: number; hunt?: number };
+// fewest days a boss was beaten in, `siege` the most weeks in a row with a win.
+export type Records = { drill?: number; drillRun?: number; read?: number; readRun?: number; hunt?: number; siege?: number; siegeRun?: number };
 // 單字亂鬥. `paid` counts the right answers that ever earned something, `today`
 // the ones on `day`, `filed` the misses sent to the reviews that day. `best` and
 // `combo` are records, `recent` the last words seen. See engine/brawl.ts.
