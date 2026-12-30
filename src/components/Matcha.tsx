@@ -57,20 +57,22 @@ const earn: [string, string][] = [
   ["完成今日戰役", `+${XP.campaign}`], ["弱點往前一步", `+${XP.step}`], ["攻克一個弱點", `+${XP.mastery}`], ["複習一張單字卡", `+${XP.card}`], ["單字亂鬥每答對兩個字", "+1"],
 ];
 
-function Wardrobe({ p }: { p: Progress }) {
+function Wardrobe({ p, onDress }: { p: Progress; onDress: (slot: Slot) => void }) {
   const actions = useContext(JourneyActions)!;
   const [slot, select] = useState<Slot>("outfit");
   const { wear } = growthOf(p);
   const waits = stored(slot);
+  const partner = slot === "outfit" ? GEAR.find(item => item.id === GEAR.find(outfit => outfit.id === wear.outfit)?.match) : undefined;
   const options = [...waits ? [] : [{ id: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, sale: undefined, rank: undefined }], ...GEAR.filter(item => item.slot === slot)];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{SLOTS[id].name}</button>)}</div>
     {waits && <small>{SLOTS[slot].name}正在重畫成新畫風，畫好就能換上。你拿到的都收在衣櫃裡，不會不見。</small>}
+    {partner && <small className="cat-match">{wear.scene === partner.id ? "✦ 成套了！" : `配上房間「${partner.name}」，會有成套的小特效。`}</small>}
     <div className="cat-options">{options.map(({ id, name, level, bosses, sale, rank }) => {
       const owned = !id || gearOwned(p, id), on = !waits && wear[slot] === id;
       return <button key={id ?? "plain"} type="button" aria-pressed={on} disabled={!owned || waits} data-locked={!owned || undefined}
-        onClick={() => { actions.dress(slot, id); void playSound("equip"); }}>
+        onClick={() => { actions.dress(slot, id); onDress(slot); void playSound("dress"); }}>
         {slot === "scene" ? <CatRoom scene={id}/> : slot === "outfit" ? <OutfitArt id={id} size={132}/> : <GearArt id={id!} slot={slot} size={68}/>}
         <span>{name}</span>
         <small>{owned ? waits ? "已收好" : on ? "使用中" : "可換" : <><Lock size={12}/>{sale ? waits ? "之後上架" : "商城" : rank ? `升到${RANKS[rank / 4].zh}` : bosses ? `打倒 ${bosses} 隻魔王` : `Lv.${level}`}</>}</small>
@@ -114,22 +116,28 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   const [page, turn] = useState(0);
   const [pets, pet] = useState(0);
   const [petted, setPetted] = useState(false);
+  const [dressed, change] = useState(0);
+  const [changing, setChanging] = useState(false);
+  const stage = useRef<HTMLButtonElement>(null);
   const cat = growthStatus(p);
   const { pose, line, used } = today(p, at);
   useEffect(() => {
-    if (!pets) return;
-    const timer = window.setTimeout(() => setPetted(false), 1500);
+    if (!pets && !dressed) return;
+    const timer = window.setTimeout(() => { setPetted(false); setChanging(false); }, 1800);
     return () => window.clearTimeout(timer);
-  }, [pets]);
+  }, [pets, dressed]);
   const { claimed, kept } = growthOf(p);
+  const matched = GEAR.some(item => item.id === cat.wear.outfit && item.match === cat.wear.scene);
   const treat = nextTreat(cat.level, kept), form = FORMS[topForm(p)];
   return <section className="cat-page panel" aria-label="養貓">
       <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
-      <button type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { pet(pets + 1); setPetted(true); void playSound("spark"); }}>
+      <button ref={stage} type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { pet(pets + 1); setChanging(false); setPetted(true); void playSound(pets % 3 === 1 ? "purr" : "meow"); }}>
         <CatRoom big scene={cat.wear.scene}>
-          <span className="cat-bubble">{petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
-          <PaintedCat outfit={cat.wear.outfit} pose={petted ? cat.wear.outfit ? "jump" : (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={form.name}/>
-          {petted && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}
+          <span className="cat-bubble">{changing ? "好看嗎？" : petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
+          <PaintedCat outfit={cat.wear.outfit} pose={petted ? cat.wear.outfit || changing ? "jump" : (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={form.name}/>
+          {matched && <span className="cat-set" data-set={cat.wear.outfit} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i}/>)}</span>}
+          {changing && <span key={`d${dressed}`} className="cat-change" aria-hidden="true"/>}
+          {petted && !changing && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}
         </CatRoom>
       </button>
       <div className="cat-level"><b>Lv.{cat.level}</b><span><strong>{form.name}<Stars count={cat.stars}/></strong><small>{form.line}</small></span></div>
@@ -139,7 +147,11 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
       {cat.waiting > 0 && <Action className="action-primary claim-glow" onClick={() => actions.claimLevels()}><Sparkles size={18}/>領取 {cat.waiting} 級的獎勵</Action>}
       <div className="quest-tabs cat-tabs" role="group" aria-label="Matcha 頁面">{pages.map((label, i) =>
         <button key={label} type="button" aria-pressed={page === i} onClick={() => turn(i)}>{label}</button>)}</div>
-      {page === 0 ? <Wardrobe p={p}/> : page === 1 ? <Road p={p}/> : <How used={used}/>}
+      {page === 0 ? <Wardrobe p={p} onDress={() => {
+        change(dressed + 1); setChanging(true); setPetted(true);
+        // The wardrobe is below the cat, so look up at what just changed.
+        stage.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }}/> : page === 1 ? <Road p={p}/> : <How used={used}/>}
   </section>;
 }
 

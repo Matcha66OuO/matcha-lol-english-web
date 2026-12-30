@@ -315,7 +315,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
   onGoal: (goal: DailyGoal) => void;
   page:number; setPage:(page:number)=>void; wardrobe?:"avatar"|"badge"; onWardrobeShown?:()=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
-  onShopVisit: () => void; onBuy: (id: string) => void; onWish: (id: string) => void;
+  onShopVisit: () => void; onBuy: (id: string) => boolean; onWish: (id: string) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
   onImport: (progress: Progress) => void; onReset: () => void;
 }) {

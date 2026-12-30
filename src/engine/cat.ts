@@ -28,10 +28,11 @@ export const stored = (slot: string) => STORED.includes(slot as Slot);
 // The ones with `bosses` come from beating that many different weekly bosses.
 // Outfits (V2.47) change how the whole cat looks and never how strong it is.
 // `from` says where one comes from; `rank` is the step on the rank ladder.
+// `match` is the room it looks best in: together they get a small effect.
 // Whatever the source, an id in the inventory is owned, so a new source only
 // has to put it there and no save needs a new field.
 export type OutfitSource = "shop" | "rank";
-export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number; sale?: string; rank?: number; from?: OutfitSource }[] = [
+export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number; sale?: string; rank?: number; from?: OutfitSource; match?: string }[] = [
   { id: "scene-cafe", slot: "scene", level: 1, was: 1, name: "抹茶咖啡館" },
   { id: "neck-bell", slot: "neck", level: 5, was: 5, name: "金鈴鐺" },
   { id: "hat-headset", slot: "hat", level: 12, was: 15, name: "電競耳機" },
@@ -59,8 +60,8 @@ export const GEAR: { id: string; slot: Slot; level: number; was: number; name: s
   { id: "scene-beach", slot: "scene", level: Infinity, was: Infinity, sale: "稀有", name: "海邊小屋" },
   { id: "scene-music", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "海風琴房" },
   { id: "scene-market", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "夜市小攤" },
-  { id: "outfit-pink-dress", slot: "outfit", level: Infinity, was: Infinity, from: "shop", sale: "史詩", name: "粉色洋裝" },
-  { id: "outfit-silver-armor", slot: "outfit", level: Infinity, was: Infinity, from: "rank", rank: 16, name: "銀白盔甲" },
+  { id: "outfit-pink-dress", slot: "outfit", level: Infinity, was: Infinity, from: "shop", sale: "史詩", match: "scene-music", name: "粉色洋裝" },
+  { id: "outfit-silver-armor", slot: "outfit", level: Infinity, was: Infinity, from: "rank", rank: 16, match: "scene-attic", name: "銀白盔甲" },
 ];
 
 // Worn on the player's own avatar, so they live with the other collectibles.

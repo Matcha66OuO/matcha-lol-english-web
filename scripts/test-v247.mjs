@@ -22,6 +22,7 @@ try {
   const { MatchaGain, MatchaPage } = await load("components/Matcha.tsx");
   const { RewardRoad } = await load("components/RewardRoad.tsx");
   const { Shop } = await load("views/Shop.tsx");
+  const { PrizeReveal } = await load("components/PrizeReveal.tsx");
   const start = new Date(2027, 0, 11, 10).getTime(), DAY = 86400000, noop = () => {};
   const player = (seed = 7, more = {}) => ({ ...initialProgress(start), onboarded: true, giftSeed: seed, coins: 5000, ...more });
   const reload = p => parseProgress(JSON.stringify(p), false);
@@ -104,6 +105,36 @@ try {
       assert.match(html(type, { ...props, p }), /outfits\/dress-(stand|sleep)/);
     }
     assert.match(html(MatchaGain, { p: plain }), /cat\/stand/);
+  });
+
+  await check("a wish that can be paid for shows on the coins, and goes with the purchase", () => {
+    let p = s.makeWish(player(3, { coins: 1799 }), dress, start), day = 0;
+    assert.equal(s.wishArrived(p, start), false);
+    do p = s.openShop(p, start + ++day * DAY); while (!p.shop.items.includes(dress));
+    assert.equal(s.wishArrived(p, start + day * DAY), false, "not while the coins are short");
+    p = { ...p, coins: 1800 };
+    assert.equal(s.wishArrived(p, start + day * DAY), true);
+    assert.equal(s.wishArrived(s.buy(p, dress, start + day * DAY), start + day * DAY), false);
+  });
+
+  await check("every outfit has a room of its own, and only together they get the effect", () => {
+    const page = (outfit, scene) => html(MatchaPage, { at: start, p: player(7, { inventory: GEAR.map(item => item.id), growth: { ...g.newGrowth(0), wear: { outfit, scene } } }) });
+    for (const item of outfits) {
+      const room = GEAR.find(entry => entry.id === item.match);
+      assert.equal(room?.slot, "scene", item.id);
+      assert.match(page(item.id, room.id), /cat-set/);
+      assert.match(page(item.id, room.id), /成套了/);
+      assert.doesNotMatch(page(item.id, undefined), /cat-set/);
+      assert.ok(page(item.id, undefined).includes(`配上房間「${room.name}」`));
+      assert.doesNotMatch(page(undefined, room.id), /cat-set/);
+    }
+  });
+
+  await check("whatever is bought steps out with its picture and name", () => {
+    for (const good of s.GOODS) {
+      const view = html(PrizeReveal, { good, tag: "買到了！", gear: {}, onEquip: noop, close: noop });
+      assert.ok(view.includes(good.name) && /<(img|svg|span class="swatch|span class="[a-z-]*(art|frame|preview|glyph|title|swatch))/.test(view), good.id);
+    }
   });
 
   await check("an outfit never makes anyone stronger", () => {
