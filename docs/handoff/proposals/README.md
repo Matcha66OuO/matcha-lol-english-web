@@ -184,3 +184,7 @@
 | home-cat-clean/{stand,tea,wave,jump,stretch,sad,sleep}.png | 沒有任何配件的抹茶貓 7 種姿勢；手臂與腳全白、白尾僅尾端綠色、條紋只在臉與額頭 |
 | home-cat-clean/hat-{bow,headset,grad,shades,halo,horns}.png | 頭飾 6 件，位置對齊 `stand` |
 | home-cat-clean/neck-{scarf-bell,bell,scarf,tie,medal,collar}.png | 頸飾 6 件，位置對齊 `stand` |
+
+## 銀白盔甲重畫（新版 TODO 第 1 組，outfits）
+
+覆蓋 `outfits/silver-armor-{stand,jump,sleep}.png`，共 3 張 PNG（1024 × 1200，RGBA 透明背景）。金屬裙甲加長，新增銀色護膝與護腿靴，胸甲為圓弧整片，甲片下沒有布裙。總覽圖：`outfits/silver-armor-v3-contact-sheet.png`。
