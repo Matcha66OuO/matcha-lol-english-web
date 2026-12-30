@@ -139,3 +139,13 @@
 | raincoat | outfits/raincoat-{stand,jump,sleep}.png | 黃色雨衣 |
 | kimono | outfits/kimono-{stand,jump,sleep}.png | 水藍和服 |
 | storm-armor | outfits/storm-armor-{stand,jump,sleep}.png | 雷霆龍王戰袍（紫色、閃電、龍角，抹茶貓穿戴） |
+
+## 打怪小遊戲試玩版（TODO v2 第 4 組，minigame、skills）
+
+共 5 張 PNG ＋ 1 張總覽圖（`minigame/minigame-trial-contact-sheet.png`）。
+
+| 資料夾 | 檔案 | 尺寸（像素） | 說明 |
+| --- | --- | --- | --- |
+| minigame/ | arena-tea.png | 1170 × 2532 | 茶園戰場（粗墨線手繪背景、不透明，中下平坦空地供站位） |
+| minigame/ | teapot-idle.png、teapot-hurt.png、teapot-attack.png | 1254 × 1254 | 暴走茶壺王三動作（透明背景、延續文具小怪粗線畫法、身形與腳位對齊） |
+| skills/ | ult-icons-sheet.png | 1254 × 1254 | 四職業大招圖示 2×2 橫長方格（劍士／法師／弓箭手／盜賊，無文字） |
