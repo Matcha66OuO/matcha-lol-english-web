@@ -1,7 +1,7 @@
 import { Check, ChevronRight, Gift } from "lucide-react";
 import { useState } from "react";
-import { COLLECTIBLES, MODE_REWARDS, modesTried, type GameMode } from "../engine/duel";
-import { achievementPages, exclusiveFor, nextModeReward, rewardFor, tierFor, type AchievementCard } from "../engine/profile";
+import { COLLECTIBLES, MODE_REWARDS, modesTried, SUMMITS, summitsReached, type GameMode } from "../engine/duel";
+import { achievementPages, exclusiveFor, nextModeReward, rewardFor, summitOf, tierFor, type AchievementCard } from "../engine/profile";
 import type { Equipped, Progress } from "../types";
 import { ItemArt, KIND_LABEL } from "./ItemArt";
 import { RewardRoad } from "./RewardRoad";
@@ -57,6 +57,36 @@ function AllRound({ p, open }: { p: Progress; open: (id: string) => void }) {
   </section>;
 }
 
+const MODES = Object.keys(SUMMITS) as GameMode[];
+const PEAK = COLLECTIBLES.find(item => item.id === "frame-summit")!;
+// While a duel result is hidden, a new streak must not give it away.
+const bestOf = (p: Progress, mode: GameMode, locked: boolean) => locked && mode === "ranked" ? "結算後顯示" : summitOf(p, mode).best;
+
+// The hardest goal of every mode at a glance.
+function Summits({ p, locked, open }: { p: Progress; locked: boolean; open: (id: string) => void }) {
+  const lit = summitsReached(p), names = new Map(achievementPages(p).map(page => [page.id, page.name]));
+  const count = lit.filter(Boolean).length;
+  return <section className="summits">
+    <header><ItemArt item={PEAK} size={92} gear={p.equipped}/>
+      <div><strong>最高挑戰 {count} / 6</strong><small>完成一個就拿到「{PEAK.name}」，每多完成一個再亮一顆寶石，六顆全亮會升起太陽。</small></div></header>
+    <ul>{MODES.map((mode, i) => <li key={mode} data-done={lit[i] || undefined}><button type="button" onClick={() => open(mode)}>
+      <i data-gem={i}/><span><b>{names.get(mode)}</b><small>{SUMMITS[mode].short}</small><small className="summit-best">最佳：{bestOf(p, mode, locked)}</small></span></button></li>)}</ul>
+  </section>;
+}
+
+function Summit({ p, mode, locked, onClaim }: { p: Progress; mode: GameMode; locked: boolean; onClaim: (id: string) => void }) {
+  const { id, name, rule, done, ratio, ready, prize } = summitOf(p, mode);
+  const secret = locked && mode === "ranked";
+  return <section className="summit" data-done={done || undefined} aria-label="最高挑戰">
+    <header><i data-gem={MODES.indexOf(mode)} aria-hidden="true"/><div><small>最高挑戰{done && "・已完成"}</small><strong>{name}</strong></div>
+      <span className="reward">{done && !ready ? "已領取" : `🪙 ${rewardFor(id)}`}</span></header>
+    <p>{rule}</p>
+    <div className="summit-record"><span>我的最佳紀錄<b>{bestOf(p, mode, locked)}</b></span>{!secret && <progress value={ratio} max={1} aria-label={name}/>}</div>
+    <p className="summit-prize">獎勵：傳說稱號「{prize.name}」，並點亮「{PEAK.name}」的一顆寶石</p>
+    {ready && <button type="button" disabled={locked} onClick={() => onClaim(id)}>領取 +{rewardFor(id)} 金幣</button>}
+  </section>;
+}
+
 // What a mode gives apart from gold, earned or not.
 function Shelf({ p, mode, ids }: { p: Progress; mode?: GameMode; ids: string[] }) {
   const items = COLLECTIBLES.filter(item => item.achievement && ids.includes(item.achievement));
@@ -84,10 +114,15 @@ export function AchievementWall({ p, locked = false, start = "all", onClaim, onC
   const cards = pages.flatMap(entry => entry.cards);
   const ready = cards.flatMap(card => card.ready);
   const total = pages.reduce((sum, entry) => sum + entry.total, 0), done = pages.reduce((sum, entry) => sum + entry.done, 0);
-  const near = cards.filter(card => !card.ready.length && !card.now.done && card.now.value > 0)
+  // The hardest goals have their own list, and 700 of 860 points is not nearly there.
+  const top: string[] = Object.values(SUMMITS).map(goal => goal.id);
+  const near = cards.filter(card => !top.includes(card.now.id) && !card.ready.length && !card.now.done && card.now.value > 0)
     .sort((a, b) => b.now.ratio - a.now.ratio || a.now.goal - a.now.value - (b.now.goal - b.now.value)).slice(0, 3);
+  const mode = page && page.id in MODE_REWARDS ? page.id as GameMode : undefined;
+  // The hardest goal has its own place above the list.
+  const listed = (page?.cards ?? []).filter(entry => !mode || entry.now.id !== SUMMITS[mode].id);
   const card = (entry: AchievementCard) => <Card key={entry.name} card={entry} gear={p.equipped} locked={locked} onClaim={onClaim}/>;
-  const left = page?.cards.filter(entry => !entry.finished) ?? [], over = page?.cards.filter(entry => entry.finished) ?? [];
+  const left = listed.filter(entry => !entry.finished), over = listed.filter(entry => entry.finished);
   // A long page folds the feats that need one special match and have not begun.
   const feats = left.filter(entry => entry.awards.length === 1 && !entry.ready.length && !entry.now.value);
   const folded = feats.length > 6 ? feats : [], live = left.filter(entry => !folded.includes(entry));
@@ -101,11 +136,13 @@ export function AchievementWall({ p, locked = false, start = "all", onClaim, onC
     </div>
     {!page ? <>
       <AllRound p={p} open={setOpen}/>
+      <Summits p={p} locked={locked} open={setOpen}/>
       {near.length > 0 && <><h3 className="achievement-group">快完成了</h3><div className="award-list">{near.map(card)}</div></>}
       {!near.length && <p className="panel-note">選一個模式，看看可以拿到什麼。<ChevronRight size={13}/></p>}
     </> : <>
       {page.id === "ranked" && <RewardRoad p={p}/>}
-      <Shelf key={page.id} p={p} mode={page.id in MODE_REWARDS ? page.id as GameMode : undefined} ids={page.cards.flatMap(entry => entry.awards.map(award => award.id))}/>
+      {mode && <Summit p={p} mode={mode} locked={locked} onClaim={onClaim}/>}
+      <Shelf key={page.id} p={p} mode={mode} ids={page.cards.flatMap(entry => entry.awards.map(award => award.id))}/>
       <div className="award-list">{live.map(card)}</div>
       {folded.length > 0 && <details className="odds-detail"><summary>單場挑戰 {folded.length} 項</summary><div className="award-list">{folded.map(card)}</div></details>}
       {over.length > 0 && <details className="odds-detail"><summary>已完成 {over.length} 項</summary><div className="award-list">{over.map(card)}</div></details>}

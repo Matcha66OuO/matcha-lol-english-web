@@ -9,7 +9,7 @@ import { themeSet } from "./engine/bossDrill";
 import { BOSS_BY_ID } from "./engine/bosses";
 import { creditRival } from "./engine/rivals";
 import { BossDown, BossPage, type BossWin } from "./components/Boss";
-import { TrophyContext } from "./components/AvatarSkin";
+import { SummitContext, TrophyContext } from "./components/AvatarSkin";
 import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
 import { ChestCeremony } from "./components/ChestCeremony";
@@ -43,7 +43,7 @@ import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
 import { ITEM_BY_ID } from "./data/wordBank";
 import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
-import { exchange, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, learningRewards, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
+import { exchange, summitGems, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, learningRewards, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
 const loadProfileView = () => import("./views/ProfileView");
@@ -1425,7 +1425,7 @@ export default function App() {
   }
 
   return (
-    <MotionConfig reducedMotion="user" transition={spring}><TrophyContext value={progress.trophies}>
+    <MotionConfig reducedMotion="user" transition={spring}><TrophyContext value={progress.trophies}><SummitContext value={summitGems(duelReveal?.snapshot ?? progress)}>
       <JourneyActions value={{
         cards: progress.customCards,
         weakPoints: progress.weakPoints,
@@ -1547,7 +1547,7 @@ export default function App() {
             {progress.tab === "ranked" && !lobby && !reads && <>
               <RankedView onSkip={passArticle} onCampaignNext={finishReview} onLeave={locked ? undefined : returnToLobby} onPracticeAnswer={(q, ok, combo) => {
               const before = current.current;
-              const after = commit(old => scoreDrill(old, q, ok, Date.now(), combo, drill?.campaign));
+              const after = commit(old => scoreDrill(old, q, ok, Date.now(), combo, drill?.campaign, !!drill?.ids));
               return earningsBetween(before, after);
             }} drill={drill} casual={casual} onMute={toggleListening} progress={duelReveal ? { ...progress, equipped: displayEquipped } : progress} at={at} onDuelSettings={(duelLength, preferredOpponent) => {
               commit(old => {
@@ -1752,6 +1752,6 @@ export default function App() {
           }} onReward={page => { noteResultsSeen(); navigate("profile"); setPage(page); }} onHome={() => { noteResultsSeen(); returnToLobby(); }} onReplay={() => startNextMatch(false)} onRevenge={() => startNextMatch(true)} />}
       </div>
       </JourneyActions>
-    </TrophyContext></MotionConfig>
+    </SummitContext></TrophyContext></MotionConfig>
   );
 }
