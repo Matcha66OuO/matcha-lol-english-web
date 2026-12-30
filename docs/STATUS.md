@@ -36,7 +36,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.35 每個模式的最高挑戰，等業主看畫面 | Claude | `src/engine/duel.ts`、`profile.ts`、`records.ts`、`boss.ts`、`reading.ts`、`src/components/AchievementWall.tsx`、`AvatarSkin.tsx` |
+| V2.35 每個模式的最高挑戰（[PR 47](https://github.com/Matcha66OuO/matcha-lol-english-web/pull/47)），等業主看畫面 | Claude | `src/engine/duel.ts`、`profile.ts`、`records.ts`、`boss.ts`、`reading.ts`、`src/components/AchievementWall.tsx`、`AvatarSkin.tsx` |
 
 ## 接下來
 
