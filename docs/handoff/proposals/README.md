@@ -105,3 +105,13 @@
 | --- | --- | --- | --- |
 | boss/worm/ | background.png | 941 × 1672 | 拼字書蟲老圖書館場景（不透明） |
 | boss/worm/ | boss-smug.png、boss-sweat.png、boss-rage.png | 1254 × 1254 | 拼字書蟲三表情（透明背景、身體與眼鏡框逐像素對齊） |
+
+## 藍色史萊姆 3 種新造型（TODO v2 第 1 組，slime-v2）
+
+共 6 張 PNG（1254 × 1254，透明背景，貼齊下緣），三種拉開的畫風（A 紙雕繪本風、B 水彩墨線風、C 強烈漫畫網點風），平時人畜無害、抓狂反差極大。
+
+| 造型 | 平時 | 抓狂 | 畫風 |
+| --- | --- | --- | --- |
+| A | boss/slime-v2/a-calm.png | boss/slime-v2/a-rage.png | 紙雕繪本風（融化麻糬 → 紙雕海嘯） |
+| B | boss/slime-v2/b-calm.png | boss/slime-v2/b-rage.png | 水彩墨線風（鼻涕泡泡布丁 → 尖刺暴走） |
+| C | boss/slime-v2/c-calm.png | boss/slime-v2/c-rage.png | 漫畫網點風（棉被捲 → 撐破棉被） |
