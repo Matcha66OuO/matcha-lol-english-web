@@ -1,9 +1,11 @@
 import { useContext, useState } from "react";
-import { BookOpen, Check, ClipboardCheck, Crosshair, Gift, MessageCircle, Palette, Repeat2, Swords, Trophy, Zap } from "lucide-react";
+import { BookOpen, Check, ClipboardCheck, Crosshair, Gift, MessageCircle, Palette, Repeat2, ShieldCheck, Swords, Trophy, Zap } from "lucide-react";
 import { AvatarSkin } from "../components/AvatarSkin";
 import { BadgeArt } from "../components/BadgeArt";
 import { DailyEntry } from "../components/Journey";
 import { RankCrest } from "../components/RankCrest";
+import { BackupReminder, InAppNotice } from "../components/BackupReminder";
+import { backupDay, useBackup } from "../components/useBackup";
 import { BossStrip } from "../components/Boss";
 import { KingButton } from "../components/Kings";
 import { RouteStrip } from "../components/Route";
@@ -28,7 +30,7 @@ const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
 
 // App keeps unrevealed settlements in the duel, including legacy saves
 // without a snapshot. No credited card or export mounts until reveal.
-export function BattleLobby({ progress, at, owed = false, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl, onKings, onReading, onExam }: {
+export function BattleLobby({ progress, at, owed = false, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl, onKings, onReading, onExam, onBackup }: {
   progress: Progress;
   at: number;
   // The last match is over but its results have not been shown yet.
@@ -43,9 +45,12 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
   onKings?: () => void;
   onReading?: () => void;
   onExam?: () => void;
+  onBackup?: (mode: "export" | "import") => void;
 }) {
   const [draft, rename] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(false);
+  const { last } = useBackup(progress, at);
+  const played = progress.played + progress.casualPlayed > 0;
   const { equipped } = progress;
   const equippedTitle = collectibleName.get(equipped?.title ?? "") ?? "初出茅廬";
   const unlocked = unlockedCollectibles(progress).filter(item => !isRankBadge(item.id));
@@ -76,6 +81,8 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
   };
   return (
     <div className="battle-lobby">
+      <InAppNotice started={played} />
+      {onBackup && <BackupReminder p={progress} at={at} onBackup={() => onBackup("export")} />}
       <section className="panel framed today" aria-label="我的狀態與開始遊戲" data-done={today.complete || undefined}>
         <div className="today-rank">
           <button type="button" className="today-avatar" onClick={() => onWardrobe("avatar")} aria-label="更換頭像和特效框">
@@ -137,6 +144,8 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
             level={growthStatus(progress).level}
             completion={Math.round(100 * unlocked.length / COLLECTION.length)} />
       </details>
+      {onBackup && <button type="button" className="tester-entry" onClick={() => onBackup(played ? "export" : "import")}><ShieldCheck size={16} />
+        {!played ? "在別的地方玩過？還原進度" : last ? `備份進度（上次 ${backupDay(last)}）` : "備份進度，換手機也能接著玩"}</button>}
       <button type="button" className="tester-entry" onClick={() => setFeedback(true)}><MessageCircle size={16} />試玩回饋：題目太難？哪裡卡住？</button>
       {feedback && <TesterFeedback p={progress} close={() => setFeedback(false)} />}
     </div>

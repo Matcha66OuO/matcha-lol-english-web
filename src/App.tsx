@@ -29,6 +29,7 @@ import { claimReward, type Drill } from "./engine/profile";
 import { Cat, Medal, ChartNoAxesCombined, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { BackupDialog, type BackupMode } from "./components/BackupDialog";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { RankUpOverlay } from "./components/RankUpOverlay";
 import { MatchSummaryModal } from "./components/MatchSummaryModal";
@@ -470,6 +471,7 @@ export default function App() {
   const [toast, setToast] = useState<string | string[]>("");
   const [gift, setGift] = useState<{ item?: Collectible; coins: number; title: string } | null>(null);
   const [bossOpen, setBossOpen] = useState(false);
+  const [vault, setVault] = useState<BackupMode | null>(null);
   const [slain, setSlain] = useState<BossWin | null>(null);
   const [grown, setGrown] = useState<LevelReward[] | null>(null);
   const [canInstall, setCanInstall] = useState(() => !!deferredInstallPrompt());
@@ -1422,6 +1424,37 @@ export default function App() {
     main.current?.focus({ preventScroll: true });
   }
 
+  // Restoring from the lobby or the welcome guide lands in the lobby; from
+  // settings it stays on the profile.
+  function importSave(imported: Progress, tab: Tab) {
+    // Wholesale state replacement: narration from the replaced
+    // save must not play over the imported round.
+    stopSpeech();
+    // Imported mid-set/formal saves land on ranked via the
+    // commit tab guard instead of disclosing on profile.
+    // An imported credited-but-unrevealed settlement stays
+    // on profile behind the snapshot/neutral mask. The
+    // summary never auto-opens for an imported match --
+    // revealed or not -- on the next ranked visit.
+    setSummaryDismissed(true);
+    setInstallBreakReady(imported.matchRun.answers.length >= matchLength(imported));
+    const importedReveal = duelRevealState(imported);
+    setSoundPack(importedReveal
+      ? maskedEquipped(imported, importedReveal)?.soundPack
+      : imported.equipped?.soundPack);
+    setPromotion(false);
+    setToast(""); window.clearTimeout(toastTimer.current);
+    pendingAchievementNames.current = [];
+    pendingPromotion.current = false;
+    commit({ ...imported, tab }, true);
+    if (setVerdictPending(imported)) showToast("匯入的存檔有未完成的題組，先答完下一題");
+    else if (formalMatchActive(imported)) showToast("匯入的存檔有進行中的 990／限時場次，先完成這場");
+    else if (placementInProgress(imported)) showToast("匯入的存檔有進行中的定級賽，先完成定級賽");
+    else if (duelRevealState(imported))
+      showToast("匯入的存檔有未揭曉的 1v1 結算，戰績先顯示賽前快照，回排位揭曉後更新");
+    else if (tab === "ranked") showToast("進度已還原，接著玩吧！");
+  }
+
   // Matcha's level rewards. The save is paid first, then the ceremony plays.
   function levelUp() {
     if (duelRevealBlocked()) return false;
@@ -1468,7 +1501,7 @@ export default function App() {
         onClickCapture={event => controlSound(event.nativeEvent)}
         onClick={event => finishControlSound(event.nativeEvent)}
         onChangeCapture={event => { if (event.target instanceof HTMLSelectElement) void playSound("toggle"); }}>
-        {(!progress.onboarded || replay) && <Guide p={progress} finish={(targetScore, goal, route) => {
+        {(!progress.onboarded || replay) && <Guide p={progress} onRestore={progress.onboarded ? undefined : () => setVault("import")} finish={(targetScore, goal, route) => {
           setReplay(false);
           commit(old => ({ ...old, goal, targetScore, onboarded: true }));
           if (!route) return;
@@ -1525,7 +1558,7 @@ export default function App() {
               <div>
                 <strong>安裝到主畫面，離線也能練</strong>
                 <p>{canInstall ? "進度保存在此裝置，斷網也能繼續排位與複習。"
-                  : "iPhone 先在戰績頁右上角「設定」匯出存檔碼，再用 Safari 分享按鈕加入主畫面，安裝後匯入進度。"}</p>
+                  : "iPhone 先到首頁最下面按「備份進度」，再用 Safari 分享按鈕加入主畫面，打開後選「還原進度」。"}</p>
               </div>
               {canInstall && <button type="button" className="install-banner-action" onClick={() => void installApp()}>
                 <Download size={17} />安裝</button>}
@@ -1545,7 +1578,7 @@ export default function App() {
                 return earningsBetween(before, commit(old => finishText(old, answers)));
               }} />}
             {lobby && !brawl && !versus && !exam && !reads && <BattleLobby progress={progress} at={at} onKings={() => { stopSpeech(); setKingsOpen(true); }} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
-              onReading={openReading} onExam={() => { stopSpeech(); setExamining(true); }}
+              onReading={openReading} onExam={() => { stopSpeech(); setExamining(true); }} onBackup={setVault}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
               onReview={beginReview} onPlacement={() => navigate("placement")}
@@ -1619,33 +1652,7 @@ export default function App() {
                   showToast(`已領取全部獎勵 · +${after - before} 金幣`);
                 }}
                 onDrill={(source,cat,ids) => startDrill(ids ? {source, ids} : cat ? {source, weaknessLabel: `文法：${cat}`} : {source})}
-                onImport={(imported) => {
-                  // Wholesale state replacement: narration from the replaced
-                  // save must not play over the imported round.
-                  stopSpeech();
-                  // Imported mid-set/formal saves land on ranked via the
-                  // commit tab guard instead of disclosing on profile.
-                  // An imported credited-but-unrevealed settlement stays
-                  // on profile behind the snapshot/neutral mask. The
-                  // summary never auto-opens for an imported match --
-                  // revealed or not -- on the next ranked visit.
-                  setSummaryDismissed(true);
-                  setInstallBreakReady(imported.matchRun.answers.length >= matchLength(imported));
-                  const importedReveal = duelRevealState(imported);
-                  setSoundPack(importedReveal
-                    ? maskedEquipped(imported, importedReveal)?.soundPack
-                    : imported.equipped?.soundPack);
-                  setPromotion(false);
-                  setToast(""); window.clearTimeout(toastTimer.current);
-                  pendingAchievementNames.current = [];
-                  pendingPromotion.current = false;
-                  commit({ ...imported, tab: "profile" }, true);
-                  if (setVerdictPending(imported)) showToast("匯入的存檔有未完成的題組，先答完下一題");
-                  else if (formalMatchActive(imported)) showToast("匯入的存檔有進行中的 990／限時場次，先完成這場");
-                  else if (placementInProgress(imported)) showToast("匯入的存檔有進行中的定級賽，先完成定級賽");
-                  else if (duelRevealState(imported))
-                    showToast("匯入的存檔有未揭曉的 1v1 結算，戰績先顯示賽前快照，回排位揭曉後更新");
-                }}
+                onImport={imported => importSave(imported, "profile")}
                 onEquip={equip}
                 onOpenChest={() => {
                   // Spending coins that include the unrevealed reward
@@ -1734,6 +1741,8 @@ export default function App() {
           </nav>
         </div>}
 
+        {vault && !(vault === "export" && duelReveal) && <BackupDialog key={vault} mode={vault} progress={progress} onClose={() => setVault(null)}
+          onImport={imported => { setVault(null); setBattleScreen("lobby"); importSave(imported, "ranked"); }} onReset={() => setVault(null)} />}
         {gift && !promotion && <ChestCeremony title={gift.title} item={gift.item} coins={gift.coins} progress={progress} closeLabel="收下"
           onEquip={gift.item && (() => equip(gift.item!.id, gift.item!.kind))} onClose={() => setGift(null)} />}
         {kingsOpen && lobby && !versus && <KingsPage p={progress} at={at} close={() => setKingsOpen(false)} fight={id => { setKingsOpen(false); setFacing(id); }}/>}
