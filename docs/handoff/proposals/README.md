@@ -284,3 +284,9 @@
 8 張 1024×1024 透明背景：`avatars/{avatar-aurora,avatar-astronaut,avatar-comet,avatar-ninetails,avatar-bat,avatar-knight,avatar-wizard,avatar-phoenix}.png`。avatar-comet 原本兩側頭髮貼到邊緣，已等比縮小到外框安全範圍內。
 
 總覽圖：avatars/v4-group-8-avatars-a-contact-sheet.png。
+
+## 其他頭像第三批 B：史詩 8（00:51 順序第 8 項，avatars）
+
+8 張 1024×1024 透明背景：`avatars/{avatar-lion,avatar-tiger,avatar-whale,avatar-shark,avatar-butterfly,avatar-eagle,avatar-beaver,avatar-cheetah}.png`。
+
+總覽圖：avatars/v4-group-8-avatars-b-contact-sheet.png。
