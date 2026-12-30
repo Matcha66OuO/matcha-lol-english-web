@@ -260,3 +260,9 @@
 漫畫風，共 4 張：`boss/lava/{background,boss-smug,boss-sweat,boss-rage}.png`。
 
 總覽圖：boss/lava/v4-group-6-lava-contact-sheet.png。
+
+## 雷霆龍王（00:51 順序第 6 組，boss/storm）
+
+漫畫風，共 4 張：`boss/storm/{background,boss-smug,boss-sweat,boss-rage}.png`。
+
+總覽圖：boss/storm/v4-group-6-storm-contact-sheet.png。
