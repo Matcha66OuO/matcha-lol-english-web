@@ -266,3 +266,9 @@
 漫畫風，共 4 張：`boss/storm/{background,boss-smug,boss-sweat,boss-rage}.png`。
 
 總覽圖：boss/storm/v4-group-6-storm-contact-sheet.png。
+
+## 茶刃遊俠重畫（00:51 順序第 7 項，forms/ranger）
+
+重畫 3 張，蓋掉原檔：`forms/ranger-{stand,jump,sleep}.png`。茶葉劍、深青色交領短裝、單側葉形肩甲，拿掉弓箭手元素。總覽圖含舊版、弓箭手與基準貓對照。
+
+總覽圖：forms/v4-group-7-ranger-contact-sheet.png。
