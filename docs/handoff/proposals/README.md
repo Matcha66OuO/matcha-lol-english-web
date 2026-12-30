@@ -332,3 +332,9 @@
 3 張 1254×1254 透明背景：`boss-monthly/{overtime,delay,meeting}.png`。總覽圖最左是已完成的 seen 參考。
 
 總覽圖：boss-monthly/v4-group-7-monthly-b-contact-sheet.png。
+
+## 活動王第 3 批：霓虹機甲、死線鬧鐘、時空領主（00:51 順序第 8 項，清單第 7 組）
+
+3 張 1254×1254 透明背景：`boss-monthly/{mecha,alarm,chrono}.png`。總覽圖左邊兩張是已完成的 seen、delay 參考。活動王 7 隻全部完成。
+
+總覽圖：boss-monthly/v4-group-7-monthly-c-contact-sheet.png。
