@@ -54,7 +54,7 @@
 3. **雲端存檔，再做每週聯賽：** V2.39 起可以用備份檔換手機，但沒備份的人，換手機或清除瀏覽器資料，進度還是會不見。設定方式見 [STAGE3_SUPABASE_SETUP.md](STAGE3_SUPABASE_SETUP.md)。
 4. **正式上架前：** 查「喵上王者」的商標、換掉網址和 repo 名稱裡的 LOL、確認錄音的商用授權、加上「與 ETS 無關」的聲明。
 
-**美術（GPT 出圖，Claude 放進 App）：** 戰鬥畫面、貓咪職業服裝、商城商品重新設計，先出圖給業主選。說明和提示詞見 [handoff/ART_FOR_GPT.md](handoff/ART_FOR_GPT.md)。現在要畫的職業、技能、時裝見 [handoff/CAT_FOR_GPT.md](handoff/CAT_FOR_GPT.md)。出圖只放 `docs/handoff/`，不動程式。
+**美術（GPT 出圖，Claude 放進 App）：** 戰鬥畫面、貓咪職業服裝、商城商品重新設計，先出圖給業主選。說明和提示詞見 [handoff/ART_FOR_GPT.md](handoff/ART_FOR_GPT.md)。現在要畫的職業、技能、時裝、職業房間見 [handoff/CAT_FOR_GPT.md](handoff/CAT_FOR_GPT.md)。出圖只放 `docs/handoff/`，不動程式。
 
 還沒排時間：在實體手機上測試。到目前為止，手機畫面都是用電腦上的 Chrome 模擬。
 
