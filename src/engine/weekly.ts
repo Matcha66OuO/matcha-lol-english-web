@@ -11,6 +11,12 @@ export function weekKey(at: number) {
   return year + "-W" + String(week).padStart(2, "0");
 }
 
+// Weeks since 1970 for a key, so 2026-W53 and 2027-W01 are next to each other.
+export function weekIndex(key: string) {
+  const [year, week] = key.split("-W").map(Number), start = Date.UTC(year, 0, 4) / 86400000;
+  return Math.floor((start + 3) / 7) + week;
+}
+
 export function snapshot(p: Progress, at: number): Weekly {
   // Older ranked-only baselines are valid because casual totals start at zero.
   return { key: weekKey(at), wins: p.wins + (p.casualWins ?? 0), played: p.played + (p.casualPlayed ?? 0),
