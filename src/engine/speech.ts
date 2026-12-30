@@ -70,7 +70,7 @@ function safeCancel(synthesis: SpeechSynthesis) {
 // Unnumbered "Speaker:" labels real passages in the bank (Part 4 talks);
 // requiring a number read the label itself aloud at the start of a
 // counted play.
-const SPEAKER_LABEL = /(^|[.!?。！？]\s*)(Woman|Man|Speaker(?: \d+)?|Announcement|Manager):\s*/gi;
+const SPEAKER_LABEL = /(^|[.!?。！？]["”]?\s*)(Woman|Man|Speaker(?: \d+)?|Announcement|Manager):\s*/gi;
 
 function speakerPitch(label: string | null) {
   if (!label) return 1;
@@ -83,7 +83,7 @@ function speakerPitch(label: string | null) {
   return 1;
 }
 
-function chunks(text: string) {
+export function chunks(text: string) {
   // Protect decimal points and dotted abbreviations from the sentence
   // splitter: "4.5 percent" / "U.S. dollars" split at the dot made the
   // engine read two fragments ("four. five percent"), which in a counted

@@ -861,8 +861,15 @@ function fewest(band: StudyItem[], p: Progress) {
   return band.filter(item => seen(item) === least);
 }
 
+// A text with several questions comes back whole, so one miss used to replay
+// the entire set, right answers included. It is served once; its misses return
+// one at a time in the daily review and the mistake drills (V2.41).
+const playedSet = (p: Progress) => (item: StudyItem) => !!item.passage?.groupId && !!p.items[item.id]?.total;
+export const unreadSet = (p: Progress) => { const played = playedSet(p); return (item: StudyItem) => !played(item); };
+
 // Something this player has not seen, or a miss that is due again and not yet mastered.
 export const freshFor = (p: Progress, now = Date.now()) => (item: StudyItem) => {
+  if (playedSet(p)(item)) return false;
   const point = p.weakPoints[item.id];
   return point ? point.box < 3 && point.due <= now : !p.items[item.id]?.total;
 };
@@ -892,7 +899,9 @@ export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode,
     || (item.passage?.groupId && groups?.has(item.passage.groupId));
   // With nothing new left at this level, an overdue miss teaches more than
   // an item the player already gets right.
-  const dueAll = () => pool.filter(due);
+  const again = pool.filter(unreadSet(p));
+  const missed = again.filter(due);
+  const dueAll = () => missed.length ? missed : pool.filter(due);
   const available = pool.filter(item => !p.weakPoints[item.id] && !due(item));
   // The ranked exclusion window already spaces repetitions. Allow a short
   // retrieval trial before the calendar deadline in fast sessions.
@@ -902,11 +911,11 @@ export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode,
     const box = p.weakPoints[item.id]?.box ?? 0;
     return box === 3 ? -1 : box;
   };
-  const dueItems = roll < .15 ? pool.filter(due) : [];
+  const dueItems = roll < .15 ? missed : [];
   const furthest = Math.max(...dueItems.map(stage));
   const review = dueItems.filter(item => stage(item) === furthest);
   if (roll < .15 && !review.length) {
-    for (const item of pool) if (p.weakPoints[item.id]?.box === 0 && p.lastStudyId && p.lastStudyId !== item.id) review.push(item);
+    for (const item of again) if (p.weakPoints[item.id]?.box === 0 && p.lastStudyId && p.lastStudyId !== item.id) review.push(item);
   }
   const target = roll >= .15 && roll < .25 && !beginner && form > -2 && form < 3 ? Math.min(6, current + 1) : current;
   // In a ranked match the band is the rank itself; bank tiers cut across it.
@@ -1303,7 +1312,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
       const bank = bankOf(candidateMode);
       const answeredThisMatch = new Set(progress.matchRun.answers.map((answer) => answer.id));
       if (!blueprint && attempt.difficulty === "auto" && (candidateMode === "part34" || candidateMode === "reading7") && longTurn(progress)) {
-        const long = bank.filter(item => item.passage!.long && (item.passage!.questionIndex ?? 1) === 1
+        const long = bank.filter(item => item.passage!.long && (item.passage!.questionIndex ?? 1) === 1 && unreadSet(progress)(item)
           && setFits(item) && matchesTopic(item, attempt.topic));
         const skill = progress.abilities[abilityFor(candidateMode)].rating;
         const allowed = range ? long.filter(item => topMmr(item) <= range.high) : long;
@@ -1314,7 +1323,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
       if (!blueprint && attempt.difficulty === "auto" && candidateMode === "reading7" && mediumTurn(progress)) {
         const skill = progress.abilities.reading.rating;
         // Never far above the reader: only the length is meant to be new.
-        const near = bank.filter(item => item.passage!.medium && (item.passage!.questionIndex ?? 1) === 1
+        const near = bank.filter(item => item.passage!.medium && (item.passage!.questionIndex ?? 1) === 1 && unreadSet(progress)(item)
           && setFits(item) && matchesTopic(item, attempt.topic) && itemMmr(item) <= skill + 90 && topMmr(item) <= (range?.high ?? MMR_MAX));
         const close = near.filter(item => itemMmr(item) >= skill - 380);
         const [set] = shuffled(fewest(close.length ? close : near, progress));
