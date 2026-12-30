@@ -2575,7 +2575,12 @@ const written = {
   bronze: { cefr: "A2", tier: 1, sentence: [4, 11], short: 20, passage: 42 },
   silver: { cefr: "A2", tier: 1, sentence: [5, 12], short: 20, passage: 50 },
   gold: { cefr: "A2", tier: 1, sentence: [5, 12], short: 20, passage: 55 },
+  platinum: { cefr: "B1", tier: 2, sentence: [5, 13], short: 22, passage: 70 },
+  emerald: { cefr: "B1", tier: 3, sentence: [5, 14], short: 22, passage: 75 },
+  diamond: { cefr: "B2", tier: 3, sentence: [6, 15], short: 24, passage: 80 },
+  master: { cefr: "B2", tier: 4, sentence: [6, 15], short: 24, passage: 85 },
   grandmaster: { cefr: "C1", tier: 5, sentence: [6, 16], short: 24, passage: 90 },
+  challenger: { cefr: "C1", tier: 6, sentence: [6, 18], short: 26, passage: 90 },
 };
 const starterIds = new Set(ids);
 const starterPrompts = new Set(prompts);
