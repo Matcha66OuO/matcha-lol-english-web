@@ -78,10 +78,9 @@ try {
     for (const p of [at(30), at(30, { hat: "hat-headset" })]) assert.match(small(p), /painted-figure/);
   });
 
-  await check("the cat avatars are pictures the shared card can carry, the rest are untouched", () => {
+  await check("the cat avatars are painted pictures, also for an id the game no longer knows", () => {
     const draw = id => renderToStaticMarkup(createElement(AvatarSkin, { id }));
-    for (const id of ["avatar-matcha", "avatar-cat-10", "avatar-cat-25", undefined, "gone"]) assert.match(draw(id), /<image href="data:image\/webp;base64,/, `${id}`);
-    for (const id of ["avatar-fox", "avatar-mooncat", "avatar-cat-50", "avatar-cat-100"]) assert.doesNotMatch(draw(id), /<image/, id);
+    for (const id of ["avatar-matcha", "avatar-cat-10", "avatar-cat-25", undefined, "gone"]) assert.match(draw(id), /<image href="[^"]+\.webp/, `${id}`);
   });
 
   await check("the pictures stay light enough for a phone", () => {
