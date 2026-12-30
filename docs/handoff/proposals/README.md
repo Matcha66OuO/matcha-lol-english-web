@@ -206,3 +206,9 @@
 覆蓋 `outfits/storm-armor-{stand,jump,sleep}.png`，共 3 張，1024 × 1200，透明背景。紫色龍鱗胸甲、大龍角、閃電披風，俐落修長，無布裙。
 
 總覽圖：`outfits/v4-group-3-contact-sheet.png`。
+
+## 銀白盔甲再次重畫（依業主回饋，00:51 順序第 3 組後）
+
+覆蓋 `outfits/silver-armor-{stand,jump,sleep}.png`，共 3 張，1024 × 1200，透明背景。輕盈俐落的銀色騎士：單片胸甲、小肩甲、修長護腕與靴子，沒有層疊裙甲或布裙。
+
+總覽圖：`outfits/v4-group-3b-silver-contact-sheet.png`。
