@@ -71,6 +71,7 @@ function fell(p: Progress, run: BossRun): Progress {
   // One win a week at most, whatever two devices or a restored backup say.
   if (old && old.last >= run.key) return { ...p, boss: run };
   return { ...p, boss: { ...run, chests: [...chestsOf(run), { key: run.key, id: run.id }].slice(-4) },
+    ...(run.days && { records: { ...p.records, hunt: Math.min(p.records?.hunt ?? Infinity, run.days) } }),
     trophies: { ...p.trophies, [run.id]: { kills: (old?.kills ?? 0) + 1, last: run.key, } } };
 }
 
@@ -82,7 +83,7 @@ export function startBoss(p: Progress, at = Date.now()): Progress {
   if (run?.key === key && run.id !== id && run.hurt < BOSS_HP) return { ...p, boss: { ...run, id } };
   if (run && run.key >= key) return p;
   const hurt = run ? 0 : carried(p, at);
-  const boss: BossRun = { key, id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run),
+  const boss: BossRun = { key, id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run), ...(!hurt && { days: 0 }),
     // It only got away when its month is over and it never fell.
     ...(run && run.id !== id && run.hurt < BOSS_HP && run.hurt > 0 && !p.trophies?.[run.id] && { fled: run.id }) };
   return { ...p, boss };
@@ -113,6 +114,8 @@ export function creditBoss(before: Progress, after: Progress, at = Date.now()): 
   if (started.key !== runKey(at) || dayNumber(today) < Math.max(latestDay(before), started.day ? dayNumber(started.day) : 0) || started.hurt >= BOSS_HP) return next;
   const spent = started.day === today ? started.today : 0;
   const run: BossRun = { ...started, day: today, today: spent + raw,
+    // Damage from before V2.35 has no count of days, so that week sets no record.
+    ...((started.days !== undefined || !started.hurt) && { days: (started.days ?? 0) + Number(started.day !== today) }),
     hurt: Math.min(BOSS_HP, started.hurt + effective(spent + raw) - effective(spent)) };
   const halfway = started.hurt < BOSS_HP / 2 && run.hurt >= BOSS_HP / 2;
   const paid = { ...next, boss: run, coins: (next.coins ?? 0) + (halfway ? HALF_GOLD : 0) };
@@ -166,6 +169,7 @@ export function cleanBoss(value: unknown): BossRun | undefined {
     !!entry && typeof entry === "object" && typeof entry.key === "string" && WEEK.test(entry.key) && entry.key <= key && BOSS_BY_ID.has(entry.id))
     .slice(-4).map(chest => ({ key: chest.key, id: chest.id }));
   return { key, id: raw.id, hurt: whole(raw.hurt) ? Math.min(BOSS_HP, raw.hurt) : 0, day, today: day && whole(raw.today) ? raw.today : 0,
+    ...(whole(raw.days) && raw.days <= 7 && { days: raw.days }),
     opened: sane(raw.opened) ? raw.opened : "", chests,
     ...(typeof raw.fled === "string" && BOSS_BY_ID.has(raw.fled) && { fled: raw.fled }) };
 }
@@ -184,7 +188,9 @@ export function mergeBoss(a: Progress, b: Progress): Pick<Progress, "boss" | "tr
   const opened = x.opened > y.opened ? x.opened : y.opened;
   const chests = [...new Map([...other.chests, ...main.chests].map(chest => [chest.key, chest])).values()]
     .filter(chest => chest.key > opened).sort((u, v) => u.key < v.key ? -1 : 1).slice(-4);
-  const run = main.key !== other.key ? main : { ...main, hurt: Math.max(main.hurt, other.hurt),
+  // Two devices cannot tell which days they share, so the larger count stands.
+  const days = main.days === undefined || other.days === undefined ? main.days : Math.max(main.days, other.days);
+  const run = main.key !== other.key ? main : { ...main, ...(days !== undefined && { days }), hurt: Math.max(main.hurt, other.hurt),
     ...(main.day === other.day ? { today: Math.max(main.today, other.today) }
       : dayNumber(other.day || "1970-1-1") > dayNumber(main.day || "1970-1-1") ? { day: other.day, today: other.today } : {}) };
   return { trophies, boss: { ...run, opened, chests } };

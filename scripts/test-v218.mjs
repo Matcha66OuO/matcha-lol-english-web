@@ -28,9 +28,9 @@ try {
   const reload = p => parseProgress(JSON.stringify(p), false);
   const text = html => html.replace(/<[^>]+>/g, "");
   const NOW = new Date(2027, 0, 11, 10).getTime();
-  const starter = data("toeicStarter"), mid = data("toeicMid"), bridge = data("toeicBridge");
+  const starter = data("toeicStarter"), mid = data("toeicMid"), bridge = data("toeicBridge"), more = data("toeicMore");
   const added = new Set([...starter.words.map(([term]) => `v:${term}`), ...mid.map(row => row.id),
-    ...["phrases", "grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => [...starter[kind], ...bridge[kind]].map(row => row.id))]);
+    ...["phrases", "grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => [...starter[kind], ...bridge[kind], ...more[kind]].map(row => row.id))]);
   const newcomer = () => enterVillage({ ...initialProgress(NOW), onboarded: true }, NOW);
   // Any level, with a finished placement and an empty match.
   const at = (mmr, extra = {}) => ({ ...newcomer(), mmr, abilities: seedAbilities(mmr), matchRun: { answers: [], firstWinBonus: 0 }, round: null, ...extra });
@@ -79,7 +79,7 @@ try {
 
   await check("starters sit below 450, medium texts between platinum and diamond", () => {
     const starters = [...ITEM_BY_ID.values()].filter(isStarter);
-    assert.equal(starters.length, added.size - mid.length - Object.values(bridge).flat().length);
+    assert.equal(starters.length, added.size - mid.length - Object.values(bridge).flat().length - Object.values(more).flat().filter(row => row.rank !== "iron").length);
     for (const item of starters) assert.ok(itemMmr(item) >= 150 && itemMmr(item) < 450, `${item.id} ${itemMmr(item)}`);
     for (const row of mid) assert.ok(itemMmr(ITEM_BY_ID.get(row.id)) >= 1400 && itemMmr(ITEM_BY_ID.get(row.id)) <= 1980, row.id);
     const mean = kind => { const list = PHRASE_ITEMS.filter(item => item.phrase === kind).map(itemMmr); return list.reduce((a, b) => a + b) / list.length; };
@@ -87,8 +87,9 @@ try {
   });
 
   await check("every word a beginner can tap has Chinese", () => {
-    const lines = [...starter.words.map(row => row[8]), ...starter.phrases.map(row => row.term),
-      ...["grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => starter[kind].flatMap(row => [row.passage ?? "", row.question ?? "", row.prompt ?? "", row.answer, ...row.distractors]))];
+    const easy = kind => more[kind].filter(row => row.rank === "iron" || row.rank === "bronze");
+    const lines = [...starter.words.map(row => row[8]), ...[...starter.phrases, ...easy("phrases")].map(row => row.term),
+      ...["grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => [...starter[kind], ...easy(kind)].flatMap(row => [row.passage ?? "", row.question ?? "", row.prompt ?? "", row.answer, ...row.distractors]))];
     // Names, clock times and the deliberately wrong forms explain themselves.
     const missing = new Set(lines.flatMap(wordsIn).filter(word => !glossOf(word)));
     assert.deepEqual([...missing], []);

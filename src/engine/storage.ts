@@ -27,6 +27,7 @@ import { LESSON_SIZE } from "./village";
 import { cleanRoute, STAR_WORDS, themeOf } from "./route";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, MMR_START, PROMOTION_STEPS, rankFromMmr, RANKS } from "./rankSystem";
 import { ACCENTS } from "./speech";
+import { cleanRecords } from "./records";
 import { learningRewards, ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
 
 export const STORAGE_KEY = "matcha_lol_english_web_v1";
@@ -553,6 +554,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     doubleSets: count(value.doubleSets),
     articlesRead: count(value.articlesRead),
     drillCorrect: count(value.drillCorrect),
+    records: cleanRecords(value.records),
     ...(value.readingDay === undefined ? {} : { readingDay: dateKey(value.readingDay) }),
     talkCorrect: count(value.talkCorrect),
     recallCorrect: count(value.recallCorrect),
@@ -759,7 +761,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
-  "abilities", "weakPoints", "doubleSets", "articlesRead", "drillCorrect", "readingDay", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
+  "abilities", "weakPoints", "doubleSets", "articlesRead", "drillCorrect", "records", "readingDay", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",

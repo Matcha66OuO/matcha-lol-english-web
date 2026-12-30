@@ -4,6 +4,8 @@ import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
 import { bossFrame } from "./BossFrames";
+import { KingFace } from "./KingArt";
+import { KING_BY_ID } from "../engine/kingList";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
@@ -96,6 +98,7 @@ const rims: Record<string, [string,string,string]> = {
   "frame-spark": ["#ff5d38","#ffe75e","M50-1 54 6 62 5 57 10 61 16 50 13 39 16 43 10 38 5 46 6Z"],
   "frame-countdown": ["#3fb6dd","#f2fcff","M44 7a6 6 0 1 0 12 0a6 6 0 1 0-12 0"],
   "frame-hex": ["#8f8bff","#fff3bf","M50 0 57 4V12L50 16 43 12V4Z"],
+  "frame-summit": ["#e9b44a","#fff6d0","M50-2 55 6 64 5 58 12 60 18 50 14 40 18 42 12 36 5 45 6Z"],
   "frame-set-aurora": ["#38e0b8","#ffe3ff","M30 10 35 2 44 7 50 0 56 7 65 2 70 10 50 15Z"],
 };
 
@@ -829,10 +832,29 @@ function ModeGems() {
     <path d="M0-9.5 8.2-4.700V4.700L0 9.5-8.2 4.700V-4.700Z" fill={fill} stroke={ink} strokeWidth="1.8"/><path d="M0-6 5-3 0 0-5-3Z" fill="#fff" opacity=".75"/>
     <g className="fx-twinkle" style={delay(i * .37)}><path transform="translate(4 -5) scale(.7)" d={STAR} fill="#fff"/></g></g>; })}</>;
 }
+// The hardest goals (V2.35): snowy peaks over the picture and six sockets, one
+// gem lit for each mode. The sun comes up behind them when all six are.
+function Peaks({ tone, light, full }: { tone: string; light: string; full: boolean }) {
+  return <>{full && <g className="fx-orbit"><circle cx="50" cy="50" r="68" fill={tone} opacity=".4"/>
+    {Array.from({ length: 20 }, (_, i) => <path key={i} transform={`rotate(${i * 18} 50 50)`} d={i % 2 ? "M43-10 50-26 57-10Z" : "M42-10 50-36 58-10Z"} fill={i % 2 ? light : tone} stroke={ink} strokeWidth="1"/>)}</g>}<g stroke={ink} strokeWidth="1.8" strokeLinejoin="round">
+    <path d="M-12 22 12-13 26 6 36-6 50-30 64-6 74 6 88-13 112 22Z" fill="#4a68a8"/>
+    <path d="M50-30 64-6 57-8 53-2 48-9 43-3 36-6ZM12-13 21-1 15-2 11 3 6-1 3 0ZM88-13 97 0 92-2 88 3 83-2 79-1Z" fill="#f7fbff" strokeWidth="1.3"/>
+    <path d="M50-25V-9M12-9V1M88-9V1" fill="none" stroke="#b9cdf0" strokeWidth="1.3"/></g></>;
+}
+const SOCKETS = [[-3, 26], [103, 26], [-5, 55], [105, 55], [-3, 84], [103, 84]];
+function SummitGems({ tone, light, gems }: { tone: string; light: string; gems: string }) {
+  return <><g stroke={ink} strokeLinejoin="round">
+    {[1, -1].map(side => <path key={side} transform={side < 0 ? "translate(100 0) scale(-1 1)" : undefined} d="M3 10-7 20V92L4 103H22L16 96H7L2 90V24L8 16Z" fill={tone} strokeWidth="1.8"/>)}
+    <path d="M22 97H78L72 107H28Z" fill={tone} strokeWidth="1.8"/><path d="M30 100H70" stroke={light} strokeWidth="1.8"/></g>
+    {MODE_GEMS.map((fill, i) => { const lit = gems[i] === "1", [x, y] = SOCKETS[i]; return <g key={fill} transform={`translate(${x} ${y})`}>
+      <path d="M0-12 9.5-6V6L0 12-9.5 6V-6Z" fill={light} stroke={ink} strokeWidth="1.8"/>
+      <path d="M0-8.5 6.5-4.2V4.2L0 8.5-6.5 4.2V-4.2Z" fill={lit ? fill : "#26324c"} stroke={ink} strokeWidth="1.3"/>
+      {lit && <><path d="M0-6 4-3 0 0-4-3Z" fill="#fff" opacity=".8"/><g className="fx-twinkle" style={delay(i * .37)}><path transform="translate(4 -6) scale(.85)" d={STAR} fill="#fff"/></g></>}</g>; })}</>;
+}
 const CROWN = <path d="M32 3 28-15 40-7 50-20 60-7 72-15 68 3Z" fill={gold} stroke={ink} strokeWidth="1.8" strokeLinejoin="round"/>;
 
 const layers = (behind: ReactNode, front: ReactNode) => ({ behind, front });
-function effects(frame: string, tone: string, light: string) {
+function effects(frame: string, tone: string, light: string, gems = "") {
   const color = { tone, light };
   switch (frame) {
     case "frame-rank-gold": return layers(<Rays {...color}/>, null);
@@ -857,6 +879,7 @@ function effects(frame: string, tone: string, light: string) {
     case "frame-dummy": return layers(null, <Posts {...color}/>);
     case "frame-spark": return layers(<Impact {...color}/>, <Hits {...color}/>);
     case "frame-countdown": return layers(<Stopwatch {...color}/>, null);
+    case "frame-summit": return layers(<Peaks {...color} full={!!gems && !gems.includes("0")}/>, <SummitGems {...color} gems={gems}/>);
     case "frame-hex": return layers(<Hexagram {...color}/>, <ModeGems/>);
     case "frame-reader": return layers(<Halo tone={tone} light={light}/>, <><Drift shape={PAGE} tone="#ffe7a8" light={light}/><OpenBook tone={tone} light={light}/></>);
     case "frame-cat-leaf": return layers(<LeafWind {...color}/>, null);
@@ -869,26 +892,32 @@ function effects(frame: string, tone: string, light: string) {
 // Whether a frame draws outside the picture, so a layout can keep room for it.
 export function frameSpills(frame = "") {
   const { behind, front } = effects(frame, "", "");
-  return frame.startsWith("frame-boss-") || !!behind || !!front;
+  return frame.startsWith("frame-boss-") || frame === "frame-king-ink" || !!behind || !!front;
 }
 
 // The player's boss wins, which set the grade of every boss frame on screen.
 export const TrophyContext = createContext<Progress["trophies"]>(undefined);
 
+// Which gems of 登峰寶石框 the player has lit.
+export const SummitContext = createContext("");
+
 type Props = { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string; tier?: FrameTier };
 export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline, tier: shown }: Props) {
   const won = frameTier(useContext(TrophyContext), frame);
-  const tier = shown ?? won;
+  const tier = frame === "frame-king-ink" ? 3 : shown ?? won;
+  const gems = useContext(SummitContext);
   const uid = useId();
-  const skin = SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
+  const king = KING_BY_ID.get(id?.startsWith("avatar-king-") ? id.slice(12) : "");
+  const skin = king ? { bg: king.deep, face: white, accent: king.color, kind: "hound" } : SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
   const item = COLLECTIBLES.find(c => c.id === id);
   const rarity = item?.rarity ?? "普通";
   const legendary = rarity === "傳說", epic = rarity === "史詩";
   const metal = legendary ? gold : epic ? "#be83ff" : rarity === "稀有" ? "#419cff" : "#abbccb";
   const boss = bossFrame(frame, tier, uid);
   const [tone, light, gem] = rims[frame ?? ""] ?? rims["frame-blackgold"];
-  const { behind, front } = boss ?? effects(frame ?? "", tone, light);
-  const [sky, glow, silhouette, lights] = stages[skin.kind];
+  const { behind, front } = boss ?? effects(frame ?? "", tone, light, gems);
+  const stage = stages[skin.kind];
+  const [sky, glow, silhouette, lights] = king ? [king.deep, king.color, stage[2], stage[3]] : stage;
   const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
@@ -906,14 +935,14 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
     {behind && <g className="frame-fx">{behind}</g>}
     <g clipPath={fill("crop")}>
       <rect width="100" height="100" fill={fill("sky")}/>
-      {atmosphere(skin.kind)}
+      {!king && atmosphere(skin.kind)}
       <path d={silhouette} fill={ink} opacity=".68"/>
       <path d={lights} stroke={skin.kind==="fox"?ice:white} strokeWidth="1.35" opacity=".62" fill="none"/>
       <g fill={white} opacity=".76">
         {Array.from({length:16},(_,i)=><circle key={i} cx={(i*43+sky.charCodeAt(2))%96} cy={(i*i*3+17*i+9)%97} r={i%3===0?1.25:.65}/>)}
       </g>
       <g stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        {cat ? <g transform="translate(-7 5) scale(.57)"><CatArt form={cat}/></g> : <>
+        {king ? <KingFace id={king.id}/> : cat ? <g transform="translate(-7 5) scale(.57)"><CatArt form={cat}/></g> : <>
           {costume(skin.kind,fill("paint"))}
           <g transform={poses[skin.kind] ?? "translate(-4 -3) scale(1.08)"}>
             {illustration(skin.kind,fill("paint"),skin.face)}

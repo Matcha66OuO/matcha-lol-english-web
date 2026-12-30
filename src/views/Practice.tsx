@@ -121,6 +121,6 @@ export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, cas
         accent={p.accent} onAccent={onAccent} marked={p.bookmarks.includes(q.id)} onStar={() => onStar(q.id)}/>}
     {!remaining && source !== 5 && <small className="practice-pay" role="status">
         {picked !== null && <b>本題 +{last} 金幣　</b>}答對 +4 · 連對 3 題起每題再 +1 · 每 7 題 +5（{(p.practiceTurns ?? 0)%7}/7）<br/>同題 10 分鐘內僅計一次</small>}
-    {!drill?.campaign && <small>本輪 {turns % 7 || (complete ? 7 : 0)}/7 · 自由練習不影響段位</small>}
+    {!drill?.campaign && <small>本輪 {turns % 7 || (complete ? 7 : 0)}/7 · 自由練習不影響段位{(p.records?.drill ?? 0) > 1 && ` · 最佳連對 ${p.records!.drill} 題`}</small>}
   </div>;
 }

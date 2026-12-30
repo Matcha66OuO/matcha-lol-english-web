@@ -1399,6 +1399,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .feat[data-tier="白銀"]{--metal:#c3daed}
 .feat[data-tier="黃金"]{--metal:#ffd174}
 .feat[data-tier="鑽石"]{--metal:#70f0ea}
+.feat[data-tier="傳說"]{--metal:#ff9de0}
 .feat .feat-tier,.feat .exclusive{color:var(--metal);font-size:12px;line-height:1.5}
 .feat .feat-tier{letter-spacing:.16em}
 .feat progress{accent-color:var(--metal);width:100%;height:7px}
@@ -1432,6 +1433,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#91602a,#ffdb8
 .avatar-frame[data-frame="frame-spark"]{--rim-glow:#ff7a4a99}
 .avatar-frame[data-frame="frame-countdown"]{--rim-glow:#5fd0ff99}
 .avatar-frame[data-frame="frame-hex"]{--rim-glow:#a9a2ffb3}
+.avatar-frame[data-frame="frame-summit"]{--rim-glow:#ffcf6bb3}
 .avatar-frame[data-frame="frame-cat-paw"]{--rim-glow:#ffab9a99}
 .avatar-frame[data-frame="frame-cat-king"]{--rim-glow:#ffc54799}
 @media(min-width:351px) and (max-width:520px){

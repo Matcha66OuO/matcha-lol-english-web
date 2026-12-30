@@ -1,5 +1,6 @@
 import { delay, ink, serpent, Sparkles, TIER_METAL, type BossFrame, type FrameTier, type Point } from "./bossFrameKit";
 import { Alarm, Chrono, Hydra, Kraken, Lava, Mecha, Meeting, Seen, Shade } from "./BossFramesMore";
+import { InkFrame } from "./KingFrame";
 
 /* ---------- 加班魔王: paper piles, falling reports and a mug that never empties ---------- */
 const PILE = [0, 3, -2, 2, -3, 1, 4, -1, 2, -2, 3, 0];
@@ -114,7 +115,7 @@ function Storm(tier: FrameTier): BossFrame {
   </> };
 }
 
-const FRAMES: Record<string, (tier: FrameTier, uid: string) => BossFrame> = {
+const FRAMES: Record<string, (tier: FrameTier, uid: string) => BossFrame> = { "frame-king-ink": InkFrame,
   "frame-boss-overtime": Overtime, "frame-boss-delay": Delay, "frame-boss-storm": Storm,
   "frame-boss-lava": Lava, "frame-boss-meeting": Meeting, "frame-boss-kraken": Kraken, "frame-boss-seen": Seen, "frame-boss-mecha": Mecha,
   "frame-boss-hydra": Hydra, "frame-boss-shade": Shade, "frame-boss-alarm": Alarm, "frame-boss-chrono": Chrono,

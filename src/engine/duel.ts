@@ -245,6 +245,14 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"avatar-hound",limited:true,kind:"avatar",name:"魔王獵犬",rarity:"史詩",condition:"打倒魔王 8 次",...achievementItem("king-8") },
   { id:"title-allround",limited:true,kind:"title",name:"全能貓",rarity:"史詩",condition:"六個模式的第一個獎勵都拿到",test:p=>modesTried(p).length===6 },
   { id:"frame-hex",limited:true,kind:"frame",name:"六芒全能框",rarity:"傳說",condition:"六個模式的第一個獎勵都拿到",test:p=>modesTried(p).length===6 },
+  // --- The hardest goal of each mode (V2.35) ---
+  { id:"title-unbeaten",limited:true,kind:"title",name:"不敗神話",rarity:"傳說",condition:"對戰 10 連勝",...achievementItem("duels-10") },
+  { id:"title-flow",limited:true,kind:"title",name:"心流大師",rarity:"傳說",condition:"自由練習連對 15 題",...achievementItem("flow-15") },
+  { id:"title-thousand",limited:true,kind:"title",name:"千分傳說",rarity:"傳說",condition:"單字亂鬥一局 1,000 分",...achievementItem("points-1000") },
+  { id:"title-insight",limited:true,kind:"title",name:"過目不忘",rarity:"傳說",condition:"閱讀新文章連對 12 題",...achievementItem("insight-12") },
+  { id:"title-honours",limited:true,kind:"title",name:"金榜題名",rarity:"傳說",condition:"模擬考估分 860",...achievementItem("cert-860") },
+  { id:"title-swift",limited:true,kind:"title",name:"兩日屠魔",rarity:"傳說",condition:"兩天內打倒魔王",...achievementItem("swift-1") },
+  { id:"frame-summit",limited:true,kind:"frame",name:"登峰寶石框",rarity:"傳說",condition:"完成任何一個模式的最高挑戰",test:p=>summitsReached(p).some(Boolean) },
   { id:"frame-set-office",limited:true,kind:"frame",name:"準時下班框",rarity:"史詩",condition:"集滿「辦公室小隊」",test:p=>setDone(p,"frame-set-office") },
   { id:"frame-set-forest",limited:true,kind:"frame",name:"螢火森林框",rarity:"史詩",condition:"集滿「森林夥伴」",test:p=>setDone(p,"frame-set-forest") },
   { id:"frame-set-ocean",limited:true,kind:"frame",name:"深海氣泡框",rarity:"史詩",condition:"集滿「深海會議」",test:p=>setDone(p,"frame-set-ocean") },
@@ -257,11 +265,27 @@ export const isRankBadge = (id: string) => id.startsWith("badge-rank-");
 export const COLLECTION = COLLECTIBLES.filter(item => !isRankBadge(item.id));
 // One badge is worn. Saves from before V2.21 may hold three: the latest counts.
 export const wornBadge = (equipped?: Pick<Equipped, "badges">) => equipped?.badges?.findLast(id => !isRankBadge(id));
+// The hardest goal of each mode (V2.35): one outstanding try, never a total.
+// Simulated keen players reach most of them within one to three months.
+export const SUMMITS = {
+  ranked: { id: "duels-10", name: "對戰 10 連勝", short: "10 連勝" },
+  drill: { id: "flow-15", name: "自由練習連對 15 題", short: "連對 15 題" },
+  brawl: { id: "points-1000", name: "單字亂鬥一局 1,000 分", short: "一局 1,000 分" },
+  read: { id: "insight-12", name: "閱讀新文章連對 12 題", short: "新文章連對 12 題" },
+  exam: { id: "cert-860", name: "模擬考估分 860", short: "估分 860" },
+  king: { id: "swift-1", name: "兩天內打倒魔王", short: "兩天內打倒" },
+} as const;
+export const summitsReached = (p: Pick<Progress, "achievements">) =>
+  Object.values(SUMMITS).map(({ id }) => Object.hasOwn(p.achievements ?? {}, id));
+// The gems lit on 登峰寶石框, one per mode, as "101000".
+export const summitGems = (p: Pick<Progress, "achievements">) => summitsReached(p).map(Number).join("");
+export const SWIFT_DAYS = 2;
 // One page per mode, then one for habits that cut across them. Steps of a
 // series share a card: the card shows the next one to reach.
 type Step = readonly [id: string, name: string];
 type Series = { name: string; steps: readonly Step[] };
 const one = (id: string, name: string): Series => ({ name, steps: [[id, name]] });
+const summit = (mode: keyof typeof SUMMITS) => one(SUMMITS[mode].id, SUMMITS[mode].name);
 export const ACHIEVEMENT_PAGES: { id: string; name: string; series: Series[] }[] = [
   { id: "ranked", name: "積分對戰", series: [
     { name: "牌位晉級", steps: [["gold","晉級劍貓"],["platinum","晉級騎士貓"],["diamond","晉級傳奇貓"]] },
@@ -274,27 +298,33 @@ export const ACHIEVEMENT_PAGES: { id: string; name: string; series: Series[] }[]
     one("promo-comeback","晉級賽先敗再連勝兩場"), one("close-win","極限壓線王"), one("perfect-duel","完美零封"),
     one("night-duel","深夜刷題黨"), one("boss-win","擊敗 AI Boss"), one("gatekeeper","擊敗金色證書守門員"),
     one("final-990","擊敗 990 終極魔王"),
+    summit("ranked"),
   ] },
   { id: "drill", name: "自由練習", series: [
     { name: "練習答對", steps: [["drill-30","自由練習答對 30 題"],["drill-150","自由練習答對 150 題"],["drill-400","自由練習答對 400 題"],["drill-1000","自由練習答對 1,000 題"]] },
     { name: "獨白聽力", steps: [["talk-1","答對 1 題獨白聽力"],["talk-10","答對 10 題獨白聽力"],["talk-30","答對 30 題獨白聽力"]] },
     { name: "語境拼字", steps: [["spell-5","語境拼字答對 5 次"],["spell-25","語境拼字答對 25 次"],["spell-100","語境拼字答對 100 次"]] },
+    summit("drill"),
   ] },
   { id: "brawl", name: "單字亂鬥", series: [
     { name: "亂鬥場數", steps: [["brawl-3","單字亂鬥玩 3 場"],["brawl-50","單字亂鬥玩 50 場"]] },
     { name: "亂鬥連擊", steps: [["chain-30","單字亂鬥 30 連擊"],["chain-50","單字亂鬥 50 連擊"]] },
+    summit("brawl"),
   ] },
   { id: "read", name: "閱讀", series: [
     { name: "讀懂文章", steps: [["read-1","讀懂 1 篇文章"],["read-5","讀懂 5 篇文章"],["read-10","讀懂 10 篇文章"],["read-20","讀懂 20 篇文章"],["read-50","讀懂 50 篇文章"]] },
     { name: "雙篇閱讀", steps: [["double-1","完成 1 組雙篇閱讀"],["double-5","完成 5 組雙篇閱讀"],["double-10","完成 10 組雙篇閱讀"]] },
+    summit("read"),
   ] },
   { id: "exam", name: "模擬考", series: [
     { name: "考完模擬考", steps: [["exam-1","考完 1 回模擬考"],["exam-3","考完 3 回模擬考"]] },
     one("papers-5","5 回模擬考全部考過"), one("rise-100","估分進步 100 分，或達到 860"),
+    summit("exam"),
   ] },
   { id: "king", name: "魔王", series: [
     { name: "打倒魔王", steps: [["king-1","打倒魔王 1 次"],["king-8","打倒魔王 8 次"]] },
     one("hunt-6","打倒 6 隻不同的魔王"),
+    summit("king"),
   ] },
   { id: "habit", name: "學習習慣", series: [
     { name: "弱點攻克", steps: [["weak-1","攻克 1 個弱點"],["weak-5","攻克 5 個弱點"],["weak-20","攻克 20 個弱點"]] },
@@ -309,6 +339,11 @@ export const ACHIEVEMENTS: Step[] = ACHIEVEMENT_PAGES.flatMap(page => page.serie
 // when `weak` reads 5. Saves from before a goal existed get it the same way.
 const sat = (p: Progress) => (p.exams ?? []).filter(record => scorable(record.form, record.answered));
 const middle = (record: { total: [number, number] }) => (record.total[0] + record.total[1]) / 2;
+// A paper taken again soon is remembered, so it only counts after a month.
+const AGAIN_AFTER = 30 * 86400000;
+export const bestScore = (p: Progress) => Math.floor(Math.max(0, ...sat(p)
+  .filter(record => !(p.exams ?? []).some(other => other.form === record.form && other.at < record.at && record.at - other.at < AGAIN_AFTER))
+  .map(middle)));
 export const tracks: Record<string, (p: Progress) => number> = {
   weak: p => p.masteredWeakPoints,
   double: p => p.doubleSets,
@@ -316,6 +351,11 @@ export const tracks: Record<string, (p: Progress) => number> = {
   talk: p => p.talkCorrect,
   spell: p => p.recallCorrect,
   duels: p => p.bestDuelStreak,
+  flow: p => p.records?.drill ?? 0,
+  points: p => p.brawl?.best ?? 0,
+  insight: p => p.records?.read ?? 0,
+  cert: p => bestScore(p),
+  swift: p => Number((p.records?.hunt ?? Infinity) <= SWIFT_DAYS),
   climb: p => p.rankClimbs,
   drill: p => p.drillCorrect ?? 0,
   brawl: p => p.brawl?.rounds ?? 0,
@@ -348,11 +388,11 @@ export function learningRewards(p: Progress, at: number): Progress {
 // of the mode; all six badges together unlock 全能貓 and its frame.
 export const MODE_REWARDS = {
   ranked: ["first-duel-win"],
-  drill: ["drill-30", "drill-150", "drill-400", "drill-1000"],
-  brawl: ["brawl-3", "chain-30", "chain-50", "brawl-50"],
-  read: ["read-1", "read-5", "read-10", "read-20", "read-50"],
-  exam: ["exam-1", "exam-3", "papers-5", "rise-100"],
-  king: ["king-1", "king-8"],
+  drill: ["drill-30", "drill-150", "drill-400", "drill-1000", "flow-15"],
+  brawl: ["brawl-3", "chain-30", "chain-50", "brawl-50", "points-1000"],
+  read: ["read-1", "read-5", "read-10", "read-20", "read-50", "insight-12"],
+  exam: ["exam-1", "exam-3", "papers-5", "rise-100", "cert-860"],
+  king: ["king-1", "king-8", "swift-1"],
 } as const;
 export type GameMode = keyof typeof MODE_REWARDS;
 export const modesTried = (p: Progress) =>

@@ -65,6 +65,8 @@ export type StudyItem = Explanation & {
   archived?: true;
   // Written for the step between the starters and the bank (toeicBridge.json).
   bridge?: true;
+  // The rank a later addition was written for (toeicMore.json).
+  rank?: RankId;
   // Starter phrases and short sentences: read the English, pick the Chinese.
   phrase?: "phrase" | "sentence";
 };
@@ -157,7 +159,13 @@ export type Growth = { xp: number; claimed: number; day: string; today: number; 
 // daily limit, `chests` the wins not opened yet, `opened` the last week whose
 // chest was. See engine/boss.ts.
 export type BossRun = { key: string; id: string; hurt: number; day: string; today: number; opened: string;
-  chests: { key: string; id: string }[]; fled?: string };
+  chests: { key: string; id: string }[]; fled?: string;
+  // Days on which it was hurt. Absent in a run from before V2.35.
+  days?: number };
+// The best single tries, for the hardest goal of a mode (V2.35). `drill` and
+// `read` are right answers in a row, each with the row under way; `hunt` is the
+// fewest days a boss was beaten in.
+export type Records = { drill?: number; drillRun?: number; read?: number; readRun?: number; hunt?: number };
 // 單字亂鬥. `paid` counts the right answers that ever earned something, `today`
 // the ones on `day`, `filed` the misses sent to the reviews that day. `best` and
 // `combo` are records, `recent` the last words seen. See engine/brawl.ts.
@@ -217,6 +225,7 @@ export type Progress = {
   // Right answers in 自由練習 itself, counted since V2.33. casualWins also
   // holds the reading mode, the mock exams and the campaign warm-up.
   drillCorrect?: number;
+  records?: Records;
   talkCorrect: number;
   recallCorrect: number;
   duelStreak: number;
