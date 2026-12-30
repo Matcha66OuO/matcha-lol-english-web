@@ -16,6 +16,7 @@ async function check(name, run) {
 try {
   const { initialProgress, parseProgress, encodeSaveCode, decodeSaveCode } = await load("engine/storage.ts");
   const d = await load("engine/duel.ts");
+  const shop = await load("engine/shop.ts"), { goodOf } = shop;
   const pr = await load("engine/profile.ts");
   const { scoreDrill, makeQuestion, milestones } = await load("engine/adaptiveEngine.ts");
   const { mergeSaves } = await load("services/saveMerge.ts");
@@ -34,13 +35,13 @@ try {
   const brawl = (rounds, combo) => ({ best: 900, combo, rounds, paid: 50, day: "", today: 0, filed: 0, recent: [] });
   const owns = (p, id) => d.unlockedCollectibles(p).some(item => item.id === id);
 
-  await check("badges and titles never come out of a chest or the exchange", () => {
+  await check("badges and titles never come out of a chest or the shop", () => {
     const pool = d.chestPool(fresh);
     assert.ok(!pool.some(item => item.kind === "badge" || item.kind === "title"));
     assert.equal(pool.length, 51);
     const rich = { ...fresh, coins: 99999 };
     for (const item of d.COLLECTIBLES.filter(item => ["badge", "title"].includes(item.kind)))
-      assert.equal(d.exchange(rich, item.id), rich, item.id);
+      assert.ok(!goodOf(item.id) && shop.buy({ ...rich, shop: { day: "2099-1-1", items: [item.id], spent: 0 } }, item.id).coins === rich.coins, item.id);
   });
 
   await check("the ones already drawn from a chest stay owned and worn", () => {
@@ -163,7 +164,9 @@ try {
     assert.match(page(2, won), /待領獎勵 1 項/);
     const hidden = { duelReveal: { key: "k", snapshot: { coins: 5, inventory: [], achievements: {} } } };
     for (const n of [1, 2]) assert.doesNotMatch(text(page(n, won, hidden)), /777|霓虹小狐|待領獎勵|領取 \+/, `page ${n}`);
-    assert.match(text(page(3, won, hidden)), /🪙 5收藏寶箱.*霓虹小狐/, "the shop still offers what the snapshot does not own");
+    const shelf = text(page(3, { ...won, shop: { day: "2026-12-30", items: ["avatar-fox"], spent: 0 } }, hidden));
+    assert.match(shelf, /🪙 5今日上架.*霓虹小狐.*收藏寶箱/, "the shop still offers what the snapshot does not own");
+    assert.doesNotMatch(shelf, /已買到|777/);
     assert.match(page(3, won, hidden), /disabled=""[^>]*>結算揭曉後開寶箱/);
     for (const n of [1, 2, 3]) assert.doesNotMatch(text(page(n, won, { duelReveal: { key: "k" } })), /777|霓虹小狐|待領獎勵|徽章/, `page ${n} without a snapshot`);
     delete globalThis.window;

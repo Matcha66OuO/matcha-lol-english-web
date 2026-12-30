@@ -7,7 +7,7 @@ import "./cat.css";
 // the exported card. Nothing here uses an id, so copies never clash.
 const ink = "#141a30", gold = "#f4c04e", goldLight = "#fff0b8", goldDeep = "#b47a22", jade = "#3fae6a", jadeLight = "#a6efb4", jadeDeep = "#1f6b45";
 
-type Coat = { base: string; shade: string; mark: string; markDeep: string; ear: string; iris: string; blush: string; dark?: boolean; stars?: boolean };
+type Coat = { base: string; shade: string; mark: string; markDeep: string; ear: string; iris: string; blush: string; dark?: boolean; stars?: boolean; patch?: string };
 const COATS: Record<string, Coat> = {
   plain: { base: "#fffaea", shade: "#ecdcb9", mark: "#4fb865", markDeep: "#2c8a49", ear: "#ffc4c0", iris: "#35a05a", blush: "#ff9f9a" },
   "fur-hojicha": { base: "#e2ab72", shade: "#c28549", mark: "#8a5128", markDeep: "#66391a", ear: "#ffd6b0", iris: "#7a3f12", blush: "#f0744e" },
@@ -16,6 +16,8 @@ const COATS: Record<string, Coat> = {
   "fur-night": { base: "#4a48a6", shade: "#34327f", mark: "#8c7bff", markDeep: "#6552dd", ear: "#c9a8ff", iris: "#ffd65c", blush: "#c176ff", dark: true, stars: true },
   "fur-ember": { base: "#3a3340", shade: "#29232e", mark: "#ff6a3d", markDeep: "#c93a1c", ear: "#ff9a6b", iris: "#ff5a2b", blush: "#ff6a4d", dark: true },
   "fur-aurora": { base: "#d6fff3", shade: "#8fe3da", mark: "#8f6bf5", markDeep: "#5f3fd0", ear: "#ffc1f0", iris: "#7a45e8", blush: "#ff9fe0", stars: true },
+  "fur-calico": { base: "#fffaf0", shade: "#ecdcc6", mark: "#f0923e", markDeep: "#c96a1e", ear: "#ffc4b4", iris: "#c98a1c", blush: "#ff9f8a", patch: "#4a3a3c" },
+  "fur-neon": { base: "#23264f", shade: "#171936", mark: "#2ff0ff", markDeep: "#ff3fc0", ear: "#ff5fce", iris: "#ff4fd0", blush: "#ff5fce", dark: true },
 };
 
 const solid = (d: string, fill: string, key?: string) => <path key={key} d={d} fill={fill} />;
@@ -71,10 +73,11 @@ function Head({ coat, mood, hat, plain }: { coat: Coat; mood: CatMood; hat?: str
   return <g>
     {hat === "hat-halo" && HATS[hat]}
     {[1, -1].map(side => <g key={side} transform={side < 0 ? "scale(-1 1)" : undefined}>
-      <g transform={sad ? "rotate(24 42 -30)" : undefined}>{solid("M58-8C60-34 60-54 55-66 53-71 48-71 44-68L13-43Z", coat.mark)}
+      <g transform={sad ? "rotate(24 42 -30)" : undefined}>{solid("M58-8C60-34 60-54 55-66 53-71 48-71 44-68L13-43Z", side < 0 ? coat.patch ?? coat.mark : coat.mark)}
         <path d="M50-20Q53-42 49-55L28-39Z" fill={coat.ear} stroke="none" /></g></g>)}
     {solid("M0-47C38-47 63-27 63 4 63 35 36 47 0 47-36 47-63 35-63 4-63-27-38-47 0-47Z", coat.base)}
     <g stroke="none">
+      {coat.patch && <><path d="M-20-45.500C-40-41-57-30-61.500-10-60 8-46 16-32 13-15 10-12-6-14-20-15-31-17-39-20-45.500Z" fill={coat.patch} /><path d="M26-43C42-38 55-27 60-12 50-8 38-14 32-24 28-31 26-37 26-43Z" fill={coat.mark} /></>}
       <path d="M-61 10C-58 35-33 45.5 0 45.5S58 35 61 10C50 31 27 38 0 38S-50 31-61 10Z" fill={coat.shade} />
       <path d="M-9-45.5C-8-34-4-27 0-24 4-27 8-34 9-45.5ZM-28-42C-25-33-21-29-16-27-15-32-15-39-17-44.5ZM28-42C25-33 21-29 16-27 15-32 15-39 17-44.5Z" fill={coat.mark} />
       <path d="M-60-8C-51-7-46-4-43 0-48 2-54 3-61 2ZM60-8C51-7 46-4 43 0 48 2 54 3 61 2Z" fill={coat.mark} />
@@ -215,6 +218,28 @@ const ROOMS: Record<string, ReactNode> = {
   "scene-lair": <><rect width="360" height="240" fill="#2a1230" /><path d="M0 0H360V60Q180 110 0 60Z" fill="#5a1b3c" /><circle cx="180" cy="66" r="42" fill="#ff7a4d" /><circle cx="180" cy="66" r="62" fill="#ff7a4d" opacity=".2" />
     <path d="M0 170V84L22 60 44 84V120H70V76L90 50 110 76V170ZM250 170V76L270 50 290 76V120H316V84L338 60 360 84V170Z" fill="#170a20" /><path d="M16 100H28V122H16ZM84 92H96V114H84ZM264 92H276V114H264ZM332 100H344V122H332Z" fill="#ffb347" />
     <path d="M0 170H360V240H0Z" fill="#3a1c44" /><path d="M0 196Q60 184 120 198T240 196 360 198V212Q300 202 240 210T120 212 0 210Z" fill="#ff6a2b" /><path d="M0 201Q60 190 120 203T240 201 360 203" fill="none" stroke="#ffd36b" strokeWidth="3" /><path d="M146 170 154 146H206L214 170Z" fill="#5b2fb0" /></>,
+  "scene-beach": <><rect width="360" height="240" fill="#8fe0f5" /><circle cx="292" cy="44" r="24" fill="#fff3b0" /><circle cx="292" cy="44" r="38" fill="#fff3b0" opacity=".3" />
+    <path d="M22 50Q24 38 38 40 46 28 60 36 74 32 76 46 88 48 84 56H26Q18 54 22 50ZM196 34Q200 24 212 27 220 18 232 25 244 23 245 34 252 38 248 42H200Q192 40 196 34Z" fill="#fff" opacity=".9" />
+    <path d="M0 96H360V176H0Z" fill="#2fa9cf" /><path d="M0 96H360V104H0Z" fill="#7fdcee" /><path d="M18 118H64M96 130H150M210 114H262M286 134H342M40 142H84M176 146H226" stroke="#bff3fb" strokeWidth="3" strokeLinecap="round" />
+    <path d="M118 96 132 64 146 96ZM134 96V60" fill="#fff" stroke="#1b5f7c" strokeWidth="2" /><path d="M108 96H156L148 106H116Z" fill="#e8604c" />
+    <path d="M0 158Q46 148 92 160T184 160 276 160 360 156V176H0Z" fill="#f4fdff" /><path d="M0 164Q46 154 92 166T184 166 276 166 360 162V240H0Z" fill="#f6dfa4" /><path d="M0 214Q90 200 180 212T360 208V240H0Z" fill="#e8c885" />
+    <path d="M40 200Q48 130 30 70L42 66Q62 130 56 200Z" fill="#a9733f" /><path d="M36 92 48 88M40 112 52 109M43 134 55 132M44 156 57 155" stroke="#7a4d26" strokeWidth="3" />
+    <path d="M36 68Q8 46-14 62 8 60 36 72ZM36 68Q14 26-10 24 16 38 34 70ZM36 68Q44 26 76 22 54 38 42 70ZM38 68Q72 46 98 68 68 60 38 74ZM36 68Q58 78 66 106 50 88 34 74ZM36 70Q12 78 2 104 20 88 38 76Z" fill="#2f9d5c" /><circle cx="33" cy="76" r="6" fill="#8a5527" /><circle cx="43" cy="78" r="6" fill="#74441d" />
+    <path d="M300 96V196" stroke="#f7f3e4" strokeWidth="6" /><path d="M240 104Q250 62 300 60 350 62 360 104 346 94 330 104 316 94 300 104 284 94 270 104 254 94 240 104Z" fill="#ff6f61" /><path d="M270 104Q276 68 300 60 324 68 330 104 316 94 300 104 284 94 270 104Z" fill="#fff6e6" />
+    <path d="M270 190H346L336 200H280Z" fill="#4ec3c0" /><path d="M118 224Q124 214 132 222 142 220 138 230H120Q112 230 118 224Z" fill="#ff9f80" /><path d="M226 218 230 226 238 227 232 232 234 240 226 236 219 240 221 232 215 227 223 226Z" fill="#ff8a5c" /></>,
+  "scene-market": <><rect width="360" height="240" fill="#231345" /><path d="M0 60Q90 30 180 62T360 52V150H0Z" fill="#5a2470" opacity=".7" />
+    <path d="M0 150V84H26V66H54V96H76V58H108V104H134V80H160V104H198V70H226V96H252V54H286V88H306V72H332V92H360V150Z" fill="#160b30" />
+    <path d="M8 96H14V102H8ZM34 78H40V84H34ZM34 92H40V98H34ZM84 70H90V76H84ZM94 84H100V90H94ZM142 92H148V98H142ZM206 82H212V88H206ZM260 66H266V72H260ZM270 82H276V88H270ZM314 84H320V90H314Z" fill="#ffd97a" />
+    <path d="M-4 14Q90 54 180 28T364 18" fill="none" stroke="#0d0620" strokeWidth="3" />
+    {[[24, 26], [72, 37], [122, 37], [172, 31], [222, 24], [272, 19], [324, 19]].map(([x, y], i) => <g key={x}><circle cx={x} cy={y + 15} r="24" fill="#ff8a3c" opacity=".16" /><path d={`M${x - 5} ${y}H${x + 5}V${y + 4}H${x - 5}ZM${x - 4} ${y + 26}H${x + 4}V${y + 31}H${x - 4}Z`} fill="#ffcf5a" /><ellipse cx={x} cy={y + 15} rx="13" ry="12" fill={i % 2 ? "#ffab3d" : "#f0402f"} /><path d={`M${x - 5} ${y + 4}Q${x - 9} ${y + 15} ${x - 5} ${y + 26}M${x + 5} ${y + 4}Q${x + 9} ${y + 15} ${x + 5} ${y + 26}`} fill="none" stroke="#ffe39a" strokeWidth="1.6" /></g>)}
+    {[[0, "#ef4b3f", 118], [242, "#2fae7e", 118]].map(([x, tone, width]) => <g key={x as number} transform={`translate(${x} 0)`}>
+      <path d={`M6 100H${(width as number) - 6}V176H6Z`} fill="#ffcf7a" /><path d={`M6 100H${(width as number) - 6}V112H6Z`} fill="#c8803a" opacity=".5" />
+      {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${i * 19.600} 82H${(i + 1) * 19.600}V104Q${i * 19.600 + 9.800} 114 ${i * 19.600} 104Z`} fill={i % 2 ? "#fff6e2" : tone as string} />)}
+      <path d={`M0 142H${width}V178H0Z`} fill="#7a3f26" /><path d={`M0 142H${width}V149H0Z`} fill="#a55c36" /></g>)}
+    <path d="M16 142V130H40V142ZM22 130V118M28 130V114M34 130V118" fill="#e8edf5" stroke="#b8552c" strokeWidth="3" /><circle cx="22" cy="118" r="4" fill="#ff7a4a" /><circle cx="28" cy="114" r="4" fill="#ffcf5a" /><circle cx="34" cy="118" r="4" fill="#ff7a4a" />
+    <path d="M60 142 64 124H78L82 142ZM88 142 91 128H102L105 142Z" fill="#fff6e2" /><path d="M71 124 75 112M96 128 99 118" stroke="#ff5a7a" strokeWidth="3" />
+    <path d="M256 142Q256 128 272 128T288 142ZM298 142V126H318V142ZM326 142V122H342V142Z" fill="#ffdf9a" /><path d="M262 132Q272 122 282 132M302 126Q308 116 314 126M330 122H338V116H330Z" fill="#d9632e" />
+    <path d="M0 172H360V240H0Z" fill="#3a2650" /><path d="M0 172H360V178H0Z" fill="#5b3d74" /><ellipse cx="180" cy="210" rx="150" ry="22" fill="#ffae57" opacity=".18" /><path d="M0 206H360M50 178V206M130 178V206M228 178V206M308 178V206M90 206V240M180 206V240M270 206V240" stroke="#2c1b40" strokeWidth="2.5" /></>,
   "scene-stars": <><rect width="360" height="240" fill="#141b4d" /><path d="M0 60Q120 10 210 70T360 40V110Q260 140 170 100T0 124Z" fill="#6b4ec2" opacity=".55" /><path d="M0 84Q120 40 210 92T360 70V92Q260 116 170 84T0 106Z" fill="#ff9ddc" opacity=".35" />
     <path d="M292 26A28 28 0 1 0 316 66 23 23 0 0 1 292 26Z" fill="#fff0b0" /><g fill="#fff">{Array.from({ length: 34 }, (_, i) => <circle key={i} cx={(i * 97) % 356} cy={(i * i * 7 + 13 * i) % 150} r={i % 4 ? 1.3 : 2.3} />)}</g>
     <path d="M0 150H40V128H70V150H110V138H132V170H0ZM228 170V140H254V152H290V122H322V150H360V170Z" fill="#0d1236" /><path d="M10 156H18V162H10ZM50 138H58V146H50ZM118 146H124V154H118ZM298 132H306V140H298ZM336 156H344V162H336Z" fill="#ffd97a" />

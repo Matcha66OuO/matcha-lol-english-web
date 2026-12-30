@@ -4,9 +4,11 @@ import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
 import { bossFrame } from "./BossFrames";
+import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
+  ...SHOP_SKINS,
   "avatar-rank-challenger": { bg: "#521591", face: "#fff5ce", accent: "#ffab16", kind: "challenger" },
   "avatar-rank-grandmaster": { bg: "#490f28", face: "#ffd08a", accent: "#f82834", kind: "grandmaster" },
   "avatar-rank-master": { bg: "#37115f", face: "#ffeeff", accent: "#a650ec", kind: "master" },
@@ -61,6 +63,7 @@ const SKINS: Record<string, { bg: string; face: string; accent: string; kind: st
 };
 
 const rims: Record<string, [string,string,string]> = {
+  ...SHOP_RIMS,
   "frame-mastery": ["#1cd6cc","#fff3ad","M30 10 35 2 44 7 50 0 56 7 65 2 70 10 50 15Z"],
   "frame-blackgold": ["#d5a344","#fff0ae","M40 6 50 1 60 6 50 12Z"],
   "frame-silver": ["#9caecb","#ffffff","M27 10 47 3 50 8 53 3 73 10 54 9 50 14 46 9Z"],
@@ -493,12 +496,14 @@ function illustration(kind:string, enamel:string, light:string) {
       {shape("M21 47 30 49 23 54ZM42 44 47 37 50 47Z",pink)}{eye(31,60,4)}{eye(46,54,4)}
       {line("M37 64 41 65 43 61")}{star(70,35)}{star(65,69,.8)}{star(27,26,.7)}
     </>;
+    default: return shopSkin(kind, enamel, light);
   }
 }
 
 // Each stage has its own horizon, backlit silhouette and fine light strokes.
 type Stage = [sky:string, glow:string, silhouette:string, lights:string]
 const stages: Record<string, Stage> = {
+  ...SHOP_STAGES,
   challenger: ["#130c42","#c57bff","M0 56L50 79 100 49V100H0Z","M7 74L21 82M80 79L96 68"],
   grandmaster: ["#35092c","#ff6631","M0 30L20 72 100 54V100H0Z","M7 74L21 82M80 79L96 68"],
   master: ["#170c42","#e660db","M0 70L28 80 100 56V100H0Z","M7 74L21 82M80 79L96 68"],
@@ -577,6 +582,7 @@ function atmosphere(kind:string) {
 
 // Position the original facial features independently of the larger poses.
 const poses: Record<string,string> = {
+  ...SHOP_POSES,
   giraffe:"translate(2 9) scale(.96)", fox:"translate(1 -3) scale(.85) rotate(-7 50 50)", lion:"translate(11 1) scale(.78)",
   panda:"translate(8 -5) scale(.84)", robot:"translate(17 19) scale(.66)",
   dragon:"translate(-3 0) scale(.9)", bat:"translate(-7 -5) scale(1.13) rotate(-10 50 50)",
@@ -883,7 +889,7 @@ function effects(frame: string, tone: string, light: string, gems = "") {
     case "frame-cat-leaf": return layers(<LeafWind {...color}/>, null);
     case "frame-cat-paw": return layers(null, <Paws {...color}/>);
     case "frame-cat-king": return layers(<KingTail {...color}/>, <g transform="translate(22 3) scale(.56)">{CROWN}</g>);
-    default: return layers(null, null);
+    default: return shopFrame(frame) ?? layers(null, null);
   }
 }
 

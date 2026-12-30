@@ -117,7 +117,7 @@ export function claimLevels(p: Progress): Progress {
 }
 
 export const gearOwned = (p: Progress, id: string) => GEAR.some(item => item.id === id
-  && (item.bosses ? beaten(p.trophies) >= item.bosses : opened(item, growthOf(p).claimed, growthOf(p).kept)));
+  && (item.sale ? !!p.inventory?.includes(id) : item.bosses ? beaten(p.trophies) >= item.bosses : opened(item, growthOf(p).claimed, growthOf(p).kept)));
 
 // Passing nothing takes the slot back to how Matcha looks by default.
 export function dress(p: Progress, slot: Slot | "form", choice?: string | number): Progress {
@@ -132,7 +132,7 @@ export function dress(p: Progress, slot: Slot | "form", choice?: string | number
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 // Repairs field by field: a damaged entry can cost a hat, never the level.
-export function cleanGrowth(value: unknown, past: number, bosses = 0): Growth {
+export function cleanGrowth(value: unknown, past: number, bosses = 0, inventory: string[] = []): Growth {
   if (!value || typeof value !== "object" || Array.isArray(value)) return newGrowth(past);
   const raw = value as Record<string, unknown>;
   const xp = whole(raw.xp) ? raw.xp : past;
@@ -143,7 +143,7 @@ export function cleanGrowth(value: unknown, past: number, bosses = 0): Growth {
   const saved = raw.wear && typeof raw.wear === "object" ? raw.wear as Record<string, unknown> : {};
   const wear: GrowthWear = {};
   if (whole(saved.form) && FORMS[saved.form] && opened(FORMS[saved.form], claimed, kept)) wear.form = saved.form;
-  for (const item of GEAR) if (saved[item.slot] === item.id && (item.bosses ? bosses >= item.bosses : opened(item, claimed, kept))) wear[item.slot] = item.id;
+  for (const item of GEAR) if (saved[item.slot] === item.id && (item.sale ? inventory.includes(item.id) : item.bosses ? bosses >= item.bosses : opened(item, claimed, kept))) wear[item.slot] = item.id;
   const day = typeof raw.day === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.day) ? raw.day : "";
   return { xp, claimed, kept, day, today: day && whole(raw.today) ? raw.today : 0, wear };
 }

@@ -15,7 +15,9 @@ try {
   const { scorePractice } = engine;
   const { mistakeMode } = await load("engine/practice");
   const { rankRewards, roadStep, nextReward, peakStep } = await load("engine/rankRewards");
-  const { chestPool, exchange, exchangeCost, unlockedCollectibles, CHEST_COST } = await load("engine/duel");
+  const { unlockedCollectibles, CHEST_COST } = await load("engine/duel");
+  const { localDay } = await load("engine/activity");
+  const { goodsLeft, buy, PRICE } = await load("engine/shop");
   const { testerReport } = await load("engine/testerReport");
   const { mergeSaves } = await load("services/saveMerge");
   const { ITEM_BY_ID, WORDS } = await load("data/wordBank");
@@ -111,17 +113,17 @@ try {
     return !item.part2 && item.passage?.kind !== "listening";
   }));
 
-  // --- Exchange ----------------------------------------------------------
-  const target = chestPool(p).find(i => i.rarity === "稀有");
-  const cost = exchangeCost(p, target.id);
-  assert.ok(cost > CHEST_COST, "choosing costs more than chance");
-  const poor = { ...p, coins: cost - 1 };
-  assert.equal(exchange(poor, target.id), poor);
-  const bought = exchange({ ...p, coins: cost }, target.id);
+  // --- Shop: V2.43 sells what is on the shelf; the exchange is gone ---------
+  const target = goodsLeft(p).find(i => i.rarity === "稀有" && !i.fresh);
+  const cost = PRICE[target.rarity];
+  const shelf = { ...p, shop: { day: localDay(clock), items: [target.id], spent: 0 } };
+  const poor = { ...shelf, coins: cost - 1 };
+  assert.equal(buy(poor, target.id, clock), poor);
+  const bought = buy({ ...shelf, coins: cost }, target.id, clock);
   assert.equal(bought.coins, 0);
   assert.ok(unlockedCollectibles(reload(bought)).some(i => i.id === target.id));
-  assert.equal(exchange(bought, target.id), bought, "no second purchase");
-  assert.equal(exchangeCost(p, "avatar-rank-challenger"), null, "rank rewards cannot be bought");
+  assert.equal(buy(bought, target.id, clock), bought, "no second purchase");
+  assert.ok(!goodsLeft(p).some(i => i.id === "avatar-rank-challenger"), "rank rewards cannot be bought");
 
   // --- Selection: a month of play barely repeats --------------------------
   for (const share of [.45, .75]) {
@@ -145,7 +147,7 @@ try {
   assert.equal(report.realScore, 650);
   assert.equal(Object.keys(report.items).length, Object.values(p.items).filter(i => i.total).length);
   assert.ok(JSON.stringify(report).length < 60000);
-  console.log("Campaign, reward pacing, exchange, variety, old saves and tester report passed.");
+  console.log("Campaign, reward pacing, shop, variety, old saves and tester report passed.");
 } finally {
   await server.close();
 }
