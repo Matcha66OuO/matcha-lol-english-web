@@ -4,7 +4,7 @@ import { rankTimeLimit } from "./adaptiveEngine";
 import { growthOf } from "./growth";
 import { GOLD_SCORE } from "./examForms";
 import { predictedScore } from "./study";
-import { isRankBadge, tracks, bestScore, ACHIEVEMENT_PAGES, COLLECTIBLES, ACHIEVEMENTS, MODE_REWARDS, SUMMITS, SWIFT_DAYS, unlockedCollectibles, type Collectible, type GameMode } from "./duel";
+import { isRankBadge, tracks, bestScore, ACHIEVEMENT_PAGES, COLLECTIBLES, ACHIEVEMENTS, MODE_REWARDS, SUMMITS, unlockedCollectibles, type Collectible, type GameMode } from "./duel";
 
 export type Drill = { source:number; weaknessLabel?:string; ids?:string[]; campaign?:boolean; label?:string };
 export function radarStats(p:Progress) {
@@ -49,7 +49,7 @@ const tiers = {
   青銅: ["weak-1", "double-1", "talk-1", "spell-5", "duels-2", "climb-1", "read-1", "read-5", "drill-30", "brawl-3", "exam-1", "king-1"],
   白銀: ["weak-5", "double-5", "talk-10", "spell-25", "duels-3", "climb-5", "read-10", "read-20", "drill-150", "chain-30", "exam-3"],
   黃金: ["double-10", "talk-30", "duels-5", "climb-10", "read-50", "drill-400", "brawl-50", "chain-50", "papers-5", "king-8", "hunt-6"],
-  鑽石: ["weak-20", "spell-100", "drill-1000", "rise-100"],
+  鑽石: ["weak-20", "spell-100", "drill-1000", "rise-100", "duels-10", "flow-15", "points-1000", "insight-12", "swift-1"],
   傳說: Object.values(SUMMITS).map(({ id }) => id as string),
 };
 const trackTiers = new Map(Object.entries(tiers).flatMap(([tier, ids]) => ids.map(id => [id, tier as keyof typeof tiers] as const)));
@@ -142,7 +142,7 @@ export function achievementPages(p: Progress) {
 export type AchievementCard = ReturnType<typeof achievementPages>[number]["cards"][number];
 
 // The next reward of a mode, for the button that opens it.
-const units: Record<string, string> = { drill: "題", brawl: "場", chain: "連擊", read: "篇", exam: "回", papers: "回", rise: "分", king: "次", flow: "題", points: "分", insight: "題", cert: "分", swift: "次", duels: "連勝" };
+const units: Record<string, string> = { drill: "題", brawl: "場", chain: "連擊", read: "篇", exam: "回", papers: "回", rise: "分", king: "次", flow: "題", points: "分", insight: "題", cert: "分", swift: "次", siege: "週", duels: "連勝" };
 export function nextModeReward(p: Progress, mode: GameMode) {
   for (const id of MODE_REWARDS[mode]) {
     const { done, value, goal } = achievementProgress(p, id);
@@ -164,18 +164,17 @@ export function sourceOf(item: Collectible): typeof SOURCES[number] {
 // The hardest goal of a mode and the player's best try so far, which keeps
 // counting after the goal is reached.
 const bests: Record<GameMode, { rule: string; goal: number; best: (p: Progress) => number; say: (n: number) => string }> = {
-  ranked: { goal: 10, rule: "中間輸一場就重新算。", best: p => p.bestDuelStreak, say: n => `${n} 連勝` },
-  drill: { goal: 15, rule: "要在同一次練習裡完成。錯題特訓、自訂單字卡和 10 分鐘內做過的題目不算。", best: p => p.records?.drill ?? 0, say: n => `連對 ${n} 題` },
-  brawl: { goal: 1000, rule: "60 秒內拿到 1,000 分，連擊越高分數越多。", best: p => p.brawl?.best ?? 0, say: n => `${n.toLocaleString("en-US")} 分` },
-  read: { goal: 12, rule: "只算第一次讀的文章，可以分好幾天累積，答錯就重新算。", best: p => p.records?.read ?? 0, say: n => `連對 ${n} 題` },
+  ranked: { goal: 12, rule: "中間輸一場就重新算。", best: p => p.bestDuelStreak, say: n => `${n} 連勝` },
+  drill: { goal: 18, rule: "要在同一次練習裡完成。錯題特訓、自訂單字卡和 10 分鐘內做過的題目不算。", best: p => p.records?.drill ?? 0, say: n => `連對 ${n} 題` },
+  brawl: { goal: 1500, rule: "60 秒內拿到 1,500 分，連擊越高分數越多。", best: p => p.brawl?.best ?? 0, say: n => `${n.toLocaleString("en-US")} 分` },
+  read: { goal: 20, rule: "只算第一次讀的文章，可以分好幾天累積，答錯就重新算。", best: p => p.records?.read ?? 0, say: n => `連對 ${n} 題` },
   exam: { goal: GOLD_SCORE, rule: "金色證書的門檻。同一份考卷隔 30 天再考才算。", best: bestScore, say: n => `${n} 分` },
-  king: { goal: SWIFT_DAYS, rule: "只算有打到牠的日子，不必連續兩天，每週一都能重新挑戰。", best: p => p.records?.hunt ?? 0, say: n => `${n} 天` },
+  king: { goal: 8, rule: "每週都打倒一次，漏掉一週就重新算。換月換了魔王也接著算。", best: p => p.records?.siege ?? 0, say: n => `連續 ${n} 週` },
 };
 export function summitOf(p: Progress, mode: GameMode) {
   const { id, name } = SUMMITS[mode], { goal, rule, best, say } = bests[mode];
   const value = best(p), done = Object.hasOwn(p.achievements ?? {}, id);
-  // The boss counts down: two days beats three.
-  const ratio = done ? 1 : !value ? 0 : mode === "king" ? Math.min(1, goal / value) : Math.min(1, value / goal);
+  const ratio = done ? 1 : Math.min(1, value / goal);
   return { id, name, rule, done, ratio, ready: done && !p.claimed?.includes(id), best: value ? say(value) : "還沒有紀錄",
     prize: COLLECTIBLES.find(item => item.achievement === id)! };
 }
