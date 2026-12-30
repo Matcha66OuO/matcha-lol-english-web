@@ -18,6 +18,7 @@ import { cleanBoss, cleanTrophies } from "./boss";
 import { beaten } from "./bosses";
 import { cleanRivals } from "./rivals";
 import { cleanBrawl } from "./brawl";
+import { cleanKings } from "./kings";
 import { cleanExams } from "./exam";
 import { cleanGrowth, newGrowth, pastXp } from "./growth";
 import { cleanLog, emptyLog } from "./playLog";
@@ -634,6 +635,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (boss) repaired.boss = boss; else delete repaired.boss;
   const brawl = cleanBrawl(value.brawl);
   if (brawl) repaired.brawl = brawl; else delete repaired.brawl;
+  const kings = cleanKings(value.kings);
+  if (kings) repaired.kings = kings; else delete repaired.kings;
   const route = cleanRoute(value.route);
   if (route) repaired.route = route; else delete repaired.route;
   const exams = cleanExams(value.exams);
@@ -752,7 +755,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "boss", "trophies", "rivals", "brawl", "exams", "route", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
+  "boss", "trophies", "rivals", "kings", "brawl", "exams", "route", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

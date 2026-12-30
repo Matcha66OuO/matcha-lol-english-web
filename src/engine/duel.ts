@@ -1,5 +1,6 @@
 import { rankItems } from "./rankRewards";
 import { bossItems } from "./bosses";
+import { kingItems } from "./kingList";
 import { catItems } from "./cat";
 import { setDone } from "./sets";
 import type { Equipped, MatchAnswer, Progress, Tier } from "../types";
@@ -132,6 +133,7 @@ export const COLLECTIBLES: Collectible[] = [
   ...rankItems,
   ...catItems,
   ...bossItems,
+  ...kingItems,
   { id:"frame-mastery",limited:true,kind:"frame",name:"破曉之冠",rarity:"傳說",condition:"攻克 20 個弱點",...achievementItem("weak-20") },
   { id:"badge-reader",limited:true,kind:"badge",name:"雙卷秘印",rarity:"史詩",condition:"完成 5 組雙篇閱讀",...achievementItem("double-5") },
   { id:"title-reader",limited:true,kind:"title",name:"晨讀新芽",rarity:"稀有",condition:"閱讀模式讀懂 5 篇",...achievementItem("read-5") },

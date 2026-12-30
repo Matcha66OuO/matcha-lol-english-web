@@ -166,7 +166,14 @@ export type BrawlRecord = { best: number; combo: number; rounds: number; paid: n
 // and per Part 1 to 7; the score ranges are kept as they were shown. See engine/exam.ts.
 export type ExamRecord = { form: string; at: number; right: [number, number]; answered: [number, number]; parts: number[];
   total: [number, number]; listening: [number, number]; reading: [number, number] };
+// 週王 and the last boss. `won` and `modes` belong to the week in `key`; `marks`
+// counts paid wins per boss and `seals` the week each seal was earned. Strength
+// is never stored, only where it comes from. See engine/kings.ts.
+export type Kings = { key: string; won: string[]; modes: string[]; marks: Record<string, number>; seals: Record<string, string>;
+  scrolls: { "100": number; "60": number; "10": number }; fights: number; day: string; filed: number; recent: string[] };
 export type Progress = {
+  // Absent until the first weekly boss or, that week, the first mode played (V2.40).
+  kings?: Kings;
   // Stars already paid per everyday theme. Absent until the first one (V2.29).
   route?: Record<string, number>;
   // Newest first. Absent until the first mock exam (V2.26).
