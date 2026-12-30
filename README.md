@@ -221,6 +221,14 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 - 寶箱 200 金幣；指定兌換：普通 300、稀有 450、史詩 800、傳說 1500。
 - 模擬中階玩家並領完所有任務：每天 1 場，30 天約買 33 箱；每天 3 場，30 天內會收齊寶箱收藏（V2.33 起 51 件，徽章和稱號移出寶箱）。
 
+## 備份與還原（V2.39）
+
+- 備份是一個 `喵上王者備份-日期.txt`，裡面最後一行是完整的存檔碼。以前的存檔碼（`MA1.`、`MA1Z.`）仍然能用。備份一律整包存，新增存檔欄位不用改這裡。
+- 入口有三個：首頁最下面、「戰績 → 設定 → 進度與備份」、第一次打開時的新手引導（還原用）。還原前會先比較備份和這支手機的進度，並自動留一份「還原前備份」。
+- 提醒：打完第 3 場（或累積 150 經驗）第一次出現；備份後滿 7 天、而且又多了 40 經驗才再提醒。按「晚點再說」，第一次隔 3 天、之後隔 7 天。規則在 `src/services/backup.ts` 開頭。
+- 上次備份的時間記在另一個 `localStorage` 欄位 `matcha_backup_v1`。它說的是「這支手機備份過沒有」，所以不放進存檔，也不會同步。
+- 在 LINE、Facebook、Instagram 裡打開時，會提醒換到真正的瀏覽器，因為那裡的進度是分開的。分享網址時加上 `?openExternalBrowser=1`，LINE 就會直接用手機的瀏覽器打開。
+
 ## 試玩回饋
 
 首頁底部與「戰績 → 設定」都能傳送試玩回饋檔。把收到的檔案放進同一個資料夾，執行 `node scripts/analyze-testers.mjs <資料夾>`。
@@ -232,7 +240,7 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 
 - React 19 + TypeScript + Vite，`base: './'`（相對路徑，可部署在 GitHub Pages 子路徑 `/matcha-lol-english-web/`）
 - Tailwind CSS v4、Framer Motion、lucide-react
-- PWA：`public/manifest.webmanifest` + `src/offline-worker.js`（build 時由 `vite.config.ts` 產生 `sw.js`，只在 production 註冊）；已玩 3 題以上的非 standalone 玩家在自然斷點（完成一場或單字卡頁）會看到可關閉（14 天內不重複顯示）的安裝橫幅，iOS Safari 顯示加入主畫面與存檔匯出／匯入說明
+- PWA：`public/manifest.webmanifest` + `src/offline-worker.js`（build 時由 `vite.config.ts` 產生 `sw.js`，只在 production 註冊）；已玩 3 題以上的非 standalone 玩家在自然斷點（完成一場或單字卡頁）會看到可關閉（14 天內不重複顯示）的安裝橫幅，iOS Safari 顯示加入主畫面與備份／還原說明
 
 ## 目錄
 

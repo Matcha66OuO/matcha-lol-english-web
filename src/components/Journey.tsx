@@ -1,11 +1,12 @@
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, MessageCircle, Radar, ShieldCheck, Swords } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Crosshair, Flag, Flame, Gem, Gift, Layers, MessageCircle, Radar, RotateCcw, ShieldCheck, Swords } from "lucide-react";
 import type { Challenge, DailyGoal, Progress } from "../types";
 import { bonus, dailyQuests, exportReports, issues, scores, STREAK_ANSWERS, streakStatus } from "../engine/daily";
 import { Action, Meter, SelectField } from "./ui";
 import "./journey.css";
 import { MatchaCat } from "./MatchaCat";
+import { InAppNotice } from "./BackupReminder";
 import { Sheet } from "./Sheet";
 import { TesterFeedback } from "./TesterFeedback";
 import { JourneyActions } from "./journeyActions";
@@ -16,7 +17,7 @@ const lessons = [
   [Gem, "養貓、開寶箱", "每答一題 Matcha 都會長大，金幣可以開寶箱。"],
 ] as const;
 
-export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal: DailyGoal, route?: "placement" | "practice") => void }) {
+export function Guide({ p, finish, onRestore }: { p: Progress; onRestore?: () => void; finish: (score: number, goal: DailyGoal, route?: "placement" | "practice") => void }) {
   const [step, move] = useState(0);
   const [score, target] = useState(p.targetScore);
   const [goal, setGoal] = useState(p.goal);
@@ -29,6 +30,7 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         : <div className="journey-crest">{step === 1 ? <Radar/> : <Swords/>}</div>}
       <h3>{["嗨，我是 Matcha！","每一戰，都有收穫","選擇你的第一戰"][step]}</h3>
       {step === 0 && <>
+        <InAppNotice/>
         <p className="cat-hello-line">你練得越多，我就長得越大，<br/>從茶碗裡的小貓一路變成茶園貓王。</p>
         <strong>多益目標分數</strong>
         <div className="journey-options">{scores.map(n => <button key={n} aria-pressed={score === n} onClick={() => target(n)}>{n}{n===990 && <small> 滿分</small>}</button>)}</div>
@@ -43,6 +45,7 @@ export function Guide({ p, finish }: { p: Progress; finish: (score: number, goal
         <Action className="action-primary" onClick={() => finish(score,goal,"placement")}>10 題定級，答錯也沒關係 <ArrowRight size={17}/></Action>
         <Action onClick={() => finish(score,goal,"practice")}>先自由練習</Action>
       </>}
+      {step === 0 && onRestore && <button type="button" className="guide-restore" onClick={onRestore}><RotateCcw size={16}/>在別的地方玩過？還原進度</button>}
       {step > 0 && <button onClick={() => move(step-1)}>上一步</button>}
     </motion.div>
   </Sheet>;

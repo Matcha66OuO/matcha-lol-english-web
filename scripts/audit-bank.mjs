@@ -1852,7 +1852,9 @@ console.log("Word/grammar skill tiers"); console.table(Object.fromEntries(wordSk
   // Save-code import is two-step with a pre-import backup; quarantine
   // never overwrites a different quarantined save; quota eviction only
   // when freeing the slots can plausibly make room.
-  if (!backupG.includes("pendingImport") || !backupG.includes("確認匯入並覆蓋")
+  const confirmImportG = backupG.slice(backupG.indexOf("function confirmImport"), backupG.indexOf("function confirmReset"));
+  if (!backupG.includes("pendingImport") || !backupG.includes("onClick={confirmImport}") || !backupG.includes("facts(pendingImport)")
+      || !/backupProgressBeforeImport\(progress\)[\s\S]*!backup\.ok[\s\S]*return;[\s\S]*onImport\(pendingImport\)/.test(confirmImportG)
       || !storageG.includes("backupProgressBeforeImport"))
     errors.push("storage: save-code import must confirm with a summary and back up current progress first");
   if (!storageG.includes("Never overwrite a different quarantined save")
