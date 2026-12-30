@@ -224,3 +224,9 @@
 共 10 張，1170 × 2532，不透明：`rooms/room-cafe.png`、`rooms/room-beach.png`、`rooms/room-market.png`、`rooms/room-bamboo.png`、`rooms/room-stage.png`、`rooms/room-stars.png`、`rooms/room-lair.png`、`rooms/room-mage-tower.png`、`rooms/room-archer-treehouse.png`、`rooms/room-thief-rooftop.png`。中央 (585, 1630) 留給貓站立。
 
 總覽圖：rooms/v4-group-5-contact-sheet.png。
+
+## 冷氣雪怪（00:51 順序第 6 組，boss/yeti）
+
+水彩繪本風，共 4 張：`boss/yeti/{background,boss-smug,boss-sweat,boss-rage}.png`。
+
+總覽圖：boss/yeti/v4-group-6-yeti-contact-sheet.png。
