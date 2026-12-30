@@ -124,3 +124,18 @@
 | --- | --- | --- |
 | boss/mummy/ | background.png、boss-smug.png | 紙雕繪本風（發票木乃伊＋深夜超商金字塔） |
 | boss/gargoyle/ | background.png、boss-smug.png | 漫畫墨線網點風（文法石像鬼＋古老石門） |
+
+## 養貓服裝第一批＋銀白盔甲小修（TODO v2 第 3 組，outfits）
+
+共 23 張 PNG（1024 × 1200，RGBA 透明背景，站著／開心／睡覺姿勢大小與落點對齊既有 `pink-dress`）＋ 1 張總覽圖（`outfits/outfits-batch1-contact-sheet.png`）。全部嚴格遵守抹茶貓無身體條紋規則：手臂與腳全白、白尾僅尾端綠色、條紋只在臉與額頭。
+
+| 代號 | 檔案 | 說明 |
+| --- | --- | --- |
+| silver-armor（小修） | outfits/silver-armor-stand.png、silver-armor-jump.png | 胸甲改為平順圓弧無胸部線條，覆蓋原檔（sleep 不變） |
+| warrior-10 | outfits/warrior-10-{stand,jump,sleep}.png | 劍士養貓版（紅披風、銀鎧甲） |
+| mage-10 | outfits/mage-10-{stand,jump,sleep}.png | 法師養貓版（紫藍法袍、大法師帽） |
+| archer-10 | outfits/archer-10-{stand,jump,sleep}.png | 弓箭手養貓版（橄欖綠短衣、黃領巾、箭袋） |
+| thief-10 | outfits/thief-10-{stand,jump,sleep}.png | 盜賊養貓版（深色短衣、紅圍巾） |
+| raincoat | outfits/raincoat-{stand,jump,sleep}.png | 黃色雨衣 |
+| kimono | outfits/kimono-{stand,jump,sleep}.png | 水藍和服 |
+| storm-armor | outfits/storm-armor-{stand,jump,sleep}.png | 雷霆龍王戰袍（紫色、閃電、龍角，抹茶貓穿戴） |
