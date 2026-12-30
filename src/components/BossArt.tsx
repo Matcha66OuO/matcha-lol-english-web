@@ -148,8 +148,8 @@ const ART: Record<string, ReactNode> = {
   </>,
 };
 
-export const BossArt = memo(function BossArt({ id, size = 120, mood, still = false }: { id: string; size?: number; mood?: "hurt" | "down"; still?: boolean }) {
-  return <svg className="boss-art" data-mood={mood} data-still={still || undefined} width={size} height={size} viewBox="-6 -14 212 214" role="img" aria-label={BOSS_BY_ID.get(id)?.name}>
+export const BossArt = memo(function BossArt({ id, size = 120 }: { id: string; size?: number }) {
+  return <svg className="boss-art" width={size} height={size} viewBox="-6 -14 212 214" role="img" aria-label={BOSS_BY_ID.get(id)?.name}>
     <ellipse cx="100" cy="193" rx="72" ry="8" fill={shadow}/>
     <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">{ART[id]}</g></svg>;
 });

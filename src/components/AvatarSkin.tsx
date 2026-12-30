@@ -4,7 +4,6 @@ import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
 import { bossFrame } from "./BossFrames";
-import { KingFace } from "./KingArt";
 import { KING_BY_ID } from "../engine/kingList";
 import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
@@ -953,7 +952,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
         {Array.from({length:16},(_,i)=><circle key={i} cx={(i*43+sky.charCodeAt(2))%96} cy={(i*i*3+17*i+9)%97} r={i%3===0?1.25:.65}/>)}
       </g>
       {picture ? <image href={picture} x="2" y="4" width="96" height="96"/> : <g stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        {king ? <KingFace id={king.id}/> : cat ? <g transform="translate(-7 5) scale(.57)"><CatArt form={cat}/></g> : <>
+        {cat ? <g transform="translate(-7 5) scale(.57)"><CatArt form={cat}/></g> : <>
           {costume(skin.kind,fill("paint"))}
           <g transform={poses[skin.kind] ?? "translate(-4 -3) scale(1.08)"}>
             {illustration(skin.kind,fill("paint"),skin.face)}

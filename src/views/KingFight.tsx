@@ -220,7 +220,7 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
           <i style={{ transform: `scaleX(${share})` }}/><em style={{ transform: `scaleX(${share})` }}/></div></div>
     </header>
     <div className="king-stage">
-      <div className="king-foe"><div><KingFigure id={id} mood={mood} down={phase === "falling"}/></div></div>
+      <div className="king-foe"><div><KingFigure id={id} mood={mood}/></div></div>
       {blow?.correct && <><svg className="king-slash" viewBox="0 0 100 100" aria-hidden="true">{CLAWS.map((d, i) => <g key={i}><path d={d}/><path d={d}/></g>)}</svg>
         <span className="king-damage" data-big={big || undefined}>{blow.burst ? "破封！" : blow.broke ? "打斷！" : ""}<b>{blow.damage}</b></span></>}
       {speech && <span className="king-says" key={speech}>{speech}</span>}
@@ -236,7 +236,7 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
       <p className="king-note" role="status">{!blow ? fight.asked ? "" : `連對 ${SEAL_EVERY} 題，敲碎蠟封` : blow.correct ? "" : !flash?.picked ? "時間到！" : "正解是綠色那個"}</p>
       <div className="king-time" aria-hidden="true"><div ref={bar}/></div>
     </div>
-    <div className="brawl-options king-options" data-long={q.options.some(option => option.length > (q.mode === "enZh" ? 8 : 13) || /[a-z]{10}/i.test(option)) || undefined}>{q.options.map(option => <button key={`${fight.asked}-${option}`} type="button" lang={q.mode === "enZh" ? undefined : "en"}
+    <div className="brawl-options king-options" data-phrase={(q.mode === "enZh" && !!ITEM_BY_ID.get(q.id)?.phrase) || undefined} data-long={q.options.some(option => option.length > (q.mode === "enZh" ? 8 : 13) || /[a-z]{10}/i.test(option)) || undefined}>{q.options.map(option => <button key={`${fight.asked}-${option}`} type="button" lang={q.mode === "enZh" ? undefined : "en"}
       className={flash ? option === q.answer ? "right" : option === flash.picked ? "wrong" : "dim" : undefined}
       onPointerDown={event => { if (event.isPrimary && !event.button) answer(option); }}
       onClick={event => { if (!event.detail) answer(option); }}>{option}</button>)}</div>
@@ -252,11 +252,13 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
   </section>;
 }
 
-function Prompt({ id, mode, answer }: { id: string; mode: Fight["q"]["mode"]; answer?: string }) {
+export function Prompt({ id, mode, answer }: { id: string; mode: Fight["q"]["mode"]; answer?: string }) {
   const item = ITEM_BY_ID.get(id)!;
   const blank = item.grammar?.prompt ?? item.wordSkill?.prompt;
   if (blank) {
-    const [head, tail = ""] = blank.split("_____");
+    const [head, tail] = blank.split("_____");
+    // Some ask a whole question and leave no gap to fill.
+    if (tail === undefined) return <h2 className="king-sentence" lang="en">{blank}</h2>;
     return <h2 className="king-sentence" lang="en">{head}<u data-filled={!!answer || undefined}>{answer ?? "　　　"}</u>{tail}</h2>;
   }
   if (mode === "paraphrase" && item.paraphrase) {
@@ -282,7 +284,7 @@ export function Result({ p, at, fight, prize, had, color, again, leave }: {
   return <section className="brawl brawl-done king-done" aria-label="魔王對決結算" style={color} data-won={won || undefined}>
     {painted(king.id, "scene") && <img className="king-scene" src={painted(king.id, "scene")} alt="" draggable={false}/>}
     <div className="brawl-scroll">
-      <div className="king-end"><KingFigure id={king.id} mood={won ? "sweat" : "smug"} down={won}/>{won && <WaxSeal id={king.id} stage={3}/>}</div>
+      <div className="king-end"><KingFigure id={king.id} mood={won ? "sweat" : "smug"}/>{won && <WaxSeal id={king.id} stage={3}/>}</div>
       <div className="king-verdict">{!real && <small>練習場</small>}<h2>{won ? `打倒${king.name}！` : percent <= 25 ? "只差一點！" : "被打敗了"}</h2>
         <p>{won ? `「${king.lines.beat}」` : real ? `牠還剩 ${percent}% 的血。輸了不扣東西，${when}再來挑戰。` : `牠還剩 ${percent}% 的血。練習不限次數，再來一次。`}</p></div>
       {won && prize && <ul className="king-loot">

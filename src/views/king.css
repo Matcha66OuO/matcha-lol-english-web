@@ -68,7 +68,7 @@
 .king-time>[data-hurry] { background:linear-gradient(90deg,#d81f2f,#ff7a2e) }
 .king-ask h2 { display:grid; place-content:center; min-height:58px; color:#33160f; font:850 min(46px,calc((min(100vw,548px) - 66px) / var(--letters,10) / .64))/1.2 var(--font-sans,Inter,system-ui,sans-serif) }
 .king-ask .king-sentence { display:block; min-height:0; padding:0 4px; font-size:20.5px; font-weight:750; line-height:1.4; text-wrap:balance }
-.king-sentence u { padding:0 5px; text-decoration:none; border-bottom:3px solid #a9391c }
+.king-sentence u { display:inline-block; line-height:1.2; padding:0 5px; text-decoration:none; border-bottom:3px solid #a9391c }
 .king-sentence u[data-filled] { color:#0a7440; border-color:#0a7440 }
 .king-sentence mark { padding:0 4px; color:#33160f; border-radius:5px; background:#ffc93f }
 .king-meaning { display:grid; gap:4px }
@@ -80,6 +80,8 @@
 .king-fight .king-options .right { border-color:#eaffc0; background:linear-gradient(180deg,#46d873,#12914a); box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 #06431f,0 0 26px #5dff8a99 }
 .king-fight .king-options .wrong { border-color:#ffc4b8; background:linear-gradient(180deg,#f0564a,#a11b28); box-shadow:inset 0 2px 0 #ffffff4d,0 5px 0 #4d0912 }
 .king-fight .king-options .dim { opacity:.45 }
+/* Whole sentences in Chinese: wrap anywhere, but never start a line with a question mark. */
+.king-fight .king-options[data-phrase] button { word-break:normal; overflow-wrap:break-word; line-break:strict; text-wrap:balance }
 .king-fight .king-options[data-long] button { font-size:16.5px; line-height:1.3 }
 
 .king-intro { position:absolute!important; inset:0; z-index:6; display:grid; align-content:end; justify-items:center; gap:4px; padding-bottom:22%; pointer-events:none; text-align:center; background:linear-gradient(180deg,transparent 56%,#0a0418e6 72%,#0a0418e6 90%,transparent) }

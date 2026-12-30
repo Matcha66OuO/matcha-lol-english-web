@@ -1,7 +1,7 @@
 """把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/，頭像放進 src/art/avatar/。需要 Pillow 和 numpy。
 用法：python3 scripts/king-art.py <原圖資料夾> <id> [<id> …]
 原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。
-沒有 box 的魔王（史萊姆），表情是整張圖。還沒畫好的表情會先略過。"""
+表情只換 box 裡的臉；whole 列的表情（史萊姆抓狂）是整張圖。"""
 import math, sys
 from pathlib import Path
 import numpy as np
@@ -24,15 +24,44 @@ def receipt(d):
     for y, w in ((-80, 44), (-46, 44), (-12, 26), (22, 44)): poly(d, [(-44, y), (w, y), (w, y+12), (-44, y+12)], 0)
 def quote(d):
     for x in (-56, 56): dot(d, x, -8, 44); poly(d, [(x+44, -12), (x+40, 40), (x-22, 88), (x-30, 74), (x+4, 24)])
+def flake(d):
+    for i in range(6):
+        t = i*math.pi/3; u = (math.sin(t), -math.cos(t)); v = (u[1], -u[0])
+        at = lambda r, w: (u[0]*r+v[0]*w, u[1]*r+v[1]*w)
+        poly(d, [at(0, -9), at(118, -9), at(118, 9), at(0, 9)])
+        for side in (-1, 1): poly(d, [at(52, 0), at(92, side*40), at(104, side*30), at(70, 0)])
+def bars(d):
+    for x, top in ((-92, 30), (-30, -18), (32, -66)): poly(d, [(x, top), (x+44, top), (x+44, 92), (x, 92)])
+    poly(d, [(-100, -8), (-14, -72), (4, -56), (52, -104), (40, -116), (114, -122), (104, -50), (92, -64), (4, 20-44), (-14, -40), (-92, 16)])
+def crescent(d):
+    dot(d, -6, 0, 114); dot(d, 40, -22, 96, 0)
+def clock(d):
+    dot(d, 0, 0, 112); dot(d, 0, 0, 88, 0); poly(d, [(-9, -66), (9, -66), (9, 6), (-9, 6)]); poly(d, [(-4, -8), (52, 28), (42, 44), (-9, 9)]); dot(d, 0, 0, 14)
+def anchor(d):
+    dot(d, 0, -92, 30); dot(d, 0, -92, 14, 0); poly(d, [(-11, -66), (11, -66), (11, 100), (-11, 100)]); poly(d, [(-54, -44), (54, -44), (54, -24), (-54, -24)])
+    dot(d, 0, 12, 102); dot(d, 0, 0, 84, 0); poly(d, [(-120, -100), (120, -100), (120, 22), (-120, 22)], 0)
+    dot(d, 0, -92, 30); dot(d, 0, -92, 14, 0); poly(d, [(-11, -66), (11, -66), (11, 106), (-11, 106)]); poly(d, [(-54, -44), (54, -44), (54, -24), (-54, -24)])
+    for x in (-1, 1): poly(d, [(x*118, 34), (x*94, -14), (x*66, 30)])
+def key(d):
+    dot(d, 0, -62, 54); dot(d, 0, -62, 26, 0); poly(d, [(-12, -12), (12, -12), (12, 116), (-12, 116)]); poly(d, [(12, 50), (52, 50), (52, 70), (12, 70)]); poly(d, [(12, 88), (62, 88), (62, 112), (12, 112)])
+def bolt(d):
+    poly(d, [(34, -126), (-66, 16), (-10, 16), (-36, 124), (70, -28), (12, -28)])
 def nib(d):
     poly(d, [(0, 138), (-70, 8), (-46, -98), (46, -98), (70, 8)]); dot(d, 0, -4, 19, 0); poly(d, [(-5, 0), (5, 0), (3, 138), (-3, 138)], 0); poly(d, [(-46, -132), (46, -132), (46, -112), (-46, -112)])
 
 # box: the part of the body picture that differs between faces. head: the square used for the avatar.
 KINGS = {
-    "slime": dict(head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
+    "slime": dict(box=(468, 724, 740, 864), whole=("rage",), head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
     "worm": dict(box=(296, 48, 952, 544), head=(190, 0, 1000, 810), wax="#5f9f26", emblem=book),
-    "mummy": dict(head=(360, 0, 1010, 650), wax="#d99a2b", emblem=receipt),
-    "gargoyle": dict(head=(300, 0, 950, 650), wax="#8a6fd6", emblem=quote),
+    "mummy": dict(box=(352, 120, 792, 536), head=(270, 0, 880, 610), wax="#d99a2b", emblem=receipt),
+    "yeti": dict(box=(404, 124, 856, 528), head=(330, 20, 930, 620), wax="#4aa6e0", emblem=flake),
+    "hydra": dict(box=(436, 136, 940, 460), head=(360, 10, 980, 630), wax="#2f8f62", emblem=bars),
+    "gargoyle": dict(box=(396, 52, 868, 512), head=(300, 0, 950, 650), wax="#8a6fd6", emblem=quote),
+    "shade": dict(box=(372, 280, 820, 636), head=(270, 130, 920, 780), wax="#1f9c86", emblem=crescent),
+    "ghost": dict(box=(392, 256, 844, 604), head=(290, 60, 950, 720), wax="#5f62d8", emblem=clock),
+    "kraken": dict(box=(296, 116, 904, 756), head=(260, 40, 940, 720), wax="#e0503c", emblem=anchor),
+    "lava": dict(box=(340, 40, 904, 436), head=(300, 10, 940, 650), wax="#e8641c", emblem=key),
+    "storm": dict(box=(364, 164, 904, 724), head=(300, 60, 960, 720), wax="#9a3fe0", emblem=bolt),
     "ink": dict(box=(524, 204, 764, 396), head=(380, 0, 900, 520), wax="#1c86ee", emblem=nib),
     "vampire": dict(box=(488, 112, 864, 424), head=(400, 0, 930, 530)),
 }
@@ -67,21 +96,27 @@ def wax(source, color, emblem):
     rgb = tint(color, lum)*(1-m[..., None])+gold*m[..., None]
     return Image.fromarray(np.dstack([rgb, a[..., 3]]).clip(0, 255).astype("uint8"), "RGBA")
 
+def soften(image, reach=44):
+    """A cape that runs out of the picture ends in a straight cut. Fade it out where it touches a side or the bottom."""
+    a = np.asarray(image, float).copy()
+    h, w = a.shape[:2]
+    ramp = np.minimum.reduce(np.broadcast_arrays(np.arange(w)[None, :], np.arange(w)[None, ::-1], np.arange(h)[::-1, None]))
+    a[..., 3] *= np.clip(ramp/reach, 0, 1)
+    return Image.fromarray(a.astype("uint8"), "RGBA")
+
 def main(root, ids):
     for id in ids:
         king, src, out = KINGS[id], root/id, OUT/id
         scene, smug = Image.open(src/"background.png").convert("RGB"), Image.open(src/"boss-smug.png").convert("RGBA")
         save(scene.resize((860, 1528), Image.LANCZOS), out/"scene.webp", 72)
+        smug = soften(smug)
         save(smug.resize((940, 940), Image.LANCZOS), out/"body.webp", 80)
         save(smug.resize((224, 224), Image.LANCZOS), out/"thumb.webp", 78)
-        # The monthly boss gives a frame instead, and a boss that is not finished cannot give anything yet.
-        if id != "ink" and (src/"boss-rage.png").exists():
+        if id != "ink":            # the monthly boss gives a frame instead
             save(smug.crop(king["head"]).resize((288, 288), Image.LANCZOS), OUT.parent.parent/f"art/avatar/avatar-king-{id}.webp", 78)
         for face in ("sweat", "rage"):
-            if not (src/f"boss-{face}.png").exists():
-                print(id, face, "還沒有圖"); continue
-            image = Image.open(src/f"boss-{face}.png").convert("RGBA")
-            if not king.get("box"):
+            image = soften(Image.open(src/f"boss-{face}.png").convert("RGBA"))
+            if face in king.get("whole", ()):
                 save(image.resize((940, 940), Image.LANCZOS), out/f"{face}.webp", 80); continue
             x0, y0, x1, y1 = king["box"]
             differs = np.abs(np.asarray(image, int)-np.asarray(smug, int)).max(2) > 24

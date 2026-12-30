@@ -1,27 +1,6 @@
-/* Drawn bosses, then the weekly chest: home strip, results and page. */
+/* The weekly chest: home strip, results and page. */
 .boss-art { display:block; overflow:visible }
-@media (prefers-reduced-motion:no-preference) {
-  .boss-art:not([data-still]) .boss-head { transform-box:fill-box; transform-origin:50% 100%; animation:boss-nod 2.6s ease-in-out infinite alternate }
-  .boss-art:not([data-still]) .boss-float { animation:boss-float 2.2s ease-in-out infinite alternate }
-  .boss-art:not([data-still]) .boss-spin { transform-origin:100px 102px; animation:boss-spin 16s linear infinite }
-  .boss-art:not([data-still]) .boss-pulse { animation:boss-pulse 1.1s ease-in-out infinite alternate }
-  .boss-art:not([data-still]) .boss-scan { animation:boss-pulse .8s steps(2) infinite alternate }
-  .boss-art:not([data-still]) .boss-sway { transform-origin:138px 64px; animation:boss-nod 1.3s ease-in-out infinite alternate }
-  .boss-art:not([data-still]) .boss-ring { transform-origin:100px 60px; animation:boss-ring .16s linear infinite alternate }
-  .boss-art:not([data-still]) .boss-shake { transform-origin:100px 180px; animation:boss-ring .32s linear infinite alternate }
-}
-@keyframes boss-nod { from { transform:rotate(-1.8deg) } to { transform:rotate(1.8deg) translateY(2px) } }
-@keyframes boss-float { to { transform:translateY(-6px) } }
-@keyframes boss-spin { to { transform:rotate(360deg) } }
-@keyframes boss-pulse { from { opacity:.55 } to { opacity:1 } }
-@keyframes boss-ring { from { transform:rotate(-2deg) } to { transform:rotate(2deg) } }
-.boss-art[data-mood=hurt] { filter:saturate(1.2) }
-.boss-art[data-mood=down] { filter:grayscale(.75) brightness(.72); transform:rotate(-9deg) translateY(5%) }
-@media (prefers-reduced-motion:no-preference) {
-  .boss-art[data-mood=hurt] { animation:boss-recoil .38s ease-out 3 }
-  .boss-strip[data-ready] { animation:boss-call 1.2s ease-in-out infinite alternate }
-}
-@keyframes boss-recoil { 25% { transform:translateX(5px) rotate(3deg); filter:brightness(2.4) } 60% { transform:translateX(-5px) rotate(-3deg) } }
+@media (prefers-reduced-motion:no-preference) { .boss-strip[data-ready] { animation:boss-call 1.2s ease-in-out infinite alternate } }
 @keyframes boss-call { to { box-shadow:0 0 22px #ffc64580; border-color:#ffd978 } }
 
 .boss-strip,.boss-hit,.boss-page { --boss:#2f8fd8; --boss-deep:#14305a }

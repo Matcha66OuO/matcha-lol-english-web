@@ -25,7 +25,7 @@ try {
   const { unlockedCollectibles, COLLECTIBLES } = await load("engine/duel.ts");
   const { predictedScore, scoreRange } = await load("engine/predictedScore.ts");
   const { KingsPage, KingButton } = await load("components/Kings.tsx");
-  const { KingFight, Result } = await load("views/KingFight.tsx");
+  const { KingFight, Prompt, Result } = await load("views/KingFight.tsx");
   const { painted } = await load("components/KingFigure.tsx");
   const DAY = 86400000, WEEK = 7 * DAY;
   const friday = new Date(2027, 0, 8, 10).getTime(); // the week of Thursday 2027-01-07
@@ -316,8 +316,16 @@ try {
     assert.ok(power.catPower(p) > power.catPower(at(17)));
   });
 
+  await check("a question without a gap shows no gap", () => {
+    const gaps = [...f.poolOf("mummy").line, ...f.poolOf("hydra").line].filter(({ mode }) => mode === "grammar" || mode === "wordSkill");
+    const whole = gaps.filter(({ item }) => !(item.grammar ?? item.wordSkill).prompt.includes("_____"));
+    assert.ok(whole.length && whole.length < gaps.length);
+    for (const [entry, gap] of [[whole[0], false], [gaps.find(entry => !whole.includes(entry)), true]])
+      assert.equal(renderToStaticMarkup(createElement(Prompt, { id: entry.item.id, mode: entry.mode })).includes("<u"), gap, entry.item.id);
+  });
+
   await check("every boss that is open has its pictures", () => {
-    for (const { id } of ALL_KINGS.filter(king => king.ready)) for (const piece of ["scene", "body", "rage", "thumb", "seal-intact", "seal-cracked", "seal-shattered"]) assert.ok(painted(id, piece), `${id} has no ${piece}`);
+    for (const { id } of ALL_KINGS.filter(king => king.ready)) for (const piece of ["scene", "body", "sweat", "rage", "thumb", "seal-intact", "seal-cracked", "seal-shattered"]) assert.ok(painted(id, piece), `${id} has no ${piece}`);
   });
 
   await check("screens", () => {

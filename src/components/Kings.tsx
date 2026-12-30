@@ -89,7 +89,7 @@ function Briefing({ p, entry, days, back, fight }: { p: Progress; entry: Entry; 
   // What a win took in the simulation: the burst saves about one question in eight.
   const asks = Math.round(king.hits * .88), scene = painted(king.id, "scene");
   return <div className="king-brief" style={paint(king)}>
-    <div className="king-poster">{scene && <img src={scene} alt="" draggable={false}/>}<KingFigure id={king.id} mood={state === "win" ? "sweat" : "smug"} down={state === "win"}/>
+    <div className="king-poster">{scene && <img src={scene} alt="" draggable={false}/>}<KingFigure id={king.id} mood={state === "win" ? "sweat" : "smug"}/>
       <button type="button" className="icon-button" onClick={back} aria-label="回魔王清單"><ChevronLeft size={22}/></button></div>
     <div className="king-names"><small>{king.title}</small><h3>{king.name}</h3></div>
     <dl className="king-facts"><div><dt>題目程度</dt><dd>多益 {king.toeic}</dd></div><div><dt>大約</dt><dd>{asks} 題 · {Math.ceil(asks / 12)} 分鐘</dd></div><div><dt>你的心</dt><dd><Heart size={15} fill="currentColor"/>{king.hearts}</dd></div></dl>
