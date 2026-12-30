@@ -215,10 +215,10 @@ try {
   // V2.21: the cat moved from a card on the home screen to its own tab.
   await check("Matcha has its own page from the first minute", () => {
     const page = (p, when = start) => text(wrap(createElement(MatchaPage, { p: openDay(p, when), at: when })));
-    assert.match(page(fresh()), /呼嚕…答一題就會醒來.*Lv\.1抹茶幼貓/);
+    assert.match(page(fresh()), /今天還沒練習，來一題嗎？.*Lv\.1抹茶幼貓/);
     const awake = day({ ...at(30), played: 200 }, 1, start);
-    assert.doesNotMatch(page(awake), /答一題就會醒來/);
-    assert.match(page(awake, start + DAY), /答一題就會醒來/);
+    assert.doesNotMatch(page(awake), /今天還沒練習/);
+    assert.match(page(awake, start + DAY), /今天還沒練習/);
     assert.match(page({ ...fresh(), growth: g.newGrowth(g.xpFor(12)) }), /領取 11 級的獎勵/);
     assert.ok(!lobby(at(30)).includes("cat-strip"));
     assert.match(text(wrap(createElement(MatchaGain, { p: at(7), xp: 32 }))), /Matcha Lv\.7\+32 經驗/);
