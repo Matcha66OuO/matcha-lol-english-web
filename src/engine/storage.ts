@@ -14,6 +14,7 @@ import { aboveRank, seedAbilities, DEFAULT_QUEUE, emptySkills, enqueue, fixedQue
 import { LEGACY_TOPICS } from "../data/legacyWordBank";
 import { isVocabChoiceSet } from "../data/vocabChoices";
 import { giftSeedOf } from "./gifts";
+import { cleanShop } from "./shop";
 import { cleanBoss, cleanTrophies } from "./boss";
 import { beaten } from "./bosses";
 import { cleanRivals } from "./rivals";
@@ -643,7 +644,10 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (route) repaired.route = route; else delete repaired.route;
   const exams = cleanExams(value.exams);
   if (exams) repaired.exams = exams; else delete repaired.exams;
-  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]));
+  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]), cleanInventory);
+  const shop = cleanShop(value.shop);
+  if (shop) repaired.shop = shop;
+  else delete repaired.shop;
   // The reveal marker rides along untouched at legitimate sizes (a
   // newer build's extra marker fields survive), but past the unknown-
   // field budget it gets the bounded whitelist rebuild: as a known key
@@ -757,7 +761,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "boss", "trophies", "rivals", "kings", "brawl", "exams", "route", "growth", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
+  "boss", "trophies", "rivals", "kings", "brawl", "exams", "route", "growth", "shop", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

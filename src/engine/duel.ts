@@ -124,10 +124,13 @@ export function duelScores(progress: Progress) {
 
 // limited items are rank, achievement or Boss rewards (SPEC V2 §2): the coin
 // chest must never hand them out, or beating the 990 boss becomes optional.
-export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; achievement?: string; test: (p: Progress) => boolean };
+export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; sale?: boolean; achievement?: string; test: (p: Progress) => boolean };
 const achievementItem = (achievement: string) => ({
   achievement, test: (p: Progress) => Object.hasOwn(p.achievements ?? {}, achievement),
 });
+// Made for the daily shop (V2.43): bought with coins, never in a chest.
+const shopItem = (id: string, kind: "avatar" | "frame", name: string, rarity: string): Collectible =>
+  ({ id, kind, name, rarity, limited: true, sale: true, condition: "每日商城購買", test: () => false });
 const wins = (p: Progress) => p.duelStats?.wins ?? 0;
 export const COLLECTIBLES: Collectible[] = [
   ...rankItems,
@@ -259,6 +262,19 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"frame-set-ocean",limited:true,kind:"frame",name:"深海氣泡框",rarity:"史詩",condition:"集滿「深海會議」",test:p=>setDone(p,"frame-set-ocean") },
   { id:"frame-set-night",limited:true,kind:"frame",name:"月下星屑框",rarity:"史詩",condition:"集滿「深夜自習室」",test:p=>setDone(p,"frame-set-night") },
   { id:"frame-set-aurora",limited:true,kind:"frame",name:"極光羽翼框",rarity:"傳說",condition:"集滿「極光傳說」",test:p=>setDone(p,"frame-set-aurora") },
+  // --- Daily shop, first season (V2.43) ---
+  shopItem("avatar-shiba", "avatar", "珍奶柴犬", "普通"),
+  shopItem("avatar-chick", "avatar", "早餐店小雞", "普通"),
+  shopItem("avatar-sloth", "avatar", "加班樹懶", "普通"),
+  shopItem("avatar-capybara", "avatar", "泡湯水豚", "稀有"),
+  shopItem("avatar-dino", "avatar", "雞排小恐龍", "稀有"),
+  shopItem("avatar-flamingo", "avatar", "拍照紅鶴", "稀有"),
+  shopItem("avatar-wolf", "avatar", "霜原白狼", "史詩"),
+  shopItem("avatar-ninetails", "avatar", "九尾靈狐", "傳說"),
+  shopItem("frame-boba", "frame", "珍珠奶茶框", "稀有"),
+  shopItem("frame-pixel", "frame", "像素愛心框", "史詩"),
+  shopItem("frame-firework", "frame", "夜空煙火框", "史詩"),
+  shopItem("frame-dragon", "frame", "金龍盤繞框", "傳說"),
 ];
 // The rank crest already stands next to the name, so rank badges stay on the
 // reward road as milestones: they are not listed, counted or worn as badges.
@@ -476,16 +492,4 @@ export function chooseChestPrize(progress: Progress, random = Math.random) {
 }
 export function duelReward(player: number, ai: number) {
   return player > ai ? 60 : player === ai ? 40 : 25;
-}
-
-// Coins buy a random drop or, at a higher price, exactly the one you want.
-const EXCHANGE: Record<string, number> = { "普通": 300, "稀有": 450, "史詩": 800, "傳說": 1500 };
-export function exchangeCost(p: Progress, id: string) {
-  const item = chestPool(p).find(entry => entry.id === id);
-  return item ? EXCHANGE[item.rarity] : null;
-}
-export function exchange(p: Progress, id: string): Progress {
-  const cost = exchangeCost(p, id);
-  if (cost === null || (p.coins ?? 0) < cost) return p;
-  return { ...p, coins: (p.coins ?? 0) - cost, inventory: [...new Set([...(p.inventory ?? []), id])] };
 }

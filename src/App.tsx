@@ -17,6 +17,7 @@ import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
 import { ChestCeremony } from "./components/ChestCeremony";
 import { LevelUp, MatchaPage } from "./components/Matcha";
+import { buy, goodOf, makeWish, openShop, shopIsNew } from "./engine/shop";
 import { claimLevels, creditGrowth, dress, growthStatus, waitingRewards, type LevelReward } from "./engine/growth";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
@@ -47,7 +48,7 @@ import type { Accent, Challenge, Progress, Queue, Tab } from "./types";
 import { RankedView } from "./views/RankedView";
 import { ITEM_BY_ID } from "./data/wordBank";
 import { campaign, CAMPAIGN_GOLD, creditCampaign, reviewSet } from "./engine/campaign";
-import { exchange, summitGems, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, learningRewards, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
+import { summitGems, ACHIEVEMENTS, CHEST_COST, CHEST_PITY_LIMIT, chestOdds, chooseChestPrize, COLLECTIBLES, duelMockMode, learningRewards, opponentFor, unlockedCollectibles, wornBadge, type Collectible } from "./engine/duel";
 const loadCardsView = () => import("./views/CardsView");
 const loadPlacementView = () => import("./views/PlacementView");
 const loadProfileView = () => import("./views/ProfileView");
@@ -1529,7 +1530,7 @@ export default function App() {
             </button>
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
-              <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST}
+              <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST} data-fresh={!duelReveal && progress.played > 0 && shopIsNew(progress, at)}
                 aria-label={`金幣 ${balance ?? "結算中"}，前往商城`}
                 onClick={() => { navigate("profile"); if (current.current.tab==="profile") setPage(3); }}>
                 <span aria-hidden="true">🪙</span>{balance ?? "—"}</button>
@@ -1686,12 +1687,20 @@ export default function App() {
                   track("chest_opened");
                   return prize;
                 }}
-                onExchange={id => {
+                onShopVisit={() => commit(old => openShop(old))}
+                onBuy={id => {
                   if (duelRevealBlocked()) return;
                   const before = current.current;
-                  if (commit(old => exchange(old, id)) === before) return;
+                  if (commit(old => buy(old, id)) === before) return;
                   void playSound("achievement");
-                  showToast(`已兌換：${COLLECTIBLES.find(item => item.id === id)?.name}`);
+                  showToast(`買到了：${goodOf(id)?.name}`);
+                }}
+                onWish={id => {
+                  if (duelRevealBlocked()) return;
+                  const before = current.current;
+                  if (commit(old => makeWish(old, id)) === before) return;
+                  void playSound("spark");
+                  showToast(`許願成功：${goodOf(id)?.name}`);
                 }}
                 onReset={() => {
                   stopSpeech();

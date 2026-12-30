@@ -9,6 +9,7 @@ import { mergeExams } from "../engine/exam";
 import { mergeRecords } from "../engine/records";
 import { mergeRoute } from "../engine/route";
 import { mergeGrowth } from "../engine/growth";
+import { mergeShop } from "../engine/shop";
 import { mergeLogs } from "../engine/playLog";
 import type { Progress, Counts, Srs } from "../types";
 
@@ -65,6 +66,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
     p[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
   p.log = mergeLogs(a.log, b.log);
   p.growth = mergeGrowth(a, b);
+  const shop = mergeShop(a.shop, b.shop);
+  if (shop) p.shop = shop;
   Object.assign(p, mergeBoss(a, b));
   p.rivals = mergeRivals(a.rivals, b.rivals);
   if (dateValue(b.readingDay ?? "") > dateValue(a.readingDay ?? "")) p.readingDay = b.readingDay;
