@@ -99,15 +99,18 @@ export function getDeck(progress: Progress, filter: Difficulty, now: number) {
 // always takes three correct answers on three different days.
 export const MASTERY_STEPS = 3;
 const RETRY_MS = 600_000;
-const gapDays = [0, 1, 3, 7];
-function nextDue(box: number, now: number) {
+// A mastered item is checked after a month, then every three months. Coming
+// back every week, those items alone were a third of what a daily player saw.
+const gapDays = [0, 1, 3, 30];
+const STILL_MASTERED = 90;
+function nextDue(box: number, now: number, days = gapDays[box]) {
   if (!box) return now + RETRY_MS;
   const midnight = new Date(now);
   midnight.setHours(0, 0, 0, 0);
-  midnight.setDate(midnight.getDate() + gapDays[box]);
+  midnight.setDate(midnight.getDate() + days);
   // Eight hours of slack keep a daily habit on schedule when today's
   // session starts earlier than yesterday's.
-  return Math.max(midnight.getTime(), now + gapDays[box] * DAY_MS - DAY_MS / 3);
+  return Math.max(midnight.getTime(), now + days * DAY_MS - DAY_MS / 3);
 }
 
 // Today's list for the "what I gained today" line: a climb adds the item and
@@ -129,7 +132,7 @@ export function reviewWeakPoint(p: Progress, id: string, correct: boolean, now: 
   const box = correct ? Math.min(MASTERY_STEPS, old!.box + 1) : 0;
   const earned = box === MASTERY_STEPS && old?.box !== MASTERY_STEPS && !p.masteredIds.includes(id);
   return {
-    weakPoints: { ...p.weakPoints, [id]: { box, due: nextDue(box, now) } },
+    weakPoints: { ...p.weakPoints, [id]: { box, due: nextDue(box, now, box === MASTERY_STEPS && old?.box === MASTERY_STEPS ? STILL_MASTERED : undefined) } },
     gains: gainsAfter(p, id, correct && old!.box < MASTERY_STEPS, now),
     lastStudyId: id,
     weakSteps: p.weakSteps + Number(correct),

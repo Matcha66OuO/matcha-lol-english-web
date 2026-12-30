@@ -60,7 +60,7 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 
 | 長度 | 篇數 | 第一次答對，每題金幣 |
 | --- | --- | --- |
-| 短篇 | 309 | 6 |
+| 短篇 | 363 | 6 |
 | 中篇 | 16 | 12 |
 | 長篇 | 10 | 18 |
 
@@ -203,6 +203,7 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 index.html                 入口與 PWA meta
 SPEC.md                    原始設計規格（風格、功能需求）
 scripts/audit-bank.mjs     題庫稽核腳本
+scripts/sim-repeats.mjs    模擬玩一年，算出每個牌位、每種題型多久開始重複、還缺幾題
 scripts/analyze-testers.mjs 彙整試玩回饋檔：難度感受、預測分對照、答對率異常的題目
 docs/DATA_SOURCES.md       外部資料來源與授權
 public/                    manifest、圖示
@@ -233,6 +234,7 @@ src/data/toeicReadingFoundation.json / toeicReadingAdvanced.json
                               Part 7 短文閱讀 401 題（同上分檔；多數為一篇多題題組，依 CEFR 與難度 1–6 分級；tier 5+／C1 共 91 題；C1 唯一短文 64 篇，中位 53 字、平均 52.6 字）
 src/data/toeicStarter.json    入門題：489 個單字、276 個片語與短句、330 題（另含點字用的中文對照）
 src/data/toeicBridge.json     過渡題：65 個短句、168 題，難度在入門題和原本題庫之間
+src/data/toeicMore.json       補充題（V2.36）：214 個片語與短句、281 題，每題寫明屬於哪個牌位
 src/data/route.json           12 個生活主題的單字、單字的圖，以及哪些圖可以拿來出題
 docs/RANKS.md                 牌位、多益分數與題數對照表（由 scripts/rank-table.mjs 產生）
 src/data/toeicMid.json        中篇閱讀 16 組 42 題

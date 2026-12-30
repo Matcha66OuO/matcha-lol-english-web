@@ -123,6 +123,8 @@ const STARTER_RATINGS: Record<string, [min: number, max: number]> = {
   word: [150, 400], phrase: [190, 380], sentence: [260, 430],
 };
 const EASIEST = 150;
+// See itemRank: a question belongs to the rank that starts this far above it.
+const RANK_FIT = 100;
 // Between the two (V2.29): reaching from the last starters into the first tier.
 const BRIDGE_RATINGS: Record<string, [min: number, max: number]> = { sentence: [390, 580] };
 const BRIDGE_RATING: [min: number, max: number] = [410, 680];
@@ -179,12 +181,14 @@ const itemRatings = (() => {
     const format = item.passage ? item.passage.kind + length
       : item.phrase ?? (item.part2 ? "part2" : item.part ? `part${item.part}`
         : item.wordSkill ? "wordSkill" : item.paraphrase ? "paraphrase" : "word");
-    const key = item.bridge ? `1:bridge:${format}` : `${item.tier}:${item.tier === 3 || isStarter(item) ? item.cefr : ""}:${format}`;
+    const key = item.rank ? `${item.rank}:${format}` : item.bridge ? `1:bridge:${format}` : `${item.tier}:${item.tier === 3 || isStarter(item) ? item.cefr : ""}:${format}`;
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
   for (const [key, group] of groups) {
     const tier = Number(key[0]) as Tier;
-    let [min, max] = key.endsWith("-long") ? LONG_RATINGS[tier]! : key.endsWith("-medium") ? MEDIUM_RATINGS[tier]!
+    const own = RANKS.findIndex(({ id }) => key.startsWith(`${id}:`));
+    let [min, max] = own >= 0 ? [Math.max(EASIEST, RANKS[own].mmr - RANK_FIT), (RANKS[own + 1]?.mmr ?? MMR_MAX) - RANK_FIT - 1]
+      : key.endsWith("-long") ? LONG_RATINGS[tier]! : key.endsWith("-medium") ? MEDIUM_RATINGS[tier]!
       : key.startsWith("1:A1:") ? STARTER_RATINGS[key.slice(5)] ?? [250, 430]
       : key.startsWith("1:bridge:") ? BRIDGE_RATINGS[key.slice(9)] ?? BRIDGE_RATING : TIER_RATINGS[tier];
     if (key.startsWith("3:B1")) max = 1320;
@@ -206,7 +210,6 @@ export function itemMmr(item: StudyItem) {
 // Questions are served a little below the player (see cushion), so the rank a
 // question belongs to is the one whose players get about seven in ten of its
 // kind right, not the one where it is a coin toss.
-const RANK_FIT = 100;
 /** The rank, and with it the TOEIC range, this question is for. Every question has exactly one. */
 export const itemRank = (item: StudyItem) => rankOfRating(itemMmr(item) + RANK_FIT);
 // Ranked matches ask for the rank on screen (V2.31), however strong one skill
@@ -841,7 +844,7 @@ function reviewGroups(p: Progress, now: number) {
 // Spend the bank before repeating it. Drawing the nearest rating every time
 // served the same few items over and over: a third of a month's questions
 // were repeats while most of the bank stayed unseen.
-const FRESH_CHOICES = 4;
+export const FRESH_CHOICES = 4;
 function leastSeen(band: StudyItem[], available: StudyItem[], p: Progress, rating: number) {
   const seen = (item: StudyItem) => p.items[item.id]?.total ?? 0;
   const near = (width: number) => (item: StudyItem) => !seen(item) && Math.abs(itemMmr(item) - rating) <= width;
@@ -856,6 +859,26 @@ function fewest(band: StudyItem[], p: Progress) {
   const seen = (item: StudyItem) => p.items[item.id]?.total ?? 0;
   const least = Math.min(...band.map(seen));
   return band.filter(item => seen(item) === least);
+}
+
+// Something this player has not seen, or a miss that is due again and not yet mastered.
+export const freshFor = (p: Progress, now = Date.now()) => (item: StudyItem) => {
+  const point = p.weakPoints[item.id];
+  return point ? point.box < 3 && point.due <= now : !p.items[item.id]?.total;
+};
+const LISTENING_MODES = ["part2", "part34"] as const;
+const WRITTEN_MODES = ["enZh", "zhEn", "grammar", "cloze", "wordSkill", "paraphrase"] as const;
+const bankOf = (mode: QuestionMode) => mode === "part34" ? LISTENING34_ITEMS : mode === "reading7" ? READING7_ITEMS : mode === "part2" ? PART2_ITEMS
+  : mode === "paraphrase" ? PARAPHRASE_ITEMS : mode === "wordSkill" ? WORD_SKILL_ITEMS : isSentence(mode) ? GRAMMAR_ITEMS : WORDS;
+/** In a mixed run, a format with nothing new left at this level gives its turn to one that still has something. Listening only trades with listening. */
+export function restocked<M extends QuestionMode>(mode: M, p: Progress, fits: (item: StudyItem, mode: QuestionMode) => boolean): M | QuestionMode {
+  const fresh = freshFor(p);
+  const left = (one: QuestionMode) => bankOf(one).filter(item => fresh(item) && (item.passage?.questionIndex ?? 1) === 1 && !extended(item)
+    && (!item.part || item.part === preferredPart(one)) && fits(item, one)).length;
+  if (left(mode)) return mode;
+  const others = ((LISTENING_MODES as readonly QuestionMode[]).includes(mode) ? LISTENING_MODES : WRITTEN_MODES).filter(one => one !== mode).map(one => [one, left(one)] as const);
+  let ticket = Math.random() * others.reduce((sum, [, count]) => sum + count, 0);
+  return others.find(([, count]) => (ticket -= count) < 0)?.[0] ?? mode;
 }
 
 export function adaptivePool(pool: StudyItem[], p: Progress, mode: QuestionMode, form: number, now = Date.now(), roll = Math.random(), range?: RankRange) {
@@ -980,7 +1003,7 @@ function silentQuestion(progress: Progress, previous: string[]) {
 }
 
 const SENTENCES_UNTIL = 850;
-const BRIDGE_SENTENCES = PHRASE_ITEMS.filter(item => item.bridge);
+const BRIDGE_SENTENCES = PHRASE_ITEMS.filter(item => item.bridge || (item.rank && item.phrase === "sentence"));
 function drawRanked(progress: Progress, queue: Queue, previous: string[]): Challenge | null {
   const { difficulty, mode, topic, grammarCat, revengeIds } = queue;
   // Passage sets: the companion question follows immediately in every
@@ -1247,7 +1270,10 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
   const blueprint = blueprintActive ? mockBlueprintMode(progress) : null;
   // Picking a question type by hand, or the 990 mock, still serves everything.
   const quick = !blueprint && mode === "mixed" && !articlesOpen(progress);
-  const firstMode = blueprint ?? (mode === "mixed" ? (quick ? SHORT_MODES : MIXED_MODES)[progress.mixedIndex] : mode);
+  const range = !blueprint && difficulty === "auto" ? rankRange(progress, formOf(progress)) : undefined;
+  const turn = blueprint ?? (mode === "mixed" ? (quick ? SHORT_MODES : MIXED_MODES)[progress.mixedIndex] : mode);
+  const firstMode = mode === "mixed" && range && topic === "all"
+    ? restocked(turn, progress, item => inRange(range)(item) && !(quick && wordy(item))) : turn;
   // A blueprint slot has no cross-section fallback: swapping in another mode
   // when its pool is filtered empty would break the fixed composition.
   const modes = blueprint ? [blueprint] as const
@@ -1260,7 +1286,6 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
   // as long as its bank is non-empty.
   // Out of the village, half the word turns ask for a whole everyday sentence
   // until the bank's own sentences are in reach.
-  const range = !blueprint && difficulty === "auto" ? rankRange(progress, formOf(progress)) : undefined;
   if (quick && range && firstMode === "enZh" && topic === "all" && range.high < SENTENCES_UNTIL && Math.random() < .5) {
     const asked = new Set(exclusionIds);
     const fresh = fewest(BRIDGE_SENTENCES.filter(item => !asked.has(item.id) && inRange(range)(item)), progress);
@@ -1275,9 +1300,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
   // the closest questions from the ranks around it join in.
   for (const strict of range ? [true, false] : [false]) for (const attempt of attempts) {
     for (const candidateMode of modes) {
-      const bank = candidateMode === "part34" ? LISTENING34_ITEMS : candidateMode === "reading7" ? READING7_ITEMS
-        : candidateMode === "part2" ? PART2_ITEMS : candidateMode === "paraphrase" ? PARAPHRASE_ITEMS : candidateMode === "wordSkill" ? WORD_SKILL_ITEMS
-        : isSentence(candidateMode) ? GRAMMAR_ITEMS : WORDS;
+      const bank = bankOf(candidateMode);
       const answeredThisMatch = new Set(progress.matchRun.answers.map((answer) => answer.id));
       if (!blueprint && attempt.difficulty === "auto" && (candidateMode === "part34" || candidateMode === "reading7") && longTurn(progress)) {
         const long = bank.filter(item => item.passage!.long && (item.passage!.questionIndex ?? 1) === 1
@@ -1347,6 +1370,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
   return null;
 }
 
+const SHORT_FROM = 380;
 // One village question: a taught word, a phrase built from known words, or a
 // normal draw in the format this slot asks for.
 function villageQuestion(p: Progress, exclusionIds: string[], hardIds: string[]): Challenge | null {
@@ -1375,14 +1399,18 @@ function villageQuestion(p: Progress, exclusionIds: string[], hardIds: string[])
     slot = "phrase";
   }
   if (slot === "phrase" || slot === "sentence") {
-    const item = pickPhrase(p, slot, itemMmr, excluded, range.high);
+    // Phrases run out first here. A new one of the other kind, then a new short
+    // question once those have joined in, then a new word, before a known phrase.
+    const picks = [slot, slot === "phrase" ? "sentence" : "phrase"].flatMap(kind => pickPhrase(p, kind as "phrase" | "sentence", itemMmr, excluded, range.high) ?? []);
+    const unseen = picks.find(item => !p.items[item.id]?.total);
+    const other = !unseen && [...(p.mmr >= SHORT_FROM ? shuffled(["grammar", "wordSkill", "paraphrase"] as const) : []), "enZh" as const]
+      .find(mode => bankOf(mode).some(item => item.tier === 1 && itemMmr(item) <= range.high && !p.items[item.id]?.total && !excluded.has(item.id)));
+    const item = unseen ?? (other ? undefined : picks[0]);
     if (item) return makeQuestion(item, "enZh");
-    slot = "enZh";
+    slot = other || "enZh";
   }
   const lesson = new Set(p.matchRun.lesson);
-  const bank = slot === "part34" ? LISTENING34_ITEMS : slot === "reading7" ? READING7_ITEMS : slot === "part2" ? PART2_ITEMS
-    : slot === "paraphrase" ? PARAPHRASE_ITEMS : slot === "wordSkill" ? WORD_SKILL_ITEMS : isSentence(slot) ? GRAMMAR_ITEMS : WORDS;
-  const pool = bank.filter(item => item.tier === 1 && itemMmr(item) <= range.high && !answered.has(item.id) && !lesson.has(item.id)
+  const pool = bankOf(slot).filter(item => item.tier === 1 && itemMmr(item) <= range.high && !answered.has(item.id) && !lesson.has(item.id)
     && (!item.passage || (item.passage.questionCount ?? 1) === 1));
   const item = chooseRanked(pool, slot, p.queue, p.mmr, exclusionIds, p, true, hardIds, { ...range, low: 0 });
   return item ? makeQuestion(item, item.part ? (item.part === 6 ? "cloze" : "grammar") : slot) : null;

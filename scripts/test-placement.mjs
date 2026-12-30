@@ -57,7 +57,7 @@ try {
   }
   assert.deepEqual(state.weakPoints[id], { box: 0, due: 601000 });
   const review = (ok, at) => { state = reload({ ...state, ...reviewWeakPoint(state, id, ok, at) }); };
-  for (const [box, days] of [[1, 1], [2, 3], [3, 7], [3, 7]]) {
+  for (const [box, days] of [[1, 1], [2, 3], [3, 30], [3, 90]]) {
     const before = state.weakPoints[id];
     review(true, before.due - 1);
     assert.deepEqual(state.weakPoints[id], before);
