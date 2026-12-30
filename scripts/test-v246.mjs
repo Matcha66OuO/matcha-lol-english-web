@@ -75,7 +75,7 @@ try {
     const folders = readdirSync(new URL("../src/assets/kings", import.meta.url)).filter(name => name !== "common");
     for (const id of folders) {
       assert.ok(ALL_KINGS.some(king => king.id === id), id);
-      for (const piece of ["scene", "body", "sweat", "rage", "thumb", "avatar", "seal-intact", "seal-cracked", "seal-shattered"]) assert.ok(painted(id, piece), `${id} lacks ${piece}`);
+      for (const piece of ["scene", "body", "sweat", "rage", "thumb", "seal-intact", "seal-cracked", "seal-shattered"]) assert.ok(painted(id, piece), `${id} lacks ${piece}`);
       assert.equal(renderToStaticMarkup(createElement(KingFigure, { id, mood: "rage" })).split("left:").length, 3, `${id} has no face box`);
     }
   });

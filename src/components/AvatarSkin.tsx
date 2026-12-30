@@ -3,19 +3,16 @@ import { frameTier } from "../engine/boss";
 import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
-// Kept inside the script: the shared card is drawn from the SVG alone, and a
-// picture it had to fetch would come out blank.
-import sword from "../art/cat/avatar-sword.webp?inline";
-import tea from "../art/cat/avatar-tea.webp?inline";
-import wave from "../art/cat/avatar-wave.webp?inline";
 import { bossFrame } from "./BossFrames";
 import { KingFace } from "./KingArt";
 import { KING_BY_ID } from "../engine/kingList";
 import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
-const KING_FACES = import.meta.glob<string>("../assets/kings/*/avatar.webp", { eager: true, query: "?inline", import: "default" });
-const PAINTED: Record<string, string> = { "avatar-matcha": tea, "avatar-cat-10": wave, "avatar-cat-25": sword };
+// A file named after the item's id is all a painted avatar needs. Each loads
+// when it is first shown; the shared card packs its own copy (Showcase).
+const PAINTED = Object.fromEntries(Object.entries(import.meta.glob<string>("../art/avatar/*.webp", { eager: true, query: "?url", import: "default" }))
+  .map(([file, url]) => [file.slice(file.lastIndexOf("/") + 1, -5), url]));
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
   ...SHOP_SKINS,
   "avatar-rank-challenger": { bg: "#521591", face: "#fff5ce", accent: "#ffab16", kind: "challenger" },
@@ -932,7 +929,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const stage = stages[skin.kind];
   const [sky, glow, silhouette, lights] = king ? [king.deep, king.color, stage[2], stage[3]] : stage;
   const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
-  const picture = king ? KING_FACES[`../assets/kings/${king.id}/avatar.webp`] : PAINTED[SKINS[id ?? ""] ? id! : "avatar-matcha"];
+  const picture = king ? PAINTED[id!] : PAINTED[SKINS[id ?? ""] ? id! : "avatar-matcha"];
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
     <defs>

@@ -1,4 +1,4 @@
-"""把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/。需要 Pillow 和 numpy。
+"""把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/，頭像放進 src/art/avatar/。需要 Pillow 和 numpy。
 用法：python3 scripts/king-art.py <原圖資料夾> <id> [<id> …]
 原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。"""
 import math, sys
@@ -62,7 +62,8 @@ def main(root, ids):
         save(scene.resize((860, 1528), Image.LANCZOS), out/"scene.webp", 72)
         save(smug.resize((940, 940), Image.LANCZOS), out/"body.webp", 80)
         save(smug.resize((224, 224), Image.LANCZOS), out/"thumb.webp", 78)
-        save(smug.crop(king["head"]).resize((176, 176), Image.LANCZOS), out/"avatar.webp", 76)
+        if id != "ink":            # the last boss gives a frame instead of an avatar
+            save(smug.crop(king["head"]).resize((288, 288), Image.LANCZOS), OUT.parent.parent/f"art/avatar/avatar-king-{id}.webp", 78)
         x0, y0, x1, y1 = king["box"]
         for face in ("sweat", "rage"):
             image = Image.open(src/f"boss-{face}.png").convert("RGBA")

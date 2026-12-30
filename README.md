@@ -173,7 +173,7 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 - **卷軸：** 最多存 30 張，多的一張換 30 金幣。卷軸、王之印加成和傳說武器要等打怪小遊戲做好才用得到。
 - **貓咪戰力：** 由等級和王之印算出來，存檔只記來源、不記數字。
 
-規則在 `src/engine/kingList.ts`（魔王和數字）、`kingFight.ts`（對決）、`kings.ts`（獎勵和存檔）、`power.ts`（戰力）。圖放在 `src/assets/kings/<魔王 id>/`：`scene`、`body`、`sweat`、`rage`（後兩張只有臉）、`thumb`、`avatar`、`seal-intact`、`seal-cracked`、`seal-shattered`，都是 webp。用 `scripts/king-art.py` 從原圖產生（縮小、切臉、替空白蠟封上色和加圖案），再把臉的位置寫進 `src/components/KingFigure.tsx` 的 `FACE`。還沒有圖的魔王先用程式畫的版本。勝率模擬：`node scripts/sim-v246.mjs`。
+規則在 `src/engine/kingList.ts`（魔王和數字）、`kingFight.ts`（對決）、`kings.ts`（獎勵和存檔）、`power.ts`（戰力）。圖放在 `src/assets/kings/<魔王 id>/`：`scene`、`body`、`sweat`、`rage`（後兩張只有臉）、`thumb`、`seal-intact`、`seal-cracked`、`seal-shattered`，都是 webp。用 `scripts/king-art.py` 從原圖產生（縮小、切臉、替空白蠟封上色和加圖案），再把臉的位置寫進 `src/components/KingFigure.tsx` 的 `FACE`。還沒有圖的魔王先用程式畫的版本。勝率模擬：`node scripts/sim-v246.mjs`。
 
 ## 單字亂鬥（V2.22）
 
@@ -267,7 +267,7 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 - **許願：** 選一件，明天起 7 天內一定上架，上架後留到買下來為止。可以改許別的，但要重新等。它取代了 V2.14 的「指定兌換」。
 - **不能刷：** 四件由日期和存檔裡的 `giftSeed` 決定，第一次打開商城就寫進存檔的 `shop`。重新整理、開寶箱、買東西都不會重抽；日期往回調看到的是同一批。
 - 第一批新品 16 件：8 個頭像、4 個特效框、2 個貓咪毛色、2 個房間。只在商城賣，寶箱開不到。V2.45 多了海風琴房，兩個毛色暫停上架和許願，買過的留著。
-- **換圖：** 頭像和特效框的圖都在 `src/components/ShopSkins.tsx`，毛色和房間在 `MatchaCat.tsx` 的 `COATS`、`ROOMS`。id、價格和規則不用動，玩家買過的也不會不見。
+- **換圖：** 新畫風的頭像是圖片，放進 `src/art/avatar/`、檔名用頭像 id 就會換上（V2.45.1）。還沒換的頭像和特效框，圖在 `src/components/ShopSkins.tsx`，毛色和房間在 `MatchaCat.tsx` 的 `COATS`、`ROOMS`。id、價格和規則不用動，玩家買過的也不會不見。
 - `shop.spent` 記累計花費，留給以後的雲端存檔合併金幣用。
 
 ## 備份與還原（V2.39）
