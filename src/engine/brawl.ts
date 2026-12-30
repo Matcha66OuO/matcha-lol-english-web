@@ -10,16 +10,19 @@ import { MASTERY_STEPS, reviewWeakPoint } from "./srsEngine";
 // Every wrong option is prepared by hand in brawlSets.json. A set holds words
 // that sit close to each other and still never share a meaning, so any two of
 // them can be the near options. `far` names two sets from another field for the
-// option that is easy to rule out.
+// option that is easy to rule out. `apart` names pairs that are close enough for
+// either to pass (renew 續約, extend 延長): they never meet in one question.
 //
 // Four quick choices can be guessed, so nothing here touches the rank, LP, the
 // ability estimate, the predicted score or the accuracy on the profile.
 export type BrawlWord = { id: string; term: string; zh: string; rating: number; set: number };
-type BrawlSet = { pos: string; far: string[]; words: Record<string, string> };
+type BrawlSet = { pos: string; far: string[]; words: Record<string, string>; apart?: string[][] };
 
 const SETS = brawlSets as unknown as BrawlSet[];
 const setOf = new Map(SETS.flatMap((set, i) => Object.keys(set.words).map(term => [term, i] as const)));
 const glosses = SETS.map(set => Object.values(set.words));
+const kept = new Map(SETS.flatMap(set => (set.apart ?? []).flatMap(([a, b]) => [[a, set.words[b]], [b, set.words[a]]] as const))
+  .reduce((map, [term, zh]) => map.set(term, [...map.get(term) ?? [], zh]), new Map<string, string[]>()));
 const farGlosses = SETS.map(set => set.far.flatMap(term => glosses[setOf.get(term)!]));
 export const BRAWL_WORDS: BrawlWord[] = SETS.flatMap((set, i) => Object.entries(set.words).map(([term, zh]) => {
   const id = `v:${term}`;
@@ -27,7 +30,7 @@ export const BRAWL_WORDS: BrawlWord[] = SETS.flatMap((set, i) => Object.entries(
 }));
 export const BRAWL_BY_ID = new Map(BRAWL_WORDS.map(word => [word.id, word]));
 /** The wrong options a word may ever be shown with. */
-export const nearOptions = (word: BrawlWord) => glosses[word.set].filter(zh => zh !== word.zh);
+export const nearOptions = (word: BrawlWord) => glosses[word.set].filter(zh => zh !== word.zh && !kept.get(word.term)?.includes(zh));
 export const farOptions = (word: BrawlWord) => farGlosses[word.set];
 
 export const ROUND_MS = 60_000;
