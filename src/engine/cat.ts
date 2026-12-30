@@ -23,6 +23,11 @@ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
 // Everything in these slots is still earned and kept in the save; it only waits to be painted.
 export const STORED: Slot[] = ["hat", "neck", "fur"];
 export const stored = (slot: string) => STORED.includes(slot as Slot);
+// The café is still the old flat drawing and clashes with the painted cat. Whoever
+// had it on sees the morning tea house until it is painted; the save keeps the choice.
+export const roomShown = (scene?: string) => scene === "scene-cafe" ? undefined : scene;
+// Matcha keeps the phone's hours: in bed from eleven to seven.
+export const bedtime = (at: number) => { const hour = new Date(at).getHours(); return hour >= 23 || hour < 7; };
 // Levels give these. None of them is in a chest.
 // The ones with `sale` are bought in the daily shop (V2.43), at that rarity.
 // The ones with `bosses` come from beating that many different weekly bosses.

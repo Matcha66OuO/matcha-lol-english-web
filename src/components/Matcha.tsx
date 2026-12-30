@@ -6,7 +6,7 @@ import { campaign } from "../engine/campaign";
 import tea from "../art/avatar/avatar-matcha.webp";
 import wave from "../art/avatar/avatar-cat-10.webp";
 import sword from "../art/avatar/avatar-cat-25.webp";
-import { FORMS, GEAR, opened, SLOTS, stored, type Slot } from "../engine/cat";
+import { bedtime, FORMS, GEAR, opened, roomShown, SLOTS, stored, type Slot } from "../engine/cat";
 import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, topForm, type LevelReward, XP } from "../engine/growth";
 import { RANKS } from "../engine/rankSystem";
 import { playSound } from "../engine/sfx";
@@ -23,16 +23,16 @@ const treatName = (reward: LevelReward) => reward.form ? `升階「${FORMS[rewar
 const Stars = ({ count }: { count: number }) => count > 0 && <span className="cat-stars" role="img" aria-label={`覺醒 ${count} 星`}>
   {count > 5 ? `★×${count}` : "★".repeat(count)}</span>;
 
-// Asleep until the first answer of the day, and pleased once the day is done.
-function today(p: Progress, at: number) {
+// Pleased once the day is done. At night she sleeps, unless someone wakes her.
+function today(p: Progress, at: number, woken: boolean) {
   const { day, today } = growthOf(p);
-  const awake = day === localDay(at) && today > 0;
+  const practised = day === localDay(at) && today > 0, night = bedtime(at);
   const { step } = campaign(p, at);
   const lost = p.log?.matches.at(-1);
-  const sad = awake && step === "battle" && !!lost && lost[3] < 0 && localDay(lost[0]) === localDay(at);
-  const pose: Pose = !awake ? "sleep" : sad ? "sad" : step === "done" ? "tea" : step === "review" ? "stretch" : "stand";
-  const line = sad ? "剛剛好可惜，再來一場？" : !awake ? "呼嚕…答一題就會醒來" : step === "review" ? "先熱身，我陪你" : step === "battle" ? "換主戰了，上場！" : "今天練得真好，明天見";
-  return { pose, line, used: awake ? today : 0 };
+  const sad = practised && !night && step === "battle" && !!lost && lost[3] < 0 && localDay(lost[0]) === localDay(at);
+  const pose: Pose = night ? woken ? "stand" : "sleep" : !practised ? "stand" : sad ? "sad" : step === "done" ? "tea" : step === "review" ? "stretch" : "stand";
+  const line = night ? woken ? "這麼晚還沒睡呀？" : "呼嚕…摸一下會醒" : sad ? "剛剛好可惜，再來一場？" : !practised ? "今天還沒練習，來一題嗎？" : step === "review" ? "先熱身，我陪你" : step === "battle" ? "換主戰了，上場！" : "今天練得真好，明天見";
+  return { pose, line, used: practised ? today : 0 };
 }
 
 // Settlement and practice results: the level moves even when the rank does not.
@@ -63,14 +63,14 @@ function Wardrobe({ p, onDress }: { p: Progress; onDress: (slot: Slot) => void }
   const { wear } = growthOf(p);
   const waits = stored(slot);
   const partner = slot === "outfit" ? GEAR.find(item => item.id === GEAR.find(outfit => outfit.id === wear.outfit)?.match) : undefined;
-  const options = [...waits ? [] : [{ id: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, sale: undefined, rank: undefined }], ...GEAR.filter(item => item.slot === slot)];
+  const options = [...waits ? [] : [{ id: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, sale: undefined, rank: undefined }], ...GEAR.filter(item => item.slot === slot && (slot !== "scene" || roomShown(item.id)))];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{SLOTS[id].name}</button>)}</div>
     {waits && <small>{SLOTS[slot].name}正在重畫成新畫風，畫好就能換上。你拿到的都收在衣櫃裡，不會不見。</small>}
     {partner && <small className="cat-match">{wear.scene === partner.id ? "✦ 成套了！" : `配上房間「${partner.name}」，會有成套的小特效。`}</small>}
     <div className="cat-options">{options.map(({ id, name, level, bosses, sale, rank }) => {
-      const owned = !id || gearOwned(p, id), on = !waits && wear[slot] === id;
+      const owned = !id || gearOwned(p, id), on = !waits && (slot === "scene" ? roomShown(wear.scene) : wear[slot]) === id;
       return <button key={id ?? "plain"} type="button" aria-pressed={on} disabled={!owned || waits} data-locked={!owned || undefined}
         onClick={() => { actions.dress(slot, id); onDress(slot); void playSound("dress"); }}>
         {slot === "scene" ? <CatRoom scene={id}/> : slot === "outfit" ? <OutfitArt id={id} size={132}/> : <GearArt id={id!} slot={slot} size={68}/>}
@@ -110,6 +110,9 @@ function How({ used }: { used: number }) {
   </>;
 }
 
+// Woken at night she stays up a few minutes, also when the player looks at another tab.
+const UP_FOR = 5 * 60_000;
+let upUntil = 0;
 // The cat has its own tab, so nobody has to find it on the home screen.
 export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   const actions = useContext(JourneyActions)!;
@@ -120,7 +123,13 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   const [changing, setChanging] = useState(false);
   const stage = useRef<HTMLButtonElement>(null);
   const cat = growthStatus(p);
-  const { pose, line, used } = today(p, at);
+  const [woken, wake] = useState(() => Date.now() < upUntil);
+  const { pose, line, used } = today(p, at, woken);
+  useEffect(() => {
+    if (!woken) return;
+    const timer = window.setTimeout(() => wake(false), Math.max(0, upUntil - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [woken, pets]);
   useEffect(() => {
     if (!pets && !dressed) return;
     const timer = window.setTimeout(() => { setPetted(false); setChanging(false); }, 1800);
@@ -131,10 +140,10 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   const treat = nextTreat(cat.level, kept), form = FORMS[topForm(p)];
   return <section className="cat-page panel" aria-label="養貓">
       <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
-      <button ref={stage} type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { pet(pets + 1); setChanging(false); setPetted(true); void playSound(pets % 3 === 1 ? "purr" : "meow"); }}>
-        <CatRoom big scene={cat.wear.scene}>
+      <button ref={stage} type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { upUntil = Date.now() + UP_FOR; wake(true); pet(pets + 1); setChanging(false); setPetted(true); void playSound(pets % 3 === 1 ? "purr" : "meow"); }}>
+        <CatRoom big scene={roomShown(cat.wear.scene)}>
           <span className="cat-bubble">{changing ? "好看嗎？" : petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
-          <PaintedCat outfit={cat.wear.outfit} pose={petted ? cat.wear.outfit || changing ? "jump" : (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={form.name}/>
+          <PaintedCat turn={pets + dressed} outfit={cat.wear.outfit} pose={petted ? cat.wear.outfit || changing ? "jump" : (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={form.name}/>
           {matched && <span className="cat-set" data-set={cat.wear.outfit} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i}/>)}</span>}
           {changing && <span key={`d${dressed}`} className="cat-change" aria-hidden="true"/>}
           {petted && !changing && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}
@@ -148,7 +157,7 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
       <div className="quest-tabs cat-tabs" role="group" aria-label="Matcha 頁面">{pages.map((label, i) =>
         <button key={label} type="button" aria-pressed={page === i} onClick={() => turn(i)}>{label}</button>)}</div>
       {page === 0 ? <Wardrobe p={p} onDress={() => {
-        change(dressed + 1); setChanging(true); setPetted(true);
+        upUntil = Date.now() + UP_FOR; wake(true); change(dressed + 1); setChanging(true); setPetted(true);
         // The wardrobe is below the cat, so look up at what just changed.
         stage.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }}/> : page === 1 ? <Road p={p}/> : <How used={used}/>}
