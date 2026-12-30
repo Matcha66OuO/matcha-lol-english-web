@@ -115,3 +115,12 @@
 | A | boss/slime-v2/a-calm.png | boss/slime-v2/a-rage.png | 紙雕繪本風（融化麻糬 → 紙雕海嘯） |
 | B | boss/slime-v2/b-calm.png | boss/slime-v2/b-rage.png | 水彩墨線風（鼻涕泡泡布丁 → 尖刺暴走） |
 | C | boss/slime-v2/c-calm.png | boss/slime-v2/c-rage.png | 漫畫網點風（棉被捲 → 撐破棉被） |
+
+## 魔王畫風試畫（TODO v2 第 2 組，mummy 紙雕風、gargoyle 漫畫風）
+
+共 4 張 PNG（每隻各一張 941×1672 不透明背景與一張 1254×1254 透明得意表情），待業主選好畫風後再補其餘表情與其他魔王。
+
+| 資料夾 | 檔案 | 畫風 |
+| --- | --- | --- |
+| boss/mummy/ | background.png、boss-smug.png | 紙雕繪本風（發票木乃伊＋深夜超商金字塔） |
+| boss/gargoyle/ | background.png、boss-smug.png | 漫畫墨線網點風（文法石像鬼＋古老石門） |
