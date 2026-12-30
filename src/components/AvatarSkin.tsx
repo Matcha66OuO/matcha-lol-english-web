@@ -3,12 +3,18 @@ import { frameTier } from "../engine/boss";
 import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
+// Kept inside the script: the shared card is drawn from the SVG alone, and a
+// picture it had to fetch would come out blank.
+import sword from "../art/cat/avatar-sword.webp?inline";
+import tea from "../art/cat/avatar-tea.webp?inline";
+import wave from "../art/cat/avatar-wave.webp?inline";
 import { bossFrame } from "./BossFrames";
 import { KingFace } from "./KingArt";
 import { KING_BY_ID } from "../engine/kingList";
 import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
+const PAINTED: Record<string, string> = { "avatar-matcha": tea, "avatar-cat-10": wave, "avatar-cat-25": sword };
 const SKINS: Record<string, { bg: string; face: string; accent: string; kind: string }> = {
   ...SHOP_SKINS,
   "avatar-rank-challenger": { bg: "#521591", face: "#fff5ce", accent: "#ffab16", kind: "challenger" },
@@ -925,6 +931,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const stage = stages[skin.kind];
   const [sky, glow, silhouette, lights] = king ? [king.deep, king.color, stage[2], stage[3]] : stage;
   const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
+  const picture = king ? undefined : PAINTED[SKINS[id ?? ""] ? id! : "avatar-matcha"];
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
     <defs>
@@ -947,14 +954,14 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
       <g fill={white} opacity=".76">
         {Array.from({length:16},(_,i)=><circle key={i} cx={(i*43+sky.charCodeAt(2))%96} cy={(i*i*3+17*i+9)%97} r={i%3===0?1.25:.65}/>)}
       </g>
-      <g stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {picture ? <image href={picture} x="2" y="4" width="96" height="96"/> : <g stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         {king ? <KingFace id={king.id}/> : cat ? <g transform="translate(-7 5) scale(.57)"><CatArt form={cat}/></g> : <>
           {costume(skin.kind,fill("paint"))}
           <g transform={poses[skin.kind] ?? "translate(-4 -3) scale(1.08)"}>
             {illustration(skin.kind,fill("paint"),skin.face)}
           </g>
         </>}
-      </g>
+      </g>}
       <rect width="100" height="100" fill={fill("shade")}/>
     </g>
     <g fill="none" stroke={fill("rim")}>

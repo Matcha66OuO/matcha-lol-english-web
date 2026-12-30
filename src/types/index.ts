@@ -183,7 +183,7 @@ export type ExamRecord = { form: string; at: number; right: [number, number]; an
 export type Kings = { key: string; won: string[]; modes: string[]; marks: Record<string, number>; seals: Record<string, string>;
   scrolls: { "100": number; "60": number; "10": number }; fights: number; day: string; filed: number; recent: string[] };
 export type Progress = {
-  // Absent until the first weekly boss or, that week, the first mode played (V2.44).
+  // Absent until the first weekly boss or, that week, the first mode played (V2.46).
   kings?: Kings;
   // Stars already paid per everyday theme. Absent until the first one (V2.29).
   route?: Record<string, number>;
