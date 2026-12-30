@@ -19,10 +19,13 @@ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
   hat: { name: "頭飾", plain: "原本的樣子" }, neck: { name: "頸飾", plain: "不戴" },
   fur: { name: "毛色", plain: "抹茶奶油" }, scene: { name: "房間", plain: "晨光茶屋" },
 };
-// The painted Matcha (V2.45) comes with her own hat and collar in every outfit.
-// Everything in these slots is still earned and kept in the save; it only waits to be painted.
-export const STORED: Slot[] = ["hat", "neck", "fur"];
+// Furs are still earned and kept in the save; they only wait to be painted.
+// Hats and collars waited too, from V2.45 until V2.47.3.
+export const STORED: Slot[] = ["fur"];
 export const stored = (slot: string) => STORED.includes(slot as Slot);
+// Only the cat without clothes shows a bare neck, and the wizard's hat is part of the robe.
+export const BARE = "outfit-bare";
+export const covers = (outfit: string | undefined, slot: Slot) => slot === "neck" ? outfit !== BARE : slot === "hat" && outfit === "outfit-mage";
 // The café is still the old flat drawing and clashes with the painted cat. Whoever
 // had it on sees the morning tea house until it is painted; the save keeps the choice.
 export const roomShown = (scene?: string) => scene === "scene-cafe" ? undefined : scene;
@@ -33,13 +36,20 @@ export const bedtime = (at: number) => { const hour = new Date(at).getHours(); r
 // The ones with `bosses` come from beating that many different weekly bosses.
 // Outfits (V2.47) change how the whole cat looks and never how strong it is.
 // `from` says where one comes from; `rank` is the step on the rank ladder.
-// `match` is the room it looks best in: together they get a small effect.
+// `match` is the room it looks best in ("plain" is the tea house): together they get a small effect.
 // Whatever the source, an id in the inventory is owned, so a new source only
 // has to put it there and no save needs a new field.
-export type OutfitSource = "shop" | "rank";
+export type OutfitSource = "shop" | "rank" | "level";
 export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number; sale?: string; rank?: number; from?: OutfitSource; match?: string }[] = [
   { id: "scene-cafe", slot: "scene", level: 1, was: 1, name: "抹茶咖啡館" },
+  { id: "outfit-bare", slot: "outfit", level: 1, was: 1, from: "level", name: "原味抹茶貓" },
+  { id: "hat-bow", slot: "hat", level: 1, was: 1, name: "茶綠蝴蝶結" },
+  { id: "neck-bandana", slot: "neck", level: 1, was: 1, name: "鈴鐺領巾" },
   { id: "neck-bell", slot: "neck", level: 5, was: 5, name: "金鈴鐺" },
+  { id: "outfit-warrior", slot: "outfit", level: 10, was: 10, from: "level", name: "見習劍士" },
+  { id: "outfit-mage", slot: "outfit", level: 10, was: 10, from: "level", match: "scene-attic", name: "見習法師" },
+  { id: "outfit-archer", slot: "outfit", level: 10, was: 10, from: "level", name: "見習弓箭手" },
+  { id: "outfit-thief", slot: "outfit", level: 10, was: 10, from: "level", name: "見習盜賊" },
   { id: "hat-headset", slot: "hat", level: 12, was: 15, name: "電競耳機" },
   { id: "fur-hojicha", slot: "fur", level: 20, was: 20, name: "焙茶色" },
   { id: "scene-attic", slot: "scene", level: 30, was: 30, name: "觀星閣樓" },
@@ -67,6 +77,8 @@ export const GEAR: { id: string; slot: Slot; level: number; was: number; name: s
   { id: "scene-market", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "夜市小攤" },
   { id: "outfit-pink-dress", slot: "outfit", level: Infinity, was: Infinity, from: "shop", sale: "史詩", match: "scene-music", name: "粉色洋裝" },
   { id: "outfit-silver-armor", slot: "outfit", level: Infinity, was: Infinity, from: "rank", rank: 16, match: "scene-attic", name: "銀白盔甲" },
+  { id: "outfit-raincoat", slot: "outfit", level: Infinity, was: Infinity, from: "shop", sale: "稀有", name: "黃色雨衣" },
+  { id: "outfit-kimono", slot: "outfit", level: Infinity, was: Infinity, from: "shop", sale: "史詩", match: "plain", name: "水藍和服" },
 ];
 
 // Worn on the player's own avatar, so they live with the other collectibles.

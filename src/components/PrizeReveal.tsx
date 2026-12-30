@@ -51,7 +51,7 @@ export function PrizeReveal({ good, tag, gear, onEquip, close }: {
     <div className="cat-ceremony-body">
       <p className="cat-ceremony-tag">{shown ? tag : "會是什麼樣子呢…"}</p>
       <div className="cat-ceremony-cat" data-charging={!shown || undefined}>
-        {good.kind === "outfit" ? <PaintedFigure outfit={good.id} pose={shown ? "jump" : "stand"} size={190} name={good.name}/>
+        {good.kind === "outfit" ? <PaintedFigure wear={{ outfit: good.id }} pose={shown ? "jump" : "stand"} size={190} name={good.name}/>
           : <div className="prize-art"><GoodArt good={good} size={150} gear={gear}/></div>}</div>
       {shown && <>
         <h2 className="prize-name">{good.name}</h2>

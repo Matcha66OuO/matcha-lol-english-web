@@ -22,6 +22,7 @@ try {
   const { MatchaGain, MatchaPage } = await load("components/Matcha.tsx");
   const { RewardRoad } = await load("components/RewardRoad.tsx");
   const { Shop } = await load("views/Shop.tsx");
+  const painted = await load("components/PaintedCat.tsx");
   const { PrizeReveal } = await load("components/PrizeReveal.tsx");
   const start = new Date(2027, 0, 11, 10).getTime(), DAY = 86400000, noop = () => {};
   const player = (seed = 7, more = {}) => ({ ...initialProgress(start), onboarded: true, giftSeed: seed, coins: 5000, ...more });
@@ -34,10 +35,11 @@ try {
   await check("every outfit says where it comes from, and none is in a chest", () => {
     const chest = new Set(chestPool(player()).map(item => item.id));
     for (const item of outfits) {
-      assert.ok(item.from === "shop" ? item.sale && !item.rank : item.from === "rank" && item.rank && !item.sale, item.id);
+      assert.ok(item.from === "shop" ? item.sale && !item.rank : item.from === "rank" ? item.rank && !item.sale : item.from === "level" && item.level <= 200 && !item.sale && !item.rank, item.id);
       assert.ok(!chest.has(item.id), item.id);
-      assert.ok(!g.gearOwned(player(), item.id), "nobody starts with it");
-      assert.equal(g.dress(player(), "outfit", item.id).growth?.wear.outfit, undefined);
+      // V2.47.3: only the cat without clothes is there from the start.
+      assert.equal(g.gearOwned(player(), item.id), item.id === "outfit-bare", item.id);
+      assert.equal(g.dress(player(), "outfit", item.id).growth?.wear.outfit, item.id === "outfit-bare" ? item.id : undefined);
     }
   });
 
@@ -117,17 +119,20 @@ try {
     assert.equal(s.wishArrived(s.buy(p, dress, start + day * DAY), start + day * DAY), false);
   });
 
-  await check("every outfit has a room of its own, and only together they get the effect", () => {
+  await check("an outfit and the room it goes with get an effect, and only together", () => {
     const page = (outfit, scene) => html(MatchaPage, { at: start, p: player(7, { inventory: GEAR.map(item => item.id), growth: { ...g.newGrowth(0), wear: { outfit, scene } } }) });
     for (const item of outfits) {
-      const room = GEAR.find(entry => entry.id === item.match);
-      assert.equal(room?.slot, "scene", item.id);
+      if (!item.match) { for (const scene of [undefined, "scene-attic", "scene-music"]) assert.doesNotMatch(page(item.id, scene), /cat-set|cat-match/, item.id); continue; }
+      const room = item.match === "plain" ? { name: "晨光茶屋" } : GEAR.find(entry => entry.id === item.match && entry.slot === "scene");
+      assert.ok(room, item.id);
+      const away = room.id ? undefined : "scene-attic";
       assert.match(page(item.id, room.id), /cat-set/);
       assert.match(page(item.id, room.id), /成套了/);
-      assert.doesNotMatch(page(item.id, undefined), /cat-set/);
-      assert.ok(page(item.id, undefined).includes(`配上房間「${room.name}」`));
+      assert.doesNotMatch(page(item.id, away), /cat-set/);
+      assert.ok(page(item.id, away).includes(`配上房間「${room.name}」`));
       assert.doesNotMatch(page(undefined, room.id), /cat-set/);
     }
+    assert.ok(outfits.filter(item => item.match).length >= 4);
   });
 
   await check("whatever is bought steps out with its picture and name", () => {
@@ -142,6 +147,34 @@ try {
     const { growth: _a, ...rest } = g.dress(own, "outfit", dress), { growth: _b, ...base } = own;
     assert.deepEqual(rest, base);
     for (const item of outfits) assert.ok(!["power", "attack", "stats"].some(key => key in item), item.id);
+  });
+
+  await check("hats go on every outfit, collars only on a bare neck, in every pose", () => {
+    const { layers, WearArt } = painted, poses = ["stand", "wave", "tea", "stretch", "jump", "sad", "sleep"];
+    const names = (wear, pose) => layers(wear, pose).map(layer => { assert.ok(layer.src, JSON.stringify([wear, pose])); return layer.src.split("/").pop(); });
+    const looks = [undefined, ...outfits.map(item => item.id)];
+    for (const item of GEAR.filter(entry => ["hat", "neck"].includes(entry.slot))) {
+      assert.match(html(WearArt, { id: item.id, size: 40 }), new RegExp(`${item.id}-small`), item.id);
+      for (const outfit of looks) for (const pose of poses) {
+        const seen = names({ outfit, [item.slot]: item.id }, pose), on = seen.includes(`${item.id}.webp`);
+        assert.equal(on, item.slot === "hat" ? outfit !== "outfit-mage" : outfit === "outfit-bare" && pose !== "sleep", `${item.id} ${outfit} ${pose}`);
+        // Only one hat at a time: the painted bow and headset make room.
+        if (item.slot === "hat" && on && outfit !== "outfit-bare") {
+          const [base, head] = layers({ outfit, hat: item.id }, pose);
+          assert.match(base.style.mask, /url\("[^"]+"\)/); assert.match(head.src, /head-/);
+        }
+      }
+    }
+    for (const outfit of looks) for (const pose of poses) assert.equal(names({ outfit }, pose).length, 1, "nothing extra without a hat");
+  });
+
+  await check("a hat put on before the new cat is back on, and starters are free", () => {
+    const p = player(7, { growth: { ...g.newGrowth(g.xpFor(80)), claimed: 80, kept: 80, wear: { hat: "hat-scholar", neck: "neck-tie", fur: "fur-hojicha" } } });
+    assert.deepEqual(reload(p).growth.wear, { hat: "hat-scholar", neck: "neck-tie", fur: "fur-hojicha" });
+    assert.match(html(MatchaPage, { p, at: start }), /hat-scholar\.webp/);
+    for (const [slot, id] of [["hat", "hat-bow"], ["neck", "neck-bandana"], ["outfit", "outfit-bare"]]) assert.equal(reload(g.dress(player(), slot, id)).growth.wear[slot], id);
+    const jobs = ["outfit-warrior", "outfit-mage", "outfit-archer", "outfit-thief"];
+    for (const [claimed, mine] of [[9, false], [10, true]]) for (const id of jobs) assert.equal(g.gearOwned(player(7, { growth: { ...g.newGrowth(0), claimed } }), id), mine);
   });
 
   await check("the pictures stay light enough for a phone", () => {

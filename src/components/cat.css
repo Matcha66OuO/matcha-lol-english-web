@@ -11,7 +11,7 @@
   .matcha-cat:not([data-still]) .cat-steam { animation:cat-steam 2.6s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-float { animation:cat-float 1.9s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-aura { transform-origin:100px 98px; animation:cat-turn 26s linear infinite }
-  .painted-cat img { animation:painted-in .28s cubic-bezier(.3,1.6,.5,1),painted-breath 2.6s .28s ease-in-out infinite alternate }
+  .painted-cat .cat-pose { animation:painted-in .28s cubic-bezier(.3,1.6,.5,1),painted-breath 2.6s .28s ease-in-out infinite alternate }
   .painted-cat[data-hop] .painted-ground { animation:hop-ground .7s both }
   .painted-cat[data-hop] .painted-air { animation:hop-air .7s both }
   .painted-cat[data-hop]::before { animation:hop-shadow .7s both }
@@ -20,7 +20,7 @@
   .cat-stage .painted-cat { transition:transform .18s cubic-bezier(.3,1.7,.6,1) }
   .cat-change { animation:cat-flash .7s ease-out forwards }
   .cat-set i { animation:cat-petal 6s linear infinite }
-  .cat-set[data-set=outfit-silver-armor] i { animation:cat-twinkle 2.8s ease-in-out infinite }
+  .cat-set[data-set=scene-attic] i { animation:cat-twinkle 2.8s ease-in-out infinite }
   .cat-rays { animation:cat-turn 40s linear infinite }
   .cat-ceremony-cat[data-charging] { animation:cat-charge .11s linear infinite alternate }
   .cat-ceremony-cat:not([data-charging]) { animation:cat-pop .55s cubic-bezier(.3,1.6,.5,1) }
@@ -78,18 +78,22 @@
 .painted-cat::before { content:""; position:absolute; left:27%; right:27%; bottom:4%; height:5%; border-radius:50%; background:radial-gradient(#0009,#0000 70%) }
 .painted-cat:has([data-pose=sleep])::before { left:8%; right:8% }
 .painted-ground { position:relative; display:block; transform-origin:50% 93% }
-.painted-cat img { position:relative; display:block; width:100%; height:auto; transform-origin:50% 93% }
+.cat-pose { position:relative; display:block; width:100%; transform-origin:50% 93% }
+.cat-pose[hidden] { display:none }
+.cat-pose img { display:block; width:100%; height:auto; max-width:none }
+.cat-pose .cat-layer { position:absolute; inset:0 }
 .painted-cat .painted-air { position:absolute; inset:0; opacity:0 }
 .painted-figure { position:relative; display:block; flex:none }
-.painted-figure img { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; max-width:none; transform:translateX(-52%) }
+.painted-figure .cat-pose { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; aspect-ratio:768/900; transform:translateX(-52%) }
 .gear-art { display:block }
+.wear-art { display:block; object-fit:contain }
 .outfit-art { display:block; width:auto; margin:0 auto }
 .gear-room { display:block } .gear-room .cat-room { width:100%; height:100% }
 .cat-change { position:absolute; inset:8% 0 4%; opacity:0; border-radius:50%; background:radial-gradient(#fffef0 0 18%,#ffe79ad0 38%,#ffb4e000 70%) }
 .cat-set { position:absolute; inset:0; overflow:hidden; pointer-events:none }
 .cat-set i { position:absolute; top:-14px; left:calc(var(--n)*11%); font-size:28px; line-height:1; font-style:normal; color:#ff7fb4; text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 2px 5px #0007 }
-.cat-set i::before { content:"✿" } .cat-set i:nth-child(3n)::before { content:"♪" }
-.cat-set[data-set=outfit-silver-armor] i { top:calc(6% + var(--n)*7%); left:calc(4% + var(--x)*1%); color:#fff; font-size:32px; text-shadow:0 0 6px #fff,0 0 14px #6fc0ff,0 0 22px #3b8dff } .cat-set[data-set=outfit-silver-armor] i::before { content:"✦" }
+.cat-set i::before { content:"✿" } .cat-set[data-set=scene-music] i:nth-child(3n)::before { content:"♪" }
+.cat-set[data-set=scene-attic] i { top:calc(6% + var(--n)*7%); left:calc(4% + var(--x)*1%); color:#fff; font-size:32px; text-shadow:0 0 6px #fff,0 0 14px #6fc0ff,0 0 22px #3b8dff } .cat-set[data-set=scene-attic] i::before { content:"✦" }
 .cat-set i:nth-child(1) { --n:0; --x:6; animation-delay:-0.3s!important }
 .cat-set i:nth-child(2) { --n:1; --x:84; animation-delay:-3.1s!important }
 .cat-set i:nth-child(3) { --n:2; --x:18; animation-delay:-1.7s!important }
@@ -121,7 +125,7 @@
 .cat-options span { font-size:13px; font-weight:700 }
 .cat-options small { display:inline-flex; align-items:center; gap:3px }
 .cat-options [aria-pressed=true] small { color:#b9f08d }
-.cat-options [data-locked] .gear-art,.cat-options [data-locked] .outfit-art,.cat-forms [data-locked] img { filter:grayscale(.92) brightness(.75) opacity(.5) }
+.cat-options [data-locked] :is(.gear-art,.wear-art),.cat-options [data-locked] .outfit-art,.cat-forms [data-locked] img { filter:grayscale(.92) brightness(.75) opacity(.5) }
 .cat-options [data-locked] .cat-room { filter:grayscale(1) brightness(.45) }
 .cat-options [data-locked] span { color:#8fa0b0 }
 .cat-forms { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:0; padding:0; list-style:none }
