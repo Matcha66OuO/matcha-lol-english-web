@@ -278,3 +278,9 @@
 先只畫 1 張：`boss-monthly/seen.png`，1254×1254 透明背景。其他 6 隻活動王等別組畫完再畫。
 
 總覽圖：boss-monthly/v4-group-8-monthly-seen-contact-sheet.png。
+
+## 其他頭像第三批 A：傳說 4＋史詩 4（00:51 順序第 8 項，avatars）
+
+8 張 1024×1024 透明背景：`avatars/{avatar-aurora,avatar-astronaut,avatar-comet,avatar-ninetails,avatar-bat,avatar-knight,avatar-wizard,avatar-phoenix}.png`。avatar-comet 原本兩側頭髮貼到邊緣，已等比縮小到外框安全範圍內。
+
+總覽圖：avatars/v4-group-8-avatars-a-contact-sheet.png。
