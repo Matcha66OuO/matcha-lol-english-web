@@ -174,3 +174,13 @@
 | 代號 | 檔案 | 說明 |
 | --- | --- | --- |
 | ranger（Lv.60 試畫） | forms/ranger-{stand,jump,sleep}.png | 茶刃遊俠（茶綠遊俠披風、皮帶腰包、茶葉劍） |
+
+## 乾淨的抹茶貓和配件（舊版 TODO v2 第 8 組，home-cat-clean）
+
+共 19 張 PNG（1024 × 1200，RGBA 透明背景）＋ 1 張總覽圖（`home-cat-clean/home-cat-clean-contact-sheet.png`）。總覽圖將配件疊在乾淨的 `stand` 上展示；各配件原檔只有配件本身。
+
+| 檔案 | 說明 |
+| --- | --- |
+| home-cat-clean/{stand,tea,wave,jump,stretch,sad,sleep}.png | 沒有任何配件的抹茶貓 7 種姿勢；手臂與腳全白、白尾僅尾端綠色、條紋只在臉與額頭 |
+| home-cat-clean/hat-{bow,headset,grad,shades,halo,horns}.png | 頭飾 6 件，位置對齊 `stand` |
+| home-cat-clean/neck-{scarf-bell,bell,scarf,tie,medal,collar}.png | 頸飾 6 件，位置對齊 `stand` |
