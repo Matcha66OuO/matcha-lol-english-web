@@ -308,3 +308,9 @@
 8 張 1024×1024 透明背景：`avatars/{avatar-frog,avatar-deer,avatar-bee,avatar-duck,avatar-sheep,avatar-mouse,avatar-chick,avatar-sloth}.png`。第三批 39 張頭像全部完成。
 
 總覽圖：avatars/v4-group-8-avatars-e-contact-sheet.png。
+
+## 夜市戰場和雞排霸王（00:51 順序第 8 項，清單第 9 組）
+
+4 張：`minigame/arena-night.png`（1170×2532 不透明）、`minigame/{cutlet-idle,cutlet-hurt,cutlet-attack}.png`（1254×1254 透明背景，三張大小與底部落點一致）。
+
+總覽圖：minigame/v4-group-9-night-contact-sheet.png。
