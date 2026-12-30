@@ -1,6 +1,6 @@
 import type { Progress, Shop } from "../types";
 import { dayNumber, localDay } from "./activity";
-import { GEAR, type Slot } from "./cat";
+import { GEAR, stored, type Slot } from "./cat";
 import { COLLECTIBLES, unlockedCollectibles, type Collectible } from "./duel";
 import { seeded } from "./gifts";
 
@@ -22,7 +22,8 @@ export const GOODS: Good[] = [
 export const goodOf = (id?: string) => GOODS.find(item => item.id === id);
 export function goodsLeft(p: Progress) {
   const owned = new Set([...(p.inventory ?? []), ...unlockedCollectibles(p).map(item => item.id)]);
-  return GOODS.filter(item => !owned.has(item.id));
+  // Nobody pays for a coat that cannot be worn yet.
+  return GOODS.filter(item => !owned.has(item.id) && !stored(item.kind));
 }
 
 export const newShop = (): Shop => ({ day: "", items: [], spent: 0 });

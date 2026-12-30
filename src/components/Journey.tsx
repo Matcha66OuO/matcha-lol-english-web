@@ -5,7 +5,7 @@ import type { Challenge, DailyGoal, Progress } from "../types";
 import { bonus, dailyQuests, exportReports, issues, scores, STREAK_ANSWERS, streakStatus } from "../engine/daily";
 import { Action, Meter, SelectField } from "./ui";
 import "./journey.css";
-import { MatchaCat } from "./MatchaCat";
+import { PaintedFigure } from "./PaintedCat";
 import { InAppNotice } from "./BackupReminder";
 import { Sheet } from "./Sheet";
 import { TesterFeedback } from "./TesterFeedback";
@@ -26,7 +26,7 @@ export function Guide({ p, finish, onRestore }: { p: Progress; onRestore?: () =>
     <div className="journey-dots" aria-label={`第 ${step+1} 步，共 3 步`}>{[0,1,2].map(i =>
       <i key={i} data-current={step === i}/>)}</div>
     <motion.div key={step} className="journey-stack" initial={{opacity:0,y:7}} animate={{opacity:1,y:0}}>
-      {step === 0 ? <div className="cat-hello"><MatchaCat form={0} mood="happy" size={112}/></div>
+      {step === 0 ? <div className="cat-hello"><PaintedFigure pose="jump" size={112} name="抹茶幼貓"/></div>
         : <div className="journey-crest">{step === 1 ? <Radar/> : <Swords/>}</div>}
       <h3>{["嗨，我是 Matcha！","每一戰，都有收穫","選擇你的第一戰"][step]}</h3>
       {step === 0 && <>
