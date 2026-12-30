@@ -1,5 +1,5 @@
 import { rankItems } from "./rankRewards";
-import { bossItems } from "./bosses";
+import { beaten, bossItems } from "./bosses";
 import { kingItems } from "./kingList";
 import { catItems } from "./cat";
 import { setDone } from "./sets";
@@ -254,8 +254,8 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"title-thousand",limited:true,kind:"title",name:"千分傳說",rarity:"傳說",condition:"單字亂鬥一局 1,500 分",...achievementItem("points-1500") },
   { id:"title-insight",limited:true,kind:"title",name:"過目不忘",rarity:"傳說",condition:"閱讀新文章連對 20 題",...achievementItem("insight-20") },
   { id:"title-honours",limited:true,kind:"title",name:"金榜題名",rarity:"傳說",condition:"模擬考估分 860",...achievementItem("cert-860") },
-  { id:"title-swift",limited:true,kind:"title",name:"兩日屠魔",rarity:"史詩",condition:"兩天內打倒魔王",...achievementItem("swift-1") },
-  { id:"title-siege",limited:true,kind:"title",name:"鎮魔大將",rarity:"傳說",condition:"連續 8 週打倒魔王",...achievementItem("siege-8") },
+  { id:"title-swift",limited:true,kind:"title",name:"兩日屠魔",rarity:"史詩",condition:"兩天內集滿每週寶箱進度",...achievementItem("swift-1") },
+  { id:"title-siege",limited:true,kind:"title",name:"鎮魔大將",rarity:"傳說",condition:"連續 8 週集滿每週寶箱進度",...achievementItem("siege-8") },
   { id:"frame-summit",limited:true,kind:"frame",name:"登峰寶石框",rarity:"傳說",condition:"完成任何一個模式的最高挑戰",test:hasPeak },
   { id:"frame-set-office",limited:true,kind:"frame",name:"準時下班框",rarity:"史詩",condition:"集滿「辦公室小隊」",test:p=>setDone(p,"frame-set-office") },
   { id:"frame-set-forest",limited:true,kind:"frame",name:"螢火森林框",rarity:"史詩",condition:"集滿「森林夥伴」",test:p=>setDone(p,"frame-set-forest") },
@@ -292,7 +292,7 @@ export const SUMMITS = {
   brawl: { id: "points-1500", name: "單字亂鬥一局 1,500 分", short: "一局 1,500 分" },
   read: { id: "insight-20", name: "閱讀新文章連對 20 題", short: "新文章連對 20 題" },
   exam: { id: "cert-860", name: "模擬考估分 860", short: "估分 860" },
-  king: { id: "siege-8", name: "連續 8 週打倒魔王", short: "連續 8 週打倒" },
+  king: { id: "siege-8", name: "連續 8 週集滿每週寶箱進度", short: "連續 8 週集滿" },
 } as const;
 export const summitsReached = (p: Pick<Progress, "achievements">) =>
   Object.values(SUMMITS).map(({ id }) => Object.hasOwn(p.achievements ?? {}, id));
@@ -349,10 +349,10 @@ export const ACHIEVEMENT_PAGES: { id: string; name: string; series: Series[] }[]
     one("papers-5","5 回模擬考全部考過"), one("rise-100","估分進步 100 分，或達到 860"),
     summit("exam"),
   ] },
-  { id: "king", name: "魔王", series: [
+  { id: "king", name: "魔王和每週寶箱", series: [
     { name: "打倒魔王", steps: [["king-1","打倒魔王 1 次"],["king-8","打倒魔王 8 次"]] },
     one("hunt-6","打倒 6 隻不同的魔王"),
-    one("swift-1","兩天內打倒魔王"),
+    one("swift-1","兩天內集滿每週寶箱進度"),
     summit("king"),
   ] },
   { id: "habit", name: "學習習慣", series: [
@@ -397,8 +397,8 @@ export const tracks: Record<string, (p: Progress) => number> = {
     const scores = sat(p).sort((a, b) => a.at - b.at).map(middle);
     return scores.some(score => score >= GOLD_SCORE) ? 100 : Math.max(0, Math.floor(Math.max(0, ...scores) - (scores[0] ?? 0)));
   },
-  king: p => Object.values(p.trophies ?? {}).reduce((sum, entry) => sum + entry.kills, 0),
-  hunt: p => Object.keys(p.trophies ?? {}).length,
+  king: p => Object.values(p.trophies ?? {}).reduce((sum, entry) => sum + entry.kills, 0) + Object.values(p.kings?.wins ?? {}).reduce((sum, wins) => sum + wins, 0),
+  hunt: p => beaten(p),
 };
 export function learningRewards(p: Progress, at: number): Progress {
   let next = p;

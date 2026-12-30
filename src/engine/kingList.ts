@@ -21,7 +21,7 @@ export type King = {
   lines: { meet: string; charge: string; hurt: string; beat: string; win: string };
 };
 export const KINGS: King[] = [
-  { id: "slime", name: "貪睡史萊姆", title: "再睡五分鐘就好", ready: true, band: [0, 235], toeic: "100–220", hits: 20, hearts: 7, coins: 30, marks: 4, color: "#3cc9b4", deep: "#12414a",
+  { id: "slime", name: "貪睡史萊姆", title: "再睡五分鐘就好", ready: true, band: [0, 235], toeic: "100–220", hits: 20, hearts: 7, coins: 30, marks: 4, color: "#22b8f0", deep: "#0d2f5e",
     lines: { meet: "呼嚕…誰啊…再睡五分鐘…", charge: "吵死了，我要翻身壓扁你！", hurt: "哇！我、我醒了！", beat: "好啦…我起床就是了。", win: "呼…那我繼續睡囉。" } },
   { id: "worm", name: "拼字書蟲", title: "字母少一個都不行", ready: true, band: [235, 400], toeic: "220–355", hits: 24, hearts: 7, coins: 30, marks: 5, color: "#8ac94a", deep: "#2c4a22",
     lines: { meet: "你拼錯了，我聞得出來。", charge: "整本字典砸過去！", hurt: "我的眼鏡！我看不到字了！", beat: "一個字母都沒錯…服了你。", win: "回去把單字抄十遍。" } },

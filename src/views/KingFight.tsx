@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Heart, Play, RotateCcw, X } from "lucide-react";
+import { Heart, Pause, Play, RotateCcw } from "lucide-react";
 import { AvatarSkin } from "../components/AvatarSkin";
 import { CAT_FACE, CAT_SLASH, KingFigure, painted, WaxSeal, type KingMood } from "../components/KingFigure";
 import { CatPower, MarkBar, Scroll } from "../components/Kings";
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { growthStatus } from "../engine/growth";
-import { BREAK, newFight, reshuffle, SEAL_EVERY, solution, strike, type Blow, type Fight } from "../engine/kingFight";
+import { comeBack, FREE_BREAKS, newFight, SEAL_EVERY, solution, strike, type Blow, type Fight } from "../engine/kingFight";
 import { INK, KING_BY_ID } from "../engine/kingList";
-import { kingStatus, SEAL_POWER, type KingPrize } from "../engine/kings";
+import { enterFight, kingStatus, SEAL_POWER, type KingPrize } from "../engine/kings";
 import { powerAt, sealCount } from "../engine/power";
 import { playSound } from "../engine/sfx";
 import type { Progress } from "../types";
@@ -31,16 +31,17 @@ const CLAWS = ["M8 62Q34 40 66 6 44 48 8 62Z", "M14 84Q50 58 88 12 60 66 14 84Z"
 type Phase = "intro" | "play" | "paused" | "falling" | "done";
 type Flash = { picked?: string; blow: Blow; combo: number; hp: number; hearts: number };
 
-export function KingFight({ p, at, id, onSettle, onLeave }: {
-  p: Progress; at: number; id: string;
-  /** Writes the fight into the save and says what it paid. */
-  onSettle: (fight: Fight) => KingPrize | null;
-  onLeave: () => void;
+export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }: {
+  p: Progress; at: number; id: string; practice: boolean;
+  /** Writes the fight into the save. A win that was just decided says what it paid. */
+  onRecord: (fight: Fight) => KingPrize | null;
+  onLeave: () => void; onPractice: () => void;
 }) {
   const king = KING_BY_ID.get(id)!;
-  const modes = kingStatus(p, at).kings.modes.length;
   const [phase, setPhase] = useState<Phase>("intro");
-  const [fight, setFight] = useState<Fight>(() => newFight(p, id, modes));
+  // A used-up try cannot be opened from the page; should it happen, it is only practice.
+  const [fight, setFight] = useState<Fight>(() => (practice ? null : enterFight(p, id, at)) ?? newFight(p, id));
+  const [resumed] = useState(fight.asked > 0);
   const [flash, setFlash] = useState<Flash | null>(null);
   const [prize, setPrize] = useState<KingPrize | null>(null);
   // `latest` already holds the next question while the blow is still shown.
@@ -48,6 +49,9 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
   const clock = useRef({ left: 0, shown: 0, second: 0 });
   const timer = useRef(0);
   const settled = useRef(false);
+  const falls = useRef(0); // a sound that waits for its picture
+  // Whether the question behind the pause screen has been seen yet.
+  const unseen = useRef(false);
   // Seals held before this fight, so the result can show what the new one adds.
   const [had, setHad] = useState(0);
   const bar = useRef<HTMLDivElement>(null);
@@ -70,24 +74,29 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
     setFlash(null);
     setPrize(null);
     setPhase("intro");
+    // Used up from here on: closing the app now is leaving the first question.
+    if (!latest.current.practice) save();
+    if (latest.current.over) return finish();
     void playSound("battle");
     timer.current = window.setTimeout(() => { wind(); setPhase("play"); }, calm() ? 500 : INTRO_MS);
   }
-  function again() {
-    latest.current = newFight(p, id, modes);
+  function retry() {
+    latest.current = newFight(p, id);
     setFight(latest.current);
     begin();
   }
 
-  // The save is written the moment the fight is decided, before any animation.
-  function settle() {
+  // The save is written the moment an answer lands, before any animation.
+  function save() {
     if (settled.current) return;
-    settled.current = true;
-    setPrize(onSettle(latest.current));
+    const { over, practice: free } = latest.current;
+    if (free && !over) return;
+    settled.current = !!over;
+    const paid = onRecord(latest.current);
+    if (paid) setPrize(paid);
   }
   function finish() {
     window.clearTimeout(timer.current);
-    settle();
     setFlash(null);
     setFight(latest.current);
     setPhase("done");
@@ -104,14 +113,21 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
   function answer(option?: string) {
     const now = performance.now();
     if (phase !== "play" || flash || (option !== undefined && now - clock.current.shown < DEBOUNCE_MS)) return;
-    const { limit } = latest.current.q;
-    const result = strike(p, latest.current, option, limit - clock.current.left);
+    const result = strike(p, latest.current, option);
     const { blow } = result;
     latest.current = result.fight;
     setFlash({ picked: option, blow, combo: result.fight.combo, hp: result.fight.hp, hearts: result.fight.hearts });
-    if (!blow.correct) void playSound("wrong");
-    else void playSound(blow.broke || blow.burst || result.fight.over ? "blast" : "hit", blow.broke ? 2 : result.fight.combo);
-    if (result.fight.over) settle();
+    const { hp, full, over } = result.fight;
+    if (!blow.correct) void playSound("maul");
+    else {
+      // The combo's rising note stays on top of the blow, so a streak can be heard climbing.
+      void playSound(blow.burst ? "seal" : "claw");
+      if (blow.burst) void playSound("slash");
+      void playSound(blow.broke ? "blast" : "hit", blow.broke ? 2 : result.fight.combo);
+      if (over) falls.current = window.setTimeout(() => void playSound("topple"), blow.burst ? CUT_MS : 100);
+      else if (hp * 3 <= full && fight.hp * 3 > full) falls.current = window.setTimeout(() => void playSound("roar"), blow.burst ? CUT_MS + 150 : 200);
+    }
+    save();
     clock.current.shown = now;
     if (result.fight.over === "win") {
       setPhase("falling");
@@ -124,28 +140,34 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
   }
 
   function pause() {
-    if (phase !== "play") return;
+    if (phase !== "play" && phase !== "intro") return;
     window.clearTimeout(timer.current);
+    window.clearTimeout(falls.current);
     if (latest.current.over) return finish();
+    // Nothing to look up yet: before the first question, or while the last blow was still showing.
+    unseen.current = phase === "intro" || !!flash;
     setFlash(null);
     setPhase("paused");
   }
   function resume() {
-    // What was on screen could have been looked up in the meantime.
-    latest.current = reshuffle(p, latest.current);
+    if (!unseen.current) {
+      latest.current = comeBack(p, latest.current);
+      save();
+      if (latest.current.over) return finish();
+    }
     setFight(latest.current);
     wind();
     setPhase("play");
   }
   function quit() {
-    if (!latest.current.asked) return onLeave();
-    settle();
+    // Practice that was cut short still sends its misses to the reviews.
+    if (latest.current.practice && latest.current.asked) onRecord(latest.current);
     onLeave();
   }
 
   const started = useRef(begin), timeout = useRef(() => answer());
   useEffect(() => { timeout.current = () => answer(); });
-  useEffect(() => { started.current(); return () => window.clearTimeout(timer.current); }, []);
+  useEffect(() => { started.current(); return () => { window.clearTimeout(timer.current); window.clearTimeout(falls.current); }; }, []);
   // The clock is drawn straight onto the page, as in the word brawl.
   const running = phase === "play" && !flash;
   useEffect(() => {
@@ -165,7 +187,7 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
     const hidden = () => { if (document.hidden) pause(); };
     function key(event: KeyboardEvent) {
       if (event.repeat || document.querySelector("dialog[open]")) return;
-      if (event.key === "Escape") { if (phase === "play") pause(); else if (phase === "paused") quit(); }
+      if (event.key === "Escape") { if (phase === "play" || phase === "intro") pause(); else if (phase === "paused") quit(); }
       const option = fight.q.options[Number(event.key) - 1];
       if (option) { if (flash) skip(); else answer(option); }
     }
@@ -175,7 +197,7 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
   });
 
   const color = { "--king": king.color, "--king-deep": king.deep } as CSSProperties;
-  if (phase === "done") return <Result p={p} at={at} fight={fight} prize={prize} had={had} color={color} again={again} leave={onLeave}/>;
+  if (phase === "done") return <Result p={p} at={at} fight={fight} prize={prize} had={had} color={color} again={fight.practice ? retry : onPractice} leave={onLeave}/>;
 
   const { q } = fight;
   const hp = flash?.hp ?? fight.hp, hearts = flash?.hearts ?? fight.hearts, combo = flash?.combo ?? fight.combo;
@@ -183,32 +205,32 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
   const share = hp / fight.full, weak = share <= 1 / 3;
   // It smirks, then sweats, then loses its temper; a hit wipes the smirk off for a moment.
   const mood: KingMood = weak ? "rage" : share <= 2 / 3 || blow?.correct ? "sweat" : "smug";
-  const act = !blow ? undefined : blow.correct ? blow.broke ? "break" : blow.fast ? "crit" : "hit" : blow.hearts > 1 ? "smash" : "claw";
-  const big = blow?.fast || blow?.broke || blow?.burst;
-  const speech = phase === "intro" ? king.lines.meet : phase === "falling" ? king.lines.beat : q.charge && !blow ? king.lines.charge : weak && blow?.correct ? king.lines.hurt : "";
+  const act = !blow ? undefined : blow.correct ? blow.broke ? "break" : "hit" : q.charge ? "smash" : "claw";
+  const big = blow?.broke || blow?.burst;
+  const speech = phase === "intro" ? resumed && !fight.practice ? "還沒打完呢，繼續。" : king.lines.meet : phase === "falling" ? king.lines.beat : q.charge && !blow ? king.lines.charge : weak && blow?.correct ? king.lines.hurt : "";
   const seal = blow?.burst ? 3 : combo % SEAL_EVERY as 0 | 1 | 2;
   const scene = painted(id, "scene");
   return <section className="brawl king-fight" aria-label={`挑戰${king.name}`} style={color} data-act={act} data-phase={phase} data-burst={blow?.burst || undefined} data-charge={(q.charge && !blow) || undefined}
     data-weak={weak || undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
     {scene && <img className="king-scene" src={scene} alt="" draggable={false}/>}
     <header>
-      <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><X size={20}/></button>
-      <div className="king-health"><span><strong>{king.name}</strong><b>{Math.ceil(100 * share)}%</b></span>
+      <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><Pause size={20} fill="currentColor"/></button>
+      <div className="king-health"><span><strong>{king.name}{fight.practice && <small>練習</small>}</strong><b>{Math.ceil(100 * share)}%</b></span>
         <div role="progressbar" aria-label={`${king.name}的血量`} aria-valuenow={Math.round(100 * share)} aria-valuemin={0} aria-valuemax={100}>
           <i style={{ transform: `scaleX(${share})` }}/><em style={{ transform: `scaleX(${share})` }}/></div></div>
     </header>
     <div className="king-stage">
       <div className="king-foe"><div><KingFigure id={id} mood={mood} down={phase === "falling"}/></div></div>
       {blow?.correct && <><svg className="king-slash" viewBox="0 0 100 100" aria-hidden="true">{CLAWS.map((d, i) => <g key={i}><path d={d}/><path d={d}/></g>)}</svg>
-        <span className="king-damage" data-big={big || undefined}>{blow.burst ? "破封！" : blow.broke ? "打斷！" : blow.fast ? "會心一擊！" : ""}<b>{blow.damage}</b></span></>}
+        <span className="king-damage" data-big={big || undefined}>{blow.burst ? "破封！" : blow.broke ? "打斷！" : ""}<b>{blow.damage}</b></span></>}
       {speech && <span className="king-says" key={speech}>{speech}</span>}
-      {q.charge && !blow && phase === "play" && <span className="king-warning">蓄力中：答對打斷，傷害 ×{BREAK}</span>}
+      {q.charge && !blow && phase === "play" && <span className="king-warning">蓄力中，答對就能打斷！</span>}
       {combo >= 2 && <span className="king-combo" key={combo}><b>{combo}</b>連擊</span>}
       <div className="king-cutin" aria-hidden="true"><i/><img src={CAT_SLASH} alt="" draggable={false}/></div>
     </div>
     <div className="king-ask" data-asked={fight.asked}>
       <div className="king-me"><span><img src={hearts <= 1 || (blow && !blow.correct) ? CAT_FACE.sad : CAT_FACE.calm} alt="你的貓咪" draggable={false}/></span>
-        <b role="img" aria-label={`剩下 ${hearts} 顆心`}>{Array.from({ length: fight.most }, (_, i) => <Heart key={i} size={19} data-lost={i >= hearts || undefined} data-gone={(blow && !blow.correct && i >= hearts && i < hearts + blow.hearts) || undefined} fill="currentColor"/>)}</b></div>
+        <b role="img" data-many={fight.most > 10 || undefined} aria-label={`剩下 ${hearts} 顆心`}>{Array.from({ length: fight.most }, (_, i) => <Heart key={i} size={19} data-lost={i >= hearts || undefined} data-gone={(blow && !blow.correct && i === hearts) || undefined} fill="currentColor"/>)}</b></div>
       <WaxSeal id={id} stage={seal}/>
       <Prompt key={`${fight.asked}-${q.id}`} id={q.id} mode={q.mode} answer={flash ? q.answer : undefined}/>
       <p className="king-note" role="status">{!blow ? fight.asked ? "" : `連對 ${SEAL_EVERY} 題，敲碎蠟封` : blow.correct ? "" : !flash?.picked ? "時間到！" : "正解是綠色那個"}</p>
@@ -222,9 +244,10 @@ export function KingFight({ p, at, id, onSettle, onLeave }: {
     {blow && !blow.correct && <div className="king-hurt" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">{CLAWS.map((d, i) => <path key={i} d={d}/>)}</svg></div>}
     {phase === "intro" && <div className="king-intro" aria-hidden="true"><small>{king.title}</small><strong>{king.name}</strong></div>}
     {phase === "paused" && <div className="brawl-pause" role="dialog" aria-label="暫停中">
-      <h2>暫停中</h2><p>繼續時會換一題</p>
+      <h2>暫停中</h2>
+      <p>{fight.practice || unseen.current ? "準備好再繼續。" : fight.breaks < FREE_BREAKS ? <>繼續時會換一題。<br/>還能免費離開 {FREE_BREAKS - fight.breaks} 次，用完後每次算答錯一題。</> : "繼續時會換一題，並算答錯一題。"}</p>
       <Action className="action-primary" onClick={resume}><Play size={18}/>繼續</Action>
-      <Action onClick={quit}>逃跑</Action><small>逃跑不扣任何東西，可以再來打</small>
+      <Action onClick={quit}>{fight.practice ? "結束練習" : "先離開"}</Action>{!fight.practice && <small>進度會留著，{id === INK.id ? "這個月" : "週四重置前"}都能回來接著打</small>}
     </div>}
   </section>;
 }
@@ -250,34 +273,33 @@ function Result({ p, at, fight, prize, had, color, again, leave }: {
   const [awake, wake] = useState(false);
   useEffect(() => { const wait = window.setTimeout(() => wake(true), 600); return () => window.clearTimeout(wait); }, []);
   const king = KING_BY_ID.get(fight.king)!, won = fight.over === "win", final = king.id === INK.id;
-  const { list, left } = kingStatus(p, at);
+  const { list, days, monthDays } = kingStatus(p, at);
   const entry = list.find(item => item.king.id === king.id)!;
   const missed = [...new Set(fight.missed)];
   const cat = growthStatus(p);
-  const percent = Math.ceil(100 * fight.hp / fight.full);
+  const percent = Math.ceil(100 * fight.hp / fight.full), real = !fight.practice;
+  const wait = final ? monthDays : days, when = wait > 1 ? `${wait} 天後` : "明天";
   return <section className="brawl brawl-done king-done" aria-label="魔王對決結算" style={color} data-won={won || undefined}>
     {painted(king.id, "scene") && <img className="king-scene" src={painted(king.id, "scene")} alt="" draggable={false}/>}
     <div className="brawl-scroll">
       <div className="king-end"><KingFigure id={king.id} mood={won ? "sweat" : "smug"} down={won}/>{won && <WaxSeal id={king.id} stage={3}/>}</div>
-      <div className="king-verdict"><h2>{won ? `打倒${king.name}！` : percent <= 25 ? "只差一點！" : "被打敗了"}</h2>
-        <p>{won ? `「${king.lines.beat}」` : `牠還剩 ${percent}% 的血。輸了不扣東西，馬上可以再打。`}</p></div>
+      <div className="king-verdict">{!real && <small>練習場</small>}<h2>{won ? `打倒${king.name}！` : percent <= 25 ? "只差一點！" : "被打敗了"}</h2>
+        <p>{won ? `「${king.lines.beat}」` : real ? `牠還剩 ${percent}% 的血。輸了不扣東西，${when}再來挑戰。` : `牠還剩 ${percent}% 的血。練習不限次數，再來一次。`}</p></div>
       {won && prize && <ul className="king-loot">
         <li><span aria-hidden="true">🪙</span><b>+{prize.coins}</b> 金幣{prize.spare > 0 && <small>卷軸滿了，{prize.spare} 張換成金幣</small>}</li>
         {prize.scrolls.map((kind, i) => <li key={i}><Scroll kind={kind}/><b>{kind}% 卷軸</b><small>之後打怪小遊戲用來強化裝備</small></li>)}
         {prize.first && <li data-big><AvatarSkin id={p.equipped?.avatar} frame="frame-king-ink" size={54}/><b>墨染終章框</b><small>還有稱號「最後一頁的主人」。傳說武器先幫你存著，打怪小遊戲開放就能用</small></li>}
-        {prize.mark && <li data-wide><MarkBar king={king} marks={entry.marks} sealed={entry.sealed} fresh/></li>}
-        {!final && !prize.mark && <li><span aria-hidden="true">🔶</span><b>印記 +1</b><small>王之印之後的第 {entry.extra} 個，之後用來換{king.name}的專屬服裝</small></li>}
+        {!final && <li data-wide><MarkBar king={king} marks={entry.marks} sealed={entry.sealed} fresh/></li>}
         {prize.seal && <li data-big><AvatarSkin id={`avatar-king-${king.id}`} size={54}/><b>{prize.seal === "lucky" ? "好運！直接掉出王之印" : "集滿了！換到王之印"}</b><small>攻擊和體力永久 +{SEAL_POWER}%，還有{king.name}的頭像</small></li>}
       </ul>}
       {won && prize?.seal && <CatPower p={p} from={powerAt(cat.level, had)}/>}
-      {won && !prize && <p className="brawl-paid">{entry.won ? "這隻這週已經領過了，下週一再來領。" : left ? "請確認裝置日期，這場沒有發獎勵。" : "這週的 3 隻都領完了，這場當練習。"}</p>}
-      {won && prize && !final && <p className="brawl-paid">{left ? `這週還能再領 ${left} 隻的獎勵。` : "這週的 3 隻都領完了，下週一重新開始。"}</p>}
+      {won && <p className="brawl-paid">{real ? `${when}可以再打一次。` : "練習打贏了！正式場打贏才有獎勵。"}</p>}
       <dl className="brawl-facts"><div><dt>答對</dt><dd>{fight.right}<small> / {fight.asked}</small></dd></div>
-        <div><dt>最高連擊</dt><dd>{fight.best}</dd></div><div><dt>會心</dt><dd>{fight.crits}</dd></div></dl>
+        <div><dt>最高連擊</dt><dd>{fight.best}</dd></div><div><dt>剩下的心</dt><dd>{fight.hearts}</dd></div></dl>
       {!!missed.length && <div className="brawl-missed"><h3>這場錯過的{missed.some(id => p.weakPoints[id]) && <small>排進複習了</small>}</h3>
         <ul>{missed.map(id => { const { en, key, zh } = solution(id); return <li key={id} data-sentence={!!key || undefined}><b lang="en">{en}</b>{key && <em lang="en">{key}</em>}<span>{zh}</span></li>; })}</ul></div>}
     </div>
-    <footer><Action className="action-primary" disabled={!awake} onClick={won ? leave : again}>{won ? "收下" : <><RotateCcw size={19}/>再打一次</>}</Action>
-      <Action disabled={!awake} onClick={won ? again : leave}>{won ? "再打一次" : "離開"}</Action></footer>
+    <footer>{real ? <><Action className="action-primary" disabled={!awake} onClick={leave}>{won ? "收下" : "回魔王清單"}</Action>{!won && <Action disabled={!awake} onClick={again}>去練習場</Action>}</>
+      : <><Action className="action-primary" disabled={!awake} onClick={again}><RotateCcw size={19}/>再練一次</Action><Action disabled={!awake} onClick={leave}>離開</Action></>}</footer>
   </section>;
 }

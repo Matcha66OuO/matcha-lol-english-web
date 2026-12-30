@@ -126,7 +126,7 @@ const owns = (item: typeof GEAR[number], has: Reached) => has.inventory.includes
   || (item.bosses ? has.bosses >= item.bosses : item.rank ? has.step >= item.rank : opened(item, has.claimed, has.kept));
 export function gearOwned(p: Progress, id: string) {
   const item = GEAR.find(entry => entry.id === id), { claimed, kept } = growthOf(p);
-  return !!item && owns(item, { claimed, kept, bosses: beaten(p.trophies), inventory: p.inventory ?? [], step: roadStep(p) });
+  return !!item && owns(item, { claimed, kept, bosses: beaten(p), inventory: p.inventory ?? [], step: roadStep(p) });
 }
 
 // Passing nothing takes the slot back to how Matcha looks by default.

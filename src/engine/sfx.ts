@@ -1,7 +1,9 @@
 import { soundVoice } from "./sound";
 
-type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast";
-type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType];
+type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast"
+  | "claw" | "seal" | "slash" | "maul" | "roar" | "topple";
+// `to` slides the note there; "noise" is a rush of air around that frequency.
+type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType | "noise", to?: number, gain?: number];
 
 const effects: Record<Sound, Note[]> = {
   unlock: [],
@@ -30,6 +32,18 @@ const effects: Record<Sound, Note[]> = {
   tick: [[1046.5, 0, 0.07, "sine"]],
   hit: [[523.25, 0, .085], [1046.5, .012, .13, "sine"]],
   blast: [[130.81, 0, .34], [523.25, 0, .12], [659.25, .05, .12], [783.99, .1, .14], [1046.5, .15, .2], [1567.98, .21, .42, "sine"]],
+  // 魔王對決. The cat's claw: three quick rips and the thud of landing.
+  claw: [[2600, 0, .09, "noise", 900, .5], [3000, .035, .09, "noise", 1100, .45], [3400, .07, .11, "noise", 1200, .4], [170, .05, .16, "triangle", 62, .2], [330, .09, .17, "sawtooth", 190, .035]],
+  // The seal: a crack, falling splinters of wax and a bright ring.
+  seal: [[1500, 0, .05, "noise", 500, .7], [2093, .02, .12, "triangle", undefined, .07], [2637, .05, .12, "triangle", undefined, .06], [3322, .09, .14, "triangle", undefined, .05], [4186, .14, .2, "sine", undefined, .05], [4200, .05, .22, "noise", 2600, .16]],
+  // The cat's sword behind the cut-in: a long swing, steel, then the landing with the damage number.
+  slash: [[500, .1, .36, "noise", 4200, .55], [1240, .34, .5, "triangle", undefined, .04], [1864, .34, .42, "sine", undefined, .045], [2600, .6, .12, "noise", 700, .8], [120, .62, .34, "triangle", 44, .32], [420, .66, .22, "sawtooth", 170, .05]],
+  // The boss strikes back: a heavier, lower rake and the hit on the player.
+  maul: [[260, 0, .2, "noise", 900, .5], [1500, .2, .1, "noise", 420, .75], [1200, .25, .13, "noise", 320, .7], [96, .22, .3, "triangle", 40, .34], [147, .24, .26, "sawtooth", 82, .06]],
+  // It loses its temper.
+  roar: [[92, 0, .75, "sawtooth", 58, .12], [138, .02, .7, "sawtooth", 78, .07], [340, 0, .8, "noise", 150, .6], [900, .08, .5, "noise", 380, .22]],
+  // It goes down: wobbling, falling, and the floor shakes.
+  topple: [[300, 0, .12, "sawtooth", 240, .05], [300, .16, .12, "sawtooth", 220, .05], [420, .34, .62, "sawtooth", 70, .06], [900, .4, .55, "noise", 160, .3], [78, .95, .55, "triangle", 34, .42], [240, .95, .4, "noise", 90, .9]],
 };
 
 // 單字亂鬥 climbs a five-note scale for two octaves, then keeps circling its top,
@@ -45,6 +59,15 @@ let master: GainNode | undefined;
 const volume = .36;
 let muted = false;
 let effectSerial = 0;
+let air: AudioBuffer | undefined;
+function noise(audio: AudioContext) {
+  if (!air) {
+    air = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const data = air.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return air;
+}
 let pack = "sound-classic";
 export function setSoundPack(id?: string) { pack = id ?? "sound-classic"; }
 
@@ -61,7 +84,7 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
   }
   try {
     if (sound !== "unlock" && sound !== "tick" && navigator.userActivation?.hasBeenActive)
-      navigator.vibrate?.(sound === "wrong" ? 28 : sound === "correct" && level >= 3 ? [12, 30, 18] : 8);
+      navigator.vibrate?.(sound === "wrong" ? 28 : sound === "maul" ? [0, 200, 45] : sound === "slash" ? [0, 600, 30] : sound === "topple" ? [0, 950, 60] : sound === "correct" && level >= 3 ? [12, 30, 18] : 8);
     const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Audio) return;
     if (!context || context.state === "closed") {
@@ -89,7 +112,22 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
       : sound === "hit" ? hitPitch(Math.max(1, level))
       : sound === "blast" ? 1 + .12 * (level - 1)
       : sound === "spark" ? .52 + level * .14 : 1;
-    for (const [frequency, delay, duration, shape = "triangle"] of notes) {
+    for (const [frequency, delay, duration, shape = "triangle", to, loud] of notes) {
+      if (shape === "noise") {
+        const source = context.createBufferSource(), band = context.createBiquadFilter(), swell = context.createGain(), from = now + delay;
+        source.buffer = noise(context);
+        band.type = "bandpass";
+        band.Q.value = .9;
+        band.frequency.setValueAtTime(frequency, from);
+        if (to) band.frequency.exponentialRampToValueAtTime(to, from + duration);
+        swell.gain.setValueAtTime(.0001, from);
+        swell.gain.exponentialRampToValueAtTime(loud ?? .3, from + Math.min(.03, duration * .25));
+        swell.gain.exponentialRampToValueAtTime(.0001, from + duration);
+        source.connect(band).connect(swell).connect(master);
+        // A different stretch of air each time, so repeated blows do not sound copied.
+        source.start(from, Math.random() * .1, duration + .02);
+        continue;
+      }
       const oscillator = context.createOscillator();
       const envelope = context.createGain();
       const start = now + delay;
@@ -100,8 +138,9 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
         oscillator.frequency.exponentialRampToValueAtTime(tone.frequency * 2, start + duration * .7);
       if (["tap", "wrong", "shake", "close", "flip", "burst"].includes(sound))
         oscillator.frequency.exponentialRampToValueAtTime(48, start + duration);
+      if (to) oscillator.frequency.exponentialRampToValueAtTime(to * tone.frequency / (frequency * pitch), start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
-      const peak = tone.type === "square" ? .052 : sound === "tap" ? .085 : .135;
+      const peak = loud ?? (tone.type === "square" ? .052 : sound === "tap" ? .085 : .135);
       envelope.gain.exponentialRampToValueAtTime(peak, start + .006);
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(envelope).connect(master);

@@ -1,6 +1,7 @@
 """把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/，頭像放進 src/art/avatar/。需要 Pillow 和 numpy。
 用法：python3 scripts/king-art.py <原圖資料夾> <id> [<id> …]
-原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。"""
+原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。
+沒有 box 的魔王（史萊姆），表情是整張圖。還沒畫好的表情會先略過。"""
 import math, sys
 from pathlib import Path
 import numpy as np
@@ -15,12 +16,23 @@ def poly(d, pts, v=255): d.polygon([(S*x, S*y) for x, y in pts], fill=v)
 def star(d, x, y, r): poly(d, [(x+(r if i % 2 == 0 else r*.36)*math.sin(i*math.pi/4), y-(r if i % 2 == 0 else r*.36)*math.cos(i*math.pi/4)) for i in range(8)])
 def moon(d):
     dot(d, -8, 8, 112); dot(d, 42, -26, 98, 0); star(d, 58, -34, 48)
+def book(d):
+    poly(d, [(-112, -62), (-6, -40), (-6, 82), (-112, 60)]); poly(d, [(112, -62), (6, -40), (6, 82), (112, 60)])
+    for y in (-22, 8, 38): poly(d, [(-94, y-4), (-24, y+11), (-24, y+18), (-94, y+3)], 0); poly(d, [(94, y-4), (24, y+11), (24, y+18), (94, y+3)], 0)
+def receipt(d):
+    poly(d, [(-66, -112), (66, -112), (66, 100), (44, 78), (22, 100), (0, 78), (-22, 100), (-44, 78), (-66, 100)])
+    for y, w in ((-80, 44), (-46, 44), (-12, 26), (22, 44)): poly(d, [(-44, y), (w, y), (w, y+12), (-44, y+12)], 0)
+def quote(d):
+    for x in (-56, 56): dot(d, x, -8, 44); poly(d, [(x+44, -12), (x+40, 40), (x-22, 88), (x-30, 74), (x+4, 24)])
 def nib(d):
     poly(d, [(0, 138), (-70, 8), (-46, -98), (46, -98), (70, 8)]); dot(d, 0, -4, 19, 0); poly(d, [(-5, 0), (5, 0), (3, 138), (-3, 138)], 0); poly(d, [(-46, -132), (46, -132), (46, -112), (-46, -112)])
 
 # box: the part of the body picture that differs between faces. head: the square used for the avatar.
 KINGS = {
-    "slime": dict(box=(264, 298, 944, 650), head=(150, 0, 1010, 860), wax="#22b79c", emblem=moon),
+    "slime": dict(head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
+    "worm": dict(box=(296, 48, 952, 544), head=(190, 0, 1000, 810), wax="#5f9f26", emblem=book),
+    "mummy": dict(head=(360, 0, 1010, 650), wax="#d99a2b", emblem=receipt),
+    "gargoyle": dict(head=(300, 0, 950, 650), wax="#8a6fd6", emblem=quote),
     "ink": dict(box=(524, 204, 764, 396), head=(380, 0, 900, 520), wax="#1c86ee", emblem=nib),
     "vampire": dict(box=(488, 112, 864, 424), head=(400, 0, 930, 530)),
 }
@@ -62,11 +74,16 @@ def main(root, ids):
         save(scene.resize((860, 1528), Image.LANCZOS), out/"scene.webp", 72)
         save(smug.resize((940, 940), Image.LANCZOS), out/"body.webp", 80)
         save(smug.resize((224, 224), Image.LANCZOS), out/"thumb.webp", 78)
-        if id != "ink":            # the last boss gives a frame instead of an avatar
+        # The monthly boss gives a frame instead, and a boss that is not finished cannot give anything yet.
+        if id != "ink" and (src/"boss-rage.png").exists():
             save(smug.crop(king["head"]).resize((288, 288), Image.LANCZOS), OUT.parent.parent/f"art/avatar/avatar-king-{id}.webp", 78)
-        x0, y0, x1, y1 = king["box"]
         for face in ("sweat", "rage"):
+            if not (src/f"boss-{face}.png").exists():
+                print(id, face, "還沒有圖"); continue
             image = Image.open(src/f"boss-{face}.png").convert("RGBA")
+            if not king.get("box"):
+                save(image.resize((940, 940), Image.LANCZOS), out/f"{face}.webp", 80); continue
+            x0, y0, x1, y1 = king["box"]
             differs = np.abs(np.asarray(image, int)-np.asarray(smug, int)).max(2) > 24
             differs[y0:y1, x0:x1] = False
             assert not differs.any(), f"{id} {face}: {differs.sum()} pixels differ outside the face box"

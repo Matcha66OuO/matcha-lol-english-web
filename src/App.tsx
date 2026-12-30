@@ -1,17 +1,18 @@
 import { BattleLobby } from "./views/BattleLobby";
-import { bossStatus, creditBoss, openBossChest } from "./engine/boss";
+import { creditBoss, openBossChest } from "./engine/boss";
+import { trophiesOf } from "./engine/bosses";
 import { settleBrawl } from "./engine/brawl";
 import { settleExam } from "./engine/exam";
 import { Brawl } from "./views/Brawl";
 import { KingFight } from "./views/KingFight";
 import { KingsPage } from "./components/Kings";
-import { creditModes, prizeFor, settleFight } from "./engine/kings";
+import { prizeFor, recordFight } from "./engine/kings";
 import { answerGold, finishText, scoreReading } from "./engine/reading";
 import { Reading } from "./views/Reading";
 import { themeSet } from "./engine/bossDrill";
 import { BOSS_BY_ID } from "./engine/bosses";
 import { creditRival } from "./engine/rivals";
-import { BossDown, BossPage, type BossWin } from "./components/Boss";
+import { BossPage } from "./components/Boss";
 import { SummitContext, TrophyContext } from "./components/AvatarSkin";
 import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
@@ -368,8 +369,9 @@ export default function App() {
   const openedFromLobby = useRef(false);
   const inLobby = useRef(false);
   const [brawling, setBrawling] = useState(false);
-  const [kingsOpen, setKingsOpen] = useState(false);
-  const [facing, setFacing] = useState("");
+  // Empty means the list; otherwise the boss whose page is open.
+  const [kingsOpen, setKingsOpen] = useState<string | null>(null);
+  const [facing, setFacing] = useState<{ id: string; practice: boolean; turn: number } | null>(null);
   const [reading, setReading] = useState(false);
   const [examining, setExamining] = useState(false);
   function switchBattle(practice: boolean) {
@@ -421,8 +423,8 @@ export default function App() {
   // 單字亂鬥 sits on top of the lobby, so a paused match behind it stays paused.
   const brawl = brawling && lobby;
   if (brawling && !lobby) setBrawling(false);
-  const versus = facing && lobby && !brawl ? facing : "";
-  if (facing && !versus) setFacing("");
+  const versus = facing && lobby && !brawl ? facing : null;
+  if (facing && !versus) setFacing(null);
   const exam = examining && lobby;
   if (examining && !lobby) setExamining(false);
   const reads = reading && lobby && !brawl && !exam;
@@ -472,8 +474,8 @@ export default function App() {
   const [toast, setToast] = useState<string | string[]>("");
   const [gift, setGift] = useState<{ item?: Collectible; coins: number; title: string } | null>(null);
   const [bossOpen, setBossOpen] = useState(false);
+  const trophies = useMemo(() => trophiesOf({ trophies: progress.trophies, kings: progress.kings }), [progress.trophies, progress.kings]);
   const [vault, setVault] = useState<BackupMode | null>(null);
-  const [slain, setSlain] = useState<BossWin | null>(null);
   const [grown, setGrown] = useState<LevelReward[] | null>(null);
   const [canInstall, setCanInstall] = useState(() => !!deferredInstallPrompt());
   const [installDismissedAt, setInstallDismissedAt] = useState(installBannerDismissedAt);
@@ -744,7 +746,7 @@ export default function App() {
       if (settled.sound) void playSound("rankUp");
     }
     let enriched = quietAchievements ? settled
-      : creditRival(before, creditModes(before, learningRewards(creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now), now)));
+      : creditRival(before, learningRewards(creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now), now));
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -1398,15 +1400,14 @@ export default function App() {
   function openGift(kind: "daily" | "weekly") {
     if (duelRevealBlocked()) return;
     const before = current.current;
-    const chest = kind === "weekly" ? bossStatus(before).chest : undefined;
     const next = commit(old => kind === "daily" ? openDailyChest(old) : openBossChest(old));
     const item = COLLECTIBLES.find(entry => next.inventory?.includes(entry.id) && !before.inventory?.includes(entry.id));
     const coins = (next.coins ?? 0) - (before.coins ?? 0);
     if (!item && coins <= 0) return;
     if (next.sound) void playSound("shake");
     track("chest_opened");
-    if (chest) setSlain({ id: chest.id, coins, item });
-    else setGift({ item, coins, title: "每日寶箱" });
+    setBossOpen(false);
+    setGift({ item, coins, title: kind === "daily" ? "每日寶箱" : "每週寶箱" });
   }
 
   function startDrill(next: Drill) {
@@ -1466,7 +1467,7 @@ export default function App() {
   }
 
   return (
-    <MotionConfig reducedMotion="user" transition={spring}><TrophyContext value={progress.trophies}><SummitContext value={summitGems(duelReveal?.snapshot ?? progress)}>
+    <MotionConfig reducedMotion="user" transition={spring}><TrophyContext value={trophies}><SummitContext value={summitGems(duelReveal?.snapshot ?? progress)}>
       <JourneyActions value={{
         cards: progress.customCards,
         weakPoints: progress.weakPoints,
@@ -1578,7 +1579,7 @@ export default function App() {
                 const before = current.current;
                 return earningsBetween(before, commit(old => finishText(old, answers)));
               }} />}
-            {lobby && !brawl && !versus && !exam && !reads && <BattleLobby progress={progress} at={at} onKings={() => { stopSpeech(); setKingsOpen(true); }} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
+            {lobby && !brawl && !versus && !exam && !reads && <BattleLobby progress={progress} at={at} onKings={() => { stopSpeech(); setKingsOpen(""); }} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
               onReading={openReading} onExam={() => { stopSpeech(); setExamining(true); }} onBackup={setVault}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
@@ -1721,11 +1722,12 @@ export default function App() {
           const before = current.current;
           return earningsBetween(before, commit(old => settleBrawl(old, round)));
         }}/>}
-        {versus && <KingFight key={versus} p={progress} at={at} id={versus} onLeave={() => { setFacing(""); setKingsOpen(true); scrollPageToTop(); }} onSettle={fight => {
-          const now = Date.now(), prize = fight.over === "win" ? prizeFor(current.current, fight.king, now) : null;
-          commit(old => settleFight(old, fight, now));
-          return prize;
-        }}/>}
+        {versus && <KingFight key={`${versus.id}:${versus.turn}`} p={progress} at={at} id={versus.id} practice={versus.practice} onLeave={() => { setFacing(null); setKingsOpen(versus.id); scrollPageToTop(); }}
+          onPractice={() => setFacing({ id: versus.id, practice: true, turn: versus.turn + 1 })} onRecord={fight => {
+            const before = current.current, next = commit(old => recordFight(old, fight));
+            const won = (next.kings?.wins[fight.king] ?? 0) > (before.kings?.wins[fight.king] ?? 0);
+            return won ? prizeFor(before, fight.king, fight.key) : null;
+          }}/>}
         {exam && <ErrorBoundary key={`exam:${chunkGeneration}`} label="模擬考載入失敗" onRetry={() => { setExamining(false); setChunkGeneration(generation => generation + 1); }}><Suspense fallback={<div className="exam-loading" role="status">準備考卷中…</div>}>
           <MockExam p={progress} at={at} onLeave={() => { setExamining(false); scrollPageToTop(); }}
             onDrill={source => { setExamining(false); startDrill({ source }); }}
@@ -1754,10 +1756,8 @@ export default function App() {
           onImport={imported => { setVault(null); setBattleScreen("lobby"); importSave(imported, "ranked"); }} onReset={() => setVault(null)} />}
         {gift && !promotion && <ChestCeremony title={gift.title} item={gift.item} coins={gift.coins} progress={progress} closeLabel="收下"
           onEquip={gift.item && (() => equip(gift.item!.id, gift.item!.kind))} onClose={() => setGift(null)} />}
-        {kingsOpen && lobby && !versus && <KingsPage p={progress} at={at} close={() => setKingsOpen(false)} fight={id => { setKingsOpen(false); setFacing(id); }}/>}
-        {bossOpen && !slain && <BossPage p={progress} at={at} close={() => setBossOpen(false)}/>}
-        {slain && !promotion && <BossDown win={slain} p={progress} close={() => setSlain(null)}
-          onEquip={() => { equip(`frame-boss-${slain.id}`, "frame"); setSlain(null); }}/>}
+        {kingsOpen !== null && lobby && !versus && <KingsPage p={progress} at={at} first={kingsOpen} close={() => setKingsOpen(null)} fight={(id, practice) => { setKingsOpen(null); setFacing({ id, practice, turn: 0 }); }}/>}
+        {bossOpen && <BossPage p={progress} at={at} close={() => setBossOpen(false)}/>}
         {grown && !promotion && <LevelUp rewards={grown} p={progress} close={() => setGrown(null)}
           onWardrobe={() => { setGrown(null); navigate("cat"); }}/>}
         {promotion && <RankUpOverlay rank={rankView(progress.rank)} onClose={() => {

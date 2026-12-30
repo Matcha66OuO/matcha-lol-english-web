@@ -122,7 +122,7 @@ const ART: Record<string, ReactNode> = {
 
 export const KingArt = memo(function KingArt({ id, size = 120, mood, still = false, hidden = false }: { id: string; size?: number; mood?: "hurt" | "down"; still?: boolean; hidden?: boolean }) {
   return <svg className="boss-art" data-mood={mood} data-still={still || hidden || undefined} data-hidden={hidden || undefined} width={size} height={size} viewBox="-6 -20 212 220" role="img"
-    aria-label={hidden && id === INK.id ? "還沒現身的終極魔王" : KING_BY_ID.get(id)?.name}>
+    aria-label={hidden && id === INK.id ? "還沒現身的月王" : KING_BY_ID.get(id)?.name}>
     <ellipse cx="100" cy="193" rx="76" ry="8" fill={shadow}/>
     <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">{ART[id]}</g></svg>;
 });

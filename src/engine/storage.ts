@@ -403,7 +403,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { campaigns: count(value.campaigns), trophies: cleanTrophies(value.trophies), growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { campaigns: count(value.campaigns), trophies: cleanTrophies(value.trophies), kings: cleanKings(value.kings), growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -644,7 +644,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (route) repaired.route = route; else delete repaired.route;
   const exams = cleanExams(value.exams);
   if (exams) repaired.exams = exams; else delete repaired.exams;
-  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]), cleanInventory, roadStep(repaired as Progress));
+  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired as Progress), cleanInventory, roadStep(repaired as Progress));
   const shop = cleanShop(value.shop);
   if (shop) repaired.shop = shop;
   else delete repaired.shop;

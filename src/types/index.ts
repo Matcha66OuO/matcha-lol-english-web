@@ -162,12 +162,12 @@ export type Growth = { xp: number; claimed: number; kept: number; day: string; t
 // daily limit, `chests` the wins not opened yet, `opened` the last week whose
 // chest was. See engine/boss.ts.
 export type BossRun = { key: string; id: string; hurt: number; day: string; today: number; opened: string;
-  chests: { key: string; id: string }[]; fled?: string;
-  // Days on which it was hurt. Absent in a run from before V2.35.
+  chests: { key: string; id: string }[];
+  // Days on which something was added. Absent in a run from before V2.35.
   days?: number };
 // The best single tries, for the hardest goal of a mode (V2.35). `drill` and
 // `read` are right answers in a row, each with the row under way; `hunt` is the
-// fewest days a boss was beaten in, `siege` the most weeks in a row with a win.
+// fewest days the weekly chest was filled in, `siege` the most weeks in a row.
 export type Records = { drill?: number; drillRun?: number; read?: number; readRun?: number; hunt?: number; siege?: number; siegeRun?: number };
 // 單字亂鬥. `paid` counts the right answers that ever earned something, `today`
 // the ones on `day`, `filed` the misses sent to the reviews that day. `best` and

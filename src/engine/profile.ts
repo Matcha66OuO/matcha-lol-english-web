@@ -169,7 +169,7 @@ const bests: Record<GameMode, { rule: string; goal: number; best: (p: Progress) 
   brawl: { goal: 1500, rule: "60 秒內拿到 1,500 分，連擊越高分數越多。", best: p => p.brawl?.best ?? 0, say: n => `${n.toLocaleString("en-US")} 分` },
   read: { goal: 20, rule: "只算第一次讀的文章，可以分好幾天累積，答錯就重新算。", best: p => p.records?.read ?? 0, say: n => `連對 ${n} 題` },
   exam: { goal: GOLD_SCORE, rule: "金色證書的門檻。同一份考卷隔 30 天再考才算。", best: bestScore, say: n => `${n} 分` },
-  king: { goal: 8, rule: "每週都打倒一次，漏掉一週就重新算。換月換了魔王也接著算。", best: p => p.records?.siege ?? 0, say: n => `連續 ${n} 週` },
+  king: { goal: 8, rule: "每週都集滿一次，漏掉一週就重新算。", best: p => p.records?.siege ?? 0, say: n => `連續 ${n} 週` },
 };
 export function summitOf(p: Progress, mode: GameMode) {
   const { id, name } = SUMMITS[mode], { goal, rule, best, say } = bests[mode];

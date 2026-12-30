@@ -5,12 +5,14 @@ import { BOSS_BY_ID, BOSSES, SEASON_START, SEASON_YEAR, tierOf, type Trophies } 
 import { weeklyPrize, WEEKLY_FALLBACK } from "./gifts";
 import { weekIndex, weekKey } from "./weekly";
 
-// One boss a month. Everything the player already does in a day hurts it, and
-// every Monday it is back at full health: each week it can be beaten once, for
-// the weekly chest and the next grade of its frame.
+// 每週寶箱進度. Everything the player already does in a day fills it, and every
+// Monday it starts over: half way pays gold, and full pays the weekly chest. A week
+// that never fills up costs nothing.
 //
-// The pressure is the week running out, never harder questions, and a week
-// without a win costs nothing.
+// Until V2.48 this was the health of a monthly boss, which is where the names in
+// the save come from: `hurt` is how far it is, `id` this month's practice theme,
+// and `trophies` the wins of that time. Nothing is added to those any more; bosses
+// are fought in kings.ts.
 export const BOSS_HP = 13000;
 export const HIT = { right: 200, theme: 100, match: 1000, opener: 1000, campaign: 1500, step: 300, mastery: 1000, card: 100, brawl: 10 } as const;
 // The first part of a day hits in full and the rest for a third: five short
@@ -34,19 +36,6 @@ function monthAt(at: number) {
   return Math.max(0, (thursday.getUTCFullYear() - SEASON_YEAR) * 12 + thursday.getUTCMonth());
 }
 const bossAt = (at: number) => BOSSES[monthAt(at) % BOSSES.length].id;
-// The month in which this boss is next due, not counting the one under way.
-export function nextVisit(id: string, at = Date.now()) {
-  const place = BOSSES.findIndex(boss => boss.id === id), now = monthAt(at) % BOSSES.length;
-  return `${place > now ? "" : "明年 "}${place + 1} 月`;
-}
-// How many more Mondays bring this week's boss back, and who follows it.
-function ahead(at: number) {
-  const week = (n: number) => bossAt(at + n * 7 * 86400000), id = week(0);
-  let again = 0;
-  while (week(again + 1) === id) again++;
-  return { again, then: BOSS_BY_ID.get(week(again + 1))! };
-}
-
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 const WEEK = /^[1-9]\d{3}-W(0[1-9]|[1-4]\d|5[0-3])$/;
 const DAY = /^\d{4}-\d{1,2}-\d{1,2}$/;
@@ -66,37 +55,35 @@ function carried(p: Progress, at: number) {
 
 const chestsOf = (run?: BossRun) => (run?.chests ?? []).filter(chest => chest.key > run!.opened);
 
-function fell(p: Progress, run: BossRun): Progress {
-  const old = p.trophies?.[run.id];
-  // One win a week at most, whatever two devices or a restored backup say.
-  if (old && old.last >= run.key) return { ...p, boss: run };
-  // Weeks in a row with a win, whichever boss it was. A win from before this was
-  // counted starts the row at one.
-  const last = Object.values(p.trophies ?? {}).reduce((max, entry) => entry.last > max ? entry.last : max, "");
+// The last week that was filled. A win under the old calendar left its week behind too.
+const lastFull = (p: Progress) => [p.boss?.opened ?? "", ...(p.boss?.chests ?? []).map(({ key }) => key), ...Object.values(p.trophies ?? {}).map(({ last }) => last)]
+  .reduce((max, key) => key > max ? key : max, "");
+function filled(p: Progress, run: BossRun): Progress {
+  // One chest a week at most, whatever two devices or a restored backup say.
+  const last = lastFull(p);
+  if (last >= run.key) return { ...p, boss: run };
+  // Weeks in a row. One from before this was counted starts the row at one.
   const gap = last ? weekIndex(run.key) - weekIndex(last) : Infinity;
   const siegeRun = gap > 1 ? 1 : (p.records?.siegeRun ?? 1) + Number(gap === 1);
   return { ...p, boss: { ...run, chests: [...chestsOf(run), { key: run.key, id: run.id }].slice(-4) },
-    records: { ...p.records, siegeRun, siege: Math.max(p.records?.siege ?? 0, siegeRun), ...(run.days && { hunt: Math.min(p.records?.hunt ?? Infinity, run.days) }) },
-    trophies: { ...p.trophies, [run.id]: { kills: (old?.kills ?? 0) + 1, last: run.key, } } };
+    records: { ...p.records, siegeRun, siege: Math.max(p.records?.siege ?? 0, siegeRun), ...(run.days && { hunt: Math.min(p.records?.hunt ?? Infinity, run.days) }) } };
 }
 
-// Brings this week's boss in. The clock can only move it forward.
+// Starts this week's. The clock can only move it forward.
 export function startBoss(p: Progress, at = Date.now()): Progress {
   const key = runKey(at), run = p.boss, id = bossAt(at);
-  // Until V2.34 the boss changed every week. One of those still standing in
-  // this week makes way for the month's, and keeps the damage already done.
+  // Until V2.34 the theme changed every week. One of those still open this week
+  // takes the month's, and keeps what is already in it.
   if (run?.key === key && run.id !== id && run.hurt < BOSS_HP) return { ...p, boss: { ...run, id } };
   if (run && run.key >= key) return p;
   const hurt = run ? 0 : carried(p, at);
-  const boss: BossRun = { key, id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run), ...(!hurt && { days: 0 }),
-    // It only got away when its month is over and it never fell.
-    ...(run && run.id !== id && run.hurt < BOSS_HP && run.hurt > 0 && !p.trophies?.[run.id] && { fled: run.id }) };
+  const boss: BossRun = { key, id, hurt, day: "", today: 0, opened: run?.opened ?? (p.weekly?.chest ? p.weekly.key : ""), chests: chestsOf(run), ...(!hurt && { days: 0 }) };
   return { ...p, boss };
 }
 
 export const themed = (id: string, boss: string) => ITEM_BY_ID.get(id)?.topic === BOSS_BY_ID.get(boss)?.topic;
 
-// What one step of play did to the boss, read from the same counters that pay
+// What one step of play added, read from the same counters that pay
 // Matcha's experience. Claiming, spending or reopening the app moves none.
 export function creditBoss(before: Progress, after: Progress, at = Date.now()): Progress {
   const gain = (read: (p: Progress) => number) => Math.max(0, read(after) - read(before));
@@ -124,23 +111,15 @@ export function creditBoss(before: Progress, after: Progress, at = Date.now()): 
     hurt: Math.min(BOSS_HP, started.hurt + effective(spent + raw) - effective(spent)) };
   const halfway = started.hurt < BOSS_HP / 2 && run.hurt >= BOSS_HP / 2;
   const paid = { ...next, boss: run, coins: (next.coins ?? 0) + (halfway ? HALF_GOLD : 0) };
-  return run.hurt >= BOSS_HP ? fell(paid, run) : paid;
+  return run.hurt >= BOSS_HP ? filled(paid, run) : paid;
 }
 
 export function bossStatus(p: Progress, at = Date.now()) {
   const run = startBoss(p, at).boss!;
-  const boss = BOSS_BY_ID.get(run.id)!;
-  const trophy = p.trophies?.[run.id];
-  const dead = run.hurt >= BOSS_HP;
-  // Its earlier wins, not counting this week's.
-  const met = (trophy?.kills ?? 0) - Number(trophy?.last === run.key);
-  const line = dead ? boss.lines.beat : run.hurt >= BOSS_HP / 2 ? boss.lines.hurt : run.hurt > 0 ? boss.lines.taunt : met ? boss.lines.again : boss.lines.meet;
   const chest = chestsOf(run)[0] as { key: string; id: string } | undefined;
-  return { run, boss, dead, line, chest, left: BOSS_HP - run.hurt, percent: 100 * (BOSS_HP - run.hurt) / BOSS_HP,
+  return { run, topic: BOSS_BY_ID.get(run.id)!.topic, full: run.hurt >= BOSS_HP, chest, left: BOSS_HP - run.hurt, percent: 100 * run.hurt / BOSS_HP,
     today: run.day === localDay(at) ? effective(run.today) : 0, tired: run.day === localDay(at) && run.today >= DAILY_FULL,
-    days: 7 - (new Date(at).getDay() + 6) % 7 + 7 * Math.max(0, -weekNumber(localDay(at))), active: run.key === runKey(at),
-    // What beating it this week turns the frame into.
-    next: Math.min(3, met + 1) as 1 | 2 | 3, met, ...ahead(at), fled: run.fled ? BOSS_BY_ID.get(run.fled) : undefined };
+    days: 7 - (new Date(at).getDay() + 6) % 7 + 7 * Math.max(0, -weekNumber(localDay(at))), active: run.key === runKey(at) };
 }
 
 // The weekly chest. It waits for as long as it takes to come back for it.
@@ -175,11 +154,10 @@ export function cleanBoss(value: unknown): BossRun | undefined {
     .slice(-4).map(chest => ({ key: chest.key, id: chest.id }));
   return { key, id: raw.id, hurt: whole(raw.hurt) ? Math.min(BOSS_HP, raw.hurt) : 0, day, today: day && whole(raw.today) ? raw.today : 0,
     ...(whole(raw.days) && raw.days <= 7 && { days: raw.days }),
-    opened: sane(raw.opened) ? raw.opened : "", chests,
-    ...(typeof raw.fled === "string" && BOSS_BY_ID.has(raw.fled) && { fled: raw.fled }) };
+    opened: sane(raw.opened) ? raw.opened : "", chests };
 }
 
-// Two devices: the later week counts, the harder hit counts, and a chest
+// Two devices: the later week counts, the fuller one counts, and a chest
 // opened on one is not opened again on the other.
 export function mergeBoss(a: Progress, b: Progress): Pick<Progress, "boss" | "trophies"> {
   const trophies: Trophies = { ...a.trophies };

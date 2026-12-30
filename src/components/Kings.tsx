@@ -1,13 +1,16 @@
-import type { CSSProperties } from "react";
-import { Check, ChevronRight, Lock, Swords } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { Check, ChevronLeft, ChevronRight, Clock, Dumbbell, Heart, Swords } from "lucide-react";
 import { growthStatus } from "../engine/growth";
-import { INK, KINGS, type King } from "../engine/kingList";
-import { kingStatus, MODE_NAMES, PRIZES_PER_WEEK, SCROLLS, SEAL_POWER, type ScrollKind } from "../engine/kings";
+import { FREE_BREAKS, SEAL_EVERY } from "../engine/kingFight";
+import { INK, INK_RANK, KING_BY_ID, KINGS, type King } from "../engine/kingList";
+import { kingStatus, SCROLLS, SEAL_POWER, type ScrollKind } from "../engine/kings";
 import { catPower, sealCount } from "../engine/power";
+import { predictedScore } from "../engine/predictedScore";
 import { RANKS } from "../engine/rankSystem";
 import type { Progress } from "../types";
-import { KingThumb } from "./KingFigure";
+import { KingFigure, KingThumb, painted } from "./KingFigure";
 import { Sheet } from "./Sheet";
+import { Action } from "./ui";
 import "./boss.css";
 import "../views/king.css";
 
@@ -32,40 +35,82 @@ export function CatPower({ p, from }: { p: Progress; from?: number }) {
     <p>{seals ? `王之印 ${seals} 個，攻擊和體力 +${seals * SEAL_POWER}%。` : `等級越高越強，每個王之印再 +${SEAL_POWER}%。`}之後的打怪小遊戲會用到。</p></section>;
 }
 
-export function KingsPage({ p, at, close, fight }: { p: Progress; at: number; close: () => void; fight: (id: string) => void }) {
-  const { list, left, days, active, kings, seals, scrolls } = kingStatus(p, at);
-  const final = list.at(-1)!, weekly = list.slice(0, -1);
-  // The strongest one that can be fought leads; the next one to open follows.
-  const open = weekly.filter(entry => entry.open).reverse(), shut = weekly.filter(entry => !entry.open);
-  const bonus = kings.modes.length * 5;
-  return <Sheet title="魔王對決" close={close}><div className="kings-page">
-    <p className="kings-week"><strong>{!active ? "請確認裝置日期" : left ? `這週還能領 ${left} 隻` : "這週的獎勵領完了"}</strong><span>{days > 1 ? `剩 ${days} 天重置` : "明天重置"}</span></p>
-    <ul className="kings-list">{[...open, ...shut].map(({ king, open: ready, won, marks, sealed, pays }) => <li key={king.id} style={paint(king)} data-shut={!ready || undefined} data-won={won || undefined}>
-      <KingThumb hidden={!ready} id={king.id} size={74}/>
-      <div><strong>{king.name}{ready && <em>{sealed ? "王之印到手" : `印記 ${marks}/${king.marks}`}</em>}</strong>{ready ? <><MarkBar king={king} marks={marks} sealed={sealed}/><small>{won ? "這週已打贏" : pays ? `打贏：${king.coins} 金幣、卷軸` : "這週領完了，可以當練習"}</small></>
-        : <small>升到{RANKS[king.rank].zh}就開放</small>}</div>
-      {ready ? <button type="button" className="king-go" data-quiet={!pays || undefined} onClick={() => fight(king.id)} aria-label={`挑戰${king.name}`}>{won ? <Check size={18}/> : <Swords size={18}/>}{won ? "再打" : "挑戰"}</button> : <Lock size={18} aria-hidden="true"/>}
-    </li>)}</ul>
-    <button type="button" className="king-final" style={paint(INK)} data-shut={!final.open || undefined} disabled={!final.open} onClick={() => fight(INK.id)}>
-      <KingThumb hidden={!final.open} id={INK.id} size={112}/>
-      <span><small>終極魔王</small><strong>{final.open ? INK.name : "？？？"}</strong>
-        <em>{!final.open ? `升到${RANKS[INK.rank].zh}，牠才會現身` : final.won ? "這週已打贏，還能再練" : final.sealed ? `${INK.coins} 金幣和 2 張卷軸` : "第一次打贏：專屬框、稱號、傳說武器"}</em></span>
-      {final.open && <ChevronRight size={20} aria-hidden="true"/>}</button>
-    <section className="kings-bonus"><strong>這週玩越多模式，打得越痛<b>攻擊 +{bonus}%</b></strong>
-      <ul>{MODE_NAMES.map(({ id, label }) => <li key={id} data-on={kings.modes.includes(id) || undefined}>{kings.modes.includes(id) && <Check size={13}/>}{label}</li>)}</ul></section>
+type Entry = ReturnType<typeof kingStatus>["list"][number];
+/** How a boss's questions compare with the player's own predicted score. */
+function matchUp(p: Progress, king: King) {
+  const [low, high] = king.toeic.split("–").map(Number), { total } = predictedScore(p.abilities);
+  return total > high ? "easy" as const : total >= low ? "even" as const : low - total <= 120 ? "hard" as const : "far" as const;
+}
+const FIT = { easy: "有把握", even: "勢均力敵", hard: "有點硬", far: "先練練" };
+const remains = (entry: Entry) => Math.max(1, Math.ceil(100 * (entry.last?.hp ?? 0) / entry.king.hits));
+
+function Row({ p, entry, days, open }: { p: Progress; entry: Entry; days: number; open: () => void }) {
+  const { king, state, marks, sealed } = entry, fit = matchUp(p, king);
+  const live = state === "new" || state === "going";
+  return <li style={paint(king)} data-state={state}><button type="button" onClick={open} aria-label={`${king.name}，${state === "win" ? "這週已打贏" : state === "lose" ? "這週已挑戰過" : FIT[fit]}`}>
+    <KingThumb id={king.id} size={82}/>
+    <span><strong>{king.name}</strong>
+      <small>多益 {king.toeic}{live && <b data-fit={fit}>{FIT[fit]}</b>}</small>
+      {sealed ? <em>王之印到手</em> : <MarkBar king={king} marks={marks} sealed={false}/>}</span>
+    <i className="king-go" data-quiet={!live || undefined}>{state === "win" ? <><Check size={18}/>打贏了</> : state === "lose" ? <><Clock size={16}/>{days > 1 ? `${days} 天後` : "明天"}</> : state === "clock" ? "看日期" : state === "going" ? "接著打" : <><Swords size={18}/>挑戰</>}</i>
+  </button></li>;
+}
+
+export type StartFight = (id: string, practice: boolean) => void;
+export function KingsPage({ p, at, close, fight, first = "" }: { p: Progress; at: number; close: () => void; fight: StartFight; /** The boss to open on. */ first?: string }) {
+  const { list, left, weekly, days, monthDays, seals, scrolls } = kingStatus(p, at);
+  const [chosen, choose] = useState(first);
+  const picked = list.find(({ king, open }) => open && king.id === chosen);
+  if (picked) return <Sheet key="one" title={picked.monthly ? "月王" : "週王"} close={close}><Briefing p={p} entry={picked} days={picked.monthly ? monthDays : days} back={() => choose("")} fight={fight}/></Sheet>;
+  const month = list.at(-1)!, soon = list.filter(entry => !entry.monthly && !entry.open);
+  return <Sheet key="all" title="魔王對決" close={close}><div className="kings-page">
+    <p className="kings-week"><strong>{left ? `這週還能挑戰 ${left} 隻` : "這週都打完了"}</strong><span>{days > 1 ? `${days} 天後重置` : "明天重置"}</span></p>
+    <button type="button" className="king-final" style={paint(INK)} data-shut={!month.open || undefined} disabled={!month.open} onClick={() => choose(INK.id)}>
+      <KingThumb hidden={!month.open} id={INK.id} size={112}/>
+      <span><small>月王 · 一個月一次</small><strong>{month.open ? INK.name : "？？？"}</strong>
+        <em>{!month.open ? `升到${RANKS[INK_RANK].zh}，牠才會現身` : month.state === "win" ? "這個月打贏了" : month.state === "lose" ? `還剩 ${remains(month)}% 的血，下個月再來` : month.state === "going" ? "打到一半，回來接著打" : month.state === "clock" ? "請確認裝置日期" : `這個月還有 ${monthDays} 天`}</em></span>
+      {month.open && <ChevronRight size={20} aria-hidden="true"/>}</button>
+    <ul className="kings-list">{list.filter(entry => !entry.monthly && entry.open).map(entry => <Row key={entry.king.id} p={p} entry={entry} days={days} open={() => choose(entry.king.id)}/>)}</ul>
+    {!!soon.length && <section className="kings-soon"><h3>即將登場<small>{weekly} / {KINGS.length} 隻已開放</small></h3>
+      <ul>{soon.map(({ king }) => <li key={king.id}><KingThumb hidden id={king.id} size={58}/><span>{king.name}</span></li>)}</ul></section>}
     <CatPower p={p}/>
-    <p className="kings-bag"><span>王之印 <b>{seals}/{KINGS.length}</b></span>{SCROLLS.map(([kind]) => <span key={kind}><Scroll kind={kind} size={22}/><b>{kings.scrolls[kind]}</b></span>)}<small>卷軸 {scrolls} 張，先幫你存著</small></p>
-    <details className="kings-how"><summary>怎麼打？</summary><p>題目都是你自己牌位的單字和短句，每題 6 到 9 秒。答對，貓咪就攻擊，越快越痛；答錯或時間到，就會被打掉一顆心。</p>
-      <p>每 5 題魔王會蓄力一次：答對能打斷牠，傷害加倍；答錯會掉兩顆心。</p>
-      <p>每隻每週打贏一次有獎勵，一週最多 {PRIZES_PER_WEEK} 隻。每次給 1 個印記，集滿就換王之印；運氣好，5% 會直接掉。沒打贏不扣東西，也不影響牌位和預測分。</p></details>
+    <p className="kings-bag"><span>王之印 <b>{seals}/{KINGS.length}</b></span>{SCROLLS.map(([kind]) => <span key={kind}><Scroll kind={kind} size={22}/><b>{scrolls[kind]}</b></span>)}<small>卷軸先幫你存著，打怪小遊戲開放就能用</small></p>
+    <details className="kings-how"><summary>怎麼打？</summary>
+      <p>答對，貓咪就攻擊；連對 {SEAL_EVERY} 題敲碎蠟封，多打一下。答錯或時間到會掉一顆心，心掉光就輸了。</p>
+      <p>每隻魔王的題目程度固定，誰來打都一樣。週王每週四重置，每隻一週一次；月王每月 1 號重置。輸了不扣東西，等下次再來。</p>
+      <p>打到一半可以離開，回來從下一題接著打，正在看的那題會換掉。離開 {FREE_BREAKS} 次以內不扣，之後每次算答錯一題。</p>
+      <p>打贏有金幣、卷軸和 1 個印記，印記集滿換王之印；運氣好，5% 會直接掉。對決不影響牌位和預測分。</p></details>
   </div></Sheet>;
+}
+
+function Briefing({ p, entry, days, back, fight }: { p: Progress; entry: Entry; days: number; back: () => void; fight: StartFight }) {
+  const { king, monthly, state, marks, sealed, wins, last } = entry, fit = matchUp(p, king);
+  const live = state === "new" || state === "going", span = monthly ? "這個月" : "這週";
+  // What a win took in the simulation: the burst saves about one question in eight.
+  const asks = Math.round(king.hits * .88), scene = painted(king.id, "scene");
+  return <div className="king-brief" style={paint(king)}>
+    <div className="king-poster">{scene && <img src={scene} alt="" draggable={false}/>}<KingFigure id={king.id} mood={state === "win" ? "sweat" : "smug"} down={state === "win"}/>
+      <button type="button" className="icon-button" onClick={back} aria-label="回魔王清單"><ChevronLeft size={22}/></button></div>
+    <div className="king-names"><small>{king.title}</small><h3>{king.name}</h3></div>
+    <dl className="king-facts"><div><dt>題目程度</dt><dd>多益 {king.toeic}</dd></div><div><dt>大約</dt><dd>{asks} 題 · {Math.ceil(asks / 12)} 分鐘</dd></div><div><dt>你的心</dt><dd><Heart size={15} fill="currentColor"/>{king.hearts}</dd></div></dl>
+    {live ? <p className="king-chance" data-fit={fit}><b>{state === "going" ? "打到一半" : `${span}只有一次機會`}</b>{state === "going" ? `魔王還剩 ${remains(entry)}% 的血，你還有 ${last!.hearts} 顆心。${span}結束前都能接著打。`
+        : fit === "easy" ? "題目比你的預測分簡單，照平常打就好。" : fit === "even" ? "程度剛好是你的對手，準備好再上。" : fit === "hard" ? "題目比你的預測分難一點，建議先去練習場暖身。" : "題目比你的預測分難很多，先練習也不錯，練習不用機會。"}</p>
+      : <p className="king-chance" data-state={state}><b>{state === "win" ? `${span}打贏了` : state === "lose" ? `${span}的機會用完了` : "請確認裝置日期"}</b>{state === "clock" ? "手機日期比上次打的時候還早，調回來就能打。" : `${state === "lose" ? `牠還剩 ${remains(entry)}% 的血。` : ""}${days > 1 ? `${days} 天後` : "明天"}再來挑戰。`}</p>}
+    <ul className="king-pays"><li><span aria-hidden="true">🪙</span>{king.coins} 金幣</li><li><Scroll kind="60" size={24}/>{monthly ? 2 : 1} 張卷軸</li>
+      {monthly ? !wins && <li>框和稱號</li> : <li>{sealed ? "王之印到手" : <MarkBar king={king} marks={marks} sealed={false}/>}</li>}</ul>
+    <div className="king-actions">{live && <Action className="action-primary" onClick={() => fight(king.id, false)}><Swords size={19}/>{state === "going" ? "接著打" : "開始挑戰"}</Action>}
+      <Action onClick={() => fight(king.id, true)}><Dumbbell size={18}/>練習場</Action><small>練習不限次數，沒有獎勵，也不會出{span}正式場的題目</small></div>
+  </div>;
 }
 
 /** The way in from the home screen. */
 export function KingButton({ p, at, onClick }: { p: Progress; at: number; onClick: () => void }) {
-  const { list, left } = kingStatus(p, at);
-  const top = list.findLast(entry => entry.open) ?? list[0];
+  const { list, left, days } = kingStatus(p, at);
+  const going = list.find(({ open, state }) => open && state === "going");
+  const ready = list.filter(({ open, monthly, state }) => open && !monthly && state === "new");
+  // The strongest one within reach stands at the door.
+  const king = (going ?? ready.findLast(entry => !["hard", "far"].includes(matchUp(p, entry.king))) ?? ready[0])?.king ?? KING_BY_ID.get("slime")!;
   const { form } = growthStatus(p);
-  return <button type="button" className="king-mode" style={paint(top.king)} data-form={form} onClick={onClick}><Swords/><span><strong>魔王對決</strong>
-    <small>{left ? `這週還能領 ${left} 隻的獎勵` : "這週領完了，下週一重置"}</small></span><KingThumb id={top.king.id} size={58}/></button>;
+  return <button type="button" className="king-mode" style={paint(king)} data-form={form} onClick={onClick}><Swords/><span><strong>魔王對決</strong>
+    <small>{going ? `${king.name}打到一半，回來接著打` : left ? `這週還能挑戰 ${left} 隻` : `這週打完了，${days > 1 ? `${days} 天後` : "明天"}重置`}</small></span><KingThumb id={king.id} size={58}/></button>;
 }
