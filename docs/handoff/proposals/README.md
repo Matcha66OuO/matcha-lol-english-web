@@ -149,3 +149,20 @@
 | minigame/ | arena-tea.png | 1170 × 2532 | 茶園戰場（粗墨線手繪背景、不透明，中下平坦空地供站位） |
 | minigame/ | teapot-idle.png、teapot-hurt.png、teapot-attack.png | 1254 × 1254 | 暴走茶壺王三動作（透明背景、延續文具小怪粗線畫法、身形與腳位對齊） |
 | skills/ | ult-icons-sheet.png | 1254 × 1254 | 四職業大招圖示 2×2 橫長方格（劍士／法師／弓箭手／盜賊，無文字） |
+
+## 牌位頭像＋翠玉騎士重畫（TODO v2 第 6 組，avatars）
+
+共 10 張 PNG（1024 × 1024，RGBA 透明背景，頭頂留白約 60px，84px 縮圖可辨，額頭無月亮，無外框與文字）＋ 1 張總覽圖（`avatars/avatars-rank-contact-sheet.png`）。
+
+| 檔案 | 角色 |
+| --- | --- |
+| avatars/avatar-cat-50.png | Matcha・翠玉騎士（重畫覆蓋原檔：改戴翠玉金邊頭盔、拿掉耳機蝴蝶結） |
+| avatars/avatar-rank-bronze.png | 蒸汽熊仔（銅牌） |
+| avatars/avatar-rank-silver.png | 月影雪兔（銀牌） |
+| avatars/avatar-rank-gold.png | 旭日隼（金牌） |
+| avatars/avatar-rank-platinum.png | 潮汐水母（白金牌） |
+| avatars/avatar-rank-emerald.png | 森靈樹蛙（翡翠牌） |
+| avatars/avatar-rank-diamond.png | 冰晶雪狼（鑽石牌） |
+| avatars/avatar-rank-master.png | 星環祭司（大師牌） |
+| avatars/avatar-rank-grandmaster.png | 烈焰鬼武者（宗師牌） |
+| avatars/avatar-rank-challenger.png | 天翼獅皇（菁英牌） |
