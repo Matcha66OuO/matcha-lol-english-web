@@ -156,7 +156,7 @@ export type PlayLog = { since: number; whole: boolean; placed: [started: number,
 // Matcha the cat, who is also the account level. `claimed` is the highest level
 // whose reward was taken; `today` is the experience earned on `day` before the
 // daily limit. See engine/growth.ts.
-export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
+export type GrowthWear = { form?: number; outfit?: string; hat?: string; neck?: string; fur?: string; scene?: string };
 export type Growth = { xp: number; claimed: number; kept: number; day: string; today: number; wear: GrowthWear };
 // This week's fight with the monthly boss. `today` is the damage dealt on `day` before the
 // daily limit, `chests` the wins not opened yet, `opened` the last week whose
@@ -185,7 +185,7 @@ export type Kings = { key: string; won: string[]; modes: string[]; marks: Record
   extra: Record<string, number>;
   scrolls: { "100": number; "60": number; "10": number }; fights: number; day: string; filed: number; recent: string[] };
 export type Progress = {
-  // Absent until the first weekly boss or, that week, the first mode played (V2.46).
+  // Absent until the first weekly boss or, that week, the first mode played (V2.48).
   kings?: Kings;
   // Stars already paid per everyday theme. Absent until the first one (V2.29).
   route?: Record<string, number>;

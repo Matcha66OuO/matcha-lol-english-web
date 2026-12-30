@@ -163,7 +163,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   if (phase === "ready") return <section className="brawl brawl-ready" aria-label="單字亂鬥">
     <button type="button" className="icon-button brawl-close" aria-label="回大廳" onClick={onLeave}><X size={20}/></button>
     <div className="brawl-hello">
-      <PaintedFigure pose="jump" size={132} name={FORMS[topForm(p)].name}/>
+      <PaintedFigure outfit={p.growth?.wear.outfit} pose="jump" size={132} name={FORMS[topForm(p)].name}/>
       <h2>單字亂鬥</h2>
       <p>看英文，點中文。60 秒，能刷幾個算幾個。</p>
       {best > 0 && <p className="brawl-record"><Trophy size={17}/>最高 <b>{number(best)}</b> 分 · {p.brawl!.combo} 連擊</p>}
@@ -192,7 +192,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
     <div className="brawl-score"><span>分數<b>{number(score)}</b></span>
       <span>最高<b>{number(Math.max(former, score))}</b></span></div>
     <div className="brawl-stage">
-      {combo < 2 ? <PaintedFigure pose={!flash ? "stand" : flash.verdict.correct ? "jump" : "sad"} size={104} name={FORMS[topForm(p)].name}/> : <div className="brawl-combo">
+      {combo < 2 ? <PaintedFigure outfit={p.growth?.wear.outfit} pose={!flash ? "stand" : flash.verdict.correct ? "jump" : "sad"} size={104} name={FORMS[topForm(p)].name}/> : <div className="brawl-combo">
         <b key={combo}>{combo}</b><span>連擊{multiplier(combo) > 1 && <em>分數 ×{multiplier(combo)}</em>}</span>
         <i style={{ "--fill": (combo - from) / (goal - from) } as CSSProperties} aria-hidden="true"/>
       </div>}

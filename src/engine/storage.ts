@@ -23,7 +23,7 @@ import { cleanKings } from "./kings";
 import { cleanExams } from "./exam";
 import { cleanGrowth, newGrowth, pastXp } from "./growth";
 import { cleanLog, emptyLog } from "./playLog";
-import { peakStep } from "./rankRewards";
+import { peakStep, roadStep } from "./rankRewards";
 import { LESSON_SIZE } from "./village";
 import { cleanRoute, STAR_WORDS, themeOf } from "./route";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, MMR_START, PROMOTION_STEPS, rankFromMmr, RANKS } from "./rankSystem";
@@ -644,7 +644,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (route) repaired.route = route; else delete repaired.route;
   const exams = cleanExams(value.exams);
   if (exams) repaired.exams = exams; else delete repaired.exams;
-  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]), cleanInventory);
+  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]), cleanInventory, roadStep(repaired as Progress));
   const shop = cleanShop(value.shop);
   if (shop) repaired.shop = shop;
   else delete repaired.shop;

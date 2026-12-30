@@ -212,7 +212,7 @@ try {
     const worn = { ...done, equipped: { ...done.equipped, title: "title-rookie", frame: set.frame, badges: [] } };
     assert.equal(reload(worn).equipped.frame, set.frame);
   }
-  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 54, "28, three from Matcha's levels (V2.19), twelve from the weekly bosses (V2.20), one from the reading mode (V2.27) four from the modes (V2.33), one for the hardest goals (V2.35), four from the daily shop (V2.43) and one from the last boss (V2.46)");
+  assert.equal(COLLECTIBLES.filter(item => item.kind === "frame").length, 54, "28, three from Matcha's levels (V2.19), twelve from the weekly bosses (V2.20), one from the reading mode (V2.27) four from the modes (V2.33), one for the hardest goals (V2.35), four from the daily shop (V2.43) and one from the last boss (V2.48)");
 
   // The lobby shows what the player wears, not only the rank.
   const { BattleLobby } = await server.ssrLoadModule("/src/views/BattleLobby.tsx");
