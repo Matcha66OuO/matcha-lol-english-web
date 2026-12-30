@@ -296,3 +296,9 @@
 8 張 1024×1024 透明背景：`avatars/{avatar-giraffe,avatar-hound,avatar-wolf,avatar-robot,avatar-penguin,avatar-koala,avatar-raccoon,avatar-octopus}.png`。
 
 總覽圖：avatars/v4-group-8-avatars-c-contact-sheet.png。
+
+## 其他頭像第三批 D：稀有 7（00:51 順序第 8 項，avatars）
+
+7 張 1024×1024 透明背景：`avatars/{avatar-seal,avatar-hedgehog,avatar-squirrel,avatar-otter,avatar-capybara,avatar-dino,avatar-flamingo}.png`。
+
+總覽圖：avatars/v4-group-8-avatars-d-contact-sheet.png。
