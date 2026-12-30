@@ -81,3 +81,18 @@
 | skills/ | skill-icons-sheet.png | 1254 × 1254 | 4 列 × 3 行共 12 個技能圖示風格總覽（無文字） |
 | outfits/ | pink-dress-stand/jump/sleep.png、silver-armor-stand/jump/sleep.png | 1024 × 1200 | 粉色洋裝、銀白盔甲三動作（透明背景、養貓畫法） |
 | rooms/ | room-warrior-dojo.png | 1170 × 2532 | 劍士道場房間（不透明、無貓、站位 (585, 1630) 留空） |
+
+## 玩家頭像第一批（avatars）
+
+共 8 張頭像 PNG ＋ 1 張總覽圖（`avatars-contact-sheet.png`）。每張頭像為 1024 × 1024 透明背景，頭頂距上緣約 62px，無外框／背景／文字，已確認 84px 縮圖辨識度。兩款 Matcha 頭像依新版無身體條紋規範繪製。
+
+| 檔案 | 角色 |
+| --- | --- |
+| avatar-cat-50.png | Matcha・翠玉騎士 |
+| avatar-cat-100.png | Matcha・茶園貓王 |
+| avatar-mooncat.png | 深夜月貓 |
+| avatar-fox.png | 霓虹小狐 |
+| avatar-panda.png | 會議熊貓 |
+| avatar-shiba.png | 珍奶柴犬 |
+| avatar-owl.png | 符文貓頭鷹 |
+| avatar-dragon.png | 990 緋龍 |
