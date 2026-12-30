@@ -276,3 +276,6 @@
 .lobby-modes .king-mode .boss-art { flex:none; width:58px; height:58px; margin:-6px 0 -8px auto }
 @media (prefers-reduced-motion:no-preference) { .king-marks i[data-new] { animation:king-stamp .5s .35s cubic-bezier(.2,1.6,.4,1) backwards } }
 @keyframes king-stamp { from { opacity:0; transform:scale(3.4) } }
+
+/* A notice must not cover the fight; the lobby shows the streak anyway. */
+body:has(.king-fight) .achievement-toast { display: none; }

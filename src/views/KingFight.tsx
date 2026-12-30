@@ -267,7 +267,7 @@ function Prompt({ id, mode, answer }: { id: string; mode: Fight["q"]["mode"]; an
   return <h2 lang="en" className={item.phrase ? "king-sentence" : undefined} style={{ "--letters": Math.max(6, item.term.length) } as CSSProperties}>{item.term}</h2>;
 }
 
-function Result({ p, at, fight, prize, had, color, again, leave }: {
+export function Result({ p, at, fight, prize, had, color, again, leave }: {
   p: Progress; at: number; fight: Fight; prize: KingPrize | null; had: number; color: CSSProperties; again: () => void; leave: () => void;
 }) {
   const [awake, wake] = useState(false);
@@ -288,7 +288,7 @@ function Result({ p, at, fight, prize, had, color, again, leave }: {
       {won && prize && <ul className="king-loot">
         <li><span aria-hidden="true">🪙</span><b>+{prize.coins}</b> 金幣{prize.spare > 0 && <small>卷軸滿了，{prize.spare} 張換成金幣</small>}</li>
         {prize.scrolls.map((kind, i) => <li key={i}><Scroll kind={kind}/><b>{kind}% 卷軸</b><small>之後打怪小遊戲用來強化裝備</small></li>)}
-        {prize.first && <li data-big><AvatarSkin id={p.equipped?.avatar} frame="frame-king-ink" size={54}/><b>墨染終章框</b><small>還有稱號「最後一頁的主人」。傳說武器先幫你存著，打怪小遊戲開放就能用</small></li>}
+        {final && prize.first && <li data-big><AvatarSkin id={p.equipped?.avatar} frame="frame-king-ink" size={54}/><b>墨染終章框</b><small>還有稱號「最後一頁的主人」。傳說武器先幫你存著，打怪小遊戲開放就能用</small></li>}
         {!final && <li data-wide><MarkBar king={king} marks={entry.marks} sealed={entry.sealed} fresh/></li>}
         {prize.seal && <li data-big><AvatarSkin id={`avatar-king-${king.id}`} size={54}/><b>{prize.seal === "lucky" ? "好運！直接掉出王之印" : "集滿了！換到王之印"}</b><small>攻擊和體力永久 +{SEAL_POWER}%，還有{king.name}的頭像</small></li>}
       </ul>}

@@ -25,7 +25,7 @@ try {
   const { unlockedCollectibles, COLLECTIBLES } = await load("engine/duel.ts");
   const { predictedScore, scoreRange } = await load("engine/predictedScore.ts");
   const { KingsPage, KingButton } = await load("components/Kings.tsx");
-  const { KingFight } = await load("views/KingFight.tsx");
+  const { KingFight, Result } = await load("views/KingFight.tsx");
   const { painted } = await load("components/KingFigure.tsx");
   const DAY = 86400000, WEEK = 7 * DAY;
   const friday = new Date(2027, 0, 8, 10).getTime(); // the week of Thursday 2027-01-07
@@ -338,6 +338,15 @@ try {
       const html = show(createElement(KingFight, { p: at(28), at: friday, id, practice, onRecord: () => null, onLeave: none, onPractice: none }));
       assert.ok(html.includes(KING_BY_ID.get(id).name) && html.match(/king-options/) && html.includes("<small>練習</small>") === practice);
       assert.equal(html.match(/data-lost/g), null);
+    }
+    // The result names what was really won: the frame belongs to the monthly boss alone.
+    for (const id of [...ready, "ink"]) {
+      const start = at(28), { p, fight } = win(start, id), prize = k.prizeFor(start, id, k.kingWeek(friday));
+      const done = prize => show(createElement(Result, { p, at: friday, fight, prize, had: 0, again: none, leave: none }));
+      const html = done(id === "ink" ? k.prizeFor(start, id, k.kingMonth(friday)) : prize);
+      assert.ok(html.includes(`打倒${KING_BY_ID.get(id).name}`) && html.includes(`+${KING_BY_ID.get(id).coins}`), id);
+      assert.equal(html.includes("墨染終章框"), id === "ink", `${id} shows a frame it does not give`);
+      assert.ok(!done(null).includes("king-loot"), "practice shows no prize");
     }
   });
 } finally { await server.close(); }
