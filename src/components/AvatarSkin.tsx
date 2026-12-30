@@ -908,7 +908,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const gems = useContext(SummitContext);
   const uid = useId();
   const king = KING_BY_ID.get(id?.startsWith("avatar-king-") ? id.slice(12) : "");
-  const skin = king ? { bg: king.deep, face: white, accent: king.color, kind: "hound" } : SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
+  const skin = king ? { ...SKINS["avatar-hound"], bg: king.deep, face: white, accent: king.color } : SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
   const item = COLLECTIBLES.find(c => c.id === id);
   const rarity = item?.rarity ?? "普通";
   const legendary = rarity === "傳說", epic = rarity === "史詩";

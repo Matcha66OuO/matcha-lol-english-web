@@ -3,6 +3,9 @@ import { bossStatus, creditBoss, openBossChest } from "./engine/boss";
 import { settleBrawl } from "./engine/brawl";
 import { settleExam } from "./engine/exam";
 import { Brawl } from "./views/Brawl";
+import { KingFight } from "./views/KingFight";
+import { KingsPage } from "./components/Kings";
+import { creditModes, prizeFor, settleFight } from "./engine/kings";
 import { answerGold, finishText, scoreReading } from "./engine/reading";
 import { Reading } from "./views/Reading";
 import { themeSet } from "./engine/bossDrill";
@@ -363,6 +366,8 @@ export default function App() {
   const openedFromLobby = useRef(false);
   const inLobby = useRef(false);
   const [brawling, setBrawling] = useState(false);
+  const [kingsOpen, setKingsOpen] = useState(false);
+  const [facing, setFacing] = useState("");
   const [reading, setReading] = useState(false);
   const [examining, setExamining] = useState(false);
   function switchBattle(practice: boolean) {
@@ -414,12 +419,14 @@ export default function App() {
   // 單字亂鬥 sits on top of the lobby, so a paused match behind it stays paused.
   const brawl = brawling && lobby;
   if (brawling && !lobby) setBrawling(false);
+  const versus = facing && lobby && !brawl ? facing : "";
+  if (facing && !versus) setFacing("");
   const exam = examining && lobby;
   if (examining && !lobby) setExamining(false);
   const reads = reading && lobby && !brawl && !exam;
   if (reading && !reads) setReading(false);
   // A live question owns the whole screen: no tab bar and no status strips.
-  const inBattle = brawl || exam || reads || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
+  const inBattle = brawl || !!versus || exam || reads || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
 
   function beginReview() {
     const ids = reviewSet(current.current);
@@ -734,7 +741,7 @@ export default function App() {
       if (settled.sound) void playSound("rankUp");
     }
     let enriched = quietAchievements ? settled
-      : creditRival(before, learningRewards(creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now), now));
+      : creditRival(before, creditModes(before, learningRewards(creditBoss(before, creditGrowth(before, creditCampaign(creditStreak(milestones(before, settled, now), now), now), now), now), now)));
     const justSettled = updated.matchRun.pendingLp && !settled.matchRun.pendingLp;
     const answered = enriched.matchRun.answers.length > before.matchRun.answers.length;
     // A deferred reveal can coincide with an unrelated action. Only count
@@ -1537,7 +1544,7 @@ export default function App() {
                 const before = current.current;
                 return earningsBetween(before, commit(old => finishText(old, answers)));
               }} />}
-            {lobby && !brawl && !exam && !reads && <BattleLobby progress={progress} at={at} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
+            {lobby && !brawl && !versus && !exam && !reads && <BattleLobby progress={progress} at={at} onKings={() => { stopSpeech(); setKingsOpen(true); }} owed={matchFinished(progress) && !resultsSeen(progress)} onBrawl={() => { stopSpeech(); setBrawling(true); }}
               onReading={openReading} onExam={() => { stopSpeech(); setExamining(true); }}
               onName={playerName => commit(old => ({ ...old, playerName }))}
               onMode={practice => { switchBattle(practice); scrollPageToTop(); }}
@@ -1698,6 +1705,11 @@ export default function App() {
           const before = current.current;
           return earningsBetween(before, commit(old => settleBrawl(old, round)));
         }}/>}
+        {versus && <KingFight key={versus} p={progress} at={at} id={versus} onLeave={() => { setFacing(""); setKingsOpen(true); scrollPageToTop(); }} onSettle={fight => {
+          const now = Date.now(), prize = fight.over === "win" ? prizeFor(current.current, fight.king, now) : null;
+          commit(old => settleFight(old, fight, now));
+          return prize;
+        }}/>}
         {exam && <ErrorBoundary key={`exam:${chunkGeneration}`} label="模擬考載入失敗" onRetry={() => { setExamining(false); setChunkGeneration(generation => generation + 1); }}><Suspense fallback={<div className="exam-loading" role="status">準備考卷中…</div>}>
           <MockExam p={progress} at={at} onLeave={() => { setExamining(false); scrollPageToTop(); }}
             onDrill={source => { setExamining(false); startDrill({ source }); }}
@@ -1724,6 +1736,7 @@ export default function App() {
 
         {gift && !promotion && <ChestCeremony title={gift.title} item={gift.item} coins={gift.coins} progress={progress} closeLabel="收下"
           onEquip={gift.item && (() => equip(gift.item!.id, gift.item!.kind))} onClose={() => setGift(null)} />}
+        {kingsOpen && lobby && !versus && <KingsPage p={progress} at={at} close={() => setKingsOpen(false)} fight={id => { setKingsOpen(false); setFacing(id); }}/>}
         {bossOpen && !slain && <BossPage p={progress} at={at} close={() => setBossOpen(false)}/>}
         {slain && !promotion && <BossDown win={slain} p={progress} close={() => setSlain(null)}
           onEquip={() => { equip(`frame-boss-${slain.id}`, "frame"); setSlain(null); }}/>}

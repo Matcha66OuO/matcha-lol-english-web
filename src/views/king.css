@@ -1,0 +1,193 @@
+/* 魔王對決: the boss stands top right, the cat bottom left, the question below. */
+.king-fight { gap:0; background:linear-gradient(180deg,var(--king-deep),#0a1226 58%,#050912) }
+.king-fight>* { position:relative }
+.king-fight>header { display:grid; grid-template-columns:48px minmax(0,1fr); align-items:center; gap:10px; z-index:2 }
+.king-health { display:grid; gap:5px }
+.king-health span { display:flex; justify-content:space-between; align-items:baseline }
+.king-health strong { font-size:17px }
+.king-health b { font:800 17px/1 var(--numbers); color:#ffd9d0; font-variant-numeric:tabular-nums }
+.king-health>div { position:relative; height:16px; overflow:hidden; border:2px solid #0a0f1f; border-radius:99px; background:#ffffff1f; box-shadow:0 0 0 1.5px #ffffff40 }
+.king-health i,.king-health em { position:absolute; inset:0; border-radius:99px; transform-origin:0 50% }
+.king-health i { background:#ffe9b0; transition:transform .5s .28s ease-out }
+.king-health em { background:linear-gradient(180deg,#ff8a7a,#e3263a 60%,#a8152c); transition:transform .12s }
+.king-stage { flex:1; min-height:210px; margin:4px calc(-1*max(14px,50vw - 260px)) 0; padding:0 max(14px,calc(50vw - 260px)) }
+.king-stage::before,.king-stage::after { position:absolute; content:""; border-radius:50%; background:radial-gradient(closest-side,color-mix(in srgb,var(--king) 62%,transparent),transparent) }
+.king-stage::before { right:max(-10px,calc(50vw - 280px)); top:26%; width:270px; height:200px; opacity:.75 }
+.king-stage::after { left:max(-20px,calc(50vw - 290px)); bottom:2px; width:210px; height:54px; opacity:.6 }
+.king-foe { position:absolute; right:max(10px,calc(50vw - 256px)); top:2px; z-index:1; height:min(226px,74%) }
+.king-foe .boss-art { width:auto; height:100% }
+.king-cat { position:absolute; left:max(14px,calc(50vw - 250px)); bottom:28px; z-index:2 }
+.king-hearts { position:absolute; left:0; top:100%; display:flex; gap:2px; margin-top:3px; color:#ff4d67; filter:drop-shadow(0 1px 1px #0009) }
+.king-hearts [data-lost] { color:#ffffff2e; stroke:#ffffff55 }
+.king-says { position:absolute; left:max(12px,calc(50vw - 260px)); top:10px; z-index:3; max-width:43%; padding:8px 12px; color:#1b2238; font-size:14px; font-weight:700; line-height:1.45; background:#fffdf2; border-radius:14px 14px 3px 14px; box-shadow:0 3px 12px #0006 }
+.king-warning { position:absolute; right:max(8px,calc(50vw - 262px)); bottom:6px; z-index:3; padding:6px 11px; color:#2a0b06; font-size:13px; font-weight:800; border-radius:99px; background:linear-gradient(#ffe08a,#ffad33) }
+.king-combo { position:absolute; right:max(14px,calc(50vw - 256px)); bottom:6px; z-index:2; color:#ffe9b0; font-size:14px; font-weight:800; text-shadow:0 2px 4px #000a }
+.king-combo b { margin-right:4px; font:900 36px/1 var(--numbers); color:#fff; text-shadow:0 0 16px var(--king),0 2px 4px #000a }
+.king-fight[data-charge] .king-combo { display:none }
+.king-damage { position:absolute; left:50%; top:34%; z-index:4; display:grid; justify-items:center; translate:-50% 0; color:#ffe08a; font-size:18px; font-weight:900; white-space:nowrap; text-shadow:0 2px 0 #3a0d10,0 0 12px #000c }
+.king-damage b { font:900 40px/1 var(--numbers); color:#fff }
+.king-damage[data-big] b { font-size:56px; color:#ffd83d }
+.king-ouch { top:4%; display:flex; align-items:center; gap:3px; color:#ff6b7d }
+.king-ouch b { color:#ff8b98 }
+.king-slash,.king-claw { position:absolute; inset:-6% -8%; z-index:3; width:116%; height:112%; overflow:visible; pointer-events:none }
+.king-slash path { fill:#fff; filter:drop-shadow(0 0 7px #7ff5c4) }
+.king-fight:is([data-act=crit],[data-act=break]) .king-slash path { fill:#fff6c2; filter:drop-shadow(0 0 9px #ffb020) }
+.king-claw path { fill:#ff3b52; filter:drop-shadow(0 0 6px #ff0026) }
+.king-hurt { position:absolute!important; inset:0; z-index:4; pointer-events:none; box-shadow:inset 0 0 90px 26px #ff1f3cb8 }
+.king-fight[data-charge] .king-foe .boss-art { filter:drop-shadow(0 0 16px #ffb020) }
+
+.king-ask { display:grid; gap:9px; padding:10px 0 4px; text-align:center }
+.king-time { height:9px; overflow:hidden; border-radius:99px; background:#ffffff1c }
+.king-time>div { height:100%; border-radius:99px; transform-origin:0 50%; background:linear-gradient(90deg,#2fd6c5,#a5f7c8) }
+.king-time>[data-hurry] { background:linear-gradient(90deg,#ff3b30,#ffb03a) }
+.king-ask h2 { display:grid; place-content:center; min-height:76px; color:#fff; font:800 min(44px,calc((min(100vw,548px) - 28px) / var(--letters,10) / .64))/1.2 var(--font-sans,Inter,system-ui,sans-serif) }
+.king-ask .king-sentence { display:block; min-height:0; font-size:21px; font-weight:700; line-height:1.45; text-wrap:balance }
+.king-ask:has(.king-sentence) { align-content:center; min-height:134px }
+.king-sentence u { padding:0 5px; text-decoration:none; border-bottom:3px solid #ffd978 }
+.king-sentence u[data-filled] { color:#8affc4; border-color:#8affc4 }
+.king-sentence mark { padding:0 4px; color:#1d1503; border-radius:5px; background:#ffd978 }
+.king-meaning { display:grid; gap:4px }
+.king-meaning small { font-size:13px; color:#f2d797 }
+.king-note { min-height:20px; font-size:14px; font-weight:750; color:#ff9b8f }
+.king-options { grid-auto-rows:clamp(64px,10.4dvh,92px); gap:10px }
+.king-options button { font-size:20px }
+.king-options[data-long] button { font-size:16.5px; line-height:1.3 }
+
+.king-intro { position:absolute!important; inset:0; z-index:6; display:grid; align-content:center; justify-items:center; gap:4px; pointer-events:none; text-align:center; background:linear-gradient(180deg,transparent 30%,#050912e6 43%,#050912e6 57%,transparent 70%) }
+.king-intro small { font-size:16px; font-weight:700; color:var(--king) }
+.king-intro strong { font:900 46px/1.1 var(--display); color:#fff; text-shadow:0 0 26px var(--king),0 3px 0 #000a }
+.king-fight[data-phase=intro] :is(.king-ask,.king-options),.king-fight[data-phase=falling] :is(.king-ask,.king-options) { visibility:hidden }
+.king-ko { position:absolute!important; inset:auto 0 24%; z-index:5; text-align:center; font:900 58px/1.1 var(--display); color:#ffe08a; text-shadow:0 0 30px #ffb844b3,0 3px 0 #000a }
+.king-fight .brawl-pause { z-index:8 }
+.king-fight .brawl-pause p,.king-fight .brawl-pause small { font-size:14px; color:#c4d0e4 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .king-fight[data-phase=intro] .king-foe { animation:king-enter .7s .1s cubic-bezier(.2,1.3,.4,1) backwards }
+  .king-fight[data-phase=intro] .king-cat { animation:king-enter-cat .5s .5s cubic-bezier(.2,1.3,.4,1) backwards }
+  .king-intro { animation:king-fade 1.5s linear forwards }
+  .king-intro strong { animation:brawl-slam .35s .45s cubic-bezier(.2,1.5,.4,1) backwards }
+  .king-ko { animation:brawl-slam .35s .3s cubic-bezier(.2,1.5,.4,1) backwards }
+  .king-says { animation:cat-pop .28s cubic-bezier(.3,1.6,.5,1) }
+  .king-combo b { display:inline-block; animation:brawl-pop .18s ease-out }
+  .king-fight:is([data-act=hit],[data-act=crit],[data-act=break]) .king-cat { animation:king-lunge .42s cubic-bezier(.3,0,.3,1) }
+  .king-slash path { transform-origin:50% 50%; animation:king-cut .36s .1s ease-out both }
+  .king-slash path+path { animation-delay:.2s }
+  .king-damage { animation:king-number .62s .1s cubic-bezier(.2,1.4,.4,1) both }
+  .king-fight:is([data-act=crit],[data-act=break]) .king-stage { animation:king-shake .3s .12s linear }
+  .king-fight:is([data-act=claw],[data-act=smash]) .king-foe { animation:king-attack .5s cubic-bezier(.5,0,.4,1) }
+  .king-fight[data-act=claw] :is(.king-stage,.king-ask) { animation:king-shake .34s .2s linear }
+  .king-fight[data-act=smash] :is(.king-stage,.king-ask,.king-options) { animation:king-quake .55s .2s linear }
+  .king-fight:is([data-act=claw],[data-act=smash]) .king-cat>.matcha-cat { animation:king-reel .5s .2s ease-out }
+  .king-claw path { animation:king-cut .3s .2s ease-out both }
+  .king-claw path+path { animation-delay:.25s }
+  .king-claw path+path+path { animation-delay:.3s }
+  .king-hurt { animation:king-blood .75s .18s ease-out both }
+  .king-fight[data-charge] .king-foe { animation:king-charge .12s linear infinite alternate }
+  .king-warning { animation:king-blink .45s ease-in-out infinite alternate }
+  .king-fight[data-weak]:not([data-act]) .king-health>div { animation:king-blink .5s ease-in-out infinite alternate }
+  .king-fight[data-phase=falling] .king-foe { animation:king-fall 1.3s ease-in forwards }
+}
+@keyframes king-enter { from { opacity:0; transform:translate(70px,-50px) scale(1.5) } }
+@keyframes king-enter-cat { from { opacity:0; transform:translateX(-120px) } }
+@keyframes king-fade { 0% { opacity:0 } 14%,80% { opacity:1 } 100% { opacity:0 } }
+@keyframes king-lunge { 35% { transform:translate(96px,-74px) rotate(12deg) scale(1.06) } 60% { transform:translate(70px,-50px) rotate(4deg) } }
+@keyframes king-cut { 0% { opacity:0; transform:scale(.2) } 35% { opacity:1; transform:scale(1.12) } 100% { opacity:0; transform:scale(1.2) } }
+@keyframes king-number { 0% { opacity:0; transform:translateY(16px) scale(.4) } 35% { opacity:1; transform:translateY(-6px) scale(1.12) } 75% { opacity:1; transform:translateY(-14px) } 100% { opacity:.0; transform:translateY(-34px) } }
+@keyframes king-shake { 20%,60% { transform:translateX(-7px) } 40%,80% { transform:translateX(7px) } }
+@keyframes king-quake { 10%,50% { transform:translate(-11px,6px) } 30%,70% { transform:translate(11px,-6px) } 85% { transform:translate(-5px,2px) } }
+@keyframes king-attack { 25% { transform:translate(16px,-16px) scale(.96) } 55% { transform:translate(-74px,66px) scale(1.24) } 75% { transform:translate(-50px,44px) scale(1.12) } }
+@keyframes king-reel { 25% { transform:translate(-26px,8px) rotate(-16deg); filter:brightness(2) saturate(.4) } 60% { transform:translate(-14px,3px) rotate(-8deg); filter:none } }
+@keyframes king-blood { 0% { opacity:0 } 20% { opacity:1 } 100% { opacity:0 } }
+@keyframes king-charge { from { transform:translateX(-2.5px) scale(1.03) } to { transform:translateX(2.5px) scale(1.06) } }
+@keyframes king-blink { to { opacity:.55 } }
+@keyframes king-fall { 0%,45% { transform:translateX(0) } 10%,30% { transform:translateX(-8px) } 20%,40% { transform:translateX(8px) } 100% { opacity:0; transform:translateY(70px) rotate(16deg) scale(.86) } }
+/* The damage number has to stay readable when nothing moves. */
+@media (prefers-reduced-motion:reduce) { .king-slash,.king-claw { opacity:.7 } .king-intro { background:#050912d9 } }
+@media (max-height:700px) {
+  .king-stage { min-height:170px }
+  .king-cat .matcha-cat { width:92px; height:103px }
+  .king-ask h2 { min-height:56px }
+  .king-ask:has(.king-sentence) { min-height:108px }
+  .king-ask .king-sentence { font-size:18px }
+  .king-options { grid-auto-rows:60px; gap:8px }
+}
+
+/* Result */
+.king-done { background:radial-gradient(circle at 50% 14%,var(--king-deep),#0a1428 52%,#050912) }
+.king-end { display:flex; align-items:flex-end; justify-content:center; gap:6px; min-height:176px; padding-bottom:12px }
+.king-done[data-won] .king-end { flex-direction:row-reverse }
+.king-verdict { display:grid; gap:5px; margin:4px 0 12px; text-align:center }
+.king-verdict h2 { font:900 32px/1.2 var(--display); color:#e8edf8 }
+.king-done[data-won] .king-verdict h2 { color:#ffe08a; text-shadow:0 0 26px #ffb84480 }
+.king-verdict p { font-size:15px; color:#dbe5f2 }
+.king-loot { display:grid; gap:8px; margin-bottom:10px!important; list-style:none }
+.king-loot li { display:grid; grid-template-columns:58px minmax(0,1fr); align-items:center; min-height:52px; padding:8px 12px 8px 6px; font-size:15px; border:1px solid #7fa6d040; border-radius:12px; background:#0e1a30c7 }
+.king-loot li>:first-child { justify-self:center; font-size:24px }
+.king-loot li small { grid-column:2; font-size:12.5px; line-height:1.45; color:#b9c7dc }
+.king-loot li:has(>small)>:first-child { grid-row:1/3 }
+.king-loot li:not([data-wide])>b { color:#ffe9b0; font-size:17px }
+.king-loot li:not([data-big],[data-wide]):not(:has(small)) { grid-template-columns:58px auto 1fr; gap:0 6px }
+.king-loot [data-wide] { grid-template-columns:1fr; padding:12px 14px }
+.king-loot [data-wide]>:first-child { justify-self:stretch; font-size:inherit }
+.king-loot [data-big] { grid-template-columns:76px minmax(0,1fr); column-gap:10px; padding:14px 12px; border-color:#ffc83d99; background:linear-gradient(110deg,#5a3d0d99,#0e1a30c7) }
+.king-loot [data-big]>:first-child { margin:4px 0 }
+.brawl-missed [data-sentence] b { flex-basis:100%; font-size:15px; font-weight:650; line-height:1.45 }
+.brawl-missed [data-sentence] em { font-size:14px; font-weight:800; color:#8affc4 }
+
+/* Marks, scrolls and the cat's strength: also on the page */
+.king-marks { display:flex; flex-wrap:wrap; align-items:center; gap:4px }
+.king-marks i { width:13px; height:13px; border:1.5px solid #ffffff4d; border-radius:4px; background:#ffffff12; rotate:45deg; scale:.78 }
+.king-marks i[data-on] { border-color:#fff3c4; background:linear-gradient(135deg,#ffe9a0,#e79a1e); box-shadow:0 0 6px #ffb62a99 }
+.king-marks b { margin-left:5px; font-size:13px; color:#ffe9b0 }
+.king-loot .king-marks i { width:18px; height:18px }
+.king-loot .king-marks b { margin-left:auto; font-size:16px }
+.king-scroll { flex:none }
+.cat-power { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; margin:0 0 10px; padding:11px 14px; border:1px solid #6fae5a8c; border-radius:12px; background:linear-gradient(110deg,#1d4a33b3,#0f2434b3) }
+.cat-power small { display:block; font-size:12px; color:#c3e6bb }
+.cat-power strong { font:800 28px/1.1 var(--numbers); color:#d9ffa8 }
+.cat-power s { margin-right:7px; font-size:17px; color:#9db7a6 }
+.cat-power p { margin:0; font-size:12.5px; line-height:1.5; color:#c9d6d4 }
+
+/* Page */
+.kings-page { display:grid; gap:10px; min-width:0; margin-top:10px }
+.kings-page p { margin:0 }
+.kings-week { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; color:#bcc7dc }
+.kings-week strong { font-size:17px; color:#ffe9b0 }
+.kings-list { display:grid; gap:8px; margin:0; padding:0; list-style:none }
+.kings-list li { display:grid; grid-template-columns:72px minmax(0,1fr) auto; align-items:center; gap:8px; min-height:84px; padding:4px 10px 4px 6px; border:1px solid color-mix(in srgb,var(--king) 52%,transparent); border-radius:13px; background:linear-gradient(110deg,color-mix(in srgb,var(--king) 26%,var(--king-deep)),#0f1b33 78%) }
+.kings-list li>div { display:grid; gap:4px }
+.kings-list strong { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 7px; font-size:16px }
+.kings-list em { font-size:12.5px; font-style:normal; font-weight:700; color:#ffe9b0 }
+.kings-list .king-marks { flex-wrap:nowrap; gap:1px }
+.kings-list .king-marks i { width:11px; height:11px }
+.kings-list .king-marks b { display:none }
+.kings-list small { font-size:12.5px; line-height:1.4; color:#c3cde0 }
+.kings-list [data-shut] { grid-template-columns:52px minmax(0,1fr) auto; min-height:58px; padding-right:16px; border-color:#ffffff1f; background:#ffffff08; color:#a9b4c8 }
+.kings-list [data-shut] .boss-art { width:50px; height:50px }
+.boss-art[data-hidden] { filter:brightness(0) drop-shadow(0 0 1.5px #a9b8ff) }
+.king-go { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:84px; min-height:48px; color:#2c2005; font-size:15px; font-weight:800; border-radius:11px; background:linear-gradient(140deg,#fff0b8,#f0bc4c) }
+.king-go[data-quiet] { color:#cfe0f5; border:1px solid #7fa6d066; background:#ffffff0f }
+.king-final { position:relative; display:grid; grid-template-columns:112px minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; min-height:124px; padding:6px 12px 6px 6px; text-align:left; color:var(--ivory); overflow:hidden; border:1.5px solid #ffc83d99; border-radius:15px; background:radial-gradient(circle at 20% 40%,#4152dc,#131638 60%,#070920) }
+.king-final span { display:grid; gap:3px }
+.king-final small { font-size:13px; font-weight:800; color:#ffc83d }
+.king-final strong { font:900 23px/1.2 var(--display) }
+.king-final em { font-size:13px; font-style:normal; line-height:1.45; color:#cdd4f6 }
+.king-final[data-shut] { border-color:#ffffff30; opacity:1 }
+.kings-bonus { display:grid; gap:8px; padding:11px 13px; border:1px solid var(--control-edge,#53678272); border-radius:12px }
+.kings-bonus strong { display:flex; justify-content:space-between; gap:10px; font-size:13.5px; line-height:1.4 }
+.kings-bonus b { flex:none; color:#ffd978 }
+.kings-bonus ul { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none }
+.kings-bonus li { display:inline-flex; align-items:center; gap:3px; padding:4px 9px; font-size:12.5px; color:#a5b2c8; border:1px solid #ffffff24; border-radius:99px }
+.kings-bonus [data-on] { color:#0d2418; font-weight:750; border-color:transparent; background:#8fe6b4 }
+.kings-page .cat-power { margin:0 }
+.kings-bag { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:14px }
+.kings-bag span { display:inline-flex; align-items:center; gap:5px }
+.kings-bag small { flex-basis:100%; font-size:12px; color:#a5b2c8 }
+.kings-how summary { min-height:44px; align-content:center; font-weight:750; color:var(--pale-gold) }
+.kings-how p { margin:0 0 8px; font-size:13.5px; line-height:1.65; color:#cfd8e8 }
+
+/* Home */
+.lobby-modes .king-mode { position:relative; grid-column:1/-1; overflow:hidden; border-color:color-mix(in srgb,var(--king) 70%,transparent); background:linear-gradient(100deg,var(--king-deep),color-mix(in srgb,var(--king) 48%,var(--king-deep))) }
+.lobby-modes .king-mode .boss-art { flex:none; width:58px; height:58px; margin:-6px 0 -8px auto }
+@media (prefers-reduced-motion:no-preference) { .king-marks i[data-new] { animation:king-stamp .5s .35s cubic-bezier(.2,1.6,.4,1) backwards } }
+@keyframes king-stamp { from { opacity:0; transform:scale(3.4) } }
