@@ -1,4 +1,11 @@
 import { useId } from "react";
+import closed from "../art/chest/shop-closed.webp";
+import opened from "../art/chest/shop-open.webp";
+
+// The shop's chest is painted, shut and open on one canvas. The free daily and
+// weekly ones keep the drawing below until theirs are.
+export const ShopChest = () => <span className="hex-chest shop-box" aria-hidden="true">
+  <img className="chest-body" src={closed} width={640} height={562} alt="" draggable={false}/><img className="chest-open" src={opened} alt="" draggable={false}/></span>;
 
 // Separate lid, interior, clasps and cut crystal so the light comes from
 // behind the front plate as the hinges open.

@@ -316,6 +316,12 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .charging { position:relative; width:min(100%,360px); gap:14px; padding:0; isolation:isolate }
 .hex-chest { width:100%; overflow:visible; filter:drop-shadow(0 15px 23px #01050f) }
 .chest-body { transform-origin:160px 242px }
+.shop-box { position:relative; display:block }
+.shop-box img { display:block; width:100%; height:auto; transform-origin:50% 96% }
+.shop-box .chest-open { position:absolute; inset:0; opacity:0 }
+.charging[data-open=true] .shop-box .chest-body { opacity:0 }
+.charging[data-open=true] .shop-box .chest-open { animation:chest-pop .52s cubic-bezier(.16,.87,.3,1) both }
+@keyframes chest-pop { from { opacity:1; transform:scale(1.05,.86) } 45% { transform:scale(.97,1.06) } to { opacity:1; transform:none } }
 .charging[data-open=false] .chest-body { animation:windup 1.5s ease-in both }
 .crystal-halo { animation:flare .42s ease-in-out infinite alternate }
 .chest-lid { transform-origin:160px 99px }

@@ -55,6 +55,7 @@ export const GEAR: { id: string; slot: Slot; level: number; was: number; name: s
   { id: "scene-attic", slot: "scene", level: 30, was: 30, name: "觀星閣樓" },
   { id: "neck-scarf", slot: "neck", level: 36, was: 35, name: "紅圍巾" },
   { id: "scene-bamboo", slot: "scene", level: 44, was: 40, name: "晨霧竹林" },
+  { id: "outfit-ranger", slot: "outfit", level: 60, was: 25, from: "level", name: "茶刃遊俠" },
   { id: "hat-scholar", slot: "hat", level: 68, was: 45, name: "學士帽" },
   { id: "neck-tie", slot: "neck", level: 76, was: 55, name: "上班族領帶" },
   { id: "fur-sesame", slot: "fur", level: 84, was: 60, name: "黑芝麻色" },

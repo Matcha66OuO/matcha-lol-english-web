@@ -1,4 +1,4 @@
-import { HexChest } from "./HexChest";
+import { HexChest, ShopChest } from "./HexChest";
 import { useEffect, useRef, useState } from "react";
 import { CHEST_COST, COLLECTIBLES, wornBadge, type Collectible } from "../engine/duel";
 import { SETS, setOwned } from "../engine/sets";
@@ -72,7 +72,7 @@ export function ChestCeremony({ item, coins = 0, title, progress, guaranteed = f
   return <dialog className="chest-stage" ref={dialog} aria-label="寶箱獎勵" data-rarity={open ? rarity : "稀有"}
     onCancel={event => { event.preventDefault(); onClose(); }}>
     <button className="charging" data-open={open} disabled={open} aria-hidden={open} onClick={() => reveal(true)}>
-      <HexChest />
+      {title ? <HexChest/> : <ShopChest/>}
       <span className="embers" aria-hidden="true">{Array.from({length:18}, (_,i) =>
         <i key={i} style={{left: (i * 37 % 96) + "%", animationDelay: -(i * .21) + "s"}}/>)}</span>
       <span>{title ? `${title} · ` : ""}點擊開啟寶箱</span>

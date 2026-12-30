@@ -42,14 +42,16 @@ const follow = (pose: Pose): CSSProperties => {
 };
 type Wear = Pick<GrowthWear, "outfit" | "hat" | "neck">;
 type Layer = { src: string; style?: CSSProperties };
-// Every outfit is painted with a bow and headset. For another hat, a mask takes
+// These two are painted without anything on the head.
+const BAREHEADED = ["bare", "armor"];
+// The other outfits are painted with a bow and headset. For another hat, a mask takes
 // those off and the bare head goes on top; a collar goes under the chin.
 export function layers({ outfit, hat, neck }: Wear, wanted: Pose): Layer[] {
   const pose = paintedPose(outfit, wanted), name = drawn(outfit);
   const base = name ? clothes[`${name}-${pose}`] : plain[pose];
   const cap = hat && !covers(outfit, "hat") && worn[hat], collar = neck && !covers(outfit, "neck") && pose !== "sleep" && worn[neck];
   if (!cap && !collar) return [{ src: base }];
-  const bare = name === "bare", mask = `url("${worn[`keep-${pose}`]}") 0 0/100% 100% no-repeat`;
+  const bare = BAREHEADED.includes(name ?? ""), mask = `url("${worn[`keep-${pose}`]}") 0 0/100% 100% no-repeat`;
   return [
     { src: base, style: bare ? undefined : { WebkitMask: mask, mask } },
     ...collar ? [{ src: collar, style: follow(pose) }] : [],
