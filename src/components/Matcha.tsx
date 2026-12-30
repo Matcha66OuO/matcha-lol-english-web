@@ -4,11 +4,12 @@ import type { Progress } from "../types";
 import { localDay } from "../engine/activity";
 import { campaign } from "../engine/campaign";
 import { FORMS, GEAR, opened, SLOTS, type Slot } from "../engine/cat";
-import { DAILY_FULL, formAt, gearOwned, growthOf, growthStatus, nextTreat, type LevelReward, XP } from "../engine/growth";
+import { DAILY_FULL, formAt, gearOwned, growthOf, growthStatus, nextTreat, painted, type LevelReward, XP } from "../engine/growth";
 import { playSound } from "../engine/sfx";
 import { AvatarSkin } from "./AvatarSkin";
 import { JourneyActions } from "./journeyActions";
 import { CatRoom, MatchaCat, type CatMood } from "./MatchaCat";
+import { PaintedCat, PaintedFace, type Pose } from "./PaintedCat";
 import { Action, Meter } from "./ui";
 import "./cat.css";
 
@@ -23,8 +24,11 @@ function today(p: Progress, at: number) {
   const awake = day === localDay(at) && today > 0;
   const { step } = campaign(p, at);
   const mood: CatMood = !awake ? "asleep" : step === "done" ? "happy" : "calm";
-  const line = !awake ? "呼嚕…答一題就會醒來" : step === "review" ? "先熱身，我陪你" : step === "battle" ? "換主戰了，上場！" : "今天練得真好，明天見";
-  return { mood, line, used: awake ? today : 0 };
+  const lost = p.log?.matches.at(-1);
+  const sad = awake && step === "battle" && !!lost && lost[3] < 0 && localDay(lost[0]) === localDay(at);
+  const pose: Pose = !awake ? "sleep" : sad ? "sad" : step === "done" ? "tea" : step === "review" ? "stretch" : "stand";
+  const line = sad ? "剛剛好可惜，再來一場？" : !awake ? "呼嚕…答一題就會醒來" : step === "review" ? "先熱身，我陪你" : step === "battle" ? "換主戰了，上場！" : "今天練得真好，明天見";
+  return { mood, pose, line, used: awake ? today : 0 };
 }
 
 // Settlement and practice results: the level moves even when the rank does not.
@@ -54,15 +58,17 @@ function Wardrobe({ p }: { p: Progress }) {
   const [slot, select] = useState<Slot | "form">("form");
   const cat = growthStatus(p);
   const { claimed, kept, wear } = growthOf(p);
-  const newest = formAt(claimed, kept);
+  const newest = formAt(claimed, kept), paint = painted(wear);
   const options = slot === "form"
-    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, owned: opened(form, claimed, kept), bosses: undefined as number | undefined, sale: false, on: cat.form === i, choice: i === newest ? undefined : i }))
-    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, owned: true, bosses: undefined, sale: false, on: !wear[slot], choice: undefined },
-      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, owned: gearOwned(p, item.id), bosses: item.bosses, sale: !!item.sale, on: wear[slot] === item.id, choice: item.id }))];
+    ? FORMS.map((form, i) => ({ key: i as number | string | undefined, name: form.name, level: form.level as number, owned: opened(form, claimed, kept), bosses: undefined as number | undefined, sale: false, on: !paint && cat.form === i, choice: i === newest ? undefined : i }))
+    : [{ key: undefined, name: SLOTS[slot].plain, level: 1, owned: true, bosses: undefined, sale: false, on: !wear[slot] && (slot === "scene" || !paint), choice: undefined },
+      ...GEAR.filter(item => item.slot === slot).map(item => ({ key: item.id, name: item.name, level: item.level, owned: gearOwned(p, item.id), bosses: item.bosses, sale: !!item.sale, on: wear[slot] === item.id && (slot === "scene" || !paint), choice: item.id }))];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{id === "form" ? "造型" : SLOTS[id].name}</button>)}</div>
-    <div className="cat-options">{options.map(option => {
+    {paint && slot !== "form" && slot !== "scene" && <small>新畫風的 Matcha 穿的是固定的圍裙和耳機。選了下面的配件，會換回原本畫風的 Matcha；你的配件都還在。</small>}
+    <div className="cat-options">{slot === "form" && <button type="button" aria-pressed={paint} onClick={() => { actions.dress("look"); void playSound("equip"); }}>
+      <PaintedFace/><span>新畫風</span><small>{paint ? "使用中" : "可換"}</small></button>}{options.map(option => {
       const { owned } = option;
       const look = slot === "form" ? {} : { [slot]: option.key };
       return <button key={option.key ?? "plain"} type="button" aria-pressed={option.on} disabled={!owned} data-locked={!owned || undefined}
@@ -110,7 +116,7 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   const [pets, pet] = useState(0);
   const [petted, setPetted] = useState(false);
   const cat = growthStatus(p);
-  const { mood, line, used } = today(p, at);
+  const { mood, pose, line, used } = today(p, at);
   useEffect(() => {
     if (!pets) return;
     const timer = window.setTimeout(() => setPetted(false), 1500);
@@ -121,9 +127,10 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   return <section className="cat-page panel" aria-label="養貓">
       <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
       <button type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { pet(pets + 1); setPetted(true); void playSound("spark"); }}>
-        <CatRoom scene={cat.wear.scene}>
+        <CatRoom big scene={cat.wear.scene}>
           <span className="cat-bubble">{petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
-          <MatchaCat form={cat.form} wear={cat.wear} mood={petted ? "happy" : mood} size={196}/>
+          {painted(cat.wear) ? <PaintedCat pose={petted ? (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={FORMS[cat.form].name}/>
+            : <MatchaCat form={cat.form} wear={cat.wear} mood={petted ? "happy" : mood} size={236}/>}
           {petted && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}
         </CatRoom>
       </button>

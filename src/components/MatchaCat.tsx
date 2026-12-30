@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from "react";
 import type { GrowthWear } from "../types";
 import { FORMS } from "../engine/cat";
+import { PAINTED_ROOMS } from "./PaintedCat";
 import "./cat.css";
 
 // Matcha, drawn flat so the same shapes work at 40px, full screen and inside
@@ -201,7 +202,7 @@ export const MatchaCat = memo(function MatchaCat({ form, wear, mood, size = 120,
 
 // Rooms. The floor sits at y=170 of 240, so a cat placed at the bottom stands on it.
 const ROOMS: Record<string, ReactNode> = {
-  plain: <><rect width="360" height="240" fill="#5b3a2c" /><path d="M0 0H360V24H0Z" fill="#3d251d" />
+  "scene-cafe": <><rect width="360" height="240" fill="#5b3a2c" /><path d="M0 0H360V24H0Z" fill="#3d251d" />
     <path d="M24 44H128V138H24Z" fill="#ffd98f" /><path d="M24 104Q60 84 128 108V138H24Z" fill="#7fae62" /><path d="M24 44H128V138H24ZM76 44V138M24 90H128" fill="none" stroke="#3d251d" strokeWidth="6" />
     <path d="M232 62H344V70H232ZM232 112H344V120H232Z" fill="#8a5a3c" /><path d="M240 40H258V62H240ZM264 46H278V62H264ZM312 38H332V62H312Z" fill="#4f8f5f" /><path d="M286 44H302V62H286ZM246 92H270V112H246Z" fill="#e8d3a4" /><path d="M280 88H296V112H280ZM304 94H334V112H304Z" fill="#c2694a" />
     <g fill="#ffe7a6"><circle cx="180" cy="52" r="13" /><circle cx="180" cy="52" r="34" opacity=".18" /><circle cx="180" cy="52" r="60" opacity=".1" /></g><path d="M180 24V40" stroke="#3d251d" strokeWidth="4" />
@@ -245,6 +246,8 @@ const ROOMS: Record<string, ReactNode> = {
     <path d="M0 150H40V128H70V150H110V138H132V170H0ZM228 170V140H254V152H290V122H322V150H360V170Z" fill="#0d1236" /><path d="M10 156H18V162H10ZM50 138H58V146H50ZM118 146H124V154H118ZM298 132H306V140H298ZM336 156H344V162H336Z" fill="#ffd97a" />
     <path d="M0 170H360V240H0Z" fill="#33407f" /><path d="M0 170H360V178H0Z" fill="#5464ad" /><path d="M0 206H360M40 178V206M130 178V206M220 178V206M310 178V206M84 206V240M176 206V240M266 206V240" stroke="#28336b" strokeWidth="3" /></>,
 };
-export function CatRoom({ scene, children, className = "" }: { scene?: string; children?: ReactNode; className?: string }) {
-  return <span className={`cat-room ${className}`}><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{ROOMS[scene ?? ""] ?? ROOMS.plain}</svg>{children}</span>;
+export function CatRoom({ scene, children, className = "", big = false }: { scene?: string; children?: ReactNode; className?: string; big?: boolean }) {
+  const drawn = ROOMS[scene ?? ""], picture = PAINTED_ROOMS[scene ?? ""] ?? PAINTED_ROOMS.plain;
+  return <span className={`cat-room ${className}`}>{drawn ? <svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{drawn}</svg>
+    : <img src={big ? picture.full : picture.small} alt="" draggable={false}/>}{children}</span>;
 }

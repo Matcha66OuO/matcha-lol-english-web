@@ -16,15 +16,17 @@ export const opened = (item: { level: number; was: number }, claimed: number, ke
 export type Slot = "hat" | "neck" | "fur" | "scene";
 export const SLOTS: Record<Slot, { name: string; plain: string }> = {
   hat: { name: "頭飾", plain: "原本的樣子" }, neck: { name: "頸飾", plain: "不戴" },
-  fur: { name: "毛色", plain: "抹茶奶油" }, scene: { name: "房間", plain: "抹茶咖啡館" },
+  fur: { name: "毛色", plain: "抹茶奶油" }, scene: { name: "房間", plain: "晨光茶屋" },
 };
 // Levels give these. None of them is in a chest.
 // The ones with `sale` are bought in the daily shop (V2.43), at that rarity.
 // The ones with `bosses` come from beating that many different weekly bosses.
 export const GEAR: { id: string; slot: Slot; level: number; was: number; name: string; bosses?: number; sale?: string }[] = [
+  { id: "scene-cafe", slot: "scene", level: 1, was: 1, name: "抹茶咖啡館" },
   { id: "neck-bell", slot: "neck", level: 5, was: 5, name: "金鈴鐺" },
   { id: "hat-headset", slot: "hat", level: 12, was: 15, name: "電競耳機" },
   { id: "fur-hojicha", slot: "fur", level: 20, was: 20, name: "焙茶色" },
+  { id: "scene-attic", slot: "scene", level: 30, was: 30, name: "觀星閣樓" },
   { id: "neck-scarf", slot: "neck", level: 36, was: 35, name: "紅圍巾" },
   { id: "scene-bamboo", slot: "scene", level: 44, was: 40, name: "晨霧竹林" },
   { id: "hat-scholar", slot: "hat", level: 68, was: 45, name: "學士帽" },
@@ -45,6 +47,7 @@ export const GEAR: { id: string; slot: Slot; level: number; was: number; name: s
   { id: "fur-calico", slot: "fur", level: Infinity, was: Infinity, sale: "稀有", name: "三花色" },
   { id: "fur-neon", slot: "fur", level: Infinity, was: Infinity, sale: "史詩", name: "霓虹色" },
   { id: "scene-beach", slot: "scene", level: Infinity, was: Infinity, sale: "稀有", name: "海邊小屋" },
+  { id: "scene-music", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "海風琴房" },
   { id: "scene-market", slot: "scene", level: Infinity, was: Infinity, sale: "史詩", name: "夜市小攤" },
 ];
 

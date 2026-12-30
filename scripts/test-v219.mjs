@@ -138,7 +138,8 @@ try {
     for (const [slot, choice] of [["hat", "hat-halo"], ["neck", "hat-headset"], ["fur", "nope"], ["form", 2], ["form", 99], ["hat", 1]])
       assert.equal(g.dress(p, slot, choice), p, `${slot} ${choice}`);
     const worn = g.dress(p, "hat", "hat-headset");
-    assert.deepEqual(g.dress(worn, "hat").growth.wear, {});
+    // V2.45: taking the last piece off keeps the drawn Matcha on screen.
+    assert.deepEqual(g.dress(worn, "hat").growth.wear, { look: "flat" });
     assert.deepEqual(reload(worn).growth, worn.growth);
   });
 

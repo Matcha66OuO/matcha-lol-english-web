@@ -156,7 +156,8 @@ export type PlayLog = { since: number; whole: boolean; placed: [started: number,
 // Matcha the cat, who is also the account level. `claimed` is the highest level
 // whose reward was taken; `today` is the experience earned on `day` before the
 // daily limit. See engine/growth.ts.
-export type GrowthWear = { form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
+// `look` is only written when it differs from what the rest of the outfit implies.
+export type GrowthWear = { look?: "paint" | "flat"; form?: number; hat?: string; neck?: string; fur?: string; scene?: string };
 export type Growth = { xp: number; claimed: number; kept: number; day: string; today: number; wear: GrowthWear };
 // This week's fight with the monthly boss. `today` is the damage dealt on `day` before the
 // daily limit, `chests` the wins not opened yet, `opened` the last week whose
