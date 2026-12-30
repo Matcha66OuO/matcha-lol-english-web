@@ -194,3 +194,9 @@
 `boss/slime-v2/c-sweat.png`（1254 × 1254，透明）及 `boss/slime-v2/c-background.png`（941 × 1672，不透明），漫畫風。
 
 總覽圖：`boss/slime-v2/v4-group-1-contact-sheet.png`。
+
+## 發票木乃伊與文法石像鬼的冒汗和抓狂（00:51 順序第 2 組）
+
+`boss/mummy/boss-{sweat,rage}.png`（紙雕風）、`boss/gargoyle/boss-{sweat,rage}.png`（漫畫風），共 4 張，1254 × 1254，透明背景。
+
+總覽圖：`boss/v4-group-2-contact-sheet.png`。
