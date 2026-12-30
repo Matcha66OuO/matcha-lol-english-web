@@ -16,7 +16,7 @@ export const JourneyActions = createContext<{
   // Matcha the cat: the page, the level-up ceremony and what the cat wears.
   openMatcha: (claim: boolean) => void;
   claimLevels: () => boolean;
-  dress: (slot: Slot | "form" | "look", choice?: string | number) => void;
+  dress: (slot: Slot | "form", choice?: string | number) => void;
   replay: () => void;
   target: (score: number) => void;
 } | null>(null);

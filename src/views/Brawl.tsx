@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Play, RotateCcw, Trophy, X, Zap } from "lucide-react";
 import { BossHit } from "../components/Boss";
-import { MatchaGain, TheCat } from "../components/Matcha";
+import { MatchaGain } from "../components/Matcha";
+import { PaintedFigure } from "../components/PaintedCat";
+import { FORMS } from "../engine/cat";
+import { topForm } from "../engine/growth";
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { answerBrawl, BRAWL_BY_ID, burstPoints, isBurst, multiplier, newRound, PAID_PER_DAY, paidLeft, ROUND_MS, type BrawlRound, type BrawlVerdict } from "../engine/brawl";
@@ -160,7 +163,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   if (phase === "ready") return <section className="brawl brawl-ready" aria-label="單字亂鬥">
     <button type="button" className="icon-button brawl-close" aria-label="回大廳" onClick={onLeave}><X size={20}/></button>
     <div className="brawl-hello">
-      <TheCat p={p} mood="happy" size={132}/>
+      <PaintedFigure pose="jump" size={132} name={FORMS[topForm(p)].name}/>
       <h2>單字亂鬥</h2>
       <p>看英文，點中文。60 秒，能刷幾個算幾個。</p>
       {best > 0 && <p className="brawl-record"><Trophy size={17}/>最高 <b>{number(best)}</b> 分 · {p.brawl!.combo} 連擊</p>}
@@ -189,7 +192,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
     <div className="brawl-score"><span>分數<b>{number(score)}</b></span>
       <span>最高<b>{number(Math.max(former, score))}</b></span></div>
     <div className="brawl-stage">
-      {combo < 2 ? <TheCat still p={p} mood={!flash ? "calm" : flash.verdict.correct ? "happy" : "sad"} size={104}/> : <div className="brawl-combo">
+      {combo < 2 ? <PaintedFigure pose={!flash ? "stand" : flash.verdict.correct ? "jump" : "sad"} size={104} name={FORMS[topForm(p)].name}/> : <div className="brawl-combo">
         <b key={combo}>{combo}</b><span>連擊{multiplier(combo) > 1 && <em>分數 ×{multiplier(combo)}</em>}</span>
         <i style={{ "--fill": (combo - from) / (goal - from) } as CSSProperties} aria-hidden="true"/>
       </div>}

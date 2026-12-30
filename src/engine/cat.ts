@@ -18,6 +18,10 @@ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
   hat: { name: "頭飾", plain: "原本的樣子" }, neck: { name: "頸飾", plain: "不戴" },
   fur: { name: "毛色", plain: "抹茶奶油" }, scene: { name: "房間", plain: "晨光茶屋" },
 };
+// The painted Matcha (V2.45) has one outfit so far. Everything in these slots is
+// still earned and kept in the save; it only waits to be painted.
+export const STORED: Slot[] = ["hat", "neck", "fur"];
+export const stored = (slot: string) => STORED.includes(slot as Slot);
 // Levels give these. None of them is in a chest.
 // The ones with `sale` are bought in the daily shop (V2.43), at that rarity.
 // The ones with `bosses` come from beating that many different weekly bosses.

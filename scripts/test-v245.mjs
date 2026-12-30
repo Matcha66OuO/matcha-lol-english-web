@@ -1,5 +1,5 @@
 // V2.45: the painted Matcha. Checks that nobody loses what the drawn one was
-// wearing, that the choice survives a reload, and that the pictures stay small.
+// wearing, that nothing unwearable is sold, and that the pictures stay small.
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import { createElement } from "react";
@@ -27,30 +27,35 @@ try {
   const noop = () => {};
   const page = p => renderToStaticMarkup(createElement(JourneyActions.Provider, { value: { cards: [], openGift: noop, openMatcha: noop, claimLevels: noop, dress: noop } }, createElement(MatchaPage, { p, at: start })));
 
-  await check("an old save keeps its outfit and its drawn cat", () => {
-    for (const worn of [{ hat: "hat-headset" }, { neck: "neck-bell" }, { fur: "fur-hojicha" }, { form: 0 }, { form: 1, hat: "hat-headset", neck: "neck-scarf", fur: "fur-hojicha", scene: "scene-bamboo" }]) {
-      const p = reload(at(60, worn));
-      assert.deepEqual(wear(p), worn);
-      assert.equal(g.painted(wear(p)), false);
-      assert.doesNotMatch(page(p), /painted-cat/);
-    }
-    assert.ok(g.painted(wear(reload(at(60)))), "nothing on: the painted one");
-    assert.ok(g.painted(wear(reload(at(60, { scene: "scene-bamboo" })))), "a room is not clothing");
+  const { GEAR, stored } = await load("engine/cat.ts");
+  const shop = await load("engine/shop.ts");
+  const { Shop } = await load("views/Shop.tsx");
+  const text = html => html.replace(/<[^>]+>/g, "");
+
+  await check("everyone sees the painted cat, and nothing leaves the save", () => {
+    const worn = { form: 1, hat: "hat-headset", neck: "neck-scarf", fur: "fur-hojicha", scene: "scene-bamboo" };
+    const p = reload(at(60, worn));
+    assert.deepEqual(wear(p), worn, "the old outfit waits in the save");
+    for (const save of [p, at(60), at(1)]) { assert.match(page(save), /painted-cat/); assert.doesNotMatch(page(save), /matcha-cat/); }
+    assert.match(text(page(p)), /翠玉騎士/, "the name goes by the level, not by an old choice");
+    assert.deepEqual(wear(reload(g.dress(p, "scene", "scene-attic"))), { ...worn, scene: "scene-attic" }, "changing the room touches nothing else");
+    for (const item of GEAR.filter(item => item.level <= 60)) assert.ok(g.gearOwned(p, item.id), item.id);
   });
 
-  await check("switching back and forth loses nothing and survives a reload", () => {
-    const worn = { hat: "hat-headset", fur: "fur-hojicha", scene: "scene-bamboo" };
-    const paint = g.dress(at(60, worn), "look");
-    assert.deepEqual(wear(reload(paint)), { ...worn, look: "paint" });
-    assert.match(page(reload(paint)), /painted-cat/);
-    assert.equal(wear(g.dress(paint, "scene", "scene-attic")).look, "paint", "a new room keeps the look");
-    const back = g.dress(paint, "neck", "neck-scarf");
-    assert.deepEqual(wear(reload(back)), { ...worn, neck: "neck-scarf" });
-    let bare = at(60, { hat: "hat-headset" });
-    bare = g.dress(bare, "hat");
-    assert.equal(g.painted(wear(reload(bare))), false, "a hat off does not swap the cat");
-    assert.deepEqual(wear(g.dress(bare, "look")), {});
-    for (const junk of ["x", 3, null, {}]) assert.deepEqual(wear(reload(at(60, { look: junk, hat: "hat-headset" }))), { hat: "hat-headset" });
+  await check("the shop sells nothing that has to wait", () => {
+    const rich = { ...at(30), coins: 99999 };
+    assert.ok(!shop.goodsLeft(rich).some(item => stored(item.kind)));
+    for (let day = 0; day < 60; day++) assert.ok(!shop.openShop(rich, start + day * 86400000).shop.items.some(id => stored(shop.goodOf(id).kind)));
+    assert.equal(shop.makeWish(rich, "fur-neon", start).shop?.wish, undefined);
+    // Stocked by V2.43 this morning, with a coat on the shelf and one wished for.
+    const today = shop.openShop(rich, start);
+    const old = reload({ ...today, shop: { ...today.shop, items: ["fur-neon", ...today.shop.items.slice(1)], wish: { id: "fur-calico", day: today.shop.day } } });
+    assert.equal(shop.buy(old, "fur-neon", start), old, "not for sale any more");
+    const view = p => text(renderToStaticMarkup(createElement(Shop, { p, at: start, gear: p.equipped, locked: false, onVisit: noop, onBuy: noop, onWish: noop, onEquip: noop }, null)));
+    assert.doesNotMatch(view(old), /霓虹色|三花色/);
+    const bought = reload({ ...old, inventory: ["fur-neon"] });
+    assert.match(view(bought), /霓虹色.*已買到 · 收在衣櫃/);
+    assert.ok(g.gearOwned(bought, "fur-neon"));
   });
 
   await check("the pose follows the day", () => {
@@ -70,8 +75,7 @@ try {
 
   await check("word brawl and results show the same cat as its room", () => {
     const small = p => renderToStaticMarkup(createElement(MatchaGain, { p, xp: 3 }));
-    assert.match(small(at(30)), /painted-figure/);
-    assert.doesNotMatch(small(at(30, { hat: "hat-headset" })), /painted-figure/);
+    for (const p of [at(30), at(30, { hat: "hat-headset" })]) assert.match(small(p), /painted-figure/);
   });
 
   await check("the cat avatars are pictures the shared card can carry, the rest are untouched", () => {

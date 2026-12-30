@@ -100,6 +100,10 @@ export function growthStatus(p: Progress) {
     stars: Math.max(starsAt(level), starsAt(growth.kept, LAST.was)), wear: growth.wear };
 }
 
+// The name goes by the level. An older form someone picked before V2.45 stays in
+// the save for when the painted Matcha has every form.
+export const topForm = (p: Progress) => formAt(growthOf(p).claimed, growthOf(p).kept);
+
 export function waitingRewards(p: Progress) {
   const { level, claimed } = growthStatus(p);
   const { kept } = growthOf(p);
@@ -119,23 +123,14 @@ export function claimLevels(p: Progress): Progress {
 export const gearOwned = (p: Progress, id: string) => GEAR.some(item => item.id === id
   && (item.sale ? !!p.inventory?.includes(id) : item.bosses ? beaten(p.trophies) >= item.bosses : opened(item, growthOf(p).claimed, growthOf(p).kept)));
 
-// The painted Matcha comes with its own clothes. Whoever dressed the drawn one
-// keeps seeing it that way until they pick the painted one themselves.
-export const painted = ({ look, form, hat, neck, fur }: GrowthWear) => look ? look === "paint" : form === undefined && !hat && !neck && !fur;
-
 // Passing nothing takes the slot back to how Matcha looks by default.
-export function dress(p: Progress, slot: Slot | "form" | "look", choice?: string | number): Progress {
+export function dress(p: Progress, slot: Slot | "form", choice?: string | number): Progress {
   const growth = growthOf(p);
-  const { look, ...rest } = growth.wear;
-  if (slot === "look") return { ...p, growth: { ...growth, wear: painted(rest) ? rest : { ...rest, look: "paint" } } };
   if (slot === "form" ? choice !== undefined && !(typeof choice === "number" && FORMS[choice] && opened(FORMS[choice], growth.claimed, growth.kept))
     : choice !== undefined && !(typeof choice === "string" && gearOwned(p, choice) && GEAR.some(item => item.id === choice && item.slot === slot))) return p;
-  const wear: GrowthWear = { ...rest, [slot]: choice };
+  const wear = { ...growth.wear, [slot]: choice };
   if (choice === undefined) delete wear[slot];
-  // Clothes only fit the drawn Matcha, so choosing any brings it back.
-  if (slot === "scene") { if (look) wear.look = look; }
-  else if (painted(wear)) wear.look = "flat";
-  return { ...p, growth: { ...growth, wear } };
+  return { ...p, growth: { ...growth, wear: wear as GrowthWear } };
 }
 
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -153,7 +148,6 @@ export function cleanGrowth(value: unknown, past: number, bosses = 0, inventory:
   const wear: GrowthWear = {};
   if (whole(saved.form) && FORMS[saved.form] && opened(FORMS[saved.form], claimed, kept)) wear.form = saved.form;
   for (const item of GEAR) if (saved[item.slot] === item.id && (item.sale ? inventory.includes(item.id) : item.bosses ? bosses >= item.bosses : opened(item, claimed, kept))) wear[item.slot] = item.id;
-  if (saved.look === (painted(wear) ? "flat" : "paint")) wear.look = saved.look as GrowthWear["look"];
   const day = typeof raw.day === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.day) ? raw.day : "";
   return { xp, claimed, kept, day, today: day && whole(raw.today) ? raw.today : 0, wear };
 }

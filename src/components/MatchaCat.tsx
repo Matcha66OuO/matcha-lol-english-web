@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 import type { GrowthWear } from "../types";
-import { FORMS } from "../engine/cat";
+import { FORMS, type Slot } from "../engine/cat";
 import { PAINTED_ROOMS } from "./PaintedCat";
 import "./cat.css";
 
@@ -246,6 +246,18 @@ const ROOMS: Record<string, ReactNode> = {
     <path d="M0 150H40V128H70V150H110V138H132V170H0ZM228 170V140H254V152H290V122H322V150H360V170Z" fill="#0d1236" /><path d="M10 156H18V162H10ZM50 138H58V146H50ZM118 146H124V154H118ZM298 132H306V140H298ZM336 156H344V162H336Z" fill="#ffd97a" />
     <path d="M0 170H360V240H0Z" fill="#33407f" /><path d="M0 170H360V178H0Z" fill="#5464ad" /><path d="M0 206H360M40 178V206M130 178V206M220 178V206M310 178V206M84 206V240M176 206V240M266 206V240" stroke="#28336b" strokeWidth="3" /></>,
 };
+// A piece of gear on its own, for lists and rewards.
+export function GearArt({ id, slot, size }: { id: string; slot: Slot; size: number }) {
+  if (slot === "scene") return <span className="gear-room" style={{ width: size * 1.3, height: size }}><CatRoom scene={id}/></span>;
+  const pen = { stroke: ink, strokeWidth: 3, strokeLinejoin: "round", strokeLinecap: "round" } as const, coat = COATS[id];
+  return <svg className="gear-art" width={size} height={size} viewBox={slot === "hat" ? "-78 -96 156 156" : slot === "neck" ? "54 108 92 92" : "0 0 100 100"} aria-hidden="true"><g {...pen}>
+    {slot === "hat" ? HATS[id] : slot === "neck" ? NECKS[id] : coat && <>
+      <circle cx="50" cy="50" r="38" fill={coat.base}/>
+      <g stroke="none"><path d="M13 58A38 38 0 0 0 87 58Q50 84 13 58Z" fill={coat.shade}/><path d="M42 13Q43 40 50 46 57 40 58 13ZM24 23Q28 38 36 42 37 30 35 16ZM76 23Q72 38 64 42 63 30 65 16Z" fill={coat.mark}/>
+        {coat.patch && <path d="M13 44Q30 40 34 62 26 76 20 73 12 60 13 44Z" fill={coat.patch}/>}{coat.stars && <>{spark(30, 56, .7, "#fff")}{spark(68, 62, .9, "#fff")}</>}</g>
+      <circle cx="50" cy="50" r="38" fill="none"/></>}
+  </g></svg>;
+}
 export function CatRoom({ scene, children, className = "", big = false }: { scene?: string; children?: ReactNode; className?: string; big?: boolean }) {
   const drawn = ROOMS[scene ?? ""], picture = PAINTED_ROOMS[scene ?? ""] ?? PAINTED_ROOMS.plain;
   return <span className={`cat-room ${className}`}>{drawn ? <svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{drawn}</svg>

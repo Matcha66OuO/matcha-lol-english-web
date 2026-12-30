@@ -55,4 +55,3 @@ export function PaintedFigure({ pose, size, name }: { pose: Pose; size: number; 
   return <span className="painted-figure" style={{ width: size * .94, height: size * 1.4 }} role="img" aria-label={`Matcha，${name}`}>
     {QUICK.map(id => <img key={id} src={POSES[id]} alt="" hidden={id !== pose} draggable={false}/>)}</span>;
 }
-export const PaintedFace = () => <span className="painted-face"><img src={stand} alt="" loading="lazy"/></span>;
