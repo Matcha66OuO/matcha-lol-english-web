@@ -218,3 +218,9 @@
 `chests/shop-closed.png`、`chests/shop-open.png`，1254 × 1254，透明背景，關著與打開的箱身大小和位置一致。
 
 總覽圖：chests/v4-group-4-contact-sheet.png。
+
+## 房間（00:51 順序第 5 組，rooms）
+
+共 10 張，1170 × 2532，不透明：`rooms/room-cafe.png`、`rooms/room-beach.png`、`rooms/room-market.png`、`rooms/room-bamboo.png`、`rooms/room-stage.png`、`rooms/room-stars.png`、`rooms/room-lair.png`、`rooms/room-mage-tower.png`、`rooms/room-archer-treehouse.png`、`rooms/room-thief-rooftop.png`。中央 (585, 1630) 留給貓站立。
+
+總覽圖：rooms/v4-group-5-contact-sheet.png。
