@@ -2,7 +2,7 @@ import type { Growth, GrowthWear, Progress } from "../types";
 import { dayNumber, localDay } from "./activity";
 import { beaten } from "./bosses";
 import { brawlHalf } from "./brawl";
-import { catItems, FORMS, GEAR, type Slot } from "./cat";
+import { catItems, FORMS, GEAR, opened, type Slot } from "./cat";
 
 // Matcha the cat is the account level. Experience comes from practice, win or
 // lose, so it keeps moving when the rank is stuck. It never drops, and it never
@@ -14,9 +14,10 @@ export const XP = { answer: 1, correct: 1, card: 1, match: 10, win: 5, campaign:
 export const DAILY_FULL = 300;
 const OVERTIME = 5;
 
-// Quick at first, then never more than about three days for one short daily visit.
-const FIRST = 40, STEP = 8, MOST = 320;
-export const levelCost = (level: number) => Math.min(MOST, FIRST + STEP * (level - 1));
+// Several levels a day at first, then never more than about four days for one
+// short daily visit. Lv.200 is about a year of that.
+const FIRST = 15, STEP = 1.5, MOST = 320;
+export const levelCost = (level: number) => Math.min(MOST, Math.floor(FIRST + STEP * (level - 1)));
 const RAMP = Math.ceil((MOST - FIRST) / STEP) + 1;
 
 export function levelAt(xp: number) {
@@ -31,22 +32,25 @@ export function xpFor(level: number) {
   return total;
 }
 
-// From Lv.100 on the number keeps rising and a star marks every fifty levels.
-export const starsAt = (level: number) => level < 100 ? 0 : 1 + Math.floor((level - 100) / 50);
-export const formAt = (level: number) => FORMS.findLastIndex(form => level >= form.level);
+// From the last form on the number keeps rising and a star marks every fifty levels.
+const LAST = FORMS.at(-1)!;
+export const starsAt = (level: number, from: number = LAST.level) => level < from ? 0 : 1 + Math.floor((level - from) / 50);
+export const formAt = (level: number, kept = 1) => FORMS.findLastIndex(form => opened(form, level, kept));
 
-export function rewardAt(level: number) {
-  const form = FORMS.findIndex(entry => entry.level === level);
+// `kept` leaves out what an older save already has.
+export function rewardAt(level: number, kept = 1) {
+  const fresh = (item: { level: number; was: number }) => item.level === level && item.was > kept;
+  const form = FORMS.findIndex(fresh);
   return { level, coins: level % 10 ? 20 : 200, form: form > 0 ? form : undefined,
-    star: level >= 100 && level % 50 === 0 ? starsAt(level) : undefined,
-    gear: GEAR.filter(item => item.level === level), items: catItems.filter(item => item.level === level) };
+    star: level >= LAST.level && level % 50 === 0 ? starsAt(level) : undefined,
+    gear: GEAR.filter(fresh), items: catItems.filter(fresh) };
 }
 export type LevelReward = ReturnType<typeof rewardAt>;
 // The next level that gives something to look at, not only coins.
-export function nextTreat(level: number) {
+export function nextTreat(level: number, kept = 1) {
   let next = level + 1;
   for (; ; next++) {
-    const reward = rewardAt(next);
+    const reward = rewardAt(next, kept);
     if (reward.form || reward.star || reward.gear.length || reward.items.length) return reward;
   }
 }
@@ -60,7 +64,7 @@ export function pastXp(p: Pick<Progress, "played" | "casualPlayed" | "wins" | "c
     + (p.duelStats?.matches ?? 0) * XP.match + (p.duelStats?.wins ?? 0) * XP.win + (p.campaigns ?? 0) * XP.campaign
     + p.weakSteps * XP.step + p.masteredWeakPoints * XP.mastery + Math.min(1, p.placements.length) * XP.placement);
 }
-export const newGrowth = (xp = 0): Growth => ({ xp, claimed: 1, day: "", today: 0, wear: {} });
+export const newGrowth = (xp = 0): Growth => ({ xp, claimed: 1, kept: 1, day: "", today: 0, wear: {} });
 export const growthOf = (p: Progress): Growth => p.growth ?? newGrowth(pastXp(p));
 
 const paid = (raw: number) => Math.min(raw, DAILY_FULL) + Math.floor(Math.max(0, raw - DAILY_FULL) / OVERTIME);
@@ -92,12 +96,14 @@ export function growthStatus(p: Progress) {
   const { level, into, need } = levelAt(growth.xp);
   return { level, into, need, left: need - into, claimed: growth.claimed, waiting: Math.max(0, level - growth.claimed),
     // The new look waits for the ceremony, so opening it is never spoiled.
-    form: Math.min(formAt(growth.claimed), growth.wear.form ?? Infinity), stars: starsAt(level), wear: growth.wear };
+    form: Math.min(formAt(growth.claimed, growth.kept), growth.wear.form ?? Infinity),
+    stars: Math.max(starsAt(level), starsAt(growth.kept, LAST.was)), wear: growth.wear };
 }
 
 export function waitingRewards(p: Progress) {
   const { level, claimed } = growthStatus(p);
-  return Array.from({ length: Math.max(0, level - claimed) }, (_, i) => rewardAt(claimed + 1 + i));
+  const { kept } = growthOf(p);
+  return Array.from({ length: Math.max(0, level - claimed) }, (_, i) => rewardAt(claimed + 1 + i, kept));
 }
 
 export function claimLevels(p: Progress): Progress {
@@ -111,12 +117,12 @@ export function claimLevels(p: Progress): Progress {
 }
 
 export const gearOwned = (p: Progress, id: string) => GEAR.some(item => item.id === id
-  && (item.bosses ? beaten(p.trophies) >= item.bosses : item.level <= growthOf(p).claimed));
+  && (item.bosses ? beaten(p.trophies) >= item.bosses : opened(item, growthOf(p).claimed, growthOf(p).kept)));
 
 // Passing nothing takes the slot back to how Matcha looks by default.
 export function dress(p: Progress, slot: Slot | "form", choice?: string | number): Progress {
   const growth = growthOf(p);
-  if (slot === "form" ? choice !== undefined && !(typeof choice === "number" && FORMS[choice] && FORMS[choice].level <= growth.claimed)
+  if (slot === "form" ? choice !== undefined && !(typeof choice === "number" && FORMS[choice] && opened(FORMS[choice], growth.claimed, growth.kept))
     : choice !== undefined && !(typeof choice === "string" && gearOwned(p, choice) && GEAR.some(item => item.id === choice && item.slot === slot))) return p;
   const wear = { ...growth.wear, [slot]: choice };
   if (choice === undefined) delete wear[slot];
@@ -131,19 +137,22 @@ export function cleanGrowth(value: unknown, past: number, bosses = 0): Growth {
   const raw = value as Record<string, unknown>;
   const xp = whole(raw.xp) ? raw.xp : past;
   const claimed = Math.min(levelAt(xp).level, whole(raw.claimed) && raw.claimed ? raw.claimed : 1);
+  // Saves from before V2.42 count their levels the old way: the ones already
+  // opened then still open the same things.
+  const kept = Math.min(claimed, whole(raw.kept) && raw.kept ? raw.kept : claimed);
   const saved = raw.wear && typeof raw.wear === "object" ? raw.wear as Record<string, unknown> : {};
   const wear: GrowthWear = {};
-  if (whole(saved.form) && FORMS[saved.form] && FORMS[saved.form].level <= claimed) wear.form = saved.form;
-  for (const item of GEAR) if (saved[item.slot] === item.id && (item.bosses ? bosses >= item.bosses : item.level <= claimed)) wear[item.slot] = item.id;
+  if (whole(saved.form) && FORMS[saved.form] && opened(FORMS[saved.form], claimed, kept)) wear.form = saved.form;
+  for (const item of GEAR) if (saved[item.slot] === item.id && (item.bosses ? bosses >= item.bosses : opened(item, claimed, kept))) wear[item.slot] = item.id;
   const day = typeof raw.day === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.day) ? raw.day : "";
-  return { xp, claimed, day, today: day && whole(raw.today) ? raw.today : 0, wear };
+  return { xp, claimed, kept, day, today: day && whole(raw.today) ? raw.today : 0, wear };
 }
 
 // Two devices: the further one counts, and a claimed level stays claimed.
 export function mergeGrowth(a: Progress, b: Progress): Growth {
   const x = growthOf(a), y = growthOf(b);
   const days = [x, y].map(growth => growth.day ? dayNumber(growth.day) : 0);
-  return { xp: Math.max(x.xp, y.xp), claimed: Math.max(x.claimed, y.claimed), wear: x.wear,
+  return { xp: Math.max(x.xp, y.xp), claimed: Math.max(x.claimed, y.claimed), kept: Math.max(x.kept, y.kept), wear: x.wear,
     ...(days[0] === days[1] ? { day: x.day, today: Math.max(x.today, y.today) }
       : days[0] > days[1] ? { day: x.day, today: x.today } : { day: y.day, today: y.today }) };
 }
