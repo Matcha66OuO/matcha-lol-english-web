@@ -181,6 +181,8 @@ export type ExamRecord = { form: string; at: number; right: [number, number]; an
 // counts paid wins per boss and `seals` the week each seal was earned. Strength
 // is never stored, only where it comes from. See engine/kings.ts.
 export type Kings = { key: string; won: string[]; modes: string[]; marks: Record<string, number>; seals: Record<string, string>;
+  /** Marks won since the seal. They will buy the boss's outfit, so they are kept from the start. */
+  extra: Record<string, number>;
   scrolls: { "100": number; "60": number; "10": number }; fights: number; day: string; filed: number; recent: string[] };
 export type Progress = {
   // Absent until the first weekly boss or, that week, the first mode played (V2.46).

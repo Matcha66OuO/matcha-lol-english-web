@@ -23,7 +23,7 @@ export const FILED_PER_DAY = 10;  // misses sent to the reviews
 const PER_ANSWER = 4;             // quick picks that weigh as much as one full question
 const RECENT = 120;
 
-export const newKings = (key = ""): Kings => ({ key, won: [], modes: [], marks: {}, seals: {}, scrolls: { 100: 0, 60: 0, 10: 0 }, fights: 0, day: "", filed: 0, recent: [] });
+export const newKings = (key = ""): Kings => ({ key, won: [], modes: [], marks: {}, seals: {}, extra: {}, scrolls: { 100: 0, 60: 0, 10: 0 }, fights: 0, day: "", filed: 0, recent: [] });
 
 /** The save as of this week. A clock turned back stays in the week already seen. */
 export function kingsOf(p: Progress, at = Date.now()): Kings {
@@ -54,7 +54,7 @@ export function kingStatus(p: Progress, at = Date.now()) {
   const weekly = kings.won.filter(id => id !== INK.id).length;
   const list = ALL_KINGS.map(king => {
     const open = isOpen(p, king.rank), won = kings.won.includes(king.id), final = king.id === INK.id;
-    return { king, open, won, final, marks: Math.min(king.marks, kings.marks[king.id] ?? 0), sealed: final ? !!kings.marks.ink : !!kings.seals[king.id],
+    return { king, open, won, final, marks: Math.min(king.marks, kings.marks[king.id] ?? 0), sealed: final ? !!kings.marks.ink : !!kings.seals[king.id], extra: kings.extra[king.id] ?? 0,
       // Whether a win now would pay. The last boss does not use up the weekly three.
       pays: open && active && !won && (final || weekly < PRIZES_PER_WEEK) };
   });
@@ -101,6 +101,8 @@ export function settleFight(p: Progress, fight: Fight, at = Date.now()): Progres
     won: prize ? [...kings.won, fight.king] : kings.won,
     marks: prize ? { ...kings.marks, [fight.king]: (kings.marks[fight.king] ?? 0) + 1 } : kings.marks,
     seals: prize?.seal ? { ...kings.seals, [fight.king]: kings.key } : kings.seals,
+    // A lucky seal can come early, so marks after it are counted on their own.
+    extra: prize && kings.seals[fight.king] ? { ...kings.extra, [fight.king]: (kings.extra[fight.king] ?? 0) + 1 } : kings.extra,
     fights: kings.fights + 1, day: later ? today : kings.day, filed: filed + filing.length,
     recent: [...new Set([...fight.seen, ...kings.recent])].slice(0, RECENT) } };
 }
@@ -124,10 +126,15 @@ export function cleanKings(value: unknown): Kings | undefined {
     room -= count;
     return [kind, count];
   })) as Kings["scrolls"];
+  const marks = Object.fromEntries(Object.entries(table(raw.marks)).filter(([id, count]) => KING_BY_ID.has(id) && whole(count))) as Kings["marks"];
+  const seals = Object.fromEntries(Object.entries(table(raw.seals)).filter(([id, at]) => KINGS.some(king => king.id === id) && week(at))) as Kings["seals"];
+  // A save from before `extra` still knows how many marks went past the full card.
+  const extra = Object.fromEntries(KINGS.filter(king => seals[king.id]).map(king => {
+    const kept = table(raw.extra)[king.id];
+    return [king.id, kept === undefined ? Math.max(0, (marks[king.id] ?? 0) - king.marks) : whole(kept)];
+  }).filter(([, count]) => count)) as Kings["extra"];
   return { key, won: key ? list(raw.won, id => KING_BY_ID.has(id)) : [], modes: key ? list(raw.modes, id => MODES.some(([mode]) => mode === id)) : [],
-    marks: Object.fromEntries(Object.entries(table(raw.marks)).filter(([id, count]) => KING_BY_ID.has(id) && whole(count))) as Kings["marks"],
-    seals: Object.fromEntries(Object.entries(table(raw.seals)).filter(([id, at]) => KINGS.some(king => king.id === id) && week(at))) as Kings["seals"],
-    scrolls, fights: whole(raw.fights), day, filed: day ? Math.min(FILED_PER_DAY, whole(raw.filed)) : 0,
+    marks, seals, extra, scrolls, fights: whole(raw.fights), day, filed: day ? Math.min(FILED_PER_DAY, whole(raw.filed)) : 0,
     recent: list(raw.recent, id => id.length <= 80).slice(0, RECENT) };
 }
 
@@ -141,6 +148,6 @@ export function mergeKings(a?: Kings, b?: Kings): Kings | undefined {
   const seals = { ...b.seals, ...a.seals };
   for (const id in seals) if (a.seals[id] && b.seals[id] && b.seals[id] < a.seals[id]) seals[id] = b.seals[id];
   return { key: late.key, won: same ? [...new Set([...a.won, ...b.won])] : late.won, modes: same ? [...new Set([...a.modes, ...b.modes])] : late.modes,
-    marks: most(a.marks, b.marks), seals, scrolls: most(a.scrolls, b.scrolls) as Kings["scrolls"], fights: Math.max(a.fights, b.fights),
+    marks: most(a.marks, b.marks), seals, extra: most(a.extra, b.extra), scrolls: most(a.scrolls, b.scrolls) as Kings["scrolls"], fights: Math.max(a.fights, b.fights),
     day: y > x ? b.day : a.day, filed: x === y ? Math.max(a.filed, b.filed) : y > x ? b.filed : a.filed, recent: late.recent };
 }

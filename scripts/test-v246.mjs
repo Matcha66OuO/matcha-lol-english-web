@@ -147,6 +147,25 @@ try {
     assert.equal(k.settleFight(save, { ...run, asked: 0 }, monday), save);
   });
 
+  await check("marks keep counting after the seal, and an older save picks up where it was", () => {
+    const id = "gargoyle", card = KINGS.find(king => king.id === id).marks;
+    // A lucky seal after two marks: the count for the outfit starts at the seal, not at the full card.
+    let p = { ...at(17), kings: { ...k.newKings(weekKey(monday)), marks: { [id]: 2 }, seals: { [id]: weekKey(monday - 7 * DAY) } } };
+    for (let week = 0; week < 3; week++) p = win(p, id, monday + 7 * DAY * week).p;
+    assert.deepEqual([p.kings.extra[id], p.kings.marks[id]], [3, 5]);
+    assert.equal(win(p, id, monday + 14 * DAY).p.kings.extra[id], 3, "a second win in a week adds nothing");
+    assert.equal(k.cleanKings(JSON.parse(JSON.stringify(p.kings))).extra[id], 3);
+    const { extra: _, ...older } = { ...p.kings, marks: { [id]: card + 4 } };
+    assert.equal(k.cleanKings(older).extra[id], 4);
+    assert.deepEqual(k.cleanKings({ ...older, marks: { [id]: 2 } }).extra, {});
+    assert.deepEqual(k.cleanKings({ ...older, seals: {} }).extra, {});
+    assert.equal(k.mergeKings(p.kings, { ...p.kings, extra: { [id]: 1 } }).extra[id], 3);
+    // The win that brings the seal does not count toward the outfit.
+    let fresh = at(17), when = monday;
+    while (!fresh.kings?.seals[id]) { fresh = win(fresh, id, when).p; when += 7 * DAY; }
+    assert.equal(fresh.kings.extra[id] ?? 0, 0);
+  });
+
   await check("marks fill up to a seal; the lucky one is about one in twenty", () => {
     for (const king of KINGS) {
       let p = at(27), weeks = 0;
