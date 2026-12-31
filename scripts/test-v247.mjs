@@ -157,9 +157,9 @@ try {
       assert.match(html(WearArt, { id: item.id, size: 40 }), new RegExp(`${item.id}-small`), item.id);
       for (const outfit of looks) for (const pose of poses) {
         const seen = names({ outfit, [item.slot]: item.id }, pose), on = seen.includes(`${item.id}.webp`);
-        assert.equal(on, item.slot === "hat" ? outfit !== "outfit-mage" : outfit === "outfit-bare" && pose !== "sleep", `${item.id} ${outfit} ${pose}`);
+        assert.equal(on, item.slot === "hat" ? !["outfit-mage", "outfit-knight"].includes(outfit) : outfit === "outfit-bare" && pose !== "sleep", `${item.id} ${outfit} ${pose}`);
         // Only one hat at a time: the painted bow and headset make room.
-        if (item.slot === "hat" && on && !["outfit-bare", "outfit-silver-armor"].includes(outfit)) {
+        if (item.slot === "hat" && on && outfit !== "outfit-bare") {
           const [base, head] = layers({ outfit, hat: item.id }, pose);
           assert.match(base.style.mask, /url\("[^"]+"\)/); assert.match(head.src, /head-/);
         }
@@ -174,9 +174,11 @@ try {
     assert.match(html(MatchaPage, { p, at: start }), /hat-scholar\.webp/);
     for (const [slot, id] of [["hat", "hat-bow"], ["neck", "neck-bandana"], ["outfit", "outfit-bare"]]) assert.equal(reload(g.dress(player(), slot, id)).growth.wear[slot], id);
     const jobs = ["outfit-warrior", "outfit-mage", "outfit-archer", "outfit-thief"];
-    assert.ok(["bare", "armor"].every(name => painted.layers({ outfit: name === "bare" ? "outfit-bare" : "outfit-silver-armor", hat: "hat-bow" }, "stand").length === 2), "a bare head only gets the hat");
+    assert.equal(painted.layers({ outfit: "outfit-bare", hat: "hat-bow" }, "stand").length, 2, "a bare head only gets the hat");
     const ranger = claimed => g.gearOwned(player(7, { growth: { ...g.newGrowth(0), claimed } }), "outfit-ranger");
     assert.deepEqual([ranger(59), ranger(60)], [false, true], "the ranger comes with the form of that name");
+    const knight = claimed => g.gearOwned(player(7, { growth: { ...g.newGrowth(0), claimed } }), "outfit-knight");
+    assert.deepEqual([knight(119), knight(120)], [false, true], "so does the knight");
     for (const [claimed, mine] of [[9, false], [10, true]]) for (const id of jobs) assert.equal(g.gearOwned(player(7, { growth: { ...g.newGrowth(0), claimed } }), id), mine);
   });
 

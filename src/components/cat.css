@@ -130,8 +130,7 @@
 .cat-options [data-locked] span { color:#8fa0b0 }
 .cat-forms { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:0; padding:0; list-style:none }
 .cat-forms li { display:grid; justify-items:center; gap:2px; text-align:center }
-.cat-forms img,.cat-forms i { display:grid; place-items:center; width:56px; height:56px; border-radius:12px; background:#1b3a35 }
-.cat-forms i { color:#6f8f86; font:800 24px var(--numbers) }
+.cat-forms img { width:56px; height:56px; border-radius:12px; background:#1b3a35 }
 .cat-forms b { font:800 14px var(--numbers); color:#c9f59b }
 .cat-road,.cat-earn { display:grid; gap:0; margin:0; padding:0; list-style:none; border:1px solid var(--control-edge,#53678272); border-radius:10px; overflow:hidden }
 .cat-road li { display:grid; grid-template-columns:62px 1fr; padding:10px 12px; font-size:14px }

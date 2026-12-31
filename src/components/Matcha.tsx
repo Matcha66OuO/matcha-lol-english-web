@@ -6,6 +6,7 @@ import { campaign } from "../engine/campaign";
 import kitten from "../art/cat/form/kitten.webp";
 import wave from "../art/avatar/avatar-cat-10.webp";
 import ranger from "../art/cat/form/ranger.webp";
+import knight from "../art/cat/form/knight.webp";
 import king from "../art/cat/form/king.webp";
 import { BARE, bedtime, covers, FORMS, GEAR, opened, roomShown, SLOTS, stored, type Slot } from "../engine/cat";
 import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, topForm, type LevelReward, XP } from "../engine/growth";
@@ -73,7 +74,7 @@ function Wardrobe({ p, onDress }: { p: Progress; onDress: (slot: Slot) => void }
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{SLOTS[id].name}</button>)}</div>
     {waits && <small>{SLOTS[slot].name}正在重畫成新畫風，畫好就能換上。你拿到的都收在衣櫃裡，不會不見。</small>}
     {room && <small className="cat-match">{inRoom(wear.scene) === match ? "✦ 成套了！" : `配上房間「${room}」，會有成套的小特效。`}</small>}
-    {covered && <small>{slot === "neck" ? "服裝都有自己的領口，挑一個頸飾就會換回「原味抹茶貓」。" : "法師帽和長袍是一套的，換別套服裝就能戴頭飾。"}</small>}
+    {covered && <small>{slot === "neck" ? "服裝都有自己的領口，挑一個頸飾就會換回「原味抹茶貓」。" : "這套有自己的帽子，換別套服裝就能戴頭飾。"}</small>}
     <div className="cat-options">{options.map(({ id, name, level, bosses, sale, rank }) => {
       const owned = !id || gearOwned(p, id), on = !waits && (slot === "scene" ? roomShown(wear.scene) : covered ? undefined : wear[slot]) === id;
       return <button key={id ?? "plain"} type="button" aria-pressed={on} disabled={!owned || waits || covered && slot === "hat"} data-locked={!owned || undefined}
@@ -86,8 +87,7 @@ function Wardrobe({ p, onDress }: { p: Progress; onDress: (slot: Slot) => void }
   </>;
 }
 
-// The forms that are painted already; the others show a question mark until then.
-const FORM_ART = [kitten, wave, ranger, undefined, king];
+const FORM_ART = [kitten, wave, ranger, knight, king];
 function Road({ p }: { p: Progress }) {
   const { level } = growthStatus(p);
   const { claimed, kept } = growthOf(p);
@@ -95,11 +95,11 @@ function Road({ p }: { p: Progress }) {
   for (let at = level; ahead.length < 6;) { const reward = nextTreat(at, kept); ahead.push(reward); at = reward.level; }
   return <>
     <ol className="cat-forms">{FORMS.map((form, i) => <li key={form.level} data-locked={!opened(form, claimed, kept) || undefined}>
-      {FORM_ART[i] ? <img src={FORM_ART[i]} width={56} height={56} alt=""/> : <i aria-hidden="true">?</i>}<b>Lv.{form.level}</b><small>{form.name}</small></li>)}</ol>
+      <img src={FORM_ART[i]} width={56} height={56} alt=""/><b>Lv.{form.level}</b><small>{form.name}</small></li>)}</ol>
     <ul className="cat-road">{ahead.map(reward => <li key={reward.level}><b>Lv.{reward.level}</b>
       <span>{[...reward.form ? [treatName(reward)] : [], ...reward.star ? [`第 ${reward.star} 顆覺醒星`] : [], ...reward.gear.map(item => `${SLOTS[item.slot].name}・${gearName(item)}`),
         ...reward.items.map(item => `${item.kind === "avatar" ? "頭像" : "特效框"}・${item.name}`)].join("、")}</span></li>)}</ul>
-    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些獎勵只有升級拿得到，寶箱不會開出來。新畫風的階級造型畫好一個就換上一個。等級沒有上限：Lv.200 開始，每 50 級點亮一顆覺醒星。</small>
+    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些獎勵只有升級拿得到，寶箱不會開出來。等級沒有上限：Lv.200 開始，每 50 級點亮一顆覺醒星。</small>
   </>;
 }
 
