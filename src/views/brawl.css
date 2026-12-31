@@ -110,6 +110,7 @@
 @keyframes brawl-fade { 0%,55% { opacity:1 } 100% { opacity:0 } }
 /* A short phone has less room for the fight, so the messages over it shrink. */
 @media (max-height:700px) {
+  .brawl-hello { gap:7px }
   .brawl-shout { top:92px }
   .brawl-shout strong { font-size:30px }
   .brawl-shout span { display:none } /* the points over the fight already count it */
