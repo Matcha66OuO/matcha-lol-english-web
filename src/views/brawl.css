@@ -42,11 +42,13 @@
 .brawl-combo span { font-size:15px; font-weight:800; letter-spacing:.1em; color:#eaf2ff }
 .brawl-combo em { margin-left:9px; padding:2px 9px; border-radius:99px; font-style:normal; letter-spacing:0; color:#0a1428; background:var(--heat) }
 .brawl-play[data-heat="2"] .brawl-combo em,.brawl-play[data-heat="3"] .brawl-combo em { color:#fff }
+.brawl-combo small { font-size:13px; font-weight:750; color:#ffd978 }
 .brawl-combo i { width:128px; height:5px; margin-top:4px; overflow:hidden; border-radius:9px; background:#ffffff24 }
 .brawl-combo i::after { display:block; width:100%; height:100%; content:""; transform-origin:0 50%; transform:scaleX(var(--fill)); background:var(--heat); transition:transform .12s }
 .brawl-stage h2 { max-width:100%; font:800 min(52px,calc((min(100vw,548px) - 28px) / var(--letters) / .64))/1.15 var(--font-sans,Inter,system-ui,sans-serif); letter-spacing:0; color:#fff; white-space:nowrap }
 .brawl-note { min-height:22px; font-size:15px; font-weight:750; color:#ffd978 }
 .brawl-play[data-hit=wrong] .brawl-note { color:#ff9b8f }
+.brawl-note b { color:#fff }
 .brawl-options { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:clamp(92px,16dvh,132px); gap:11px }
 .brawl-options button { padding:8px; border:2px solid #7fa6d057; border-radius:18px; color:#fff; background:linear-gradient(170deg,#22406a,#152a4a); box-shadow:0 5px 0 #0a1730; font-size:clamp(20px,5.9vw,25px); font-weight:800; line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; touch-action:manipulation }
 .brawl-options button:active { transform:translateY(3px); box-shadow:0 2px 0 #0a1730 }
