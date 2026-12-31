@@ -18,7 +18,7 @@ import { openDailyChest } from "./engine/gifts";
 import { newSets } from "./engine/sets";
 import { ChestCeremony } from "./components/ChestCeremony";
 import { LevelUp, MatchaPage } from "./components/Matcha";
-import { buy, goodOf, makeWish, openShop, shopIsNew } from "./engine/shop";
+import { buy, goodOf, makeWish, openShop, shopIsNew, wishArrived } from "./engine/shop";
 import { claimLevels, creditGrowth, dress, growthStatus, waitingRewards, type LevelReward } from "./engine/growth";
 import { earningsBetween, rewardFor, exclusiveFor } from "./engine/profile";
 import { changed, connect, localWiped } from "./services/authSyncService";
@@ -1531,8 +1531,8 @@ export default function App() {
             </button>
             <div className="header-tools">
               <span className={`header-status ${saved ? "" : "status-off"}`}><span className="status-light" /><span>{saved ? online ? "本機進度已儲存" : "離線可玩・進度已儲存" : "本機儲存失敗"}</span></span>
-              <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST} data-fresh={!duelReveal && progress.played > 0 && shopIsNew(progress, at)}
-                aria-label={`金幣 ${balance ?? "結算中"}，前往商城`}
+              <button className="coin-bank" data-ready={(balance ?? 0)>=CHEST_COST} data-fresh={!duelReveal && progress.played > 0 && shopIsNew(progress, at)} data-wish={!duelReveal && wishArrived(progress, at) || undefined}
+                aria-label={`金幣 ${balance ?? "結算中"}，${!duelReveal && wishArrived(progress, at) ? "許願的東西到貨了，" : ""}前往商城`}
                 onClick={() => { navigate("profile"); if (current.current.tab==="profile") setPage(3); }}>
                 <span aria-hidden="true">🪙</span>{balance ?? "—"}</button>
               <button type="button" className="icon-button sound-toggle" aria-label={progress.sound ? "關閉遊戲音效" : "開啟遊戲音效"} aria-pressed={progress.sound}
@@ -1690,17 +1690,17 @@ export default function App() {
                 }}
                 onShopVisit={() => commit(old => openShop(old))}
                 onBuy={id => {
-                  if (duelRevealBlocked()) return;
+                  if (duelRevealBlocked()) return false;
                   const before = current.current;
-                  if (commit(old => buy(old, id)) === before) return;
-                  void playSound("achievement");
-                  showToast(`買到了：${goodOf(id)?.name}`);
+                  if (commit(old => buy(old, id)) === before) return false;
+                  void playSound("buy");
+                  return true;
                 }}
                 onWish={id => {
                   if (duelRevealBlocked()) return;
                   const before = current.current;
                   if (commit(old => makeWish(old, id)) === before) return;
-                  void playSound("spark");
+                  void playSound("wish");
                   showToast(`許願成功：${goodOf(id)?.name}`);
                 }}
                 onReset={() => {

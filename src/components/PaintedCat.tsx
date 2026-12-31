@@ -1,20 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import jump from "../art/cat/jump.webp";
-import sad from "../art/cat/sad.webp";
-import sleep from "../art/cat/sleep.webp";
-import stand from "../art/cat/stand.webp";
-import stretch from "../art/cat/stretch.webp";
-import tea from "../art/cat/tea.webp";
-import wave from "../art/cat/wave.webp";
-import dressStand from "../art/cat/outfits/dress-stand.webp";
-import dressJump from "../art/cat/outfits/dress-jump.webp";
-import dressSleep from "../art/cat/outfits/dress-sleep.webp";
-import dressSmall from "../art/cat/outfits/dress-small.webp";
-import armorStand from "../art/cat/outfits/armor-stand.webp";
-import armorJump from "../art/cat/outfits/armor-jump.webp";
-import armorSleep from "../art/cat/outfits/armor-sleep.webp";
-import armorSmall from "../art/cat/outfits/armor-small.webp";
-import plainSmall from "../art/cat/outfits/plain-small.webp";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { covers } from "../engine/cat";
+import type { GrowthWear } from "../types";
 import attic from "../art/cat/room-star.webp";
 import atticSmall from "../art/cat/room-star-small.webp";
 import music from "../art/cat/room-sea.webp";
@@ -24,20 +10,64 @@ import houseSmall from "../art/cat/room-tea-small.webp";
 
 // The painted Matcha and rooms, drawn by Codex. Every pose shares one canvas
 // with the feet on the same spot, so swapping the picture never moves the cat.
-const POSES = { stand, wave, tea, stretch, jump, sad, sleep };
-export type Pose = keyof typeof POSES;
+const POSE_IDS = ["stand", "wave", "tea", "stretch", "jump", "sad", "sleep"] as const;
+export type Pose = typeof POSE_IDS[number];
+const files = (found: Record<string, unknown>) => Object.fromEntries(Object.entries(found).map(([path, src]) => [path.split("/").pop()!.replace(".webp", ""), src as string]));
+const plain = files(import.meta.glob("../art/cat/*.webp", { eager: true, import: "default" }));
+const clothes = files(import.meta.glob("../art/cat/outfits/*.webp", { eager: true, import: "default" }));
+const worn = files(import.meta.glob("../art/cat/wear/*.webp", { eager: true, import: "default" }));
 // An outfit is painted in three poses on the same canvas; the rest borrow one.
-type Look = Record<"stand" | "jump" | "sleep" | "small", string>;
-const OUTFITS: Record<string, Look> = {
-  "outfit-pink-dress": { stand: dressStand, jump: dressJump, sleep: dressSleep, small: dressSmall },
-  "outfit-silver-armor": { stand: armorStand, jump: armorJump, sleep: armorSleep, small: armorSmall },
-};
-const look = (outfit?: string): Record<Pose, string> => {
-  const worn = OUTFITS[outfit ?? ""];
-  return worn ? { ...worn, wave: worn.jump, tea: worn.stand, stretch: worn.stand, sad: worn.stand } : POSES;
+const BORROW: Record<Pose, "stand" | "jump" | "sleep"> = { stand: "stand", tea: "stand", stretch: "stand", sad: "stand", wave: "jump", jump: "jump", sleep: "sleep" };
+const DRAWN: Record<string, string> = { "outfit-pink-dress": "dress", "outfit-silver-armor": "armor" };
+const drawn = (outfit?: string) => outfit && clothes[`${DRAWN[outfit] ?? outfit.slice(7)}-stand`] ? DRAWN[outfit] ?? outfit.slice(7) : undefined;
+export const paintedPose = (outfit: string | undefined, pose: Pose): Pose => {
+  const name = drawn(outfit);
+  return !name || clothes[`${name}-${pose}`] ? pose : BORROW[pose];
 };
 export const OutfitArt = ({ id, size }: { id?: string; size: number }) =>
-  <img className="outfit-art" src={OUTFITS[id ?? ""]?.small ?? plainSmall} style={{ height: size }} alt="" draggable={false}/>;
+  <img className="outfit-art" src={clothes[`${drawn(id) ?? "plain"}-small`]} style={{ height: size }} alt="" draggable={false}/>;
+export const WearArt = ({ id, size }: { id: string; size: number }) =>
+  <img className="wear-art" src={worn[`${id}-small`]} style={{ width: size, height: size }} alt="" draggable={false}/>;
+
+// Hats and collars are painted once, on the standing cat. Her head only moves,
+// tilts and grows a little between poses, so the same picture follows it:
+// across and down (% of the canvas), degrees, scale.
+const HEAD: Record<Pose, [number, number, number, number]> = {
+  stand: [0, 0, 0, 1], tea: [.35, -.35, .17, .996], wave: [-.27, -.27, -.07, 1.004], stretch: [1.34, -3.9, .18, .969],
+  jump: [-.29, -4.79, .25, 1.013], sad: [-.79, .28, -.44, 1.01], sleep: [-32.21, 41.99, -8.73, 1.134],
+};
+const follow = (pose: Pose): CSSProperties => {
+  const [x, y, turn, scale] = HEAD[pose];
+  return { transformOrigin: "0 0", transform: `translate(${x}%,${y}%) rotate(${turn}deg) scale(${scale})` };
+};
+type Wear = Pick<GrowthWear, "outfit" | "hat" | "neck">;
+type Layer = { src: string; style?: CSSProperties };
+// Every outfit but the bare one is painted with a bow and headset. For another hat, a mask takes
+// those off and the bare head goes on top; a collar goes under the chin. The silver
+// armour only has a circlet, so its own mask cuts that out and the head shows through.
+const keepOf = (outfit: string | undefined, pose: Pose) => worn[`keep-${drawn(outfit)}-${pose}`] ?? worn[`keep-${pose}`];
+export function layers({ outfit, hat, neck }: Wear, wanted: Pose): Layer[] {
+  const pose = paintedPose(outfit, wanted), name = drawn(outfit);
+  const base = name ? clothes[`${name}-${pose}`] : plain[pose];
+  const cap = hat && !covers(outfit, "hat") && worn[hat], collar = neck && !covers(outfit, "neck") && pose !== "sleep" && worn[neck];
+  if (!cap && !collar) return [{ src: base }];
+  const bare = name === "bare", mask = `url("${keepOf(outfit, pose)}") 0 0/100% 100% no-repeat`;
+  if (worn[`keep-${name}-${pose}`]) return [{ src: worn[`head-${pose}`] }, { src: base, style: { WebkitMask: mask, mask } }, ...cap ? [{ src: cap, style: follow(pose) }] : []];
+  return [
+    { src: base, style: bare ? undefined : { WebkitMask: mask, mask } },
+    ...collar ? [{ src: collar, style: follow(pose) }] : [],
+    ...!bare || collar ? [{ src: worn[`head-${pose}`] }] : [],
+    ...cap ? [{ src: cap, style: follow(pose) }] : [],
+  ];
+}
+const masks = (wear: Wear, pose: Pose) => layers(wear, pose).some(layer => layer.style?.mask) ? [keepOf(wear.outfit, paintedPose(wear.outfit, pose))] : [];
+const sources = (wear: Wear, pose: Pose) => [...layers(wear, pose).map(layer => layer.src), ...masks(wear, pose)];
+function Cat({ wear, pose, name, className = "", hidden }: { wear: Wear; pose: Pose; name: string; className?: string; hidden?: boolean }) {
+  const [base, ...over] = layers(wear, pose);
+  return <span className={`cat-pose ${className}`} data-pose={pose} hidden={hidden}>
+    <img src={base.src} style={base.style} width={768} height={900} alt={name} draggable={false}/>
+    {over.map(layer => <img key={layer.src} className="cat-layer" src={layer.src} style={layer.style} alt="" draggable={false}/>)}</span>;
+}
 export const PAINTED_ROOMS: Record<string, { full: string; small: string }> = {
   plain: { full: house, small: houseSmall }, "scene-attic": { full: attic, small: atticSmall }, "scene-music": { full: music, small: musicSmall },
 };
@@ -47,12 +77,14 @@ const IDLE: Pose[] = ["tea", "stretch", "wave"];
 // A jump leaves the ground and comes back: crouch, up, land. The standing picture
 // does the first and last part, the jumping one only the part in the air (cat.css).
 const HOP = 700;
-export function PaintedCat({ pose, name, outfit, turn = 0 }: { pose: Pose; name: string; outfit?: string; turn?: number }) {
-  const poses = look(outfit);
+export function PaintedCat({ pose, name, wear = {}, turn = 0 }: { pose: Pose; name: string; wear?: Wear; turn?: number }) {
   const [beat, tick] = useState(0);
-  const wanted = pose === "stand" && beat % 2 ? IDLE[(beat >> 1) % IDLE.length] : pose;
-  const hops = wanted === "jump", picture = poses[hops ? "stand" : wanted], air = poses.jump;
-  const [shown, show] = useState({ pose, picture, hop: 0 });
+  // The cup would be under a collar, so tea waits until the neck is free.
+  const asked = pose === "stand" && beat % 2 ? IDLE[(beat >> 1) % IDLE.length] : pose;
+  const wanted = asked === "tea" && wear.neck && !covers(wear.outfit, "neck") ? "stand" : asked;
+  const hops = wanted === "jump", ground: Pose = hops ? "stand" : wanted;
+  const { outfit, hat, neck } = wear;
+  const [shown, show] = useState({ pose: wanted, ground, wear, hop: 0 });
   const hopped = useRef(0);
   useEffect(() => {
     if (pose !== "stand" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -62,30 +94,30 @@ export function PaintedCat({ pose, name, outfit, turn = 0 }: { pose: Pose; name:
   // The old pose stays until the next one can be painted, so nothing flashes.
   useEffect(() => {
     let live = true;
-    // Tapping again in mid-air lets the jump finish.
-    if (hops && performance.now() - hopped.current < HOP) return;
-    const ready = (src: string) => { const next = new Image(); next.src = src; return next.decode().catch(() => {}); };
-    void Promise.all((hops ? [picture, air] : [picture]).map(ready)).then(() => {
+    const next: Wear = { outfit, hat, neck };
+    const ready = (src: string) => { const image = new Image(); image.src = src; return image.decode().catch(() => {}); };
+    void Promise.all((hops ? [...sources(next, "stand"), ...sources(next, "jump")] : sources(next, ground)).map(ready)).then(() => {
       if (!live) return;
-      if (hops) hopped.current = performance.now();
-      show(old => ({ pose: wanted, picture, hop: hops ? turn + 1 : old.hop }));
+      // Tapping again in mid-air lets the jump finish.
+      const midair = hops && performance.now() - hopped.current < HOP;
+      if (hops && !midair) hopped.current = performance.now();
+      show(old => ({ pose: wanted, ground, wear: next, hop: hops && !midair ? turn + 1 : old.hop }));
     });
     return () => { live = false; };
-  }, [wanted, picture, air, hops, turn]);
+  }, [wanted, ground, hops, turn, outfit, hat, neck]);
   // The other poses wait until the page itself is on screen.
   useEffect(() => {
-    const timer = window.setTimeout(() => { for (const src of Object.values(look(outfit))) new Image().src = src; }, 1500);
+    const timer = window.setTimeout(() => { for (const id of POSE_IDS) for (const src of sources({ outfit, hat, neck }, id)) new Image().src = src; }, 1500);
     return () => window.clearTimeout(timer);
-  }, [outfit]);
+  }, [outfit, hat, neck]);
   return <span key={shown.hop} className="painted-cat" data-hop={shown.pose === "jump" || undefined}>
-    <span className="painted-ground"><img key={shown.picture} data-pose={shown.pose} src={shown.picture} width={768} height={900} alt={`Matcha，${name}`} draggable={false}/></span>
-    {shown.pose === "jump" && <img className="painted-air" src={air} alt="" draggable={false}/>}</span>;
+    <span className="painted-ground"><Cat key={shown.ground + [shown.wear.outfit, shown.wear.hat, shown.wear.neck].join()} wear={shown.wear} pose={shown.ground} name={`Matcha，${name}`}/></span>
+    {shown.pose === "jump" && <Cat className="painted-air" wear={shown.wear} pose="jump" name=""/>}</span>;
 }
 // Outside its room: one pose at a time, cut close around the cat. The three
 // that a quick answer can ask for are all in place, so none arrives late.
 const QUICK: Pose[] = ["stand", "jump", "sad"];
-export function PaintedFigure({ pose, size, name, outfit }: { pose: Pose; size: number; name: string; outfit?: string }) {
-  const poses = look(outfit);
+export function PaintedFigure({ pose, size, name, wear = {} }: { pose: Pose; size: number; name: string; wear?: Wear }) {
   return <span className="painted-figure" style={{ width: size * .94, height: size * 1.4 }} role="img" aria-label={`Matcha，${name}`}>
-    {QUICK.map(id => <img key={id} src={poses[id]} alt="" hidden={id !== pose} draggable={false}/>)}</span>;
+    {QUICK.map(id => <Cat key={id} wear={wear} pose={id} name="" hidden={id !== pose}/>)}</span>;
 }

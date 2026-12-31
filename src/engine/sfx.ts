@@ -1,7 +1,7 @@
 import { soundVoice } from "./sound";
 
 export type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast"
-  | "claw" | "seal" | "slash" | "maul" | "roar" | "topple"
+  | "meow" | "purr" | "dress" | "buy" | "wish" | "prize" | "claw" | "seal" | "slash" | "maul" | "roar" | "topple"
   | "printer" | "stamp" | "shredder" | "crash" | "glitch" | "powerOff" | "chalk" | "eraser" | "bell" | "inkCut" | "drip" | "sliced";
 // `to` slides the note there; "noise" is a rush of air around that frequency.
 type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType | "noise", to?: number, gain?: number];
@@ -32,6 +32,13 @@ const effects: Record<Sound, Note[]> = {
   defeat: [[392, 0, 0.24, "triangle"], [329.63, 0.18, 0.28, "triangle"], [261.63, 0.38, 0.45, "sine"]],
   tick: [[1046.5, 0, 0.07, "sine"]],
   hit: [[523.25, 0, .085], [1046.5, .012, .13, "sine"]],
+  // A note with a last number glides to that pitch.
+  meow: [[560, 0, .17, "triangle", 930], [930, .15, .34, "triangle", 470], [1860, .15, .24, "sine", 940]],
+  purr: Array.from({ length: 12 }, (_, i): Note => [i % 2 ? 150 : 172, i * .058, .07]),
+  dress: [[320, 0, .24, "sine", 1280], [1567.98, .15, .2, "sine"], [2093, .22, .2, "sine"], [2637, .29, .36, "sine"]],
+  buy: [[987.77, 0, .09], [1318.51, .075, .34], [2637, .075, .2, "sine"]],
+  wish: [[659.25, 0, .3, "sine"], [880, .1, .3, "sine"], [1174.66, .2, .32, "sine"], [1760, .32, .6, "sine"]],
+  prize: [[392, 0, .16], [523.25, .1, .16], [659.25, .2, .18], [783.99, .32, .7], [1046.5, .34, .7, "sine"], [261.63, .32, .7, "sine"], [2093, .5, .3, "sine"], [2637, .6, .3, "sine"], [3135.96, .7, .5, "sine"]],
   blast: [[130.81, 0, .34], [523.25, 0, .12], [659.25, .05, .12], [783.99, .1, .14], [1046.5, .15, .2], [1567.98, .21, .42, "sine"]],
   // 魔王對決. The cat's claw: three quick rips and the thud of landing.
   claw: [[2600, 0, .09, "noise", 900, .5], [3000, .035, .09, "noise", 1100, .45], [3400, .07, .11, "noise", 1200, .4], [170, .05, .16, "triangle", 62, .2], [330, .09, .17, "sawtooth", 190, .035]],
@@ -151,11 +158,11 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
       const tone = soundVoice(voice, shape, frequency * pitch);
       oscillator.type = tone.type;
       oscillator.frequency.setValueAtTime(tone.frequency, start);
+      if (to) oscillator.frequency.exponentialRampToValueAtTime(tone.frequency * to / frequency, start + duration * .9);
       if (sound === "battle" || sound === "open")
         oscillator.frequency.exponentialRampToValueAtTime(tone.frequency * 2, start + duration * .7);
       if (["tap", "wrong", "shake", "close", "flip", "burst"].includes(sound))
         oscillator.frequency.exponentialRampToValueAtTime(48, start + duration);
-      if (to) oscillator.frequency.exponentialRampToValueAtTime(to * tone.frequency / (frequency * pitch), start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
       const peak = loud ?? (tone.type === "square" ? .052 : sound === "tap" ? .085 : .135);
       envelope.gain.exponentialRampToValueAtTime(peak, start + .006);

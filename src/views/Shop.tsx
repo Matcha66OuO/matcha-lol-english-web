@@ -1,25 +1,14 @@
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { Clock3, Sparkles } from "lucide-react";
-import { ItemArt, KIND_LABEL } from "../components/ItemArt";
 import { JourneyActions } from "../components/journeyActions";
-import { CatRoom, GearArt } from "../components/MatchaCat";
-import { OutfitArt } from "../components/PaintedCat";
+import { GoodArt, kindName, PrizeReveal } from "../components/PrizeReveal";
 import { Sheet } from "../components/Sheet";
 import { SLOTS, stored, type Slot } from "../engine/cat";
-import { COLLECTIBLES, type Collectible } from "../engine/duel";
+import type { Collectible } from "../engine/duel";
 import { growthStatus } from "../engine/growth";
-import { goodOf, goodsLeft, openShop, OUTFIT_PRICE, PRICE, priceOf, SHOP_ODDS, WISH_DAYS, wishOf, type Good } from "../engine/shop";
+import { goodOf, goodsLeft, openShop, OUTFIT_PRICE, PRICE, priceOf, SHOP_ODDS, WISH_DAYS, wishOf } from "../engine/shop";
 import type { Equipped, Progress } from "../types";
 import "./shop.css";
-
-const kindName = (kind: Good["kind"]) => kind in SLOTS ? `貓咪${SLOTS[kind as keyof typeof SLOTS].name}` : KIND_LABEL[kind as Collectible["kind"]];
-
-export function GoodArt({ good, size, gear }: { good: Good; size: number; gear?: Partial<Equipped> }) {
-  if (good.kind === "scene") return <CatRoom scene={good.id} className="good-room"/>;
-  if (good.kind === "outfit") return <OutfitArt id={good.id} size={size * 1.5}/>;
-  if (good.kind in SLOTS) return <GearArt id={good.id} slot={good.kind as Slot} size={size}/>;
-  return <ItemArt item={COLLECTIBLES.find(item => item.id === good.id)!} size={size} gear={gear}/>;
-}
 
 function untilMidnight(at: number) {
   const night = new Date(at);
@@ -50,12 +39,13 @@ function WishPicker({ p, gear, close, onWish }: { p: Progress; gear?: Partial<Eq
 // The shelf, the wish and, passed in as children, the chest.
 export function Shop({ p, at, gear, locked, onVisit, onBuy, onWish, onEquip, children }: {
   p: Progress; at: number; gear?: Partial<Equipped>; locked: boolean;
-  onVisit: () => void; onBuy: (id: string) => void; onWish: (id: string) => void;
+  onVisit: () => void; onBuy: (id: string) => boolean; onWish: (id: string) => void;
   onEquip: (id: string, kind: Collectible["kind"]) => void; children: ReactNode;
 }) {
   const actions = useContext(JourneyActions);
   const [asked, ask] = useState("");
   const [picking, pick] = useState(false);
+  const [bought, reveal] = useState("");
   const open = openShop(p, at), shop = open.shop!;
   const fresh = open !== p;
   useEffect(() => { if (fresh && !locked) onVisit(); }, [fresh, locked, onVisit]);
@@ -78,7 +68,7 @@ export function Shop({ p, at, gear, locked, onVisit, onBuy, onWish, onEquip, chi
           {owned ? <button type="button" aria-pressed={on} disabled={on || locked || stored(item.kind)}
               onClick={() => cat ? actions?.dress(item.kind as Slot, id) : onEquip(id, item.kind as Collectible["kind"])}>{stored(item.kind) ? "已買到 · 收在衣櫃" : on ? "使用中" : "已買到 · 換上"}</button>
             : <button type="button" className="exchange" disabled={locked || coins < price} data-sure={asked === id || undefined}
-              onClick={() => asked === id ? (ask(""), onBuy(id)) : ask(id)}>
+              onClick={() => asked === id ? (ask(""), onBuy(id) && reveal(id)) : ask(id)}>
               {coins < price ? `🪙 ${price.toLocaleString("en-US")} · 還差 ${(price - coins).toLocaleString("en-US")}` : asked === id ? `確定花 ${price.toLocaleString("en-US")}？` : `🪙 ${price.toLocaleString("en-US")}`}</button>}
         </article>;
       })}</div></>}
@@ -94,6 +84,7 @@ export function Shop({ p, at, gear, locked, onVisit, onBuy, onWish, onEquip, chi
       <p className="panel-note">每天凌晨換四件：兩件商城新品，兩件舊收藏，其中一件固定是貓咪服裝或房間，單獨抽。買過的不會再出現。其他三格各是 {Object.entries(SHOP_ODDS).map(([rarity, odds]) => `${rarity} ${odds}%`).join("、")}；某個稀有度買齊了，機率會分給其他的。</p>
       <p className="panel-note">{Object.entries(PRICE).map(([rarity, price]) => `${rarity} ${price.toLocaleString("en-US")}`).join("、")} 金幣；貓咪服裝{Object.entries(OUTFIT_PRICE).map(([rarity, price]) => `${rarity} ${price.toLocaleString("en-US")}`).join("、")} 金幣。徽章、稱號，還有牌位、魔王和各個模式的獎勵都不賣，要自己打。</p>
     </details>
+    {bought && <PrizeReveal good={goodOf(bought)!} tag="買到了！" gear={gear} onEquip={onEquip} close={() => reveal("")}/>}
     {picking && <WishPicker p={p} gear={gear} close={() => pick(false)} onWish={onWish}/>}
   </>;
 }

@@ -36,10 +36,10 @@ try {
 
   // A jump begins and ends on the ground, in every outfit.
   for (const outfit of [undefined, "outfit-pink-dress", "outfit-silver-armor"]) {
-    const html = renderToStaticMarkup(createElement(PaintedCat, { pose: "jump", name: "x", outfit }));
+    const html = renderToStaticMarkup(createElement(PaintedCat, { pose: "jump", name: "x", wear: { outfit } }));
     assert.match(html, /data-hop="true"/);
-    assert.match(html, /painted-ground"><img[^>]*stand\.webp/, `${outfit} stands before and after`);
-    assert.match(html, /<img class="painted-air"[^>]*jump\.webp/);
+    assert.match(html, /painted-ground"><span class="cat-pose[^>]*><img[^>]*stand\.webp/, `${outfit} stands before and after`);
+    assert.match(html, /<span class="cat-pose painted-air"[^>]*><img[^>]*jump\.webp/);
   }
 } finally { await server.close(); }
 console.log("v2.47.2: Matcha keeps the night, lands her jumps and has moved out of the old café");
