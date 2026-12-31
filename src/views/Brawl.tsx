@@ -6,9 +6,11 @@ import { PaintedFigure } from "../components/PaintedCat";
 import { SkillStrip } from "../components/SkillLevel";
 import { FORMS } from "../engine/cat";
 import { topForm } from "../engine/growth";
+import { blowTier, BrawlArena, FEVER, loadArena } from "../components/brawlArena";
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { answerBrawl, BRAWL_BY_ID, burstPoints, isBurst, multiplier, newRound, PAID_PER_DAY, paidLeft, ROUND_MS, TOP_STAGE_BONUS, type BrawlRound, type BrawlVerdict } from "../engine/brawl";
+import { setBeatPace, soundBlow, soundFinale, soundHurt, startBeat, stopBeat } from "../engine/brawlSound";
 import { playSound } from "../engine/sfx";
 import type { Earnings, Progress } from "../types";
 import "../components/cat.css";
@@ -19,16 +21,12 @@ const number = (value: number) => value.toLocaleString("en-US");
 const RIGHT_MS = 130;    // the green flash before the next word
 const WRONG_MS = 1_250;  // long enough to read what the word was mixed up with; the clock waits
 const DEBOUNCE_MS = 150; // nobody reads a word this fast, so it is a double tap
+const LAST_MS = 10_000;  // the end of the round, when everything speeds up
+const OVER_MS = 1_600;   // the last blow, before the result
 const HEATS = [10, 30, 50, 100];
 const heatOf = (combo: number) => HEATS.filter(step => combo >= step).length;
-function burstAround(combo: number) {
-  let from = combo, goal = combo + 1;
-  while (from > 0 && !isBurst(from)) from--;
-  while (!isBurst(goal)) goal++;
-  return { from, goal };
-}
 
-type Phase = "ready" | "play" | "paused" | "done";
+type Phase = "ready" | "play" | "paused" | "over" | "done";
 type Flash = { picked: string; verdict: BrawlVerdict; combo: number; score: number };
 
 export function Brawl({ p, at, onSettle, onLeave }: {
@@ -42,6 +40,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   const [flash, setFlash] = useState<Flash | null>(null);
   const [receipt, setReceipt] = useState<Earnings>();
   const [former, setFormer] = useState(0);
+  const [downed, setDowned] = useState(0);
   // `latest` already holds the answered question while the flash still shows it.
   const latest = useRef(round);
   const clock = useRef({ left: ROUND_MS, shown: 0, waiting: false, second: 0 });
@@ -50,6 +49,8 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   const settled = useRef(false);
   const bar = useRef<HTMLDivElement>(null);
   const seconds = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const arena = useRef<BrawlArena>(undefined);
 
   const paint = useCallback(() => {
     const { left } = clock.current;
@@ -77,16 +78,25 @@ export function Brawl({ p, at, onSettle, onLeave }: {
     void playSound("battle");
   }
 
-  function finish() {
+  function showResult() {
+    setPhase("done");
+    void playSound(latest.current.score > former ? "victory" : "chest");
+  }
+  function finish(early = false) {
     window.clearTimeout(timer.current);
     if (settled.current) return;
     if (!latest.current.asked) return onLeave();
     settled.current = true;
     setFlash(null);
     setRound(latest.current);
+    // Saved before the last blow is shown, so closing the app during it loses nothing.
     setReceipt(onSettle(latest.current));
-    setPhase("done");
-    void playSound(latest.current.score > former ? "victory" : "chest");
+    if (early || !arena.current) return showResult();
+    arena.current.finale();
+    setDowned(arena.current.kills);
+    soundFinale();
+    setPhase("over");
+    timer.current = window.setTimeout(showResult, OVER_MS);
   }
 
   function pause() {
@@ -121,8 +131,15 @@ export function Brawl({ p, at, onSettle, onLeave }: {
     clock.current.waiting = !verdict.correct;
     paint();
     setFlash({ picked: option, verdict, combo: result.round.combo, score: result.round.score });
-    if (verdict.burst) void playSound("blast", heatOf(verdict.burst));
-    else void playSound(verdict.correct ? "hit" : "wrong", result.round.combo);
+    void playSound(verdict.correct ? "hit" : "wrong", result.round.combo);
+    if (verdict.correct) {
+      arena.current?.hit(result.round.combo, verdict.points, verdict.burst);
+      soundBlow(blowTier(result.round.combo));
+      if (verdict.burst) void playSound("blast", heatOf(verdict.burst));
+    } else {
+      arena.current?.miss();
+      soundHurt();
+    }
     timer.current = window.setTimeout(next, verdict.correct ? RIGHT_MS : WRONG_MS);
   }
 
@@ -146,6 +163,38 @@ export function Brawl({ p, at, onSettle, onLeave }: {
     return () => cancelAnimationFrame(frame);
   }, [phase, paint]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // The fight has a loop of its own: it goes on while the clock waits and after it runs out.
+  useEffect(loadArena, []);
+  const fighting = phase !== "ready" && phase !== "done", moving = fighting && phase !== "paused";
+  useEffect(() => {
+    if (!fighting || !canvas.current) return;
+    const stage = arena.current = new BrawlArena(canvas.current, matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const watch = new ResizeObserver(() => stage.resize());
+    watch.observe(canvas.current);
+    return () => { watch.disconnect(); arena.current = undefined; };
+  }, [fighting]);
+  useEffect(() => {
+    if (!moving) return;
+    let frame = 0, last = performance.now();
+    function draw(now: number) {
+      const { left } = clock.current;
+      if (arena.current) arena.current.hurry = left > 0 && left <= LAST_MS;
+      setBeatPace(left <= LAST_MS);
+      arena.current?.tick(Math.max(0, now - last) / 1000);
+      last = now;
+      frame = requestAnimationFrame(draw);
+    }
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [moving]);
+  const fever = (flash ?? round).combo >= FEVER;
+  const beating = phase === "play" && fever;
+  useEffect(() => {
+    if (!beating) return;
+    startBeat();
+    return stopBeat;
+  }, [beating]);
 
   useEffect(() => {
     const hidden = () => { if (document.hidden) pause(); };
@@ -184,9 +233,9 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   const { combo, score } = flash ?? round;
   const shouting = isBurst(combo);
   const worth = multiplier(combo) * (q.stage === 2 ? TOP_STAGE_BONUS : 1);
-  const { from, goal } = burstAround(combo);
-  return <section className="brawl brawl-play" aria-label="單字亂鬥" data-heat={heatOf(combo)}
-    data-hit={flash ? flash.verdict.correct ? "right" : "wrong" : undefined} data-burst={shouting || undefined}>
+  const over = phase === "over";
+  return <section className="brawl brawl-play" aria-label="單字亂鬥"
+    data-hit={flash ? flash.verdict.correct ? "right" : "wrong" : undefined} data-fever={fever || undefined} data-over={over || undefined}>
     <header>
       <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><X size={20}/></button>
       <div className="brawl-time" role="timer" aria-label="剩餘秒數"><div ref={bar}/></div>
@@ -195,32 +244,26 @@ export function Brawl({ p, at, onSettle, onLeave }: {
     <div className="brawl-score"><span>分數<b>{number(score)}</b></span>
       <span>最高<b>{number(Math.max(former, score))}</b></span></div>
     <div className="brawl-stage">
-      {combo < 2 ? <PaintedFigure wear={p.growth?.wear} pose={!flash ? "stand" : flash.verdict.correct ? "jump" : "sad"} size={104} name={FORMS[topForm(p)].name}/> : <div className="brawl-combo">
-        <b key={combo}>{combo}</b><span>連擊{worth > 1 && <em>分數 ×{worth}</em>}</span>
-        {q.stage === 2 && <small>陷阱變多，分數加半</small>}
-        <i style={{ "--fill": (combo - from) / (goal - from) } as CSSProperties} aria-hidden="true"/>
-      </div>}
+      <canvas ref={canvas} className="brawl-arena" aria-hidden="true"/>
+      {combo > 1 && !over && <div className="brawl-combo" data-tier={blowTier(combo)}>
+        <b key={combo}>{combo}</b><span>連擊{worth > 1 && <em>分數 ×{worth}</em>}</span></div>}
+      {over && <div className="brawl-over" role="status"><strong>時間到！</strong><span>打倒 <b>{downed}</b> 隻</span></div>}
       <h2 lang="en" key={`${round.asked}-${q.word.id}`} style={{ "--letters": Math.max(6, q.word.term.length) } as CSSProperties}>{q.word.term}</h2>
-      <p className="brawl-note" role="status">{flash?.verdict.saved ? "救回來了！" : flash && !flash.verdict.correct ? <>{flash.verdict.mixed && <>{flash.picked}是 <b lang="en">{flash.verdict.mixed}</b>，</>}−3 秒</> : q.back ? "剛剛錯過，再試一次" : ""}</p>
+      <p className="brawl-note" role="status">{flash?.verdict.saved ? "救回來了！" : flash && !flash.verdict.correct ? <>{flash.verdict.mixed && <>{flash.picked}是 <b lang="en">{flash.verdict.mixed}</b>，</>}−3 秒</> : q.back ? "剛剛錯過，再試一次" : q.stage === 2 ? "陷阱變多，分數加半" : ""}</p>
     </div>
     <div className="brawl-options">{q.options.map(option => <button key={`${round.asked}-${option}`} type="button"
       className={flash ? option === q.word.zh ? "right" : option === flash.picked ? "wrong" : "dim" : undefined}
       // Pressing answers at once; a click without a press comes from a keyboard or a screen reader.
       onPointerDown={event => { if (event.isPrimary && !event.button) answer(option); }}
       onClick={event => { if (!event.detail) answer(option); }}>{option}</button>)}</div>
-    {shouting && <Shout key={combo} combo={combo}/>}
+    {shouting && !over && <div className="brawl-shout" key={combo} aria-hidden="true">
+      <strong>{combo === FEVER ? "狂熱時間！" : "全場橫掃！"}</strong><span>+{burstPoints(combo)} 分</span></div>}
     {phase === "paused" && <div className="brawl-pause" role="dialog" aria-label="暫停中">
       <h2>暫停中</h2>
       <Action className="action-primary" onClick={resume}><Play size={18}/>繼續</Action>
-      <Action onClick={finish}>{round.asked ? "結束這一局" : "回大廳"}</Action>
+      <Action onClick={() => finish(true)}>{round.asked ? "結束這一局" : "回大廳"}</Action>
     </div>}
   </section>;
-}
-
-// Stays over the next word for a moment without catching any tap.
-function Shout({ combo }: { combo: number }) {
-  return <div className="brawl-shout" aria-hidden="true"><strong>{combo} 連擊！</strong><span>+{burstPoints(combo)} 分</span>
-    {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ "--turn": `${i * 20}deg`, "--far": `${120 + i % 3 * 50}px` } as CSSProperties}/>)}</div>;
 }
 
 function Result({ p, at, round, former, receipt, again, leave }: {

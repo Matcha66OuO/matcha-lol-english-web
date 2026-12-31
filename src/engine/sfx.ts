@@ -197,6 +197,9 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
   }
 }
 
+/** Where sounds that build themselves (brawlSound.ts) go; nothing while muted or locked. */
+export const soundOutput = () => context?.state === "running" && master && !muted ? { context, master } : undefined;
+
 export function unlockSound() {
   if (context?.state !== "running") void playSound("unlock");
 }

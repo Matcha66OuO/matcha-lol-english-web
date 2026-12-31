@@ -52,7 +52,7 @@ try {
     for (const item of COLLECTIBLES) if (item.limited && !item.sale || ["badge", "title"].includes(item.kind)) assert.ok(!sold.has(item.id), item.id);
     for (const item of GEAR) assert.equal(sold.has(item.id), !!item.sale, item.id);
     const fresh = s.GOODS.filter(item => item.fresh);
-    assert.equal(fresh.length, 20, "16 of V2.43, the music room of V2.45, the dress of V2.47, the raincoat and kimono of V2.47.3");
+    assert.equal(fresh.length, 30, "16 of V2.43, the music room of V2.45, the dress of V2.47, the raincoat and kimono of V2.47.3, ten special editions of V2.52");
     const chest = new Set(chestPool(player()).map(item => item.id));
     assert.equal(chest.size, 51, "the chest is what it was");
     for (const item of fresh) {
