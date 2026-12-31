@@ -374,3 +374,9 @@
 10 張 1024×1024 透明背景：`avatar-dragon-v2`（水墨）、`avatar-aurora-v2`（彩繪玻璃）、`avatar-astronaut-v2`（復古海報）、`avatar-comet-v2`（美式漫畫）、`avatar-phoenix-v2`（紙雕）、`avatar-shark-v2`（黑白加一點紅）、`avatar-bat-v2`（剪影加霓虹線）、`avatar-knight-v2`（中世紀手抄本）、`avatar-whale-v2`（浮世繪）、`avatar-wizard-v2`（水彩繪本）。舊的 `avatar-*.png` 未覆蓋，九尾靈狐未動。四周留白至少 59 像素。
 
 總覽圖：avatars/v7-group-2-avatars-contact-sheet.png。
+
+## 五隻魔王的冒汗和抓狂（12-31 14:26 清單第 1 組，boss/<代號>/boss-sweat-v2.png、boss-rage-v2.png）
+
+10 張 1254×1254 透明背景，畫風各自沿用同一隻的 `boss-smug-v2.png`：雪怪（毛氈黏土玩偶）、石像鬼（木刻版畫）、海妖（浮世繪木版畫）、熔岩巨像（厚塗油畫）、雷霆龍王（彩繪玻璃）。冒汗的姿勢改成縮起來、往後躲，四周留白至少 139 像素。抓狂是大變身，角色外接框占圖 93.9%–95.8%；海妖抓狂直向塞滿。邊緣改成半透明漸變，沒有淺色邊。舊的 `boss-sweat.png`、`boss-rage.png` 未覆蓋。
+
+總覽圖：boss/v8-group-1-boss-sweat-rage-contact-sheet.png。
