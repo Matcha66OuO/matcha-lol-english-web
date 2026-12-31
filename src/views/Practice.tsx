@@ -1,5 +1,6 @@
 import { RewardRoad, MatchRewards } from "../components/RewardRoad";
 import { ReportButton } from "../components/Journey";
+import { SkillStrip, SkillUp } from "../components/SkillLevel";
 import { BossHit } from "../components/Boss";
 import { MatchaGain } from "../components/Matcha";
 import { Harvest } from "../components/Harvest";
@@ -16,8 +17,10 @@ import { draw, mistakeMode, type Exercise } from "../engine/practice";
 import { makeQuestion, requiresListening, tagged } from "../engine/adaptiveEngine";
 import { stopSpeech } from "../engine/speech";
 import { hintsAllowed } from "../engine/village";
-import type { Accent, Progress, Earnings } from "../types";
+import type { Accent, Progress, Earnings, SkillKey } from "../types";
 
+// The tabs that move a colour of 各科程度. Reading has a mode of its own.
+const SKILL_OF: Partial<Record<number, SkillKey>> = { 1: "vocab", 2: "grammar", 4: "listening", 6: "vocab" };
 const sources = ["混合","單字","文法","閱讀","聽力","自訂單字卡","同義替換"];
 export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, casual, at, progress: p, onMute, onStar, onAccent }: {
   onLeave?: () => void;
@@ -63,6 +66,7 @@ export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, cas
     setQuestion(draw(type,p.customCards,p.muted,p.mmr,reset || picked === null ? undefined : q?.id, reset ? undefined : cat, p, score.streak || -score.misses));
   }
   const [lastMuted, setLastMuted] = useState(p.muted);
+  const skill = SKILL_OF[source];
   if (!casual) return null;
   if (lastMuted !== p.muted) {
     setLastMuted(p.muted);
@@ -85,7 +89,7 @@ export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, cas
     setLast(receipt.coins);
     setEarned(turns % 7 === 0 ? receipt : {
       coins:earned.coins + receipt.coins, score:earned.score + receipt.score,
-      unlocks:[...earned.unlocks,...receipt.unlocks], xp:(earned.xp ?? 0) + (receipt.xp ?? 0), hit:(earned.hit ?? 0) + (receipt.hit ?? 0),
+      unlocks:[...earned.unlocks,...receipt.unlocks], xp:(earned.xp ?? 0) + (receipt.xp ?? 0), hit:(earned.hit ?? 0) + (receipt.hit ?? 0), levels:[...earned.levels ?? [], ...receipt.levels ?? []],
     });
     answerSound(ok ? score.streak + 1 : 0);
     update({misses:ok ? 0 : score.misses+1, right:score.right+Number(ok), wrong:score.wrong+Number(!ok), streak:ok ? score.streak+1 : 0});
@@ -96,11 +100,12 @@ export function Practice({ onLeave, onCampaignNext, onPracticeAnswer, drill, cas
       <strong className="name-badge"><span>{p.playerName}</span>{badge && <BadgeArt id={badge} size={20}/>}</strong><span>答對 {score.right}　答錯 {score.wrong}</span><Combo count={score.streak} /></section>
     {/* Reading has a mode of its own on the main screen; the tab stays only for a drill that starts on it. */}
     {!drill?.campaign && <div className="segmented panel sources">{sources.map((label,i) => i === 3 && source !== 3 ? null : <button key={label} aria-pressed={source===i} onClick={() => { stopSpeech(); next(i,true); }}>{label}</button>)}</div>}
+    {!remaining && !cat && skill && !(skill === "listening" && p.muted) && <SkillStrip p={p} skill={skill} slim/>}
     {remaining && <strong className="mode-tag">{drill?.campaign ? "今日戰役 · 熱身複習" : drill?.label ?? "錯題特訓"} · 尚有 {remaining.length + Number(picked === null)} 題</strong>}
     {complete && <dialog ref={summary} className="practice-result" aria-label={drill?.campaign ? "熱身完成" : "練習結算"}>
       <h2>{drill?.campaign && !remaining?.length ? `熱身完成 · 答對 ${score.right} / ${turns} 題` : `練習結算 · 本輪 ${turns%7 || 7} 題`}</h2>
       {drill?.campaign && !remaining?.length ? <><Harvest p={p} at={at} missed={score.wrong}/><p>接著打一場對戰，完成今日戰役。</p></>
-        : <><MatchRewards p={p} earned={earned}/><RewardRoad p={p} compact/></>}
+        : <><SkillUp p={p} levels={earned.levels}/><MatchRewards p={p} earned={earned}/><RewardRoad p={p} compact/></>}
       <BossHit p={p} at={at} hit={earned.hit}/>
       <MatchaGain p={p} xp={earned.xp}/>
       <footer><button className="action" onClick={()=>summary.current?.close()}>看解析</button>

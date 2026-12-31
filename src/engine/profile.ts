@@ -2,6 +2,7 @@ import { ITEM_BY_ID } from "../data/wordBank";
 import type { Progress, Earnings } from "../types";
 import { rankTimeLimit } from "./adaptiveEngine";
 import { growthOf } from "./growth";
+import { raised } from "./skillView";
 import { GOLD_SCORE } from "./examForms";
 import { predictedScore } from "./study";
 import { isRankBadge, tracks, bestScore, ACHIEVEMENT_PAGES, COLLECTIBLES, ACHIEVEMENTS, MODE_REWARDS, SUMMITS, unlockedCollectibles, type Collectible, type GameMode } from "./duel";
@@ -103,8 +104,9 @@ export function earningsBetween(before: Progress, after: Progress, prior?: Earni
   const xp = (prior?.xp ?? 0) + Math.max(0, growthOf(after).xp - growthOf(before).xp);
   // A new week brings a fresh boss, so compare within one week only.
   const hit = (prior?.hit ?? 0) + Math.max(0, (after.boss?.hurt ?? 0) - (before.boss?.key === after.boss?.key ? before.boss?.hurt ?? 0 : 0));
+  const levels = [...new Set([...(prior?.levels ?? []), ...raised(before, after)])];
   return {
-    ...xp ? { xp } : {}, ...hit ? { hit } : {},
+    ...levels.length ? { levels } : {}, ...xp ? { xp } : {}, ...hit ? { hit } : {},
     coins: (prior?.coins ?? 0) + (after.coins ?? 0) - (before.coins ?? 0),
     score: (prior?.score ?? 0) + predictedScore(after.abilities).total - predictedScore(before.abilities).total,
     unlocks: [...new Set([...(prior?.unlocks ?? []),

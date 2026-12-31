@@ -4,6 +4,7 @@ import { giftSeedOf } from "../engine/gifts";
 import { mergeBoss } from "../engine/boss";
 import { mergeRivals } from "../engine/rivals";
 import { mergeBrawl } from "../engine/brawl";
+import { mergeLevels } from "../engine/skillLevel";
 import { mergeExams } from "../engine/exam";
 import { mergeRecords } from "../engine/records";
 import { mergeRoute } from "../engine/route";
@@ -70,6 +71,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   Object.assign(p, mergeBoss(a, b));
   p.rivals = mergeRivals(a.rivals, b.rivals);
   if (dateValue(b.readingDay ?? "") > dateValue(a.readingDay ?? "")) p.readingDay = b.readingDay;
+  const levels = mergeLevels(a, b);
+  if (levels) p.levels = levels;
   const brawl = mergeBrawl(a.brawl, b.brawl);
   if (brawl) p.brawl = brawl;
   // The device that finished a text last knows the level best.

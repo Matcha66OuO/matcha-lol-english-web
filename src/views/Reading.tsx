@@ -3,10 +3,10 @@ import { BookOpen, BookOpenCheck, Bookmark, Library, RotateCcw, TrendingDown, Tr
 import { BossHit } from "../components/Boss";
 import { MatchaGain } from "../components/Matcha";
 import { QuestionCard, type SetVerdict } from "../components/QuestionCard";
+import { SkillStrip, SkillUp } from "../components/SkillLevel";
 import { MatchRewards } from "../components/RewardRoad";
 import { Action, Meter } from "../components/ui";
 import { doubleReady, nearlyUp, nextMilestone, openedText, pickText, readingLevel, readingQuestion, shelfCount, SHELVES, suggestedShelf, suited, textLevel, textsOn, understood, warmUp, type Shelf } from "../engine/reading";
-import { scoreRange } from "../engine/study";
 import { answerSound, playSound } from "../engine/sfx";
 import type { Accent, Challenge, Earnings, Progress, ReadingAnswer, StudyItem } from "../types";
 import "../components/cat.css";
@@ -20,7 +20,7 @@ const levelText = (level: number) => `約 ${level} 分的文章`;
 const tagOf = (item: StudyItem) => levelText(50 * Math.round(textLevel(item) / 50));
 const nothing: Earnings = { coins: 0, score: 0, unlocks: [] };
 const add = (a: Earnings, b: Earnings): Earnings => ({ coins: a.coins + b.coins, score: a.score + b.score,
-  unlocks: [...new Set([...a.unlocks, ...b.unlocks])], xp: (a.xp ?? 0) + (b.xp ?? 0), hit: (a.hit ?? 0) + (b.hit ?? 0) });
+  unlocks: [...new Set([...a.unlocks, ...b.unlocks])], xp: (a.xp ?? 0) + (b.xp ?? 0), hit: (a.hit ?? 0) + (b.hit ?? 0), levels: [...a.levels ?? [], ...b.levels ?? []] });
 
 export function Reading({ p, at, onOpen, onAnswer, onFinish, onLeave, onAccent, onStar }: {
   p: Progress; at: number;
@@ -121,6 +121,7 @@ export function Reading({ p, at, onOpen, onAnswer, onFinish, onLeave, onAccent, 
       <h2>{all ? "整篇讀懂了！" : `答對 ${right} / ${now.answers.length} 題`}</h2>
       <p>{all ? `答對 ${right} / ${now.answers.length} 題，讀懂的篇數 +1` : "全部答對才算讀懂一篇，錯的題目會排進複習"}</p>
       {result.doubled && <em>今天第一篇，金幣加倍</em>}</header>
+    <SkillUp p={p} levels={result.earned.levels}/>
     <NextLevel p={p} from={result.from} single={now.text.length === 1}/>
     <MatchRewards p={p} earned={result.earned}/>
     <Milestone p={p}/>
@@ -152,12 +153,10 @@ function Shelves({ p, at, onOpen, onResume }: { p: Progress; at: number; onOpen:
   const score = readingLevel(p), warm = warmUp(p, at), left = openedText(p);
   const best = suggestedShelf(p);
   const level = SHELVES.findIndex(shelf => shelf.id === best);
-  const range = scoreRange(p);
   return <section className="panel framed reading-shelves" aria-label="選一篇來讀">
     <header><h2>今天讀哪一種？</h2>
       <p>不計時、不影響段位。{doubleReady(p, at) ? <b>今天第一篇金幣加倍！</b> : "今天的加倍拿過了，明天再來。"}</p></header>
-    <div className="reading-level"><span><small>現在為你挑</small><strong>{levelText(score)}</strong></span>
-      <p>{warm === 2 ? "好久不見，第一篇先簡單一點，讀得順就回到原本的難度。" : warm ? "今天第一篇先暖身，會簡單一點。" : "連續兩篇全對就變難，錯太多就簡單一點。"}</p></div>
+    <SkillStrip p={p} skill="reading">現在為你挑<b>{levelText(score)}</b>。{warm === 2 ? "好久不見，第一篇先簡單一點，讀得順就回到原本的難度。" : warm ? "今天第一篇先暖身，會簡單一點。" : "連續兩篇全對就變難，錯太多就簡單一點。"}</SkillStrip>
     {left && <button type="button" className="reading-resume" onClick={onResume}><Bookmark aria-hidden="true"/>
       <span><strong>{left.answers.length < left.items.length ? "接著讀上次那篇" : "看上次那篇的結算"}</strong>
         <small>{left.items[0].passage!.passage!.match(/^Subject: (.+)$/m)?.[1] ?? left.items[0].passage!.passage!.split("\n")[0].slice(0, 60)}</small></span>
@@ -171,6 +170,6 @@ function Shelves({ p, at, onOpen, onResume }: { p: Progress; at: number; onOpen:
       </button>;
     })}
     <Milestone p={p}/>
-    <p className="reading-note">全部答對算讀懂一篇。{range.needed ? "這裡的成績會算進預測分的閱讀部分。" : `這裡的成績會算進預測分，閱讀目前 ${range.reading}。`}同一題第二次起，答對給 4 金幣。</p>
+    <p className="reading-note">全部答對算讀懂一篇。這裡的成績會算進預測分。同一題第二次起，答對給 4 金幣。</p>
   </section>;
 }

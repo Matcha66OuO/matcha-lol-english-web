@@ -9,6 +9,7 @@ import { localDay, comboCount, newActivity, questsOpen } from "./activity";
 import { logMatch, logPlacement } from "./playLog";
 import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { predictedScore } from "./predictedScore";
+import { answered, placed } from "./skillLevel";
 import { CATCH_UP, changeLp, clamp, MASTER_STEP, MAX_RANK_STEP, MAX_WIN_LP, MMR_MAX, MMR_MIN, playPromotion, RANKS, rankFromMmr, rankName, rankOfRating, rankView, tierOfRating } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
@@ -1738,6 +1739,7 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
   const talk = passage?.kind === "listening" && /^(Announcement|Speaker):/.test(passage.passage ?? "");
   return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats,
     abilities: learned,
+    levels: answered(progress, key, itemMmr(source), correct, !question.hinted && !progress.items[id]?.total, at),
     doubleSets: progress.doubleSets + Number(!!doubleEnd),
     talkCorrect: progress.talkCorrect + Number(correct && talk),
     ...reviewWeakPoint(progress, id, correct, at, question.tag === "review") };
@@ -2092,7 +2094,7 @@ export function enterVillage(progress: Progress, at: number): Progress {
     ...opened, log: logPlacement(opened, at, "finish"),
     peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
     coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD),
-    abilities: seedAbilities(mmr), mmr, rank, momentum: 0, streak: 0, active: null, mockMode: false,
+    abilities: seedAbilities(mmr), levels: placed(progress, seedAbilities(mmr)), mmr, rank, momentum: 0, streak: 0, active: null, mockMode: false,
     matchRun: { answers: [], firstWinBonus: 0 },
     placements: [{ date: at, mmr, rank, answers: [], answered: progress.played + progress.casualPlayed }, ...progress.placements].slice(0, 20),
   }, DEFAULT_QUEUE);
@@ -2118,7 +2120,7 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     ...progress, log: logPlacement(progress, at, "finish"),
     peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
     // The first chest is on the house, so the reward loop shows itself.
-    coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD), abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
+    coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD), abilities: calibrated, levels: placed(progress, calibrated), mmr, rank, momentum: 0, streak: 0, active: null,
     // Placement answers join `recent` so the first ranked draw after
     // placement cannot immediately re-ask a probe whose feedback was
     // just shown. Placement items are never passage sets, so this
