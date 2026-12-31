@@ -157,10 +157,10 @@ try {
       assert.match(html(WearArt, { id: item.id, size: 40 }), new RegExp(`${item.id}-small`), item.id);
       for (const outfit of looks) for (const pose of poses) {
         const seen = names({ outfit, [item.slot]: item.id }, pose), on = seen.includes(`${item.id}.webp`);
-        assert.equal(on, item.slot === "hat" ? !["outfit-mage", "outfit-knight"].includes(outfit) : outfit === "outfit-bare" && pose !== "sleep", `${item.id} ${outfit} ${pose}`);
+        assert.equal(on, item.slot === "hat" ? !["outfit-mage", "outfit-knight", "outfit-king"].includes(outfit) : outfit === "outfit-bare" && pose !== "sleep", `${item.id} ${outfit} ${pose}`);
         // Only one hat at a time: the painted bow and headset make room.
         if (item.slot === "hat" && on && outfit !== "outfit-bare") {
-          const [base, head] = layers({ outfit, hat: item.id }, pose);
+          const two = layers({ outfit, hat: item.id }, pose), [base, head] = outfit === "outfit-silver-armor" ? [two[1], two[0]] : two;
           assert.match(base.style.mask, /url\("[^"]+"\)/); assert.match(head.src, /head-/);
         }
       }
@@ -179,6 +179,8 @@ try {
     assert.deepEqual([ranger(59), ranger(60)], [false, true], "the ranger comes with the form of that name");
     const knight = claimed => g.gearOwned(player(7, { growth: { ...g.newGrowth(0), claimed } }), "outfit-knight");
     assert.deepEqual([knight(119), knight(120)], [false, true], "so does the knight");
+    const king = claimed => g.gearOwned(player(7, { growth: { ...g.newGrowth(0), claimed } }), "outfit-king");
+    assert.deepEqual([king(199), king(200)], [false, true], "and the king");
     for (const [claimed, mine] of [[9, false], [10, true]]) for (const id of jobs) assert.equal(g.gearOwned(player(7, { growth: { ...g.newGrowth(0), claimed } }), id), mine);
   });
 

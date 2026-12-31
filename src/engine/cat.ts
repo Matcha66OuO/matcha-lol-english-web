@@ -23,9 +23,9 @@ export const SLOTS: Record<Slot, { name: string; plain: string }> = {
 // Hats and collars waited too, from V2.45 until V2.47.3.
 export const STORED: Slot[] = ["fur"];
 export const stored = (slot: string) => STORED.includes(slot as Slot);
-// Only the cat without clothes shows a bare neck, and the wizard's hat and the knight's helmet come with the outfit.
+// Only the cat without clothes shows a bare neck, and the wizard's hat, the helmet and the crown come with the outfit.
 export const BARE = "outfit-bare";
-export const covers = (outfit: string | undefined, slot: Slot) => slot === "neck" ? outfit !== BARE : slot === "hat" && (outfit === "outfit-mage" || outfit === "outfit-knight");
+export const covers = (outfit: string | undefined, slot: Slot) => slot === "neck" ? outfit !== BARE : slot === "hat" && ["outfit-mage", "outfit-knight", "outfit-king"].includes(outfit ?? "");
 // The café is still the old flat drawing and clashes with the painted cat. Whoever
 // had it on sees the morning tea house until it is painted; the save keeps the choice.
 export const roomShown = (scene?: string) => scene === "scene-cafe" ? undefined : scene;
@@ -57,6 +57,7 @@ export const GEAR: { id: string; slot: Slot; level: number; was: number; name: s
   { id: "scene-bamboo", slot: "scene", level: 44, was: 40, name: "晨霧竹林" },
   { id: "outfit-ranger", slot: "outfit", level: 60, was: 25, from: "level", name: "茶刃遊俠" },
   { id: "outfit-knight", slot: "outfit", level: 120, was: 50, from: "level", name: "翠玉騎士" },
+  { id: "outfit-king", slot: "outfit", level: 200, was: 100, from: "level", name: "茶園貓王" },
   { id: "hat-scholar", slot: "hat", level: 68, was: 45, name: "學士帽" },
   { id: "neck-tie", slot: "neck", level: 76, was: 55, name: "上班族領帶" },
   { id: "fur-sesame", slot: "fur", level: 84, was: 60, name: "黑芝麻色" },

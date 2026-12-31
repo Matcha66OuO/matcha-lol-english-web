@@ -43,13 +43,16 @@ const follow = (pose: Pose): CSSProperties => {
 type Wear = Pick<GrowthWear, "outfit" | "hat" | "neck">;
 type Layer = { src: string; style?: CSSProperties };
 // Every outfit but the bare one is painted with a bow and headset. For another hat, a mask takes
-// those off and the bare head goes on top; a collar goes under the chin.
+// those off and the bare head goes on top; a collar goes under the chin. The silver
+// armour only has a circlet, so its own mask cuts that out and the head shows through.
+const keepOf = (outfit: string | undefined, pose: Pose) => worn[`keep-${drawn(outfit)}-${pose}`] ?? worn[`keep-${pose}`];
 export function layers({ outfit, hat, neck }: Wear, wanted: Pose): Layer[] {
   const pose = paintedPose(outfit, wanted), name = drawn(outfit);
   const base = name ? clothes[`${name}-${pose}`] : plain[pose];
   const cap = hat && !covers(outfit, "hat") && worn[hat], collar = neck && !covers(outfit, "neck") && pose !== "sleep" && worn[neck];
   if (!cap && !collar) return [{ src: base }];
-  const bare = name === "bare", mask = `url("${worn[`keep-${pose}`]}") 0 0/100% 100% no-repeat`;
+  const bare = name === "bare", mask = `url("${keepOf(outfit, pose)}") 0 0/100% 100% no-repeat`;
+  if (worn[`keep-${name}-${pose}`]) return [{ src: worn[`head-${pose}`] }, { src: base, style: { WebkitMask: mask, mask } }, ...cap ? [{ src: cap, style: follow(pose) }] : []];
   return [
     { src: base, style: bare ? undefined : { WebkitMask: mask, mask } },
     ...collar ? [{ src: collar, style: follow(pose) }] : [],
@@ -57,7 +60,7 @@ export function layers({ outfit, hat, neck }: Wear, wanted: Pose): Layer[] {
     ...cap ? [{ src: cap, style: follow(pose) }] : [],
   ];
 }
-const masks = (wear: Wear, pose: Pose) => layers(wear, pose).some(layer => layer.style?.mask) ? [worn[`keep-${paintedPose(wear.outfit, pose)}`]] : [];
+const masks = (wear: Wear, pose: Pose) => layers(wear, pose).some(layer => layer.style?.mask) ? [keepOf(wear.outfit, paintedPose(wear.outfit, pose))] : [];
 const sources = (wear: Wear, pose: Pose) => [...layers(wear, pose).map(layer => layer.src), ...masks(wear, pose)];
 function Cat({ wear, pose, name, className = "", hidden }: { wear: Wear; pose: Pose; name: string; className?: string; hidden?: boolean }) {
   const [base, ...over] = layers(wear, pose);
