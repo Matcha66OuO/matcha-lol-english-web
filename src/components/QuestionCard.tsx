@@ -12,6 +12,7 @@ import { pictureOptions } from "../engine/route";
 import { POINTS, signedLp } from "../engine/rankSystem";
 import type { Accent, Challenge, QuestionMode, RankedFeedback, StudyItem } from "../types";
 import { listeningClip } from "../engine/listeningClip";
+import { useHush } from "../engine/music";
 import { resolveAccent, speakListening, speechAvailable, speechBusy, stopSpeech } from "../engine/speech";
 import { AccentPicker, Action, AudioControls, StarButton } from "./ui";
 import { GlossLine, HeardWord, HintBar, TapText, type Gloss } from "./Beginner";
@@ -290,6 +291,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   const peek = reviewReady && deferStudy;
   const studyReady = (reviewReady && !deferStudy) || (peek && !formalListening);
   // Exam-length readings keep theirs folded: it is a page of its own.
+  useHush((!!listening || mode === "part34") && !studyReady);
   const translated = !companionPending && (listening || mode === "part34" ? studyReady : passage ? !extended : isSentence);
   // Exam listening keeps its Chinese back until the match is reviewed.
   const explained = !companionPending && (!(listening || mode === "part34") || studyReady);

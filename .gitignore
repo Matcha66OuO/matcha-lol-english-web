@@ -27,3 +27,4 @@ dist-ssr
 .reference-canvas.tsx
 .codex-last.md
 .env
+__pycache__/

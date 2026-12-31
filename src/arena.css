@@ -10,6 +10,8 @@
 .top-bar { background:var(--bar); border-color:#c8aa6e52 }
 .icon-button.sound-toggle { display:inline-flex; gap:4px; width:auto; padding:0 9px; font-size:12px; font-weight:700 }
 .sound-toggle[aria-pressed=true] { color:#8ef8e6; background:#0ac8b913; border-color:#0ac8b95c }
+.music-toggle[aria-pressed=false] { text-decoration:line-through }
+@media (max-width:350px) { .icon-button.sound-toggle { gap:0; font-size:0 } }
 .panel { border-color:var(--control-edge, #8099b52e); border-radius:12px; box-shadow:inset 0 1px #fff1,0 6px 20px #0003 }
 .panel.framed { border-color:#c8aa6e55 }
 .panel.framed:before,.panel.framed:after { opacity:.54 }

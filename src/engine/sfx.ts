@@ -51,6 +51,10 @@ let context: AudioContext | undefined;
 let master: GainNode | undefined;
 const volume = .36;
 let muted = false;
+let ready: (() => void) | undefined;
+/** Background music (music.ts) shares this context but not its mute switch. */
+export const soundContext = () => context;
+export function onSoundReady(listener: () => void) { ready = listener; }
 let effectSerial = 0;
 let pack = "sound-classic";
 export function setSoundPack(id?: string) { pack = id ?? "sound-classic"; }
@@ -76,6 +80,7 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
       master = context.createGain();
       master.gain.value = muted ? 0 : volume;
       master.connect(context.destination);
+      context.addEventListener("statechange", () => { if (context?.state === "running") ready?.(); });
     }
     // Retry inside each gesture even if an earlier iOS resume is still pending.
     if (context.state !== "running") await context.resume();
