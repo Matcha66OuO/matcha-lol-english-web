@@ -72,6 +72,9 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   if (dateValue(b.readingDay ?? "") > dateValue(a.readingDay ?? "")) p.readingDay = b.readingDay;
   const brawl = mergeBrawl(a.brawl, b.brawl);
   if (brawl) p.brawl = brawl;
+  // The device that finished a text last knows the level best.
+  const reading = (b.reading?.at ?? -1) > (a.reading?.at ?? -1) ? b.reading : a.reading;
+  if (reading) p.reading = reading;
   const records = mergeRecords(a.records, b.records);
   if (records) p.records = records;
   const route = mergeRoute(a.route, b.route);

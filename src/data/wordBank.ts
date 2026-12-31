@@ -16,6 +16,7 @@ import midData from "./toeicMid.json";
 import starterData from "./toeicStarter.json";
 import bridgeData from "./toeicBridge.json";
 import moreData from "./toeicMore.json";
+import readsData from "./toeicReads.json";
 import translations from "./sentenceZh.json";
 import wordSkillData from "./toeicWordSkills.json";
 
@@ -79,7 +80,7 @@ const bridge = ({ id }: { id: string }) => bridgeIds.has(id) ? { bridge: true as
 // More questions for the ranks that ran out first (V2.35). Each row names the
 // rank it was written for and is rated only inside it, so adding more here
 // never moves a question that players already know.
-const writtenFor = new Map(Object.values(moreData).flatMap((rows) => rows.map(({ id, rank }) => [id, rank as RankId] as const)));
+const writtenFor = new Map([...Object.values(moreData), readsData].flatMap((rows) => rows.map(({ id, rank }) => [id, rank as RankId] as const)));
 const extra = (row: { id: string }) => writtenFor.has(row.id) ? { rank: writtenFor.get(row.id) } : bridge(row);
 
 // Phrases and short sentences only run English to Chinese: several English
@@ -111,10 +112,11 @@ const passageData = [
   ...listeningFoundationData, ...listeningAdvancedData,
   ...readingFoundationData, ...readingAdvancedData, ...midData, ...longData, ...starterData.passages, ...bridgeData.passages, ...moreData.passages,
 ] as PassageItem[];
-const passageBaseByGroup = new Map(passageData
+const reads = readsData as unknown as PassageItem[];
+const passageBaseByGroup = new Map([...passageData, ...reads]
   .filter((row) => (row.questionIndex ?? 1) === 1)
   .map((row) => [row.groupId ?? row.id, row]));
-export const PASSAGE_ITEMS: StudyItem[] = passageData.map((row) => {
+const passageItem = (row: PassageItem): StudyItem => {
   const base = passageBaseByGroup.get(row.groupId ?? row.id);
   const passage: PassageItem = {
     ...row,
@@ -126,21 +128,26 @@ export const PASSAGE_ITEMS: StudyItem[] = passageData.map((row) => {
     id: passage.id, term: passage.question, zh: passage.skill, cefr: passage.cefr, topic: passage.topic,
     tier: passage.tier, passage, ...extra(passage), exampleEn: [passage.passage, passage.passage2].filter(Boolean).join("\n\n"), exampleZh: passage.passageZh, tip: passage.note,
   };
-});
+};
+export const PASSAGE_ITEMS: StudyItem[] = passageData.map(passageItem);
 export const WORD_SKILL_ITEMS: StudyItem[] = ([...wordSkillData, ...starterData.wordSkill, ...bridgeData.wordSkill, ...moreData.wordSkill] as WordSkillItem[]).map((wordSkill) => ({
   id: wordSkill.id, term: wordSkill.term, zh: wordSkill.skill, cefr: wordSkill.cefr, topic: wordSkill.topic,
   tier: wordSkill.tier, wordSkill, ...extra(wordSkill), exampleEn: wordSkill.prompt.replace("_____", () => wordSkill.answer), sentenceZh: wordSkill.promptZh ?? sentenceZh[wordSkill.id], tip: wordSkill.note,
 }));
 export const LISTENING34_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "listening");
 export const READING7_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "reading");
+// Texts written for the reading mode (V2.49). Nothing else draws them, so
+// matches, practice and placement keep the questions they had.
+export const READS_ITEMS: StudyItem[] = reads.map(passageItem);
+export const READING_MODE_ITEMS = [...READING7_ITEMS, ...READS_ITEMS];
 
 const wordsPerGrammar = Math.ceil(BANK_WORDS.length / grammarData.length);
 export const ITEMS = [...GRAMMAR_ITEMS.slice(0, grammarData.length).flatMap((grammar, index) => [
   ...BANK_WORDS.slice(index * wordsPerGrammar, (index + 1) * wordsPerGrammar), grammar,
 ]), ...STARTER_WORDS, ...PHRASE_ITEMS, ...GRAMMAR_ITEMS.slice(grammarData.length)];
-export const ITEM_BY_ID = new Map([...ITEMS, ...LEGACY_ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS, ...PASSAGE_ITEMS, ...WORD_SKILL_ITEMS].map((item) => [item.id, item]));
+export const ITEM_BY_ID = new Map([...ITEMS, ...LEGACY_ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS, ...PASSAGE_ITEMS, ...WORD_SKILL_ITEMS, ...READS_ITEMS].map((item) => [item.id, item]));
 const numberFormat = new Intl.NumberFormat("zh-TW");
-export const BANK_LABEL = `${numberFormat.format(WORDS.length)} 字庫・${numberFormat.format(GRAMMAR_ITEMS.length)} 文法・${LISTENING34_ITEMS.length} 情境聽力・${READING7_ITEMS.length} 短文閱讀・${WORD_SKILL_ITEMS.length} 單字文法專練`;
+export const BANK_LABEL = `${numberFormat.format(WORDS.length)} 字庫・${numberFormat.format(GRAMMAR_ITEMS.length)} 文法・${LISTENING34_ITEMS.length} 情境聽力・${READING_MODE_ITEMS.length} 短文閱讀・${WORD_SKILL_ITEMS.length} 單字文法專練`;
 
 export function matchesTopic(item: StudyItem, topic: Topic | "all") {
   return topic === "all" || item.topic === topic || (topic === "文法搭配" && item.part !== undefined);

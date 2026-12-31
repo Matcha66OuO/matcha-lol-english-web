@@ -16,7 +16,7 @@ async function check(name, run) {
 try {
   const e = await load("engine/adaptiveEngine.ts");
   const R = await load("engine/reading.ts");
-  const { ITEM_BY_ID, READING7_ITEMS } = await load("data/wordBank.ts");
+  const { ITEM_BY_ID, READING7_ITEMS, READING_MODE_ITEMS } = await load("data/wordBank.ts");
   const { initialProgress, parseProgress } = await load("engine/storage.ts");
   const { rankFromMmr, MAX_WIN_LP } = await load("engine/rankSystem.ts");
   const { duelScores, COLLECTIBLES, unlockedCollectibles } = await load("engine/duel.ts");
@@ -171,7 +171,7 @@ try {
         for (const item of items) seen.add(item.id);
       }
     }
-    assert.equal(seen.size, READING7_ITEMS.length);
+    assert.equal(seen.size, READING_MODE_ITEMS.length);
     // Nothing repeats while something new is left, and the text on hold behind the screen stays hidden.
     let p = at(1700);
     const total = R.textsOn("medium").length, firsts = new Set();
