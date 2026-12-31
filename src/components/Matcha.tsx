@@ -3,10 +3,12 @@ import { ArrowRight, Lock, Sparkles } from "lucide-react";
 import type { Progress } from "../types";
 import { localDay } from "../engine/activity";
 import { campaign } from "../engine/campaign";
-import tea from "../art/avatar/avatar-matcha.webp";
+import kitten from "../art/cat/form/kitten.webp";
 import wave from "../art/avatar/avatar-cat-10.webp";
-import sword from "../art/avatar/avatar-cat-25.webp";
-import { bedtime, FORMS, GEAR, opened, roomShown, SLOTS, stored, type Slot } from "../engine/cat";
+import ranger from "../art/cat/form/ranger.webp";
+import knight from "../art/cat/form/knight.webp";
+import king from "../art/cat/form/king.webp";
+import { BARE, bedtime, covers, FORMS, GEAR, opened, roomShown, SLOTS, stored, type Slot } from "../engine/cat";
 import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, topForm, type LevelReward, XP } from "../engine/growth";
 import { RANKS } from "../engine/rankSystem";
 import { playSound } from "../engine/sfx";
@@ -40,7 +42,7 @@ export function MatchaGain({ p, xp }: { p: Progress; xp?: number }) {
   const actions = useContext(JourneyActions);
   const cat = growthStatus(p);
   return <section className="cat-gain">
-    <PaintedFigure outfit={cat.wear.outfit} pose={cat.waiting ? "jump" : "stand"} size={50} name={FORMS[topForm(p)].name}/>
+    <PaintedFigure wear={cat.wear} pose={cat.waiting ? "jump" : "stand"} size={50} name={FORMS[topForm(p)].name}/>
     <div>
       <span><strong>Matcha Lv.{cat.level}</strong>{!!xp && <b>+{xp} 經驗</b>}</span>
       <Meter label="Matcha 經驗值" value={100 * cat.into / cat.need}/>
@@ -57,21 +59,27 @@ const earn: [string, string][] = [
   ["完成今日戰役", `+${XP.campaign}`], ["弱點往前一步", `+${XP.step}`], ["攻克一個弱點", `+${XP.mastery}`], ["複習一張單字卡", `+${XP.card}`], ["單字亂鬥每答對兩個字", "+1"],
 ];
 
-function Wardrobe({ p }: { p: Progress }) {
+const inRoom = (scene?: string) => roomShown(scene) ?? "plain";
+function Wardrobe({ p, onDress }: { p: Progress; onDress: (slot: Slot) => void }) {
   const actions = useContext(JourneyActions)!;
   const [slot, select] = useState<Slot>("outfit");
   const { wear } = growthOf(p);
   const waits = stored(slot);
+  const covered = covers(wear.outfit, slot);
+  const match = slot === "outfit" ? GEAR.find(outfit => outfit.id === wear.outfit)?.match : undefined;
+  const room = match && (GEAR.find(item => item.id === match)?.name ?? SLOTS.scene.plain);
   const options = [...waits ? [] : [{ id: undefined, name: SLOTS[slot].plain, level: 1, bosses: undefined, sale: undefined, rank: undefined }], ...GEAR.filter(item => item.slot === slot && (slot !== "scene" || roomShown(item.id)))];
   return <>
     <div className="cat-slots" role="group" aria-label="換裝部位">{slots.map(id =>
       <button key={id} type="button" aria-pressed={slot === id} onClick={() => select(id)}>{SLOTS[id].name}</button>)}</div>
     {waits && <small>{SLOTS[slot].name}正在重畫成新畫風，畫好就能換上。你拿到的都收在衣櫃裡，不會不見。</small>}
+    {room && <small className="cat-match">{inRoom(wear.scene) === match ? "✦ 成套了！" : `配上房間「${room}」，會有成套的小特效。`}</small>}
+    {covered && <small>{slot === "neck" ? "服裝都有自己的領口，挑一個頸飾就會換回「原味抹茶貓」。" : "這套有自己的帽子，換別套服裝就能戴頭飾。"}</small>}
     <div className="cat-options">{options.map(({ id, name, level, bosses, sale, rank }) => {
-      const owned = !id || gearOwned(p, id), on = !waits && (slot === "scene" ? roomShown(wear.scene) : wear[slot]) === id;
-      return <button key={id ?? "plain"} type="button" aria-pressed={on} disabled={!owned || waits} data-locked={!owned || undefined}
-        onClick={() => { actions.dress(slot, id); void playSound("equip"); }}>
-        {slot === "scene" ? <CatRoom scene={id}/> : slot === "outfit" ? <OutfitArt id={id} size={132}/> : <GearArt id={id!} slot={slot} size={68}/>}
+      const owned = !id || gearOwned(p, id), on = !waits && (slot === "scene" ? roomShown(wear.scene) : covered ? undefined : wear[slot]) === id;
+      return <button key={id ?? "plain"} type="button" aria-pressed={on} disabled={!owned || waits || covered && slot === "hat"} data-locked={!owned || undefined}
+        onClick={() => { if (covered && id) actions.dress("outfit", BARE); actions.dress(slot, id); onDress(slot); void playSound("dress"); }}>
+        {slot === "scene" ? <CatRoom scene={id}/> : slot === "outfit" ? <OutfitArt id={id} size={132}/> : id ? <GearArt id={id} slot={slot} size={68}/> : <OutfitArt id={slot === "neck" ? BARE : wear.outfit} size={68}/>}
         <span>{name}</span>
         <small>{owned ? waits ? "已收好" : on ? "使用中" : "可換" : <><Lock size={12}/>{sale ? waits ? "之後上架" : "商城" : rank ? `升到${RANKS[rank / 4].zh}` : bosses ? `打倒 ${bosses} 隻魔王` : `Lv.${level}`}</>}</small>
       </button>;
@@ -79,8 +87,7 @@ function Wardrobe({ p }: { p: Progress }) {
   </>;
 }
 
-// The forms that are painted already; the others show a question mark until then.
-const FORM_ART = [tea, wave, sword];
+const FORM_ART = [kitten, wave, ranger, knight, king];
 function Road({ p }: { p: Progress }) {
   const { level } = growthStatus(p);
   const { claimed, kept } = growthOf(p);
@@ -88,11 +95,11 @@ function Road({ p }: { p: Progress }) {
   for (let at = level; ahead.length < 6;) { const reward = nextTreat(at, kept); ahead.push(reward); at = reward.level; }
   return <>
     <ol className="cat-forms">{FORMS.map((form, i) => <li key={form.level} data-locked={!opened(form, claimed, kept) || undefined}>
-      {FORM_ART[i] ? <img src={FORM_ART[i]} width={56} height={56} alt=""/> : <i aria-hidden="true">?</i>}<b>Lv.{form.level}</b><small>{form.name}</small></li>)}</ol>
+      <img src={FORM_ART[i]} width={56} height={56} alt=""/><b>Lv.{form.level}</b><small>{form.name}</small></li>)}</ol>
     <ul className="cat-road">{ahead.map(reward => <li key={reward.level}><b>Lv.{reward.level}</b>
       <span>{[...reward.form ? [treatName(reward)] : [], ...reward.star ? [`第 ${reward.star} 顆覺醒星`] : [], ...reward.gear.map(item => `${SLOTS[item.slot].name}・${gearName(item)}`),
         ...reward.items.map(item => `${item.kind === "avatar" ? "頭像" : "特效框"}・${item.name}`)].join("、")}</span></li>)}</ul>
-    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些獎勵只有升級拿得到，寶箱不會開出來。新畫風的階級造型畫好一個就換上一個。等級沒有上限：Lv.200 開始，每 50 級點亮一顆覺醒星。</small>
+    <small>每升一級拿 20 金幣，每 10 級拿 200 金幣。這些獎勵只有升級拿得到，寶箱不會開出來。等級沒有上限：Lv.200 開始，每 50 級點亮一顆覺醒星。</small>
   </>;
 }
 
@@ -117,6 +124,9 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
   const [page, turn] = useState(0);
   const [pets, pet] = useState(0);
   const [petted, setPetted] = useState(false);
+  const [dressed, change] = useState(0);
+  const [changing, setChanging] = useState(false);
+  const stage = useRef<HTMLButtonElement>(null);
   const cat = growthStatus(p);
   const [woken, wake] = useState(() => Date.now() < upUntil);
   const { pose, line, used } = today(p, at, woken);
@@ -126,19 +136,22 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
     return () => window.clearTimeout(timer);
   }, [woken, pets]);
   useEffect(() => {
-    if (!pets) return;
-    const timer = window.setTimeout(() => setPetted(false), 1500);
+    if (!pets && !dressed) return;
+    const timer = window.setTimeout(() => { setPetted(false); setChanging(false); }, 1800);
     return () => window.clearTimeout(timer);
-  }, [pets]);
+  }, [pets, dressed]);
   const { claimed, kept } = growthOf(p);
+  const matched = GEAR.some(item => item.id === cat.wear.outfit && item.match === inRoom(cat.wear.scene));
   const treat = nextTreat(cat.level, kept), form = FORMS[topForm(p)];
   return <section className="cat-page panel" aria-label="養貓">
       <header className="cat-title"><h1>Matcha</h1><span>你的抹茶貓，練英文就會長大</span></header>
-      <button type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { upUntil = Date.now() + UP_FOR; wake(true); pet(pets + 1); setPetted(true); void playSound("spark"); }}>
+      <button ref={stage} type="button" className="cat-stage" aria-label="摸摸 Matcha" onClick={() => { upUntil = Date.now() + UP_FOR; wake(true); pet(pets + 1); setChanging(false); setPetted(true); void playSound(pets % 3 === 1 ? "purr" : "meow"); }}>
         <CatRoom big scene={roomShown(cat.wear.scene)}>
-          <span className="cat-bubble">{petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
-          <PaintedCat turn={pets} outfit={cat.wear.outfit} pose={petted ? cat.wear.outfit ? "jump" : (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={form.name}/>
-          {petted && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}
+          <span className="cat-bubble">{changing ? "好看嗎？" : petted ? ["喵～", "再摸一下嘛", "呼嚕呼嚕"][pets % 3] : line}</span>
+          <PaintedCat turn={pets + dressed} wear={cat.wear} pose={petted ? cat.wear.outfit && cat.wear.outfit !== BARE || changing ? "jump" : (["jump", "wave", "tea"] as const)[pets % 3] : pose} name={form.name}/>
+          {matched && <span className="cat-set" data-set={inRoom(cat.wear.scene)} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i}/>)}</span>}
+          {changing && <span key={`d${dressed}`} className="cat-change" aria-hidden="true"/>}
+          {petted && !changing && <span key={pets} className="cat-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}
         </CatRoom>
       </button>
       <div className="cat-level"><b>Lv.{cat.level}</b><span><strong>{form.name}<Stars count={cat.stars}/></strong><small>{form.line}</small></span></div>
@@ -148,7 +161,11 @@ export function MatchaPage({ p, at }: { p: Progress; at: number }) {
       {cat.waiting > 0 && <Action className="action-primary claim-glow" onClick={() => actions.claimLevels()}><Sparkles size={18}/>領取 {cat.waiting} 級的獎勵</Action>}
       <div className="quest-tabs cat-tabs" role="group" aria-label="Matcha 頁面">{pages.map((label, i) =>
         <button key={label} type="button" aria-pressed={page === i} onClick={() => turn(i)}>{label}</button>)}</div>
-      {page === 0 ? <Wardrobe p={p}/> : page === 1 ? <Road p={p}/> : <How used={used}/>}
+      {page === 0 ? <Wardrobe p={p} onDress={() => {
+        upUntil = Date.now() + UP_FOR; wake(true); change(dressed + 1); setChanging(true); setPetted(true);
+        // The wardrobe is below the cat, so look up at what just changed.
+        stage.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }}/> : page === 1 ? <Road p={p}/> : <How used={used}/>}
   </section>;
 }
 
@@ -181,16 +198,16 @@ export function LevelUp({ rewards, p, close, onWardrobe }: {
     <div className="cat-ceremony-body">
       <p className="cat-ceremony-tag">{evolved !== undefined ? shown ? "升階！" : "Matcha 的樣子不太對勁…" : starred ? "覺醒" : "升級"}</p>
       <div className="cat-ceremony-cat" data-charging={!shown || undefined}>
-        <PaintedFigure outfit={wear.outfit} pose={shown ? "jump" : "stand"} size={170} name={FORMS[form].name}/></div>
+        <PaintedFigure wear={wear} pose={shown ? "jump" : "stand"} size={170} name={FORMS[form].name}/></div>
       {shown && <>
         <h2>Lv.{rewards[0].level - 1}<ArrowRight size={22} aria-label="升到"/><b>Lv.{level}</b></h2>
         <p className="cat-ceremony-name">{evolved !== undefined ? `${FORMS[evolved].name}・${FORMS[evolved].line}` : <>Matcha 又長大了一點 <Stars count={starred ? stars : 0}/></>}</p>
         <ul className="cat-loot">
           <li><span aria-hidden="true">🪙</span>+{rewards.reduce((sum, reward) => sum + reward.coins, 0)} 金幣</li>
-          {gear.map(item => <li key={item.id}>{item.slot === "scene" ? <CatRoom scene={item.id}/> : <GearArt id={item.id} slot={item.slot} size={50}/>}{item.name}</li>)}
+          {gear.map(item => <li key={item.id}>{item.slot === "scene" ? <CatRoom scene={item.id}/> : <GearArt id={item.id} slot={item.slot} size={item.slot === "outfit" ? 76 : 50}/>}{item.name}</li>)}
           {items.map(item => <li key={item.id}>{item.kind === "avatar" ? <AvatarSkin id={item.id} size={50}/> : <AvatarSkin id={p.equipped?.avatar} frame={item.id} size={40}/>}{item.name}</li>)}
         </ul>
-        {gear.some(item => stored(item.slot)) && <small>配件先收進衣櫃，新畫風畫好就能穿上。</small>}
+        {gear.some(item => stored(item.slot)) && <small>毛色先收進衣櫃，新畫風畫好就能換上。</small>}
         <div className="cat-ceremony-actions">
           {gear.length + items.length > 0 && <Action onClick={onWardrobe}>{gear.some(item => !stored(item.slot)) ? "去換裝" : "看 Matcha"}</Action>}
           <Action className="action-primary" onClick={close}>收下</Action>

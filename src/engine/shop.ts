@@ -45,6 +45,12 @@ export function wishOf(p: Progress) {
   return { item, due: from + 1 + Math.floor(seeded(p, `wish:${wish.id}:${wish.day}`)() * WISH_DAYS), last: from + WISH_DAYS };
 }
 
+// On today's shelf and paid for with what is in the purse: worth a sign.
+export function wishArrived(p: Progress, at = Date.now()) {
+  const wish = p.shop?.wish && wishOf(p);
+  return !!wish && (p.coins ?? 0) >= priceOf(wish.item) && openShop(p, at).shop!.items.includes(wish.item.id);
+}
+
 function draw(pool: Good[], random: () => number) {
   const rarities = Object.keys(SHOP_ODDS).filter(rarity => pool.some(item => item.rarity === rarity));
   let ticket = random() * rarities.reduce((sum, rarity) => sum + SHOP_ODDS[rarity], 0);

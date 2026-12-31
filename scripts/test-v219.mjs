@@ -187,8 +187,10 @@ try {
 
   await check("every look draws, and every level ahead has something", () => {
     const drawn = new Set(FORMS.map((_, form) => renderToStaticMarkup(createElement(MatchaCat, { form }))));
-    for (const { id, slot } of GEAR.filter(item => !["scene", "outfit"].includes(item.slot))) drawn.add(renderToStaticMarkup(createElement(MatchaCat, { form: 1, wear: { [slot]: id } })));
-    assert.equal(drawn.size, FORMS.length + GEAR.filter(item => !["scene", "outfit"].includes(item.slot)).length);
+    // Rooms, outfits and what V2.47.3 added are pictures, not drawings (see test-v247).
+    const drawings = GEAR.filter(item => !["scene", "outfit"].includes(item.slot) && item.level > 1);
+    for (const { id, slot } of drawings) drawn.add(renderToStaticMarkup(createElement(MatchaCat, { form: 1, wear: { [slot]: id } })));
+    assert.equal(drawn.size, FORMS.length + drawings.length);
     // The face has to change with the mood in every outfit, and a coat has to
     // show in every one of them, asleep or awake.
     const furs = [undefined, ...GEAR.filter(item => item.slot === "fur").map(item => item.id)];

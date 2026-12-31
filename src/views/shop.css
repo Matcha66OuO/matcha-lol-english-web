@@ -22,3 +22,5 @@
 .wish-grid .loot-card button { min-height:48px }
 .coin-bank[data-fresh=true] { position:relative }
 .coin-bank[data-fresh=true]::after { content:""; position:absolute; top:-3px; right:-3px; width:11px; height:11px; border:2px solid #0b1424; border-radius:50%; background:#ff5a6e }
+.coin-bank[data-wish] { position:relative }
+.coin-bank[data-wish]::after { content:"願"; position:absolute; top:-8px; right:-7px; width:20px; height:20px; display:grid; place-items:center; border:2px solid #0b1424; border-radius:50%; color:#fff; background:linear-gradient(120deg,#a34dff,#ff5fae); font-size:11px; font-weight:800 }
