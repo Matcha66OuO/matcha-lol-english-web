@@ -362,3 +362,9 @@
 8 張 1024×1200 透明背景：`forms/kitten-{stand,jump,sleep}.png`（Lv.1 抹茶幼貓）、`forms/knight-{stand,jump,sleep}.png`（Lv.120 翠玉騎士）、`forms/king-stand.png`、`forms/king-jump.png`（Lv.200 茶園貓王）。尚缺 `forms/king-sleep.png`，額度重置後補畫。
 
 總覽圖：forms/v5-group-4-forms-partial-contact-sheet.png。
+
+## 五隻魔王換畫風試畫（12-31 08:44 清單第 1 組，boss/<代號>/boss-smug-v2.png）
+
+5 張 1254×1254 透明背景，只畫平時：`boss/yeti/boss-smug-v2.png`（毛氈黏土玩偶）、`boss/gargoyle/boss-smug-v2.png`（木刻版畫）、`boss/kraken/boss-smug-v2.png`（浮世繪木版畫）、`boss/lava/boss-smug-v2.png`（厚塗油畫）、`boss/storm/boss-smug-v2.png`（彩繪玻璃）。整隻重新設計，舊的 `boss-smug.png` 未覆蓋。四周留白至少 132 像素。
+
+總覽圖：boss/styles-overview.png。
