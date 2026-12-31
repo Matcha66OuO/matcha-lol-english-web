@@ -79,7 +79,7 @@ try {
     const wrong = [];
     for (const word of b.BRAWL_WORDS) {
       const meanings = [...senses(ITEM_BY_ID.get(word.id).zh), ...senses(word.zh)];
-      for (const zh of [...b.nearOptions(word), ...b.farOptions(word)])
+      for (const zh of [...b.nearOptions(word), ...b.farOptions(word), ...b.trapOptions(word)])
         if (senses(zh).some(sense => meanings.some(own => sensesOverlap(own, sense)))) wrong.push(`${word.term}(${word.zh}) ← ${zh}`);
     }
     assert.deepEqual(wrong, []);
@@ -97,19 +97,22 @@ try {
       for (const [n, q] of log.entries()) {
         assert.equal(new Set(q.options).size, 4);
         assert.equal(q.options.filter(zh => zh === q.word.zh).length, 1);
-        assert.ok(rating < 660 && n < 5 ? q.near === 1 : q.near >= 2, `${q.word.term} at ${n}: ${q.near} near`);
+        // Early on every option outside the word's own set is a far one; later only look-alikes may come from outside.
+        const far = q.options.filter(zh => zh !== q.word.zh && !b.nearOptions(q.word).includes(zh) && !(q.stage && b.trapOptions(q.word).includes(zh))).length;
+        assert.equal(far, q.stage ? 0 : rating < 660 && n < 5 ? 2 : 1, `${q.word.term} at ${n}: ${far} far`);
         places[q.options.indexOf(q.word.zh)]++;
       }
     }
     const total = places.reduce((a, c) => a + c);
     for (const n of places) assert.ok(Math.abs(n / total - .25) < .03, `the answer favours a place: ${places}`);
-    assert.equal(run(base(), 35).log.at(-1).near, 3, "a long combo makes all three close");
   });
   await check("easy words first, then harder ones", () => {
     const mean = list => list.reduce((sum, q) => sum + q.word.rating, 0) / list.length;
     for (const rating of [900, 1300, 1800]) {
       const { log } = run(base(rating), 50);
-      assert.ok(mean(log.slice(0, 8)) < rating - 60, `${rating}: opens at ${mean(log.slice(0, 8))}`);
+      const opening = mean(Array.from({ length: 10 }, () => run(base(rating), 8).log).flat());
+      // V2.49: a player past the basics opens about 100 below, not 220.
+      assert.ok(opening < rating - 30 && opening > rating - 130, `${rating}: opens at ${opening}`);
       assert.ok(mean(log.slice(-10)) > mean(log.slice(0, 8)) + 200, `${rating}: ends at ${mean(log.slice(-10))}`);
     }
     const slipping = run(base(1300), 20, i => i < 10);
@@ -140,8 +143,10 @@ try {
     const { log } = run(base(), 100);
     assert.deepEqual(log.flatMap((q, i) => q.burst ? [i + 1] : []), [10, 30, 50, 100]);
     assert.equal(log[0].points, 10);
+    // The hardest stage pays half as much again; the burst does not.
     assert.equal(log[9].points, 20 + b.burstPoints(10));
-    assert.equal(log[99].points, 60 + b.burstPoints(100));
+    assert.equal(log[10].points, 30);
+    assert.equal(log[99].points, 90 + b.burstPoints(100));
     assert.equal(run(base(), 12, i => i !== 10).round.combo, 1, "a miss starts the combo over");
     assert.equal(run(base(), 1, () => false).log[0].points, 0);
   });
