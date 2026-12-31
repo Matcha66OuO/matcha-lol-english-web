@@ -344,3 +344,9 @@
 4 張，已覆蓋原本的舊版。紙雕繪本風，保留圓眼鏡與厚書，表情改為收斂的小型變化。`boss/worm/background.png` 為 941×1672 不透明；`boss-smug.png`、`boss-sweat.png`、`boss-rage.png` 為 1254×1254 透明背景，三張只有臉部不同。
 
 總覽圖：boss/worm/v5-group-1-worm-contact-sheet.png。
+
+## 極光獨角獸頭像重畫（12-31 新清單第 2 組，avatars）
+
+1 張 1024×1024 透明背景：`avatars/avatar-aurora.png`，已覆蓋舊版。改為深夜藍身體、短短一撮極光色鬃毛與霧面象牙角。總覽圖左邊是新版，右邊是舊版對照。
+
+總覽圖：avatars/v5-group-2-aurora-contact-sheet.png。
