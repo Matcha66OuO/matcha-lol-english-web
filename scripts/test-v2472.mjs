@@ -28,7 +28,7 @@ try {
     }
   }
 
-  // V2.47.4: every room is painted, the café that was put away for a day included.
+  // V2.49.1: every room is painted, the café that was put away for a day included.
   const { GEAR } = await load("engine/cat.ts");
   const { PAINTED_ROOMS } = await load("components/PaintedCat.tsx");
   for (const { id } of GEAR.filter(item => item.slot === "scene")) assert.ok(PAINTED_ROOMS[id]?.full && PAINTED_ROOMS[id].small, id);

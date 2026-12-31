@@ -7,7 +7,7 @@ import { FORMS } from "../engine/cat";
 import { topForm } from "../engine/growth";
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
-import { answerBrawl, BRAWL_BY_ID, burstPoints, isBurst, multiplier, newRound, PAID_PER_DAY, paidLeft, ROUND_MS, type BrawlRound, type BrawlVerdict } from "../engine/brawl";
+import { answerBrawl, BRAWL_BY_ID, burstPoints, isBurst, multiplier, newRound, PAID_PER_DAY, paidLeft, ROUND_MS, TOP_STAGE_BONUS, type BrawlRound, type BrawlVerdict } from "../engine/brawl";
 import { playSound } from "../engine/sfx";
 import type { Earnings, Progress } from "../types";
 import "../components/cat.css";
@@ -16,7 +16,7 @@ import "./brawl.css";
 
 const number = (value: number) => value.toLocaleString("en-US");
 const RIGHT_MS = 130;    // the green flash before the next word
-const WRONG_MS = 950;    // long enough to read the right answer; the clock waits
+const WRONG_MS = 1_250;  // long enough to read what the word was mixed up with; the clock waits
 const DEBOUNCE_MS = 150; // nobody reads a word this fast, so it is a double tap
 const HEATS = [10, 30, 50, 100];
 const heatOf = (combo: number) => HEATS.filter(step => combo >= step).length;
@@ -168,7 +168,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
       <p>看英文，點中文。60 秒，能刷幾個算幾個。</p>
       {best > 0 && <p className="brawl-record"><Trophy size={17}/>最高 <b>{number(best)}</b> 分 · {p.brawl!.combo} 連擊</p>}
       <ul>
-        <li><b className="up">答對</b>加時間，連擊越高分數越多</li>
+        <li><b className="up">答對</b>加時間，連擊越高分數越多，選項也越像</li>
         <li><b className="down">答錯</b>扣 3 秒，連擊歸零，那個字等等會再來</li>
       </ul>
     </div>
@@ -181,6 +181,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   const { q } = round;
   const { combo, score } = flash ?? round;
   const shouting = isBurst(combo);
+  const worth = multiplier(combo) * (q.stage === 2 ? TOP_STAGE_BONUS : 1);
   const { from, goal } = burstAround(combo);
   return <section className="brawl brawl-play" aria-label="單字亂鬥" data-heat={heatOf(combo)}
     data-hit={flash ? flash.verdict.correct ? "right" : "wrong" : undefined} data-burst={shouting || undefined}>
@@ -193,11 +194,12 @@ export function Brawl({ p, at, onSettle, onLeave }: {
       <span>最高<b>{number(Math.max(former, score))}</b></span></div>
     <div className="brawl-stage">
       {combo < 2 ? <PaintedFigure wear={p.growth?.wear} pose={!flash ? "stand" : flash.verdict.correct ? "jump" : "sad"} size={104} name={FORMS[topForm(p)].name}/> : <div className="brawl-combo">
-        <b key={combo}>{combo}</b><span>連擊{multiplier(combo) > 1 && <em>分數 ×{multiplier(combo)}</em>}</span>
+        <b key={combo}>{combo}</b><span>連擊{worth > 1 && <em>分數 ×{worth}</em>}</span>
+        {q.stage === 2 && <small>陷阱變多，分數加半</small>}
         <i style={{ "--fill": (combo - from) / (goal - from) } as CSSProperties} aria-hidden="true"/>
       </div>}
       <h2 lang="en" key={`${round.asked}-${q.word.id}`} style={{ "--letters": Math.max(6, q.word.term.length) } as CSSProperties}>{q.word.term}</h2>
-      <p className="brawl-note" role="status">{flash?.verdict.saved ? "救回來了！" : flash && !flash.verdict.correct ? "−3 秒" : q.back ? "剛剛錯過，再試一次" : ""}</p>
+      <p className="brawl-note" role="status">{flash?.verdict.saved ? "救回來了！" : flash && !flash.verdict.correct ? <>{flash.verdict.mixed && <>{flash.picked}是 <b lang="en">{flash.verdict.mixed}</b>，</>}−3 秒</> : q.back ? "剛剛錯過，再試一次" : ""}</p>
     </div>
     <div className="brawl-options">{q.options.map(option => <button key={`${round.asked}-${option}`} type="button"
       className={flash ? option === q.word.zh ? "right" : option === flash.picked ? "wrong" : "dim" : undefined}
