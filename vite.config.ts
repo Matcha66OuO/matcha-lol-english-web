@@ -96,8 +96,8 @@ export default defineConfig({
               if (name.startsWith('.')) continue
               const rel = dir ? `${dir}/${name}` : name
               if (statSync(publicUrl(rel)).isDirectory()) walkPublic(rel)
-              // Keep the listening library on demand, outside automatic offline downloads.
-              else if (!rel.startsWith('audio/listening/') || !rel.endsWith('.mp3')) publicAssets.push(rel)
+              // Keep the listening library and the music on demand, outside automatic offline downloads.
+              else if (!/^audio\/(?:listening|music)\/.*\.mp3$/.test(rel)) publicAssets.push(rel)
             }
           }
           walkPublic('')

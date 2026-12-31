@@ -203,6 +203,27 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 - 答錯的字會排進複習，每天最多 10 個；已經在複習裡的字，進度不會被影響。
 - 因為選擇題按得快、可以用猜的，所以不影響段位、喵力、能力估計、預測分和答對率。
 
+## 背景音樂（V2.54）
+
+全部由 Claude 自己編曲。業主 2026-12-31 選了「冒險繪本」當主題曲，嫌第一版太單薄後，改用大編制版：弦樂、銅管、木管、吉他和鼓都疊好幾層。每個畫面都用同一段旋律，換速度、樂器和調性。
+
+| 畫面 | 音樂 |
+| --- | --- |
+| 大廳、單字卡、戰績、商城、結算 | 主題曲 |
+| 養貓 | 溫柔慢版（音樂盒、木吉他，後半加長笛和弦樂） |
+| 積分對戰、自由練習、定級 | 答題曲，旋律只留片段，不搶注意力 |
+| 單字亂鬥 | 最快的版本；狂熱時間停下來，讓節奏聲接手 |
+| 閱讀模式、模擬考 | 不放 |
+| 魔王對決 | 曲子和程式都備好（通用一首、墨水魔導師一首，各有平時和暴走兩層），等魔王對決那一版接上 |
+
+- **聽力：** 聽力題從出現到答完都沒有音樂，題組要整組答完才回來。唸單字和例句時，音樂降到幾乎聽不見，唸完再慢慢回來。
+- **開關：** 首頁右上角的「音樂」和「音效」分開。舊存檔更新後，音樂預設是開的（欄位 `music`）。
+- **下載：** 一首約 0.4～1.1 MB，進到那個畫面才下載，不放進離線安裝包。沒網路就安靜，換畫面時再試。
+- 切到別的 App 就停。第一次點畫面之前不會有聲音，這是手機瀏覽器的規定。
+- 播放在 `src/engine/music.ts`：畫面用 `useMusic(曲名)`，要安靜用 `useHush(true)`，重擊時用 `duckMusic(毫秒)` 壓低約 6 dB。
+- 曲子在 `scripts/music/build.py`，改完執行它會重寫 `public/audio/music/`。音色是 FluidR3 GM 和 MuseScore General，都是 MIT 授權，可以商用，聲明在 `scripts/music/LICENSE-*.txt`。曲子長度不是 64 拍的，要在 `music.ts` 的 `TRACKS` 寫 `beats`。
+- 改完跑 `node scripts/test-v254.mjs`。
+
 ## 模擬考（V2.26）
 
 - 主畫面的「模擬考」：照多益的題型、比例和速度縮短，可選 15 分鐘 25 題或 30 分鐘 50 題。現有 15 分鐘 3 回、30 分鐘 2 回，共 175 題，全部新寫，不會出現在對戰和練習。
@@ -336,6 +357,7 @@ src/engine/testerReport.ts    試玩回饋檔內容
 src/engine/playLog.ts         每日作答數與每場勝負紀錄、回訪數字的算法
 src/engine/storage.ts         localStorage 進度讀寫（改資料格式要注意相容舊進度）
 src/engine/speech.ts, sound.ts 發音與音效
+src/engine/music.ts           背景音樂：哪個畫面放哪一首、什麼時候讓開
 src/data/toeicVocab.json      單字 4,881 題：[word, 音標, 詞性, 中文, CEFR, 主題, 來源, tier（內容特徵分配、凍結於資料）]
 src/data/toeicGrammar.json    Part 5/6 文法 920 題（物件陣列：id, term, prompt, answer, distractors, note, cefr, cat, topic, part, tier）
 src/data/toeicPart2.json      Part 2 聽力應答 381 題（id, question, questionZh, answer, distractors, note, cefr, tier, trap, topic）
