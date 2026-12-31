@@ -356,3 +356,9 @@
 4 張 1254×1254 透明背景：`chests/daily-closed.png`、`daily-open.png`、`weekly-closed.png`、`weekly-open.png`。每日為暖蜂蜜色木箱，每週為藍綠色木箱，大小和位置對齊商城寶箱。總覽圖最右欄是商城寶箱對照。
 
 總覽圖：chests/v5-group-3-chests-contact-sheet.png。
+
+## 其他成長型態，部分完成（12-31 新清單第 4 組，forms）
+
+8 張 1024×1200 透明背景：`forms/kitten-{stand,jump,sleep}.png`（Lv.1 抹茶幼貓）、`forms/knight-{stand,jump,sleep}.png`（Lv.120 翠玉騎士）、`forms/king-stand.png`、`forms/king-jump.png`（Lv.200 茶園貓王）。尚缺 `forms/king-sleep.png`，額度重置後補畫。
+
+總覽圖：forms/v5-group-4-forms-partial-contact-sheet.png。
