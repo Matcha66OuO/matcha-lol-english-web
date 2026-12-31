@@ -1,5 +1,5 @@
 import { advanceRoad, peakStep, roadStep } from "./rankRewards";
-import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, PHRASE_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, isStarter, matchesTopic } from "../data/wordBank";
+import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, PHRASE_ITEMS, READING7_ITEMS, READS_ITEMS, WORDS, WORD_SKILL_ITEMS, isStarter, matchesTopic } from "../data/wordBank";
 import { senses, sensesOverlap, vocabChoices } from "../data/vocabChoices";
 import { entersVillage, lessonPending, pickLesson, pickPhrase, pickRecall, taughtView, villageMatch, villageSlot, VILLAGE_START } from "./village";
 import { canBeHeard, CLEAR_WORDS, currentTheme, hasClearPicture, payStars, pictureOf, THEMES } from "./route";
@@ -9,6 +9,7 @@ import { localDay, comboCount, newActivity, questsOpen } from "./activity";
 import { logMatch, logPlacement } from "./playLog";
 import { learningRewards, COLLECTIBLES, duelMockMode, duelReward, duelScores, opponentFor } from "./duel";
 import { predictedScore } from "./predictedScore";
+import { answered, placed } from "./skillLevel";
 import { CATCH_UP, changeLp, clamp, MASTER_STEP, MAX_RANK_STEP, MAX_WIN_LP, MMR_MAX, MMR_MIN, playPromotion, RANKS, rankFromMmr, rankName, rankOfRating, rankView, tierOfRating } from "./rankSystem";
 
 export const MODE_LABEL: Record<Mode, string> = {
@@ -124,7 +125,7 @@ const STARTER_RATINGS: Record<string, [min: number, max: number]> = {
 };
 const EASIEST = 150;
 // See itemRank: a question belongs to the rank that starts this far above it.
-const RANK_FIT = 100;
+export const RANK_FIT = 100;
 // Between the two (V2.29): reaching from the last starters into the first tier.
 const BRIDGE_RATINGS: Record<string, [min: number, max: number]> = { sentence: [390, 580] };
 const BRIDGE_RATING: [min: number, max: number] = [410, 680];
@@ -1145,7 +1146,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
       .map((item) => item.passage?.groupId).filter(Boolean));
     const recentSeen = seenKeys(exclusionIds);
     const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !extended(item) && !(item.id in progress.mistakes)
-      && !(short && item.passage?.kind === "reading")
+      && !(short && item.passage?.kind === "reading") && !READS_ITEMS.includes(item)
       // Similar drills must not re-serve what was just seen (same ID, same
       // headword in another bank, its confusable mate, or a set-mate whose
       // reveal leaked it): the 85-point recent penalty was outweighed by
@@ -1738,6 +1739,7 @@ function itemAfterAnswer(progress: Progress, question: Challenge, correct: boole
   const talk = passage?.kind === "listening" && /^(Announcement|Speaker):/.test(passage.passage ?? "");
   return { items: { ...progress.items, [id]: item }, mistakes, skills, grammarCats,
     abilities: learned,
+    levels: answered(progress, key, itemMmr(source), correct, !question.hinted && !progress.items[id]?.total, at),
     doubleSets: progress.doubleSets + Number(!!doubleEnd),
     talkCorrect: progress.talkCorrect + Number(correct && talk),
     ...reviewWeakPoint(progress, id, correct, at, question.tag === "review") };
@@ -2092,7 +2094,7 @@ export function enterVillage(progress: Progress, at: number): Progress {
     ...opened, log: logPlacement(opened, at, "finish"),
     peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
     coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD),
-    abilities: seedAbilities(mmr), mmr, rank, momentum: 0, streak: 0, active: null, mockMode: false,
+    abilities: seedAbilities(mmr), levels: placed(progress, seedAbilities(mmr)), mmr, rank, momentum: 0, streak: 0, active: null, mockMode: false,
     matchRun: { answers: [], firstWinBonus: 0 },
     placements: [{ date: at, mmr, rank, answers: [], answered: progress.played + progress.casualPlayed }, ...progress.placements].slice(0, 20),
   }, DEFAULT_QUEUE);
@@ -2118,7 +2120,7 @@ export function advancePlacement(progress: Progress, at: number): Progress {
     ...progress, log: logPlacement(progress, at, "finish"),
     peakStep: Math.max(peakStep(progress), rank.step), roadStep: roadStep(progress),
     // The first chest is on the house, so the reward loop shows itself.
-    coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD), abilities: calibrated, mmr, rank, momentum: 0, streak: 0, active: null,
+    coins: (progress.coins ?? 0) + (progress.placements.length ? 0 : PLACEMENT_GOLD), abilities: calibrated, levels: placed(progress, calibrated), mmr, rank, momentum: 0, streak: 0, active: null,
     // Placement answers join `recent` so the first ranked draw after
     // placement cannot immediately re-ask a probe whose feedback was
     // just shown. Placement items are never passage sets, so this

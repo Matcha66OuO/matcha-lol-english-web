@@ -129,7 +129,7 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 // nonce/mock are optional for old saves: nonce seeds the AI's per-match
 // rolls, mock snapshots whether this match was a 990 mock at completion so
 // toggling the mode afterwards cannot relabel the summary.
-export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number };
+export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number; levels?: SkillKey[] };
 // village: this match is played in the beginner village (engine/village.ts).
 // lesson: the words shown before its first question, lessonDone once read.
 // shortOnly: the player passed on a text, so the rest of the match is short.
@@ -169,6 +169,11 @@ export type BossRun = { key: string; id: string; hurt: number; day: string; toda
 // `read` are right answers in a row, each with the row under way; `hunt` is the
 // fewest days a boss was beaten in, `siege` the most weeks in a row with a win.
 export type Records = { drill?: number; drillRun?: number; read?: number; readRun?: number; hunt?: number; siege?: number; siegeRun?: number };
+// The reading mode (V2.50). `level` is the TOEIC score of the texts it picks,
+// `run` the right (or, below zero, wrong) answers in a row that count towards
+// the next move, `at` the end of the last text, `open` the text left half-way.
+export type ReadingAnswer = { id: string; correct: boolean; gold: number; picked?: string };
+export type ReadingState = { level: number; run: number; at: number; open?: { id: string; answers: ReadingAnswer[] } };
 // 單字亂鬥. `paid` counts the right answers that ever earned something, `today`
 // the ones on `day`, `filed` the misses sent to the reviews that day. `best` and
 // `combo` are records, `recent` the last words seen. See engine/brawl.ts.
@@ -209,6 +214,8 @@ export type Progress = {
   quests: { date: string; bestCombo: number; reviews: number; claimed: number[]; duels?: number; drills?: number };
   reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
+  // 各科程度 (V2.51). Absent until the first answer after the update; see engine/skillLevel.ts.
+  levels?: Partial<SkillLevels>;
   weakPoints: Record<string, { due: number; box: number }>;
   casualPlayed: number;
   casualWins: number;
@@ -219,6 +226,9 @@ export type Progress = {
   // double gold was paid (V2.27). See engine/reading.ts.
   articlesRead: number;
   readingDay?: string;
+  // How hard a text the reading mode picks, and the one left half-way (V2.50).
+  // Only the reading mode moves it. See engine/reading.ts.
+  reading?: ReadingState;
   // Right answers in 自由練習 itself, counted since V2.33. casualWins also
   // holds the reading mode, the mock exams and the campaign warm-up.
   drillCorrect?: number;
@@ -285,6 +295,12 @@ export type Progress = {
   chestPity?: number;
 };
 export type IssueReport = { id: string; mode: QuestionMode; issue: string; note: string; timestamp: number };
+
+// The four skills a player sees a colour for. `band` is the colour, `top` the best
+// one shown so far (-1 before the first) and `at` when that was reached.
+export type SkillKey = Exclude<Ability, "paraphrase">;
+export type SkillLevel = { rating: number; spread: number; answers: number; band: number; top: number; at?: number };
+export type SkillLevels = Record<SkillKey, SkillLevel>;
 
 export type Weekly = {
   key: string;

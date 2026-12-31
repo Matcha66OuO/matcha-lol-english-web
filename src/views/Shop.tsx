@@ -6,7 +6,7 @@ import { Sheet } from "../components/Sheet";
 import { SLOTS, stored, type Slot } from "../engine/cat";
 import type { Collectible } from "../engine/duel";
 import { growthStatus } from "../engine/growth";
-import { goodOf, goodsLeft, openShop, OUTFIT_PRICE, PRICE, priceOf, SHOP_ODDS, WISH_DAYS, wishOf } from "../engine/shop";
+import { goodOf, goodsLeft, openShop, OUTFIT_PRICE, PRICE, priceOf, SHOP_ODDS, SPECIAL_PRICE, WISH_DAYS, wishOf } from "../engine/shop";
 import type { Equipped, Progress } from "../types";
 import "./shop.css";
 
@@ -62,7 +62,7 @@ export function Shop({ p, at, gear, locked, onVisit, onBuy, onWish, onEquip, chi
         const owned = !left.some(entry => entry.id === id), cat = item.kind in SLOTS;
         const on = cat ? wear[item.kind as Slot] === id : gear?.[item.kind as "avatar"] === id;
         return <article key={id} data-rarity={item.rarity} data-owned={owned || undefined} className="collectible loot-card">
-          <span className="shop-tag" data-kind={wish?.item.id === id ? "wish" : item.fresh ? "fresh" : undefined}>{wish?.item.id === id ? "許願到貨" : item.fresh ? "新品" : "收藏"}</span>
+          <span className="shop-tag" data-kind={wish?.item.id === id ? "wish" : item.fresh ? "fresh" : undefined}>{wish?.item.id === id ? "許願到貨" : item.special ? "特別版" : item.fresh ? "新品" : "收藏"}</span>
           <div className="owned-art"><GoodArt good={item} size={92} gear={gear}/></div>
           <strong>{item.name}</strong><small>{kindName(item.kind)} · {item.rarity}</small>
           {owned ? <button type="button" aria-pressed={on} disabled={on || locked || stored(item.kind)}
@@ -82,7 +82,7 @@ export function Shop({ p, at, gear, locked, onVisit, onBuy, onWish, onEquip, chi
     {children}
     <details className="odds-detail"><summary>商城怎麼上架</summary>
       <p className="panel-note">每天凌晨換四件：兩件商城新品，兩件舊收藏，其中一件固定是貓咪服裝或房間，單獨抽。買過的不會再出現。其他三格各是 {Object.entries(SHOP_ODDS).map(([rarity, odds]) => `${rarity} ${odds}%`).join("、")}；某個稀有度買齊了，機率會分給其他的。</p>
-      <p className="panel-note">{Object.entries(PRICE).map(([rarity, price]) => `${rarity} ${price.toLocaleString("en-US")}`).join("、")} 金幣；貓咪服裝{Object.entries(OUTFIT_PRICE).map(([rarity, price]) => `${rarity} ${price.toLocaleString("en-US")}`).join("、")} 金幣。徽章、稱號，還有牌位、魔王和各個模式的獎勵都不賣，要自己打。</p>
+      <p className="panel-note">{Object.entries(PRICE).map(([rarity, price]) => `${rarity} ${price.toLocaleString("en-US")}`).join("、")} 金幣；貓咪服裝{Object.entries(OUTFIT_PRICE).map(([rarity, price]) => `${rarity} ${price.toLocaleString("en-US")}`).join("、")} 金幣；特別版頭像{Object.entries(SPECIAL_PRICE).map(([rarity, price]) => `${rarity} ${price.toLocaleString("en-US")}`).join("、")} 金幣。徽章、稱號，還有牌位、魔王和各個模式的獎勵都不賣，要自己打。</p>
     </details>
     {bought && <PrizeReveal good={goodOf(bought)!} tag="買到了！" gear={gear} onEquip={onEquip} close={() => reveal("")}/>}
     {picking && <WishPicker p={p} gear={gear} close={() => pick(false)} onWish={onWish}/>}

@@ -11,18 +11,20 @@ import { seeded } from "./gifts";
 export const PRICE: Record<string, number> = { "普通": 200, "稀有": 400, "史詩": 900, "傳說": 2000 };
 // An outfit changes the whole cat in every pose, so it costs about twice as much.
 export const OUTFIT_PRICE: Record<string, number> = { "稀有": 900, "史詩": 1800, "傳說": 3000 };
+// A special edition of an avatar costs about half as much again as the original.
+export const SPECIAL_PRICE: Record<string, number> = { "史詩": 1400, "傳說": 3000 };
 export const SHOP_ODDS: Record<string, number> = { "普通": 50, "稀有": 32, "史詩": 14, "傳說": 4 };
 export const SHELF = 4;
 const FRESH = 2;
 // A wish turns up on one of the next seven days and then stays until it is bought.
 export const WISH_DAYS = 7;
 
-export type Good = { id: string; kind: Collectible["kind"] | Slot; name: string; rarity: string; fresh: boolean };
+export type Good = { id: string; kind: Collectible["kind"] | Slot; name: string; rarity: string; fresh: boolean; special?: boolean };
 export const GOODS: Good[] = [
-  ...COLLECTIBLES.filter(item => item.sale || !item.limited && item.kind !== "title" && item.kind !== "badge").map(({ id, kind, name, rarity, sale }) => ({ id, kind, name, rarity, fresh: !!sale })),
+  ...COLLECTIBLES.filter(item => item.sale || !item.limited && item.kind !== "title" && item.kind !== "badge").map(({ id, kind, name, rarity, sale, special }) => ({ id, kind, name, rarity, fresh: !!sale, special })),
   ...GEAR.filter(item => item.sale).map(({ id, slot, name, sale }) => ({ id, kind: slot, name, rarity: sale!, fresh: true })),
 ];
-export const priceOf = (item: Good) => (item.kind === "outfit" ? OUTFIT_PRICE : PRICE)[item.rarity];
+export const priceOf = (item: Good) => (item.kind === "outfit" ? OUTFIT_PRICE : item.special ? SPECIAL_PRICE : PRICE)[item.rarity];
 const dressing = (item: Good) => item.kind === "outfit" || item.kind === "scene";
 export const goodOf = (id?: string) => GOODS.find(item => item.id === id);
 export function goodsLeft(p: Progress) {

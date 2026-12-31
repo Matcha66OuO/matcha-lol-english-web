@@ -19,6 +19,17 @@
 .reading-shelves em { margin-left:8px; padding:2px 8px; border-radius:99px; font-size:12px; font-style:normal; font-weight:800; color:#06281c; background:#8ff0c4; vertical-align:3px }
 .reading-shelves em[data-hard] { color:#ffe0c2; background:#b8623a66 }
 .reading-shelves>button>b { display:grid; flex:none; justify-items:end; font:800 24px/1.1 var(--numbers); color:#ffd978 }
+.reading-shelves>.reading-resume { min-height:64px; padding:10px 14px; border-color:#ffd97899; background:#4a3a1a }
+.reading-resume svg { flex:none; width:22px; height:22px; color:#ffd978 }
+.reading-shelves .reading-resume strong { font-size:16px }
+.reading-resume small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.reading-shelves>.reading-resume>b { font-size:15px }
+.reading-result .reading-next { display:flex; align-items:center; gap:12px; margin:0; padding:12px 14px; border-radius:12px; color:#d8efff; background:#0e1828 }
+.reading-next svg { flex:none; width:26px; height:26px; color:#7fc4f5 }
+.reading-next[data-move=up] svg { color:#8ff0c4 }
+.reading-next span { display:grid; gap:2px }
+.reading-next strong { font-size:16px }
+.reading-next small { font-size:13px; color:#b2c3d8 }
 .reading-note { font-size:13px!important; color:#b2c3d8!important }
 
 .reading-goal { display:grid; gap:7px; padding:11px 14px; border:1px solid #7fa6d040; border-radius:12px; background:#0e1828 }

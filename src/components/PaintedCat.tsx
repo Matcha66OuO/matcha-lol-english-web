@@ -7,6 +7,20 @@ import music from "../art/cat/room-sea.webp";
 import musicSmall from "../art/cat/room-sea-small.webp";
 import house from "../art/cat/room-tea.webp";
 import houseSmall from "../art/cat/room-tea-small.webp";
+import cafe from "../art/cat/room-cafe.webp";
+import cafeSmall from "../art/cat/room-cafe-small.webp";
+import bamboo from "../art/cat/room-bamboo.webp";
+import bambooSmall from "../art/cat/room-bamboo-small.webp";
+import stage from "../art/cat/room-stage.webp";
+import stageSmall from "../art/cat/room-stage-small.webp";
+import stars from "../art/cat/room-stars.webp";
+import starsSmall from "../art/cat/room-stars-small.webp";
+import lair from "../art/cat/room-lair.webp";
+import lairSmall from "../art/cat/room-lair-small.webp";
+import beach from "../art/cat/room-beach.webp";
+import beachSmall from "../art/cat/room-beach-small.webp";
+import market from "../art/cat/room-market.webp";
+import marketSmall from "../art/cat/room-market-small.webp";
 
 // The painted Matcha and rooms, drawn by Codex. Every pose shares one canvas
 // with the feet on the same spot, so swapping the picture never moves the cat.
@@ -70,6 +84,8 @@ function Cat({ wear, pose, name, className = "", hidden }: { wear: Wear; pose: P
 }
 export const PAINTED_ROOMS: Record<string, { full: string; small: string }> = {
   plain: { full: house, small: houseSmall }, "scene-attic": { full: attic, small: atticSmall }, "scene-music": { full: music, small: musicSmall },
+  "scene-cafe": { full: cafe, small: cafeSmall }, "scene-bamboo": { full: bamboo, small: bambooSmall }, "scene-stage": { full: stage, small: stageSmall }, "scene-stars": { full: stars, small: starsSmall },
+  "scene-lair": { full: lair, small: lairSmall }, "scene-beach": { full: beach, small: beachSmall }, "scene-market": { full: market, small: marketSmall },
 };
 
 // Standing around, it finds something to do every few seconds.

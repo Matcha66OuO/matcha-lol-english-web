@@ -3,7 +3,7 @@ import { bossStatus, creditBoss, openBossChest } from "./engine/boss";
 import { settleBrawl } from "./engine/brawl";
 import { settleExam } from "./engine/exam";
 import { Brawl } from "./views/Brawl";
-import { answerGold, finishText, scoreReading } from "./engine/reading";
+import { answerGold, finishText, openText, scoreReading } from "./engine/reading";
 import { Reading } from "./views/Reading";
 import { themeSet } from "./engine/bossDrill";
 import { BOSS_BY_ID } from "./engine/bosses";
@@ -1562,9 +1562,10 @@ export default function App() {
           )}
           <motion.div key={progress.tab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}>
             {reads && <Reading p={progress} at={at} onLeave={() => { setReading(false); scrollPageToTop(); }} onAccent={setAccent} onStar={star}
-              onAnswer={(question, correct, combo) => {
+              onOpen={text => commit(old => openText(old, text))}
+              onAnswer={(question, correct, combo, picked) => {
                 const before = current.current, now = Date.now();
-                const after = commit(old => scoreReading(old, question, correct, now, combo));
+                const after = commit(old => scoreReading(old, question, correct, now, combo, picked));
                 return { gold: answerGold(before, question.id, correct, now), earned: earningsBetween(before, after) };
               }}
               onFinish={answers => {
@@ -1646,6 +1647,12 @@ export default function App() {
                   showToast(`已領取全部獎勵 · +${after - before} 金幣`);
                 }}
                 onDrill={(source,cat,ids) => startDrill(ids ? {source, ids} : cat ? {source, weaknessLabel: `文法：${cat}`} : {source})}
+                onReading={() => {
+                  navigate("ranked");
+                  if (current.current.tab !== "ranked") return;
+                  setBattleScreen("lobby");
+                  openReading();
+                }}
                 onImport={imported => importSave(imported, "profile")}
                 onEquip={equip}
                 onOpenChest={() => {

@@ -2,6 +2,8 @@
 
 目標：把玩家頭像全部換成跟新版抹茶貓同一個畫風。一共 56 個，分批畫，業主看過喜歡再畫下一批。
 
+**目前進度：** 59 個全部換好，成品在 `src/art/avatar/`。下面的分批清單留作紀錄，不用再畫。
+
 ## 畫風
 
 - 以新版抹茶貓為準，參考圖在同一個分支的 `src/art/cat/`：`stand.webp`、`wave.webp`、`tea.webp`、還有 `src/art/avatar/avatar-cat-25.webp`。

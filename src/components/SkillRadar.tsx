@@ -8,7 +8,7 @@ export function SkillRadar({ progress, at }: { progress: Progress; at: number })
   const due = points.filter(point => point.due <= at).length;
   return <div className="ability-report">
     <ScoreEstimate p={progress}/>
-    <p className="panel-note">各科能力值依題目難度與作答結果估算</p>
+    <p className="panel-note">出題用的數值，每答一題就會變動，比上面的程度跳得快</p>
     {abilities.map(key => {
       const { rating, cefr } = progress.abilities[key];
       return <div key={key} className="ability-row">

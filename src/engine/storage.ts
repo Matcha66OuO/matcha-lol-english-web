@@ -19,6 +19,7 @@ import { cleanBoss, cleanTrophies } from "./boss";
 import { beaten } from "./bosses";
 import { cleanRivals } from "./rivals";
 import { cleanBrawl } from "./brawl";
+import { cleanLevels } from "./skillLevel";
 import { cleanExams } from "./exam";
 import { cleanGrowth, newGrowth, pastXp } from "./growth";
 import { cleanLog, emptyLog } from "./playLog";
@@ -28,6 +29,7 @@ import { cleanRoute, STAR_WORDS, themeOf } from "./route";
 import { MAX_RANK_STEP, MMR_MAX, MMR_MIN, MMR_START, PROMOTION_STEPS, rankFromMmr, RANKS } from "./rankSystem";
 import { ACCENTS } from "./speech";
 import { cleanRecords } from "./records";
+import { cleanReading } from "./reading";
 import { learningRewards, ACHIEVEMENTS, CHEST_PITY_LIMIT, COLLECTIBLES, opponentFor } from "./duel";
 
 export const STORAGE_KEY = "matcha_lol_english_web_v1";
@@ -555,6 +557,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
     articlesRead: count(value.articlesRead),
     drillCorrect: count(value.drillCorrect),
     records: cleanRecords(value.records),
+    ...(value.reading === undefined ? {} : { reading: cleanReading(value.reading) }),
     ...(value.readingDay === undefined ? {} : { readingDay: dateKey(value.readingDay) }),
     talkCorrect: count(value.talkCorrect),
     recallCorrect: count(value.recallCorrect),
@@ -635,6 +638,8 @@ function sanitizeOptional(value: Record<string, unknown>) {
   repaired.trophies = cleanTrophies(value.trophies);
   const boss = cleanBoss(value.boss);
   if (boss) repaired.boss = boss; else delete repaired.boss;
+  const levels = cleanLevels(value.levels);
+  if (levels) repaired.levels = levels; else delete repaired.levels;
   const brawl = cleanBrawl(value.brawl);
   if (brawl) repaired.brawl = brawl; else delete repaired.brawl;
   const route = cleanRoute(value.route);
@@ -762,7 +767,7 @@ const KNOWN_PROGRESS_KEYS = new Set([
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",
-  "abilities", "weakPoints", "doubleSets", "articlesRead", "drillCorrect", "records", "readingDay", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
+  "abilities", "levels", "weakPoints", "doubleSets", "articlesRead", "drillCorrect", "records", "readingDay", "reading", "talkCorrect", "recallCorrect", "duelStreak", "bestDuelStreak", "rankClimbs", "lastStudyId", "masteredIds", "masteredWeakPoints", "weakSteps", "items", "skills", "grammarCats", "mistakes", "bookmarks", "day", "daily",
   "dailyStreak", "lastPlayedDay", "firstWinDay", "demotionShield",
   "pendingDailyLp", "goal", "accent", "sound", "timedMode", "mockMode",
   "totalResponseMs", "timedCount", "duelLength", "preferredOpponent", "matchRun", "tab", "queue", "round",
