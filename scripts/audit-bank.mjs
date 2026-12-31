@@ -2684,6 +2684,42 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
   if (longest / rows.length > .4) errors.push(`medium: the answer is the longest option in ${longest}/${rows.length}`);
   console.log(`Medium sets: ${groups.size}, ${rows.length} questions; answer strictly longest in ${longest}`);
 }
+// Texts for the reading mode only (toeicReads.json, V2.50). Each names the rank
+// it was written for, which sets its difficulty, its label and its length.
+{
+  const lengths = { iron: [12, 32], bronze: [30, 50], silver: [60, 95], gold: [70, 105], platinum: [100, 150], emerald: [120, 220], diamond: [180, 260], master: [200, 280] };
+  const rows = loadBank("toeicReads.json");
+  const groups = new Map();
+  const readIds = new Set(starterIds), texts = new Set(starterPrompts);
+  let longest = 0;
+  for (const row of rows) {
+    groups.set(row.groupId, [...(groups.get(row.groupId) ?? []), row]);
+    unique(readIds, row.id, row.id);
+    const level = written[row.rank];
+    if (row.kind !== "reading" || !/^p7_8\d{5}$/.test(row.id) || !lengths[row.rank] || row.cefr !== level.cefr || row.tier !== level.tier)
+      errors.push(`${row.id}: a reading-mode row needs its own id, a known rank and the label of that rank`);
+    if (row.medium && row.long || !row.medium && !row.long && !["iron", "bronze"].includes(row.rank)) errors.push(`${row.id}: flag it medium or long`);
+    if (!topics.includes(row.topic) || !passageSkills.has(row.skill)) errors.push(`${row.id}: unknown topic or skill`);
+    if (!row.question.endsWith("?")) errors.push(`${row.id}: question must end with ?`);
+    auditOptions(row, 3, row.id);
+    auditText(row.id, row.note);
+    const quote = row.note.match(/證據句：「([^「」]+)」$/)?.[1];
+    if (!quote || !(groups.get(row.groupId)[0].passage ?? "").replace(/\s+/g, " ").includes(quote)) errors.push(`${row.id}: the evidence must be quoted from the passage`);
+    if (row.answer.length > Math.max(...row.distractors.map(option => option.length))) longest++;
+  }
+  for (const [id, set] of groups) {
+    const words = (set[0].passage ?? "").split(/\s+/).filter(Boolean).length, [min, max] = lengths[set[0].rank] ?? [0, 0];
+    if (id !== set[0].id || set.length < 2 || set.length > 3 || set.some((row, i) => row.questionIndex !== i + 1 || row.questionCount !== set.length
+      || row.rank !== set[0].rank || row.medium !== set[0].medium || row.long !== set[0].long || row.topic !== set[0].topic))
+      errors.push(`${id}: a set is one passage with two or three questions in order`);
+    if (words < min || words > max) errors.push(`${id}: ${words} words, expected ${min}-${max}`);
+    if (new Set(set.map(row => row.question)).size !== set.length) errors.push(`${id}: the same question twice`);
+    unique(texts, set[0].passage, id);
+    auditText(id, set[0].passageZh);
+  }
+  if (longest / rows.length > .4) errors.push(`reading mode: the answer is the longest option in ${longest}/${rows.length}`);
+  console.log(`Reading-mode sets: ${groups.size}, ${rows.length} questions; answer strictly longest in ${longest}`);
+}
 // Translations shown with the answer (sentenceZh.json, V2.23): every sentence
 // question and every Part 2 reply has one, and none points at a missing id.
 {
@@ -2749,7 +2785,7 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
   const meanings = read("optionZh.json");
   const lockUrl = new URL("./option-zh.lock.json", import.meta.url);
   const rows = [...grammar, ...paraphrase, ...loadBank("toeicWordSkills.json"), ...starter.wordSkill, ...bridge.wordSkill, ...part2, ...starter.part2, ...bridge.part2,
-    ...["toeicListeningFoundation.json", "toeicListeningAdvanced.json", "toeicReadingFoundation.json", "toeicReadingAdvanced.json", "toeicMid.json", "toeicLong.json"].flatMap(loadBank), ...starter.passages, ...bridge.passages, ...more.wordSkill, ...more.part2, ...more.passages];
+    ...["toeicListeningFoundation.json", "toeicListeningAdvanced.json", "toeicReadingFoundation.json", "toeicReadingAdvanced.json", "toeicMid.json", "toeicLong.json"].flatMap(loadBank), ...starter.passages, ...bridge.passages, ...loadBank("toeicReads.json"), ...more.wordSkill, ...more.part2, ...more.passages];
   const byId = new Map([...starter.grammar, ...starter.paraphrase, ...bridge.grammar, ...bridge.paraphrase, ...more.grammar, ...more.paraphrase, ...rows].map(row => [row.id, row]));
   const lock = Object.fromEntries([...byId].map(([id, row]) => [id,
     createHash("sha256").update(JSON.stringify([row.answer, ...row.distractors])).digest("hex").slice(0, 8)]));
