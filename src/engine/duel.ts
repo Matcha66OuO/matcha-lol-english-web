@@ -123,13 +123,17 @@ export function duelScores(progress: Progress) {
 
 // limited items are rank, achievement or Boss rewards (SPEC V2 §2): the coin
 // chest must never hand them out, or beating the 990 boss becomes optional.
-export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; sale?: boolean; achievement?: string; test: (p: Progress) => boolean };
+export type Collectible = { id: string; kind: "title" | "badge" | "frame" | "avatar" | "cardSkin" | "theme" | "victory" | "soundPack"; name: string; rarity: string; condition: string; limited?: boolean; sale?: boolean; special?: boolean; achievement?: string; test: (p: Progress) => boolean };
 const achievementItem = (achievement: string) => ({
   achievement, test: (p: Progress) => Object.hasOwn(p.achievements ?? {}, achievement),
 });
 // Made for the daily shop (V2.43): bought with coins, never in a chest.
 const shopItem = (id: string, kind: "avatar" | "frame", name: string, rarity: string): Collectible =>
   ({ id, kind, name, rarity, limited: true, sale: true, condition: "每日商城購買", test: () => false });
+// The special edition of an avatar (V2.52): the same character in another pose and
+// style, collected apart from the original. An id in the inventory is all that makes
+// it owned, so moving one from the shop to a goal only changes its line below.
+const specialItem = (id: string, name: string, rarity: string): Collectible => ({ ...shopItem(`${id}-sp`, "avatar", name, rarity), special: true });
 const wins = (p: Progress) => p.duelStats?.wins ?? 0;
 export const COLLECTIBLES: Collectible[] = [
   ...rankItems,
@@ -273,6 +277,17 @@ export const COLLECTIBLES: Collectible[] = [
   shopItem("frame-pixel", "frame", "像素愛心框", "史詩"),
   shopItem("frame-firework", "frame", "夜空煙火框", "史詩"),
   shopItem("frame-dragon", "frame", "金龍盤繞框", "傳說"),
+  // --- Special editions (V2.52) ---
+  specialItem("avatar-dragon", "990 緋龍・水墨", "傳說"),
+  specialItem("avatar-aurora", "極光獨角獸・彩窗", "傳說"),
+  specialItem("avatar-astronaut", "990 太空人・老海報", "傳說"),
+  specialItem("avatar-comet", "990 彗星貓・漫畫", "傳說"),
+  specialItem("avatar-phoenix", "連勝鳳凰・紙雕", "史詩"),
+  specialItem("avatar-shark", "談判鯊魚・黑白", "史詩"),
+  specialItem("avatar-bat", "聽力夜蝠・剪影", "史詩"),
+  specialItem("avatar-knight", "文法騎士・手抄本", "史詩"),
+  specialItem("avatar-whale", "港灣鯨魚・浮世繪", "史詩"),
+  specialItem("avatar-wizard", "字彙法師・水彩", "史詩"),
 ];
 // The rank crest already stands next to the name, so rank badges stay on the
 // reward road as milestones: they are not listed, counted or worn as badges.
