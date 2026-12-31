@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from "react";
 import type { GrowthWear } from "../types";
 import { FORMS, type Slot } from "../engine/cat";
-import { OutfitArt, PAINTED_ROOMS } from "./PaintedCat";
+import { OutfitArt, PAINTED_ROOMS, WearArt } from "./PaintedCat";
 import "./cat.css";
 
 // Matcha, drawn flat so the same shapes work at 40px, full screen and inside
@@ -204,10 +204,11 @@ export const MatchaCat = memo(function MatchaCat({ form, wear, mood, size = 120,
 // A piece of gear on its own, for lists and rewards.
 export function GearArt({ id, slot, size }: { id: string; slot: Slot; size: number }) {
   if (slot === "outfit") return <OutfitArt id={id} size={size}/>;
+  if (slot === "hat" || slot === "neck") return <WearArt id={id} size={size}/>;
   if (slot === "scene") return <span className="gear-room" style={{ width: size * 1.3, height: size }}><CatRoom scene={id}/></span>;
   const pen = { stroke: ink, strokeWidth: 3, strokeLinejoin: "round", strokeLinecap: "round" } as const, coat = COATS[id];
-  return <svg className="gear-art" width={size} height={size} viewBox={slot === "hat" ? "-78 -96 156 156" : slot === "neck" ? "54 108 92 92" : "0 0 100 100"} aria-hidden="true"><g {...pen}>
-    {slot === "hat" ? HATS[id] : slot === "neck" ? NECKS[id] : coat && <>
+  return <svg className="gear-art" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true"><g {...pen}>
+    {coat && <>
       <circle cx="50" cy="50" r="38" fill={coat.base}/>
       <g stroke="none"><path d="M13 58A38 38 0 0 0 87 58Q50 84 13 58Z" fill={coat.shade}/><path d="M42 13Q43 40 50 46 57 40 58 13ZM24 23Q28 38 36 42 37 30 35 16ZM76 23Q72 38 64 42 63 30 65 16Z" fill={coat.mark}/>
         {coat.patch && <path d="M13 44Q30 40 34 62 26 76 20 73 12 60 13 44Z" fill={coat.patch}/>}{coat.stars && <>{spark(30, 56, .7, "#fff")}{spark(68, 62, .9, "#fff")}</>}</g>
