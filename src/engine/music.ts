@@ -7,22 +7,22 @@ import { onSpeech } from "./speech";
 // until its screen opens, and nothing plays before the first tap.
 export type Scene = "theme" | "cat" | "battle" | "brawl" | "king";
 type Request = { scene: Scene | null; id?: string; rage?: boolean };
-type Track = { bpm: number; gain: number; rage?: boolean };
+type Track = { bpm: number; gain: number; beats?: number; rage?: boolean };
 export const TRACKS: Record<string, Track> = {
-  theme: { bpm: 112, gain: 1.4 },
+  theme: { bpm: 110, beats: 128, gain: 1.2 },
   cat: { bpm: 74, gain: 1.5 },
   // Softer: somebody is reading a question over it.
-  battle: { bpm: 126, gain: 1.1 },
-  brawl: { bpm: 156, gain: 1 },
+  battle: { bpm: 126, beats: 128, gain: 1.1 },
+  brawl: { bpm: 156, gain: .95 },
   king: { bpm: 150, gain: 1, rage: true },
   // A king with its own tune is a key here; every other one plays "king".
   ink: { bpm: 140, gain: 1, rage: true },
 };
 export const trackFor = ({ scene, id }: Request) => scene === "king" && id && TRACKS[id]?.rage ? id : scene;
-// All tunes are 16 bars of 4. The file starts a quarter of a second before the
+// 16 bars of 4 unless `beats` says otherwise. The file starts a quarter of a second before the
 // loop and ends as much after it, so padding added by MP3 never reaches the seam.
 const LEAD = .25, LOOP_FROM = .1;
-export const loopSeconds = (track: string) => 64 * 60 / TRACKS[track].bpm;
+export const loopSeconds = (track: string) => (TRACKS[track].beats ?? 64) * 60 / TRACKS[track].bpm;
 
 // The files are at about -16 LUFS, so this leaves -30 under a fight and -27 in
 // the lobby: 10 dB below the blows, and low enough that the two never clip.
@@ -48,13 +48,13 @@ const wanted = () => overlays.at(-1) ?? base;
 
 async function load(context: AudioContext, file: string) {
   const known = buffers.get(file);
-  // Decoded music is large. Keep the four most recent files.
+  // Decoded music is large, up to 27 MB a file. Keep the three most recent.
   if (known) { buffers.delete(file); buffers.set(file, known); return known; }
   const response = await fetch(`${import.meta.env.BASE_URL}audio/music/${file}.mp3`);
   if (!response.ok) throw new Error(file);
   const buffer = await context.decodeAudioData(await response.arrayBuffer());
   buffers.set(file, buffer);
-  for (const old of [...buffers.keys()].slice(0, -4)) buffers.delete(old);
+  for (const old of [...buffers.keys()].slice(0, -3)) buffers.delete(old);
   return buffer;
 }
 

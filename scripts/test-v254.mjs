@@ -185,8 +185,8 @@ try {
     const wanted = Object.entries(music.TRACKS).flatMap(([name, { rage }]) => rage ? [name, `${name}-rage`] : [name]);
     assert.deepEqual(readdirSync("public/audio/music").sort(), wanted.map(name => `${name}.mp3`).sort());
     for (const file of wanted) {
-      // Constant 96 kbit/s: 12,000 bytes are one second.
-      const seconds = readFileSync(`public/audio/music/${file}.mp3`).length / 12_000, loop = music.loopSeconds(file.replace("-rage", ""));
+      // Constant 128 kbit/s: 16,000 bytes are one second.
+      const seconds = readFileSync(`public/audio/music/${file}.mp3`).length / 16_000, loop = music.loopSeconds(file.replace("-rage", ""));
       assert.ok(seconds > loop + .45 && seconds < loop + .75, `${file}: ${seconds} seconds for a loop of ${loop}`);
     }
     for (const source of sources) assert.ok(source.loop && source.from > source.loopStart && source.loopEnd > source.loopStart + 20);
