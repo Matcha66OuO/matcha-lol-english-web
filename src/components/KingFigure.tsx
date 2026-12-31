@@ -12,13 +12,13 @@ export const CAT_FACE = { calm: FILES["../assets/kings/common/cat-calm.webp"], s
 // Where the changing part of the face sits in the body picture, in percent:
 // left, top, width, height. Written by scripts/king-art.py's `box`, out of 1254.
 const FACE: Record<string, [number, number, number, number]> = {
-  slime: [468, 724, 272, 140], worm: [496, 144, 376, 196], yeti: [404, 124, 452, 404], gargoyle: [396, 52, 472, 460],
-  vampire: [488, 112, 376, 312], kraken: [296, 116, 608, 640], lava: [340, 40, 564, 396], storm: [364, 164, 540, 560], ink: [524, 204, 240, 192] };
+  slime: [468, 724, 272, 140], worm: [496, 144, 376, 196], vampire: [488, 112, 376, 312], ink: [524, 204, 240, 192] };
 export type KingMood = "smug" | "sweat" | "rage";
 /** Moods that are a whole new picture, not a new face: the slime bursts out of its blanket,
- *  and the bosses from scripts/king-draw cower, then fill the screen. */
+ *  and nine others, each in an art style of its own, cower and then fill the screen. */
 const ALL: KingMood[] = ["sweat", "rage"];
-export const WHOLE: Record<string, KingMood[] | undefined> = { slime: ["rage"], mummy: ALL, hydra: ALL, shade: ALL, ghost: ALL };
+export const WHOLE: Record<string, KingMood[] | undefined> = { slime: ["rage"], mummy: ALL, hydra: ALL, shade: ALL, ghost: ALL,
+  yeti: ALL, gargoyle: ALL, kraken: ALL, lava: ALL, storm: ALL };
 /** The boss at full size. All pictures are loaded at once, so changing one never blinks. */
 export function KingFigure({ id, mood = "smug" }: { id: string; mood?: KingMood }) {
   const place = (piece: KingMood) => {

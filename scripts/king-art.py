@@ -1,6 +1,7 @@
 """把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/，頭像放進 src/art/avatar/。需要 Pillow 和 numpy。
 用法：python3 scripts/king-art.py <原圖資料夾> <id> [<id> …]
 原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。
+雪怪、石像鬼、海妖、熔岩巨像、雷霆龍王的原圖是 GPT 畫的，先用 scripts/king-draw/gpt.py 修邊，場景由 rooms.py 畫。
 表情只換 box 裡的臉；whole 列的表情（例如史萊姆抓狂）是整張圖。
 木乃伊、九頭蛇、月影刺客、考場幽靈的原圖由 scripts/king-draw/ 畫出來。"""
 import math, sys
@@ -55,14 +56,14 @@ KINGS = {
     "slime": dict(box=(468, 724, 740, 864), whole=("rage",), head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
     "worm": dict(box=(496, 144, 872, 340), head=(300, 0, 960, 660), wax="#a32f35", emblem=book),
     "mummy": dict(whole=("sweat", "rage"), head=(250, 20, 880, 650), wax="#d99a2b", emblem=receipt),
-    "yeti": dict(box=(404, 124, 856, 528), head=(330, 20, 930, 620), wax="#4aa6e0", emblem=flake),
+    "yeti": dict(whole=("sweat", "rage"), head=(400, 90, 860, 550), wax="#4aa6e0", emblem=flake),
     "hydra": dict(whole=("sweat", "rage"), head=(360, 40, 860, 540), wax="#2f8f62", emblem=bars),
-    "gargoyle": dict(box=(396, 52, 868, 512), head=(300, 0, 950, 650), wax="#8a6fd6", emblem=quote),
+    "gargoyle": dict(whole=("sweat", "rage"), head=(440, 40, 1000, 600), wax="#8a6fd6", emblem=quote),
     "shade": dict(whole=("sweat", "rage"), head=(190, 60, 910, 780), wax="#a8322a", emblem=crescent),
     "ghost": dict(whole=("sweat", "rage"), head=(260, 60, 960, 760), wax="#5f62d8", emblem=clock),
-    "kraken": dict(box=(296, 116, 904, 756), head=(260, 40, 940, 720), wax="#e0503c", emblem=anchor),
-    "lava": dict(box=(340, 40, 904, 436), head=(300, 10, 940, 650), wax="#e8641c", emblem=key),
-    "storm": dict(box=(364, 164, 904, 724), head=(300, 60, 960, 720), wax="#9a3fe0", emblem=bolt),
+    "kraken": dict(whole=("sweat", "rage"), head=(360, 430, 800, 870), wax="#e0503c", emblem=anchor),
+    "lava": dict(whole=("sweat", "rage"), head=(440, 50, 880, 490), wax="#e8641c", emblem=key),
+    "storm": dict(whole=("sweat", "rage"), head=(420, 10, 960, 550), wax="#9a3fe0", emblem=bolt),
     "ink": dict(box=(524, 204, 764, 396), head=(380, 0, 900, 520), wax="#1c86ee", emblem=nib),
     "vampire": dict(box=(488, 112, 864, 424), head=(400, 0, 930, 530)),
 }

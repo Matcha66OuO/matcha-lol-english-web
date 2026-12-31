@@ -2,9 +2,9 @@
 .strike,.struck { display:none; pointer-events:none; user-select:none }
 .king-fight[data-own] .king-hurt svg { display:none }
 /* Bright rooms and wild faces reach the top, where the name and the health have to read. */
-.king-fight[data-own]>header::before { position:absolute; content:""; inset:-24px -24px -26px; z-index:-1; background:linear-gradient(#0a0614d9 40%,#0a061400); pointer-events:none }
-.king-fight[data-own] .king-foe { bottom:-20px }
-.king-fight[data-own] .king-foe::before { opacity:.28 }
+.king-fight[data-styled]>header::before { position:absolute; content:""; inset:-24px -24px -26px; z-index:-1; background:linear-gradient(#0a0614d9 40%,#0a061400); pointer-events:none }
+.king-fight[data-styled] .king-foe { bottom:-20px }
+.king-fight[data-styled] .king-foe::before { opacity:.28 }
 .king-foe>.king-rest { position:absolute; inset:0 }
 
 .strike-bill { position:absolute; left:50%; top:20%; width:min(66%,270px); margin-left:max(-33%,-135px); padding:16px 18px 30px; color:#23202c; font:700 17px/1.45 ui-monospace,"Noto Sans Mono CJK TC",monospace; text-align:center; background:#f6f4ec; filter:drop-shadow(0 8px 10px #0009); --z:14px; clip-path:polygon(0 0,100% 0,100% 100%,0 100%);

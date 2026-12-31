@@ -221,7 +221,7 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
   const seal = blow?.burst ? 3 : combo % SEAL_EVERY as 0 | 1 | 2;
   const scene = painted(id, "scene"), own = hasStrike(id);
   return <section className="brawl king-fight" aria-label={`挑戰${king.name}`} style={color} data-act={act} data-phase={phase} data-burst={blow?.burst || undefined} data-charge={(q.charge && !blow) || undefined}
-    data-stage={stage} data-grows={!!WHOLE[id] || undefined} data-own={own ? id : undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
+    data-stage={stage} data-grows={!!WHOLE[id] || undefined} data-styled={WHOLE[id]?.includes("sweat") ? id : undefined} data-own={own ? id : undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
     {scene && <img className="king-scene" src={scene} alt="" draggable={false}/>}
     <header>
       <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><Pause size={20} fill="currentColor"/></button>
