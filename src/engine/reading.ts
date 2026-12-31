@@ -4,6 +4,7 @@ import { dayNumber, localDay } from "./activity";
 import { learningRewards } from "./duel";
 import { cushion, itemMmr, makeQuestion, RANK_FIT, scorePractice } from "./adaptiveEngine";
 import { scoreOfRating } from "./predictedScore";
+import { readText } from "./skillLevel";
 import { clamp, MMR_MAX, MASTER_STEP, RANKS, rankView } from "./rankSystem";
 
 // 閱讀模式: one text at a time, picked by length, with every question it has.
@@ -62,8 +63,10 @@ export const LENGTHS: readonly { from: number; shelves: readonly Shelf[] }[] = [
 // Before the first text the rank is the best guess. Whoever read here before
 // V2.50 already has a reading ability that says more.
 const KNOWN_READER = 3;
+/** Texts the player has answered something about, here or in a match. */
+export const textsMet = (p: Progress) => TEXTS.filter(text => text.items.some(item => met(p, item))).length;
 function startLevel(p: Progress) {
-  if (TEXTS.filter(text => text.items.some(item => met(p, item))).length >= KNOWN_READER) {
+  if (textsMet(p) >= KNOWN_READER) {
     const { rating } = p.abilities.reading;
     return round(scoreOfRating(rating - cushion(rating, 0) + RANK_FIT));
   }
@@ -191,8 +194,9 @@ export function finishText(p: Progress, answers: readonly ReadingAnswer[], at = 
   if (!answers.length) return p;
   const gold = answers.reduce((sum, answer) => sum + answer.gold, 0);
   const double = gold > 0 && finished(answers) && doubleReady(p, at);
+  const reading = { ...moved(p, answers), at };
   return { ...p, coins: (p.coins ?? 0) + gold * (double ? 2 : 1), articlesRead: p.articlesRead + Number(understood(answers)),
-    ...(double && { readingDay: localDay(at) }), reading: { ...moved(p, answers), at } };
+    ...(double && { readingDay: localDay(at) }), reading, levels: readText(p, reading.level, textsMet(p), at) };
 }
 
 /** The saved state, or nothing where it cannot be trusted. */

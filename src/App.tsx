@@ -1647,6 +1647,12 @@ export default function App() {
                   showToast(`已領取全部獎勵 · +${after - before} 金幣`);
                 }}
                 onDrill={(source,cat,ids) => startDrill(ids ? {source, ids} : cat ? {source, weaknessLabel: `文法：${cat}`} : {source})}
+                onReading={() => {
+                  navigate("ranked");
+                  if (current.current.tab !== "ranked") return;
+                  setBattleScreen("lobby");
+                  openReading();
+                }}
                 onImport={imported => importSave(imported, "profile")}
                 onEquip={equip}
                 onOpenChest={() => {
