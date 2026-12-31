@@ -1,9 +1,8 @@
+import { loadSamples, playSample, vary } from "./samples";
 import { soundVoice } from "./sound";
 
 export type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast"
-  | "meow" | "purr" | "dress" | "buy" | "wish" | "prize" | "claw" | "seal" | "slash" | "maul" | "roar" | "topple"
-  | "printer" | "stamp" | "shredder" | "crash" | "glitch" | "powerOff" | "chalk" | "eraser" | "bell" | "inkCut" | "drip" | "sliced"
-  | "aircon" | "puff" | "melt" | "redPen" | "chisel" | "stone" | "wave" | "plop" | "sink" | "paint" | "squish" | "sold" | "smash" | "crack" | "shatter";
+  | "meow" | "purr" | "dress" | "buy" | "wish" | "prize";
 // `to` slides the note there; "noise" is a rush of air around that frequency.
 type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType | "noise", to?: number, gain?: number];
 
@@ -41,54 +40,6 @@ const effects: Record<Sound, Note[]> = {
   wish: [[659.25, 0, .3, "sine"], [880, .1, .3, "sine"], [1174.66, .2, .32, "sine"], [1760, .32, .6, "sine"]],
   prize: [[392, 0, .16], [523.25, .1, .16], [659.25, .2, .18], [783.99, .32, .7], [1046.5, .34, .7, "sine"], [261.63, .32, .7, "sine"], [2093, .5, .3, "sine"], [2637, .6, .3, "sine"], [3135.96, .7, .5, "sine"]],
   blast: [[130.81, 0, .34], [523.25, 0, .12], [659.25, .05, .12], [783.99, .1, .14], [1046.5, .15, .2], [1567.98, .21, .42, "sine"]],
-  // 魔王對決. The cat's claw: three quick rips and the thud of landing.
-  claw: [[2600, 0, .09, "noise", 900, .5], [3000, .035, .09, "noise", 1100, .45], [3400, .07, .11, "noise", 1200, .4], [170, .05, .16, "triangle", 62, .2], [330, .09, .17, "sawtooth", 190, .035]],
-  // The seal: a crack, falling splinters of wax and a bright ring.
-  seal: [[1500, 0, .05, "noise", 500, .7], [2093, .02, .12, "triangle", undefined, .07], [2637, .05, .12, "triangle", undefined, .06], [3322, .09, .14, "triangle", undefined, .05], [4186, .14, .2, "sine", undefined, .05], [4200, .05, .22, "noise", 2600, .16]],
-  // The cat's sword behind the cut-in: a long swing, steel, then the landing with the damage number.
-  slash: [[500, .1, .36, "noise", 4200, .55], [1240, .34, .5, "triangle", undefined, .04], [1864, .34, .42, "sine", undefined, .045], [2600, .6, .12, "noise", 700, .8], [120, .62, .34, "triangle", 44, .32], [420, .66, .22, "sawtooth", 170, .05]],
-  // The boss strikes back: a heavier, lower rake and the hit on the player.
-  maul: [[260, 0, .2, "noise", 900, .5], [1500, .2, .1, "noise", 420, .75], [1200, .25, .13, "noise", 320, .7], [96, .22, .3, "triangle", 40, .34], [147, .24, .26, "sawtooth", 82, .06]],
-  // It loses its temper.
-  roar: [[92, 0, .75, "sawtooth", 58, .12], [138, .02, .7, "sawtooth", 78, .07], [340, 0, .8, "noise", 150, .6], [900, .08, .5, "noise", 380, .22]],
-  // It goes down: wobbling, falling, and the floor shakes.
-  topple: [[300, 0, .12, "sawtooth", 240, .05], [300, .16, .12, "sawtooth", 220, .05], [420, .34, .62, "sawtooth", 70, .06], [900, .4, .55, "noise", 160, .3], [78, .95, .55, "triangle", 34, .42], [240, .95, .4, "noise", 90, .9]],
-  // Bosses that fight in their own style. A till printing the bill, a rubber stamp, a paper shredder.
-  printer: [...Array.from({ length: 9 }, (_, i): Note => [i % 2 ? 1900 : 1500, .2 + i * .05, .036, "noise", undefined, .5]), [230, .2, .46, "square", 250, .03], [3200, 1.1, .12, "noise", 1200, .5]],
-  stamp: [[150, .08, .13, "triangle", 60, .34], [900, .08, .05, "noise", 300, .6]],
-  shredder: [[105, .1, 1.15, "sawtooth", 96, .06], [210, .1, 1.15, "square", 190, .02], ...Array.from({ length: 12 }, (_, i): Note => [2400, .14 + i * .09, .06, "noise", 1300, .4])],
-  // Three error beeps; a skipping picture; a screen going dark.
-  crash: [[440, .2, .1, "square", undefined, .05], [440, .38, .1, "square", undefined, .05], [330, .56, .3, "square", undefined, .06], [90, .56, .3, "sawtooth", 60, .06]],
-  glitch: [[880, .06, .04, "square", undefined, .035], [220, .11, .05, "square", undefined, .045], [1320, .17, .04, "square", undefined, .03], [160, .22, .09, "square", 90, .045]],
-  powerOff: [[1500, .1, .5, "square", 60, .045], [6000, .1, .42, "noise", 300, .22], [2400, .62, .06, "sine", undefined, .06], [55, .1, .6, "sawtooth", 34, .06]],
-  // Chalk on a board, the felt eraser, and the bell everybody waited for.
-  chalk: [[1700, .2, .03, "noise", undefined, .9], [2000, .27, .03, "noise", undefined, .9], [1500, .34, .03, "noise", undefined, .9], [2900, .44, .1, "noise", 2300, .32], [2600, .54, .1, "noise", 3100, .32], [3000, .64, .1, "noise", 2400, .32], [2200, .82, .07, "noise", 1300, .8], [1800, .92, .09, "noise", 1000, .8]],
-  eraser: [[700, .04, .16, "noise", 1100, .4], [1000, .2, .13, "noise", 600, .4], [650, .33, .18, "noise", 1200, .35]],
-  bell: [[659.25, .1, .5, "sine", undefined, .16], [523.25, .42, .5, "sine", undefined, .16], [587.33, .74, .5, "sine", undefined, .16], [392, 1.06, .8, "sine", undefined, .18], [1318.5, .1, .3, "sine", undefined, .03], [1046.5, .42, .3, "sine", undefined, .03], [1174.66, .74, .3, "sine", undefined, .03]],
-  // One long cut and what it throws; a drop of water; two halves parting.
-  inkCut: [[1200, .18, .16, "noise", 5200, .6], [2960, .24, .5, "triangle", undefined, .035], [420, .36, .2, "noise", 160, .9], [700, .46, .09, "noise", 300, .5], [560, .58, .1, "noise", 240, .4], [150, .52, .14, "triangle", 60, .28]],
-  drip: [[520, .14, .09, "sine", 1250, .14], [380, .24, .1, "sine", 820, .07]],
-  // The remote beeps and the wind comes; stuffing pops out; a warm puddle.
-  aircon: [[2100, .16, .07, "sine", undefined, .1], [2100, .3, .07, "sine", undefined, .1], [1575, .44, .16, "sine", undefined, .1], [260, .3, 1, "noise", 1500, .7], [70, .4, .9, "triangle", 64, .12]],
-  puff: [[500, .06, .1, "noise", 180, .9], [330, .07, .1, "sine", 150, .16], [900, .16, .07, "noise", 400, .35]],
-  melt: [[620, .1, 1.1, "sine", 120, .13], [310, .1, 1.1, "triangle", 60, .12], ...[.5, .72, .9, 1.04].map((at, i): Note => [420 + i * 60, at, .08, "sine", 900 + i * 90, .1])],
-  // A felt pen crossing it out twice; a chisel on stone; a statue set down for good.
-  redPen: [[1900, .18, .17, "noise", 2900, .5], [2600, .44, .1, "noise", 1700, .75], [2300, .6, .1, "noise", 1500, .75], [140, .82, .12, "triangle", 62, .32]],
-  chisel: [[2637, .06, .12, "triangle", undefined, .07], [3951, .06, .07, "sine", undefined, .04], [1500, .06, .04, "noise", 700, .8], [700, .15, .09, "noise", 300, .3]],
-  stone: [[400, .08, .5, "noise", 140, .7], [95, .5, .4, "triangle", 34, .45], [260, .5, .22, "noise", 90, 1], [1100, .74, .05, "noise", 600, .4], [900, .9, .05, "noise", 500, .3]],
-  // A breaker, a bubble, and a long way down.
-  wave: [[240, .16, .5, "noise", 1700, .7], [1900, .6, .75, "noise", 320, .85], [80, .5, .6, "triangle", 44, .2]],
-  plop: [[240, .07, .08, "sine", 760, .2], [420, .17, .07, "sine", 1050, .12]],
-  sink: [[1300, .06, .5, "noise", 240, .7], [230, .2, 1.1, "sine", 62, .16], ...[.45, .62, .75, .92, 1.06].map((at, i): Note => [300 - i * 26, at, .09, "sine", 640 - i * 60, .1])],
-  // Three loads of paint, one wet touch, and the hammer comes down.
-  paint: [[520, .18, .15, "noise", 200, .9], [470, .36, .15, "noise", 180, .9], [420, .54, .18, "noise", 150, 1], [120, .54, .16, "triangle", 60, .25]],
-  squish: [[330, .06, .11, "noise", 900, .7], [210, .08, .11, "sine", 90, .16]],
-  sold: [[190, .1, .09, "triangle", 90, .4], [1200, .1, .03, "noise", 500, .8], [190, .4, .1, "triangle", 90, .45], [1200, .4, .03, "noise", 500, .9], [1046.5, .62, .5, "sine", undefined, .08], [1318.5, .74, .5, "sine", undefined, .08], [1568, .86, .7, "sine", undefined, .08]],
-  // Glass: one crack, a pane, a whole window.
-  crack: [[3800, .06, .05, "noise", 2400, .9], [2793, .07, .16, "triangle", undefined, .05], [3520, .13, .12, "triangle", undefined, .035]],
-  smash: [[70, .14, .5, "sawtooth", 38, .09], [5200, .2, .24, "noise", 1900, .9], ...[2637, 3520, 3136, 4186, 2960].map((f, i): Note => [f, .24 + i * .075, .22, "triangle", undefined, .04])],
-  shatter: [[4600, .28, .5, "noise", 1300, .9], [90, .28, .4, "triangle", 40, .3], ...[3951, 3136, 4699, 2637, 3520, 2093, 4186, 3322].map((f, i): Note => [f, .34 + i * .1, .26, "triangle", undefined, .04])],
-  sliced: [[1400, 0, .2, "noise", 6000, .5], [2793, .06, .8, "triangle", undefined, .04], [4186, .06, .6, "sine", undefined, .025], [500, .75, .4, "noise", 130, .6], [82, .8, .45, "triangle", 36, .36]],
 };
 
 // 單字亂鬥 climbs a five-note scale for two octaves, then keeps circling its top,
@@ -97,6 +48,29 @@ const SCALE = [0, 2, 4, 7, 9];
 function hitPitch(combo: number) {
   const step = combo <= 10 ? combo - 1 : 10 + (combo - 11) % 5;
   return 2 ** ((12 * Math.floor(step / 5) + SCALE[step % 5]) / 12);
+}
+
+// The recorded sounds of the whole app. Those of 單字亂鬥 and 魔王對決 come with their page.
+export const EVERYDAY = ["tap", "press", "nav", "toggle", "open", "close", "next", "flip", "tick", "correct", "wrong", "streak3", "streak5", "streak10",
+  "note1", "note2", "note3", "blast", "battle", "victory", "defeat", "reveal", "achievement", "chest", "rankUp", "shake", "burst",
+  "spark1", "spark2", "spark3", "spark4", "equip", "buy", "wish", "prize", "dress", "meow1", "meow2", "purr"];
+let meows = 0;
+function playRecorded(output: { context: AudioContext; master: AudioNode }, sound: Sound, level: number) {
+  switch (sound) {
+    case "correct":
+      if ([3, 5, 10].includes(level)) playSample(output, `streak${level}`, { at: .13, gain: .8 });
+      return playSample(output, "correct", { rate: 1 + .042 * Math.min(level - 1, 10) });
+    case "hit": {
+      // One recording for each octave; in between, the speed makes the note.
+      const pitch = hitPitch(Math.max(1, level)), octave = Math.min(2, Math.floor(Math.log2(pitch) + .001));
+      return playSample(output, `note${octave + 1}`, { rate: pitch / 2 ** octave });
+    }
+    case "blast": return playSample(output, "blast", { rate: 1 + .06 * (level - 1) });
+    case "spark": return playSample(output, `spark${Math.max(0, Math.min(3, level)) + 1}`);
+    case "meow": return playSample(output, `meow${meows++ % 2 + 1}`, { rate: vary(.06) });
+    case "tap": case "press": case "shake": return playSample(output, sound, { rate: vary(.04) });
+    default: return playSample(output, sound);
+  }
 }
 
 let context: AudioContext | undefined;
@@ -118,6 +92,7 @@ export function setSoundPack(id?: string) { pack = id ?? "sound-classic"; }
 
 export function setSoundMuted(value: boolean) {
   muted = value;
+  if (!value) void loadSamples(EVERYDAY);
   if (!context || !master) return;
   master.gain.setValueAtTime(value ? 0 : volume, context.currentTime);
 }
@@ -129,7 +104,7 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
   }
   try {
     if (sound !== "unlock" && sound !== "tick" && navigator.userActivation?.hasBeenActive)
-      navigator.vibrate?.(sound === "wrong" ? 28 : sound === "maul" ? [0, 200, 45] : sound === "slash" ? [0, 600, 30] : sound === "topple" ? [0, 950, 60] : sound === "correct" && level >= 3 ? [12, 30, 18] : 8);
+      navigator.vibrate?.(sound === "wrong" ? 28 : sound === "correct" && level >= 3 ? [12, 30, 18] : 8);
     const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Audio) return;
     if (!context || context.state === "closed") {
@@ -141,8 +116,12 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
     // Retry inside each gesture even if an earlier iOS resume is still pending.
     if (context.state !== "running") await context.resume();
     if (muted || !master) return;
+    if (sound === "unlock") return;
     const now = context.currentTime;
     const voice = preview ?? pack;
+    // The other sound packs are timbres of the built-in notes below, which also
+    // stand in until the recorded sound has arrived.
+    if (voice === "sound-classic" && playRecorded({ context, master }, sound, level)) return;
     const notes = effects[sound].slice();
     if (sound === "correct" && [3, 5, 10].includes(level)) {
       const count = level === 3 ? 2 : level === 5 ? 3 : 4;
@@ -197,7 +176,13 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
   }
 }
 
-/** Where sounds that build themselves (brawlSound.ts) go; nothing while muted or locked. */
+/** For a page that makes its own sound on a tap: the button's click stays out of the way, and the phone buzzes. */
+export function feel(pattern: number | number[]) {
+  if (muted) return;
+  effectSerial++;
+  if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern);
+}
+/** Where the blows of brawlSound.ts and kingSound.ts go; nothing while muted or locked. */
 export const soundOutput = () => context?.state === "running" && master && !muted ? { context, master } : undefined;
 
 export function unlockSound() {

@@ -39,7 +39,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.48 週王和月王對決（做完，等業主看畫面；圖都換好了，只剩雪怪要換成妖狐） | Claude | `src/engine/king*.ts`、`power.ts`、`boss.ts`、`bosses.ts`、`sfx.ts`、`src/components/King*.tsx`、`Boss.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`growth.ts`、`cat.ts`、`AchievementWall.tsx`、`AvatarSkin.tsx` |
+| V2.48 週王和月王對決（做完，等業主看畫面；圖都換好了，只剩雪怪要換成九尾妖狐；全遊戲音效也在這個 PR 重做） | Claude | `src/engine/king*.ts`、`power.ts`、`boss.ts`、`bosses.ts`、`sfx.ts`、`src/components/King*.tsx`、`Boss.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`growth.ts`、`cat.ts`、`AchievementWall.tsx`、`AvatarSkin.tsx` |
 
 ## 接下來
 
@@ -63,6 +63,8 @@
 - V2.48 的勝率只用模擬玩家算過（表在 README「魔王對決」），沒有真人手感。難度剛好的那隻，約五到九成會贏。重跑：`node scripts/sim-v248.mjs`。要改就改 `src/engine/kingList.ts` 的 `hits` 和 `hearts`。
 - V2.48 每週四用手機的時間重置，飛到別的時區可能早幾個小時或晚幾個小時。沒有後端，把整個存檔還原成舊備份的人還是能重打；改日期不行。
 - V2.48 每隻魔王換一種畫風。九頭蛇、月影刺客、考場幽靈、木乃伊已用程式重畫三階段，也有專屬攻擊特效（業主 2026-12-31 同意四隻都用）。雪怪、石像鬼、海妖、熔岩巨像、雷霆龍王是 GPT 畫的（[製圖說明](handoff/BOSS_FOR_GPT.md)），背景由程式畫；冒汗和抓狂也都裝好了；書蟲、吸血鬼、墨水魔導師的抓狂也換成整張大變身。業主 2026-12-31 決定雪怪換成妖狐，等圖，在那之前雪怪先留著。五隻也有專屬攻擊特效和音效。整張重畫的圖要登記在 `KingFigure.tsx` 的 `WHOLE`。
+- V2.48 重做了整個遊戲的音效（README「音效」），只用數據檢查過音量、頻率和時間，沒有人用實體手機聽過。背景音樂由另一個分支做，接上後要一起對音量：音樂平均要比打擊聲小約 10 dB。
+- 業主提過聽力要不要獨立成一個模式，Claude 建議公開後再做：聽力現在已經在積分對戰、自由練習和模擬考裡。
 - V2.48 的卷軸、王之印加成和終極魔王的傳說武器，要等打怪小遊戲做好才用得到，現在只先存著。「貓咪戰力」照小遊戲設計的公式算，小遊戲改了公式，`src/engine/power.ts` 要一起改。
 - V2.53 的打擊畫面只在電腦上用 Chrome 模擬手機跑過，沒有在實體手機上試過流暢度、耗電、發熱和喇叭的音量。手機畫不快時會自動降低畫質，門檻是估的。
 - V2.53 起，單字亂鬥打鬥時的貓固定是劍士造型，玩家自己換的服裝只出現在開場和結算。

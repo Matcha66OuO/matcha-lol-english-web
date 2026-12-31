@@ -242,6 +242,16 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 2. 把 `box`（臉的位置）換算成左、上、寬、高，寫進 `src/components/KingFigure.tsx` 的 `FACE`；像史萊姆抓狂那樣整隻變形的，寫進 `WHOLE`。
 3. `kingList.ts` 加 `ready: true`。少圖的話測試會失敗。
 
+### 音效
+
+整個遊戲的音效在 `src/assets/sfx/`（84 個，共約 0.8 MB），由 `scripts/sound/make.py` 產生：真實錄音（撞擊、紙、玻璃、水、貓叫）疊上程式合成的低音，旋律用真實樂器音色彈。要改哪個聲音，改那一段再執行 `python3 scripts/sound/make.py <錄音資料夾> <名稱>`。
+
+- `src/engine/samples.ts` 載入和播放；`sfx.ts` 是答題、獎勵、介面；`brawlSound.ts` 是單字亂鬥；`kingSound.ts` 是魔王對決。都經過同一個靜音開關。
+- 一般音效在開 App 時下載（關掉音效的人打開後才下載），單字亂鬥和每隻魔王的在進到那個畫面才下載。還沒下載好時，先用原本程式合成的簡單聲音頂著。
+- 街機、鋼琴、雨聲這幾個音效包仍是原本的合成音色。
+- 音量：手機喇叭放不出低音，所以每個聲音都照 350 Hz 以上的響度校準。打擊聲和聽力錄音差不多大聲，按鈕小很多。舊的音效比聽力錄音小 11 到 14 dB，所以聽起來很虛。
+- 來源：錄音來自 Kenney、Wyzowl SFX Kit、OpenGameArt 和 Freesound 上標示 CC0 的檔案；樂器音色是 FluidR3 GM（Frank Wen，MIT 授權）。
+
 ## 單字亂鬥（V2.22）
 
 - 主畫面的「單字亂鬥」：60 秒內看英文、點中文，一個接一個。答對加 1 秒（第 31 個起 0.5 秒、第 61 個起 0.25 秒），答錯扣 3 秒並中斷連擊。規則在 `src/engine/brawl.ts`。
@@ -402,6 +412,7 @@ src/engine/testerReport.ts    試玩回饋檔內容
 src/engine/playLog.ts         每日作答數與每場勝負紀錄、回訪數字的算法
 src/engine/storage.ts         localStorage 進度讀寫（改資料格式要注意相容舊進度）
 src/engine/speech.ts, sound.ts 發音與音效
+src/engine/samples.ts, kingSound.ts, brawlSound.ts 錄音音效、魔王和單字亂鬥的打擊聲
 src/data/toeicVocab.json      單字 4,881 題：[word, 音標, 詞性, 中文, CEFR, 主題, 來源, tier（內容特徵分配、凍結於資料）]
 src/data/toeicGrammar.json    Part 5/6 文法 920 題（物件陣列：id, term, prompt, answer, distractors, note, cefr, cat, topic, part, tier）
 src/data/toeicPart2.json      Part 2 聽力應答 381 題（id, question, questionZh, answer, distractors, note, cefr, tier, trap, topic）

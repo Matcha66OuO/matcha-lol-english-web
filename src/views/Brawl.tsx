@@ -10,7 +10,7 @@ import { blowTier, BrawlArena, FEVER, loadArena } from "../components/brawlArena
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { answerBrawl, BRAWL_BY_ID, burstPoints, isBurst, multiplier, newRound, PAID_PER_DAY, paidLeft, ROUND_MS, TOP_STAGE_BONUS, type BrawlRound, type BrawlVerdict } from "../engine/brawl";
-import { setBeatPace, soundBlow, soundFinale, soundHurt, startBeat, stopBeat } from "../engine/brawlSound";
+import { loadBrawlSounds, setBeatPace, soundBlow, soundFinale, soundHurt, startBeat, stopBeat } from "../engine/brawlSound";
 import { playSound } from "../engine/sfx";
 import type { Earnings, Progress } from "../types";
 import "../components/cat.css";
@@ -190,6 +190,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   }, [moving]);
   const fever = (flash ?? round).combo >= FEVER;
   const beating = phase === "play" && fever;
+  useEffect(() => { void loadBrawlSounds(); }, []);
   useEffect(() => {
     if (!beating) return;
     startBeat();

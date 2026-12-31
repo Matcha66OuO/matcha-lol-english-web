@@ -12,7 +12,8 @@ import { comeBack, FREE_BREAKS, newFight, SEAL_EVERY, solution, strike, type Blo
 import { INK, KING_BY_ID } from "../engine/kingList";
 import { enterFight, kingStatus, SEAL_POWER, type KingPrize } from "../engine/kings";
 import { powerAt, sealCount } from "../engine/power";
-import { playSound, type Sound } from "../engine/sfx";
+import { loadKingSounds, soundKingFall, soundKingHit, soundKingRage, soundKingStrike } from "../engine/kingSound";
+import { playSound } from "../engine/sfx";
 import type { Progress } from "../types";
 import "../components/cat.css";
 import "../components/boss.css";
@@ -26,11 +27,6 @@ const SKIP_MS = 550;
 const DEATH_MS = 1500, CUT_MS = 650; // the cat's cut-in comes first
 const DEBOUNCE_MS = 150;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// Bosses that fight in their own style: hitting you, being hit, going down.
-const OWN_SOUNDS: Record<string, readonly [Sound, Sound, Sound] | undefined> = {
-  mummy: ["printer", "stamp", "shredder"], hydra: ["crash", "glitch", "powerOff"], ghost: ["chalk", "eraser", "bell"], shade: ["inkCut", "drip", "sliced"],
-  yeti: ["aircon", "puff", "melt"], gargoyle: ["redPen", "chisel", "stone"], kraken: ["wave", "plop", "sink"], lava: ["paint", "squish", "sold"], storm: ["smash", "crack", "shatter"] };
 
 // Three claw marks, thick in the middle and sharp at both ends.
 const CLAWS = ["M8 62Q34 40 66 6 44 48 8 62Z", "M14 84Q50 58 88 12 60 66 14 84Z", "M38 94Q66 72 94 40 74 80 38 94Z"];
@@ -125,23 +121,18 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
     latest.current = result.fight;
     setFlash({ picked: option, blow, combo: result.fight.combo, hp: result.fight.hp, hearts: result.fight.hearts });
     const { hp, full, over } = result.fight;
-    const own = OWN_SOUNDS[id];
-    if (!blow.correct) { void playSound("maul"); if (own) void playSound(own[0]); }
+    if (!blow.correct) soundKingStrike(id, fight.hp * 3 <= full);
     else {
-      // The combo's rising note stays on top of the blow, so a streak can be heard climbing.
-      void playSound(blow.burst ? "seal" : "claw");
-      if (blow.burst) void playSound("slash");
-      else if (own) void playSound(own[1]);
-      void playSound(blow.broke ? "blast" : "hit", blow.broke ? 2 : result.fight.combo);
-      if (over) falls.current = window.setTimeout(() => void playSound(own?.[2] ?? "topple"), blow.burst ? CUT_MS : 100);
-      else if (hp * 3 <= full && fight.hp * 3 > full) falls.current = window.setTimeout(() => void playSound("roar"), blow.burst ? CUT_MS + 150 : 200);
+      soundKingHit(id, { ...blow, combo: result.fight.combo });
+      if (over) falls.current = window.setTimeout(() => soundKingFall(id), blow.burst ? CUT_MS : 100);
+      else if (hp * 3 <= full && fight.hp * 3 > full) falls.current = window.setTimeout(soundKingRage, blow.burst ? CUT_MS + 150 : 200);
     }
     save();
     clock.current.shown = now;
     if (result.fight.over === "win") {
       setPhase("falling");
       timer.current = window.setTimeout(finish, calm() ? 300 : DEATH_MS + (blow.burst ? CUT_MS : 0));
-    } else timer.current = window.setTimeout(next, blow.correct ? blow.burst ? BURST_MS : blow.broke ? BREAK_MS : HIT_MS : WRONG_MS + (own ? 400 : 0));
+    } else timer.current = window.setTimeout(next, blow.correct ? blow.burst ? BURST_MS : blow.broke ? BREAK_MS : HIT_MS : WRONG_MS + (hasStrike(id) ? 400 : 0));
   }
   // Read the right answer already? A tap goes on.
   function skip() {
@@ -176,6 +167,7 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
 
   const started = useRef(begin), timeout = useRef(() => answer());
   useEffect(() => { timeout.current = () => answer(); });
+  useEffect(() => { void loadKingSounds(id); }, [id]);
   useEffect(() => { started.current(); return () => { window.clearTimeout(timer.current); window.clearTimeout(falls.current); }; }, []);
   // The clock is drawn straight onto the page, as in the word brawl.
   const running = phase === "play" && !flash;
