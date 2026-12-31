@@ -29,6 +29,8 @@ try {
   const text = html => html.replace(/<[^>]+>/g, "");
   const NOW = new Date(2027, 0, 11, 10).getTime();
   const starter = data("toeicStarter"), mid = data("toeicMid"), bridge = data("toeicBridge"), more = data("toeicMore");
+  // Texts only the reading mode serves (V2.50): rated in groups of their own.
+  const reads = new Set(data("toeicReads").map(row => row.id));
   const added = new Set([...starter.words.map(([term]) => `v:${term}`), ...mid.map(row => row.id),
     ...["phrases", "grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => [...starter[kind], ...bridge[kind], ...more[kind]].map(row => row.id))]);
   const newcomer = () => enterVillage({ ...initialProgress(NOW), onboarded: true }, NOW);
@@ -63,7 +65,7 @@ try {
 
   await check("only tier 5 and 6 texts changed their difficulty", () => {
     // Exam-length sets used to be ranked among the short texts of their tier.
-    const rows = [...ITEM_BY_ID.values()].filter(item => !added.has(item.id) && !(item.passage && item.tier >= 5))
+    const rows = [...ITEM_BY_ID.values()].filter(item => !added.has(item.id) && !reads.has(item.id) && !(item.passage && item.tier >= 5))
       .map(item => `${item.id}=${itemMmr(item)}`).sort();
     // Recorded from V2.17. A later version that re-rates on purpose updates it.
     // V2.21 replaced options that gave the answer away in nine questions. Options
@@ -78,7 +80,7 @@ try {
   });
 
   await check("starters sit below 450, medium texts between platinum and diamond", () => {
-    const starters = [...ITEM_BY_ID.values()].filter(isStarter);
+    const starters = [...ITEM_BY_ID.values()].filter(item => isStarter(item) && !reads.has(item.id));
     assert.equal(starters.length, added.size - mid.length - Object.values(bridge).flat().length - Object.values(more).flat().filter(row => row.rank !== "iron").length);
     for (const item of starters) assert.ok(itemMmr(item) >= 150 && itemMmr(item) < 450, `${item.id} ${itemMmr(item)}`);
     for (const row of mid) assert.ok(itemMmr(ITEM_BY_ID.get(row.id)) >= 1400 && itemMmr(ITEM_BY_ID.get(row.id)) <= 1980, row.id);

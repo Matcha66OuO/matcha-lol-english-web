@@ -11,7 +11,7 @@ const load = name => server.ssrLoadModule(`/src/${name}.ts`);
 try {
   const e = await load("engine/adaptiveEngine");
   const { initialProgress, parseProgress } = await load("engine/storage");
-  const { ITEM_BY_ID } = await load("data/wordBank");
+  const { ITEM_BY_ID, READS_ITEMS } = await load("data/wordBank");
   const { rankFromMmr } = await load("engine/rankSystem");
   const { predictedScore } = await load("engine/predictedScore");
   const { draw } = await load("engine/practice");
@@ -120,7 +120,7 @@ try {
   }
 
   // --- Exam-length sets ---------------------------------------------------
-  const long = [...ITEM_BY_ID.values()].filter(item => item.passage?.long);
+  const long = [...ITEM_BY_ID.values()].filter(item => item.passage?.long && !READS_ITEMS.includes(item));
   assert.equal(long.length, 60);
   assert.equal(e.longUnlocked(at(1700)), predictedScore(at(1700).abilities).total >= 850);
   for (const [rating, expected] of [[1000, false], [1600, false], [2100, true], [2500, true]]) {

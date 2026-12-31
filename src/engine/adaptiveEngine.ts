@@ -1,5 +1,5 @@
 import { advanceRoad, peakStep, roadStep } from "./rankRewards";
-import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, PHRASE_ITEMS, READING7_ITEMS, WORDS, WORD_SKILL_ITEMS, isStarter, matchesTopic } from "../data/wordBank";
+import { GRAMMAR_CATEGORIES, GRAMMAR_ITEMS, ITEM_BY_ID, LISTENING34_ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, PHRASE_ITEMS, READING7_ITEMS, READS_ITEMS, WORDS, WORD_SKILL_ITEMS, isStarter, matchesTopic } from "../data/wordBank";
 import { senses, sensesOverlap, vocabChoices } from "../data/vocabChoices";
 import { entersVillage, lessonPending, pickLesson, pickPhrase, pickRecall, taughtView, villageMatch, villageSlot, VILLAGE_START } from "./village";
 import { canBeHeard, CLEAR_WORDS, currentTheme, hasClearPicture, payStars, pictureOf, THEMES } from "./route";
@@ -124,7 +124,7 @@ const STARTER_RATINGS: Record<string, [min: number, max: number]> = {
 };
 const EASIEST = 150;
 // See itemRank: a question belongs to the rank that starts this far above it.
-const RANK_FIT = 100;
+export const RANK_FIT = 100;
 // Between the two (V2.29): reaching from the last starters into the first tier.
 const BRIDGE_RATINGS: Record<string, [min: number, max: number]> = { sentence: [390, 580] };
 const BRIDGE_RATING: [min: number, max: number] = [410, 680];
@@ -1145,7 +1145,7 @@ function drawRanked(progress: Progress, queue: Queue, previous: string[]): Chall
       .map((item) => item.passage?.groupId).filter(Boolean));
     const recentSeen = seenKeys(exclusionIds);
     const similar = [...ITEM_BY_ID.values()].filter((item) => !item.archived && !extended(item) && !(item.id in progress.mistakes)
-      && !(short && item.passage?.kind === "reading")
+      && !(short && item.passage?.kind === "reading") && !READS_ITEMS.includes(item)
       // Similar drills must not re-serve what was just seen (same ID, same
       // headword in another bank, its confusable mate, or a set-mate whose
       // reveal leaked it): the 85-point recent penalty was outweighed by

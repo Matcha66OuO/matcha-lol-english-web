@@ -169,6 +169,11 @@ export type BossRun = { key: string; id: string; hurt: number; day: string; toda
 // `read` are right answers in a row, each with the row under way; `hunt` is the
 // fewest days the weekly chest was filled in, `siege` the most weeks in a row.
 export type Records = { drill?: number; drillRun?: number; read?: number; readRun?: number; hunt?: number; siege?: number; siegeRun?: number };
+// The reading mode (V2.50). `level` is the TOEIC score of the texts it picks,
+// `run` the right (or, below zero, wrong) answers in a row that count towards
+// the next move, `at` the end of the last text, `open` the text left half-way.
+export type ReadingAnswer = { id: string; correct: boolean; gold: number; picked?: string };
+export type ReadingState = { level: number; run: number; at: number; open?: { id: string; answers: ReadingAnswer[] } };
 // 單字亂鬥. `paid` counts the right answers that ever earned something, `today`
 // the ones on `day`, `filed` the misses sent to the reviews that day. `best` and
 // `combo` are records, `recent` the last words seen. See engine/brawl.ts.
@@ -230,6 +235,9 @@ export type Progress = {
   // double gold was paid (V2.27). See engine/reading.ts.
   articlesRead: number;
   readingDay?: string;
+  // How hard a text the reading mode picks, and the one left half-way (V2.50).
+  // Only the reading mode moves it. See engine/reading.ts.
+  reading?: ReadingState;
   // Right answers in 自由練習 itself, counted since V2.33. casualWins also
   // holds the reading mode, the mock exams and the campaign warm-up.
   drillCorrect?: number;
