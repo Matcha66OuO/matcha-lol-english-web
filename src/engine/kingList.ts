@@ -23,7 +23,7 @@ export type King = {
 export const KINGS: King[] = [
   { id: "slime", name: "貪睡史萊姆", title: "再睡五分鐘就好", ready: true, band: [0, 235], toeic: "100–220", hits: 20, hearts: 7, coins: 30, marks: 4, color: "#22b8f0", deep: "#0d2f5e",
     lines: { meet: "呼嚕…誰啊…再睡五分鐘…", charge: "吵死了，我要翻身壓扁你！", hurt: "哇！我、我醒了！", beat: "好啦…我起床就是了。", win: "呼…那我繼續睡囉。" } },
-  { id: "worm", name: "拼字書蟲", title: "字母少一個都不行", ready: true, band: [235, 400], toeic: "220–355", hits: 24, hearts: 7, coins: 30, marks: 5, color: "#8ac94a", deep: "#2c4a22",
+  { id: "worm", name: "拼字書蟲", title: "字母少一個都不行", ready: true, band: [235, 400], toeic: "220–355", hits: 24, hearts: 7, coins: 30, marks: 5, color: "#e06a5a", deep: "#1c3442",
     lines: { meet: "你拼錯了，我聞得出來。", charge: "整本字典砸過去！", hurt: "我的眼鏡！我看不到字了！", beat: "一個字母都沒錯…服了你。", win: "回去把單字抄十遍。" } },
   { id: "mummy", name: "發票木乃伊", title: "還在等中獎的那一天", ready: true, band: [400, 600], toeic: "355–480", hits: 26, hearts: 7, coins: 35, marks: 6, color: "#e0b660", deep: "#4c3820",
     lines: { meet: "統編…請問需要統編嗎…", charge: "三千張發票，全部捲住你！", hurt: "別扯！那張還沒對獎！", beat: "末三碼…居然中了…", win: "謝謝光臨，歡迎再來。" } },

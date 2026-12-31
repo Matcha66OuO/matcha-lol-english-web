@@ -26,6 +26,7 @@ try {
   const { predictedScore, scoreRange } = await load("engine/predictedScore.ts");
   const { KingsPage, KingButton } = await load("components/Kings.tsx");
   const { KingFight, Prompt, Result } = await load("views/KingFight.tsx");
+  const { KingBits } = await load("components/KingBits.tsx");
   const { painted } = await load("components/KingFigure.tsx");
   const DAY = 86400000, WEEK = 7 * DAY;
   const friday = new Date(2027, 0, 8, 10).getTime(); // the week of Thursday 2027-01-07
@@ -322,6 +323,12 @@ try {
     assert.ok(whole.length && whole.length < gaps.length);
     for (const [entry, gap] of [[whole[0], false], [gaps.find(entry => !whole.includes(entry)), true]])
       assert.equal(renderToStaticMarkup(createElement(Prompt, { id: entry.item.id, mode: entry.mode })).includes("<u"), gap, entry.item.id);
+    // The full stop after a gap may not wrap alone, and a marked word is marked to its end.
+    const text = ({ item, mode }) => renderToStaticMarkup(createElement(Prompt, { id: item.id, mode })), all = ALL_KINGS.flatMap(king => f.poolOf(king.id).line);
+    for (const entry of all) {
+      if ((entry.item.grammar ?? entry.item.wordSkill)?.prompt.includes("_____")) assert.doesNotMatch(text(entry), /<\/u><\/span>[.,?!;:]/, entry.item.id);
+      if (entry.mode === "paraphrase") assert.doesNotMatch(text(entry), /<\/mark>[a-z]/i, entry.item.id);
+    }
   });
 
   await check("every boss that is open has its pictures", () => {
@@ -340,6 +347,13 @@ try {
     assert.match(page(at(17), { first: "worm" }), /這週只有一次機會.*開始挑戰.*練習場/s);
     assert.match(page(half, { first: "worm" }), /打到一半.*接著打/s);
     for (const [save, words] of [[beaten, "這週打贏了"], [lost, "這週的機會用完了"]]) { const html = page(save, { first: "worm" }); assert.ok(html.includes(words) && !html.includes("開始挑戰") && html.includes("練習場")); }
+    // The stage follows the boss's health, and only a boss that is losing has things flying about.
+    for (const [hp, stage] of [[24, undefined], [14, "sweat"], [6, "rage"]]) {
+      const save = { ...half, kings: { ...half.kings, tries: { worm: { ...half.kings.tries.worm, hp } } } };
+      const html = show(createElement(KingFight, { p: save, at: friday, id: "worm", practice: false, onRecord: () => null, onLeave: none, onPractice: none }));
+      assert.equal(/king-fight"[^>]*data-stage="(\w+)"/.exec(html)?.[1], stage, `${hp}`);
+    }
+    for (const { id } of ALL_KINGS) assert.equal(show(createElement(KingBits, { id, wild: true })).match(/<svg/g).length, 12, id);
     assert.ok(show(createElement(KingButton, { p: at(0), at: friday, onClick: none })).includes("魔王對決"));
     assert.ok(show(createElement(KingButton, { p: half, at: friday, onClick: none })).includes("打到一半"));
     for (const id of [...ready, "ink"]) for (const practice of [false, true]) {

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Heart, Pause, Play, RotateCcw } from "lucide-react";
 import { AvatarSkin } from "../components/AvatarSkin";
-import { CAT_FACE, CAT_SLASH, KingFigure, painted, WaxSeal, type KingMood } from "../components/KingFigure";
+import { KingBits } from "../components/KingBits";
+import { CAT_FACE, CAT_SLASH, KingFigure, painted, WaxSeal, WHOLE, type KingMood } from "../components/KingFigure";
 import { CatPower, MarkBar, Scroll } from "../components/Kings";
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
@@ -205,13 +206,15 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
   const share = hp / fight.full, weak = share <= 1 / 3;
   // It smirks, then sweats, then loses its temper; a hit wipes the smirk off for a moment.
   const mood: KingMood = weak ? "rage" : share <= 2 / 3 || blow?.correct ? "sweat" : "smug";
+  // How far along the fight is. The whole stage follows it, not only the face.
+  const stage = weak ? "rage" : share <= 2 / 3 ? "sweat" : undefined;
   const act = !blow ? undefined : blow.correct ? blow.broke ? "break" : "hit" : q.charge ? "smash" : "claw";
   const big = blow?.broke || blow?.burst;
   const speech = phase === "intro" ? resumed && !fight.practice ? "還沒打完呢，繼續。" : king.lines.meet : phase === "falling" ? king.lines.beat : q.charge && !blow ? king.lines.charge : weak && blow?.correct ? king.lines.hurt : "";
   const seal = blow?.burst ? 3 : combo % SEAL_EVERY as 0 | 1 | 2;
   const scene = painted(id, "scene");
   return <section className="brawl king-fight" aria-label={`挑戰${king.name}`} style={color} data-act={act} data-phase={phase} data-burst={blow?.burst || undefined} data-charge={(q.charge && !blow) || undefined}
-    data-weak={weak || undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
+    data-stage={stage} data-grows={!!WHOLE[id] || undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
     {scene && <img className="king-scene" src={scene} alt="" draggable={false}/>}
     <header>
       <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><Pause size={20} fill="currentColor"/></button>
@@ -220,6 +223,7 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
           <i style={{ transform: `scaleX(${share})` }}/><em style={{ transform: `scaleX(${share})` }}/></div></div>
     </header>
     <div className="king-stage">
+      {stage && phase !== "intro" && <KingBits key={stage} id={id} wild={stage === "rage"}/>}
       <div className="king-foe"><div><KingFigure id={id} mood={mood}/></div></div>
       {blow?.correct && <><svg className="king-slash" viewBox="0 0 100 100" aria-hidden="true">{CLAWS.map((d, i) => <g key={i}><path d={d}/><path d={d}/></g>)}</svg>
         <span className="king-damage" data-big={big || undefined}>{blow.burst ? "破封！" : blow.broke ? "打斷！" : ""}<b>{blow.damage}</b></span></>}
@@ -257,13 +261,17 @@ export function Prompt({ id, mode, answer }: { id: string; mode: Fight["q"]["mod
   const blank = item.grammar?.prompt ?? item.wordSkill?.prompt;
   if (blank) {
     const [head, tail] = blank.split("_____");
+    // A full stop stays on the line of its gap.
+    const [stop] = /^[^\s\w]*/.exec(tail ?? "")!;
     // Some ask a whole question and leave no gap to fill.
     if (tail === undefined) return <h2 className="king-sentence" lang="en">{blank}</h2>;
-    return <h2 className="king-sentence" lang="en">{head}<u data-filled={!!answer || undefined}>{answer ?? "　　　"}</u>{tail}</h2>;
+    return <h2 className="king-sentence" lang="en">{head}<span className="king-gap"><u data-filled={!!answer || undefined}>{answer ?? "　　　"}</u>{stop}</span>{tail.slice(stop.length)}</h2>;
   }
   if (mode === "paraphrase" && item.paraphrase) {
     const { prompt } = item.paraphrase, start = prompt.toLowerCase().indexOf(item.term.toLowerCase());
-    const body: ReactNode = start < 0 ? prompt : <>{prompt.slice(0, start)}<mark>{prompt.slice(start, start + item.term.length)}</mark>{prompt.slice(start + item.term.length)}</>;
+    // "compliment" in "complimented": mark the word as it is written.
+    const end = start + item.term.length + /^[a-z]*/i.exec(prompt.slice(start + item.term.length))![0].length;
+    const body: ReactNode = start < 0 ? prompt : <>{prompt.slice(0, start)}<mark>{prompt.slice(start, end)}</mark>{prompt.slice(end)}</>;
     return <div className="king-meaning"><h2 className="king-sentence" lang="en">{body}</h2><small>{start < 0 ? `${item.term} 的意思最接近？` : "黃色的字，意思最接近？"}</small></div>;
   }
   return <h2 lang="en" className={item.phrase ? "king-sentence" : undefined} style={{ "--letters": Math.max(6, item.term.length) } as CSSProperties}>{item.term}</h2>;

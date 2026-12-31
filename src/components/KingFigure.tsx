@@ -12,10 +12,10 @@ export const CAT_FACE = { calm: FILES["../assets/kings/common/cat-calm.webp"], s
 // Where the changing part of the face sits in the body picture, in percent:
 // left, top, width, height. Written by scripts/king-art.py's `box`, out of 1254.
 const FACE: Record<string, [number, number, number, number]> = {
-  slime: [468, 724, 272, 140], worm: [296, 48, 656, 496], mummy: [352, 120, 440, 416], yeti: [404, 124, 452, 404], hydra: [436, 136, 504, 324], gargoyle: [396, 52, 472, 460],
+  slime: [468, 724, 272, 140], worm: [496, 144, 376, 196], mummy: [352, 120, 440, 416], yeti: [404, 124, 452, 404], hydra: [436, 136, 504, 324], gargoyle: [396, 52, 472, 460],
   shade: [372, 280, 448, 356], vampire: [488, 112, 376, 312], ghost: [392, 256, 452, 348], kraken: [296, 116, 608, 640], lava: [340, 40, 564, 396], storm: [364, 164, 540, 560], ink: [524, 204, 240, 192] };
 /** The sleepy slime does not make a face when it loses its temper. It bursts out of its blanket. */
-const WHOLE: Record<string, KingMood> = { slime: "rage" };
+export const WHOLE: Record<string, KingMood> = { slime: "rage" };
 export type KingMood = "smug" | "sweat" | "rage";
 /** The boss at full size. All pictures are loaded at once, so changing one never blinks. */
 export function KingFigure({ id, mood = "smug" }: { id: string; mood?: KingMood }) {

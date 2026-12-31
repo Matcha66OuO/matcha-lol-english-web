@@ -38,7 +38,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.48 週王和月王對決（做完，等拼字書蟲重畫的圖和業主看畫面） | Claude | `src/engine/king*.ts`、`power.ts`、`boss.ts`、`bosses.ts`、`sfx.ts`、`src/components/King*.tsx`、`Boss.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`growth.ts`、`cat.ts`、`AchievementWall.tsx`、`AvatarSkin.tsx` |
+| V2.48 週王和月王對決（做完，等業主看畫面；九隻正在試新畫風） | Claude | `src/engine/king*.ts`、`power.ts`、`boss.ts`、`bosses.ts`、`sfx.ts`、`src/components/King*.tsx`、`Boss.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`growth.ts`、`cat.ts`、`AchievementWall.tsx`、`AvatarSkin.tsx` |
 
 ## 接下來
 
@@ -61,7 +61,7 @@
 
 - V2.48 的勝率只用模擬玩家算過（表在 README「魔王對決」），沒有真人手感。難度剛好的那隻，約五到九成會贏。重跑：`node scripts/sim-v248.mjs`。要改就改 `src/engine/kingList.ts` 的 `hits` 和 `hearts`。
 - V2.48 每週四用手機的時間重置，飛到別的時區可能早幾個小時或晚幾個小時。沒有後端，把整個存檔還原成舊備份的人還是能重打；改日期不行。
-- V2.48 的拼字書蟲還是第一版的圖，業主不喜歡，已請 GPT 重畫，收到再換。
+- V2.48 有九隻魔王畫風太像，業主決定每隻換一種畫風。先請 GPT 每隻試畫一張平時的樣子，挑過再畫冒汗、抓狂和背景（[製圖說明](handoff/BOSS_FOR_GPT.md)）。在那之前先用舊圖，抓狂靠程式放大、變色和飄散物；整隻變形的圖要登記在 `KingFigure.tsx` 的 `WHOLE`。
 - V2.48 的卷軸、王之印加成和終極魔王的傳說武器，要等打怪小遊戲做好才用得到，現在只先存著。「貓咪戰力」照小遊戲設計的公式算，小遊戲改了公式，`src/engine/power.ts` 要一起改。
 - V2.47 每套服裝只有站著、開心、睡覺三個動作，穿著時沒有喝茶、伸懶腰和難過的樣子。
 - V2.45 全部換成新畫風的 Matcha（業主選的）。她只有一套衣服，所以頭飾、頸飾、毛色和階級造型先收著：存檔保留、升級照樣拿得到，但不能換上，商城也暫停賣毛色。圖畫好後，從 `src/engine/cat.ts` 的 `STORED` 拿掉那一格就會開放。翠玉騎士、茶園貓王和其他動物頭像還是原本畫風。圖由 Codex 畫，Claude 去掉手臂和尾巴的條紋並壓縮。

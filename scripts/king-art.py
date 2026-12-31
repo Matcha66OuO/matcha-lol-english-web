@@ -52,7 +52,7 @@ def nib(d):
 # box: the part of the body picture that differs between faces. head: the square used for the avatar.
 KINGS = {
     "slime": dict(box=(468, 724, 740, 864), whole=("rage",), head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
-    "worm": dict(box=(296, 48, 952, 544), head=(190, 0, 1000, 810), wax="#5f9f26", emblem=book),
+    "worm": dict(box=(496, 144, 872, 340), head=(300, 0, 960, 660), wax="#a32f35", emblem=book),
     "mummy": dict(box=(352, 120, 792, 536), head=(270, 0, 880, 610), wax="#d99a2b", emblem=receipt),
     "yeti": dict(box=(404, 124, 856, 528), head=(330, 20, 930, 620), wax="#4aa6e0", emblem=flake),
     "hydra": dict(box=(436, 136, 940, 460), head=(360, 10, 980, 630), wax="#2f8f62", emblem=bars),
