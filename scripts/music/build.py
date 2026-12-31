@@ -5,7 +5,7 @@
     pip install numpy scipy mido
     python scripts/music/build.py [曲名 ...]           # 寫進 public/audio/music/
 
-不加曲名就全部重做，約十分鐘。"""
+不加曲名就全部重做，約半小時。"""
 import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 def pads(vo,v=60,leg=1.0): return [(t,d*leg,p,v) for t,d,x in vo for p in x]
@@ -121,9 +121,9 @@ def kingbase(s,P,V,C):
     s.lay("bg",[(t+k,.9,near(c.bass,36),94) for t,d,c in P for k in(0,1.5,3)],33,-6,0,0,1,"m",rev=.04,hp=32); s.lay("pad",pads(V,70,1.04)+[(t,d*1.04,near(c.bass,48),66) for t,d,c in P],48,-12,0,.6,4,rev=.45,early=.04)
     s.lay("hnc",tr(C,0,8),60,-8,-.25,.25,4,rev=.5); s.lay("timp",[(t+k,.5,near(c.root,41),98 if k==0 else 74) for t,d,c in P for k in(0,1.5,3)],47,-8,.05,.1,2,rev=.35,hp=36); s.lay("tk",drum("X.........x.x...",41,16,96),48,-9,0,.3,2,rev=.4,drums=True,hp=36); s.lay("tick",drum("x.o.x.o.x.o.x.o.",42,16,58),0,-20,.3,.1,1,"m",rev=.15,drums=True)
     s.lay("cr",[(b,3,49,96) for b in(0,32)],8,-12,-.2,.3,2,rev=.45,drums=True,hp=300); s.lay("sw",[(62+i*.0625,.1,49,int(14+i*1.9)) for i in range(32)],48,-14,.1,.4,1,"m",rev=.5,drums=True,hp=400,hum=.004)
-def kingrage(s,P,V,M,H):
+def kingrage(s,P,V,M,H,q=0):   # q：銅管主旋律小聲幾 dB，讓魔王自己的樂器出頭
     R=dict(layer="rage"); acc=[(t+k,.42,q-12,112) for t,d,x in V for k in(0,1.5,3) for q in x]
-    s.lay("rh",tr(M,-12,16),60,-3,-.25,.3,4,rev=.4,**R); s.lay("rt",tr(M,0,16),56,-5,.2,.2,2,rev=.4,**R); s.lay("rt2",tr(H,0,16),56,-9,.35,.2,2,rev=.4,**R); s.lay("rb",acc,57,-6,.35,.3,4,rev=.35,hp=80,**R); s.lay("rv",tr(M,0,10),48,-6,-.35,.3,4,rev=.35,early=.02,**R)
+    s.lay("rh",tr(M,-12,16),60,-3-q,-.25,.3,4,rev=.4,**R); s.lay("rt",tr(M,0,16),56,-5-q,.2,.2,2,rev=.4,**R); s.lay("rt2",tr(H,0,16),56,-9-q,.35,.2,2,rev=.4,**R); s.lay("rb",acc,57,-6,.35,.3,4,rev=.35,hp=80,**R); s.lay("rv",tr(M,0,10),48,-6-q,-.35,.3,4,rev=.35,early=.02,**R)
     pw=[(t+k,l,q,104) for t,d,c in P for k,l in((0,1.3),(1.5,1.3),(3,.9)) for q in(near(c.bass,43),near(c.bass,43)+12)]; s.lay("eL",pw,30,-11,-.8,.05,2,rev=.12,det=6,lp=4500,**R); s.lay("eR",pw,30,-11,.8,.05,2,"fm",rev=.12,det=6,lp=4500,**R)
     s.lay("rk",drum("X..x..x.X..x..x.",36,16,104),16,-3,0,0,1,"m",rev=.05,hp=32,drums=True,**R); s.lay("rs",drum("....X.......X..o",38,16,106)+drum("."*112+"xxxxxxxxXXXXXXXX",38,16,86),16,-4,.05,.05,2,rev=.25,drums=True,**R); s.lay("rhh",drum("x.x.x.x.x.x.x.x.",42,16,68),16,-14,.3,.05,1,"m",rev=.1,drums=True,**R)
     s.lay("rcr",[(b,3,49,108) for b in range(0,64,8)],16,-10,-.2,.35,2,rev=.4,drums=True,hp=300,**R); s.lay("rtk",drum("X.....X.....X...",41,16,112),48,-6,0,.3,2,rev=.4,drums=True,hp=36,**R); s.lay("rtm",[(b-2+i*.25,.2,n,102+i*3) for b in(16,32,48,64) for i,n in enumerate((50,50,48,47,45,43,41,41))],16,-9,0,.35,2,rev=.3,drums=True,hp=60,**R)
@@ -138,8 +138,93 @@ def ink():
     s.lay("org",tr(M,-12),19,-4,-.05,.25,2,rev=.5); s.lay("orp",tr(M,-24)+[(t,d,near(c.bass,43),90) for t,d,c in P],19,-10,.1,.3,2,rev=.5,hp=50); s.lay("mel",tr(seg(M,32,64),-12),48,-6,-.3,.3,4,rev=.4,early=.02); s.lay("melv",tr(M,-24),42,-9,.3,.25,2,rev=.35,early=.02,hp=70)
     s.lay("hps",arp(V,[0,2,1,2],.5,80,.8),6,-13,-.45,.15,2,rev=.35); s.lay("cel",arp(V,[0,1,2,3,4,5,4,3],.25,70,1.2,12),8,-17,.4,.15,2,rev=.55); s.lay("choir",pads(V,82,1.03)+[(t,d*1.03,x[0]-12,78) for t,d,x in V],52,-8,0,.6,4,rev=.65); s.lay("bell",[(t,3.5,near(c.root,62),90) for t,d,c in P if t%16==0],14,-14,.15,.1,2,rev=.7)
     kingrage(s,P,V,M,H); s.lay("rorg",pads(V,98,1.02),19,-9,0,.5,2,rev=.5,layer="rage"); s.lay("rbell",[(t,3,near(c.root,62),106) for t,d,c in P[::2]],14,-10,.1,.15,2,rev=.6,layer="rage"); return s,dict(rt=2.7)
+# ---- 每隻魔王自己的曲子：同一段旋律，換主奏、節奏、速度和調 ----
+def boss(bpm,key,skip="",swing=0):
+    s=Song(bpm,64,swing,key,skip); P,V,M,C,H=tune(B_Cm,B_Mm,CTm,60,1,100,.98); kingbase(s,P,V,C); kingrage(s,P,V,M,H,4); return s,P,V,M,C,H
+R=dict(layer="rage")
+def grace(M,by=1,v=-14): return [(t-.13,.13,p+by,x+v) for t,d,p,x in M if d>=1 and t>0]   # 主音前的裝飾音
+def trem(M,step=.25,v=-8): return [(t+i*step,step*.95,p,x+(v if i else 0)) for t,d,p,x in M for i in range(max(1,int(d/step+.3)))]   # 撥弦的輪音
+def slime():
+    """貪睡史萊姆：低音號和低音管踮著腳走，撥弦、木琴，人畜無害；醒來才整團炸開。"""
+    s,P,V,M,C,H=boss(118,-2,"low lowc spic tick tk eL eR hnc bg",.1)
+    s.lay("tub",tr(M,-24),58,-5,-.1,.15,2,rev=.3,hp=45); s.lay("bn",tr(M,-12),70,-6,.2,.2,2,rev=.35); s.lay("cl",tr(seg(M,32,64),0),71,-10,-.25,.2,2,rev=.4); s.lay("pz",arp(V,[0,2,1,2],.5,82,.4),45,-7,.3,.3,4,rev=.3); s.lay("pzb",[(t+k,.45,near(c.bass if k!=2 else c.pcs[2],40),96) for t,d,c in P for k in(0,2) if k<d],45,-6,-.2,.2,2,rev=.3,hp=60)
+    s.lay("mar",[(t+k,.3,p+12,82) for t,d,x in V for k in(1,3) if k<d for p in x],12,-10,.4,.2,2,rev=.3); s.lay("bub",[(t+k,.2,near(c.root,86)+o,70) for t,d,c in P for k,o in((2.5,0),(3,7),(3.5,12))],13,-19,-.4,.2,1,"m",rev=.5); s.lay("shk",drum("..x...x...x...x.",70,16,56),0,-20,.3,.1,1,"m",rev=.2,drums=True)
+    s.lay("rxy",M,13,-10,.3,.2,2,rev=.3,**R); s.lay("rtu",[(t+k,.8,near(c.bass,36),108) for t,d,c in P for k in range(int(d))],58,-5,0,.2,2,rev=.2,hp=36,**R); return s,dict(rt=1.7)
+def worm():
+    """拼字書蟲：大鍵琴翻書、木魚打字、豎笛碎念，急急忙忙。"""
+    s,P,V,M,C,H=boss(144,1,"low tk hnc tick")
+    s.lay("hps",M,6,-5,.1,.25,2,rev=.3); s.lay("hp2",tr(M,-12),6,-10,-.2,.25,2,rev=.3); s.lay("cl",tr(seg(M,32,64),-12),71,-8,-.3,.2,2,rev=.4); s.lay("bn",tr(C,-12),70,-9,.35,.2,2,rev=.35); s.lay("pz",arp(V,[0,1,2,1],.5,84,.4),45,-8,.25,.3,4,rev=.3); s.lay("cel",arp(V,[0,2,4,5,4,2,1,2],.25,64,1,12),8,-19,.4,.15,2,rev=.5)
+    s.lay("typ",drum("x.xxx.x.xx.xx.x.",76,16,66),0,-16,-.35,.1,2,rev=.15,drums=True); s.lay("typ2",drum("....x.......x..x",77,16,80),0,-15,.35,.1,2,rev=.15,drums=True); s.lay("ding",[(t+3.5,.5,81,80) for t in range(4,64,8)],0,-20,.3,0,1,"m",rev=.4,drums=True)
+    s.lay("rhp",arp(V,[0,1,2,3,4,3,2,1],.25,92,.9,12),6,-12,-.4,.2,2,rev=.3,**R); s.lay("rxy",M,13,-11,.3,.2,2,rev=.3,**R); return s,dict(rt=1.7)
+def mummy():
+    """發票木乃伊：雙簧管加裝飾音、豎琴、手鼓和鈴鼓，沙漠隊伍慢慢走。"""
+    s,P,V,M,C,H=boss(122,-3,"spic tick tk",0)
+    M2=tr(M+grace(M),-12); s.lay("ob",M2,68,-5,.1,.15,2,rev=.4); s.lay("sh",seg(M2,32,64),111,-13,-.2,.15,2,rev=.4); s.lay("fl",seg(M+grace(M),32,64),73,-11,-.3,.2,2,rev=.45); s.lay("uni",tr(M,-24),48,-8,.2,.35,4,rev=.4,early=.03)
+    s.lay("hrp",arp(V,[0,1,2,3,4,3,2,1],.5,80,1.2),46,-9,-.4,.2,2,rev=.4); s.lay("oud",[(t+k,.5,near(c.bass if k in(0,3) else c.pcs[2],50),94 if k in(0,3) else 74) for t,d,c in P for k in(0,1,1.5,2.5,3) if k<d],24,-8,.4,.15,2,rev=.2)
+    s.lay("dum",drum("X.....x.X.......",64,16,104),0,-8,-.15,.1,2,rev=.25,drums=True); s.lay("tek",drum("..x.x..x..x.x.xx",62,16,78),0,-11,.25,.1,2,rev=.25,drums=True); s.lay("tam",drum("x.xxx.xxx.xxx.xx",54,16,56),0,-17,.4,.1,1,"m",rev=.25,drums=True); s.lay("fc",[(t+k,.5,53,60) for t in range(0,64,4) for k in(1,3)],0,-25,-.4,.1,1,"m",rev=.4,drums=True)
+    s.lay("rsh",M+grace(M),111,-11,.1,.2,2,rev=.35,**R); s.lay("rtek",drum("x.xxx.xxx.xxx.xx",62,16,96),0,-10,-.3,.2,2,rev=.2,drums=True,**R); return s,dict(rt=2.1)
+def fox():
+    """九尾妖狐：古箏輪音和獨奏提琴，溫柔又危險；暴走時三味線狂掃。"""
+    s,P,V,M,C,H=boss(130,2,"low lowc tick spic rt2")
+    s.lay("kt",trem(seg(M,0,32),.5)+seg(M,32,64),107,-4,.15,.2,2,rev=.4); s.lay("kt2",tr(M,-12),107,-9,-.2,.2,2,rev=.4); s.lay("er",tr(M+grace(M,-1),-12),40,-7,-.15,.12,2,rev=.5,early=.03,det=10); s.lay("shk",tr(seg(M,32,64),0),77,-11,.25,.15,2,rev=.55); s.lay("vs",tr(seg(H,32,64),-12),48,-9,0,.4,4,rev=.45,early=.03)
+    s.lay("ka",arp(V,[0,1,2,3,4,5,4,2],.5,72,1.6),107,-12,.4,.2,2,rev=.45); s.lay("hrp",[(b-1+i*.125,.9,near(c.root,62)+[0,3,7,12,15,19,24,27][i],62) for b,c in((t,c) for t,d,c in P if t%8==0 and t>0) for i in range(8)],46,-14,.4,.15,2,rev=.5); s.lay("pzb",[(t+k,.7,near(c.bass,43),92) for t,d,c in P for k in(0,1.5,3)],45,-8,0,.2,2,rev=.3,hp=60)
+    s.lay("bel",[(t,2,near(c.root,86),58) for t,d,c in P[::2]],112,-21,-.3,.2,1,"m",rev=.7); s.lay("ooh",pads(V,64,1.04),53,-14,0,.5,2,rev=.65)
+    s.lay("rsm",trem(tr(M,-12),.25),106,-7,-.3,.25,2,rev=.25,**R); s.lay("rka",arp(V,[0,2,1,3,2,4,3,5],.25,90,.9),107,-12,.4,.2,2,rev=.3,**R); return s,dict(rt=2.6)
+def hydra():
+    """報表九頭蛇：八位元電子音配弦樂，九顆頭輪流搶話。"""
+    s,P,V,M,C,H=boss(156,0,"tk hnc lowc bg")
+    s.lay("sq",tr(M,-12),80,-5,.1,.2,2,rev=.2,det=9); s.lay("sw2",tr(seg(M,32,64),0),81,-12,-.2,.4,3,rev=.25,det=12); s.lay("sqh",tr(seg(H,32,64),-12),80,-12,.35,.2,2,rev=.2); s.lay("chip",arp(V,[0,1,2,3,2,1,0,2],.25,76,.6,12),80,-16,-.4,.25,2,rev=.2,lp=6000); s.lay("chip2",arp(V,[2,0,3,1],.5,80,.4,0),81,-15,.4,.25,2,rev=.2,lp=5000)
+    s.lay("sb",[(t+k*.5,.42,near(c.bass,36)+(12 if k%2 else 0),98) for t,d,c in P for k in range(int(d*2))],38,-5,0,.1,2,rev=.03,hp=32); s.lay("vc2",tr(C,-12),48,-9,.25,.35,4,rev=.4,early=.03); s.lay("ek",drum("X...x...X...x...",36,16,98),25,-6,0,0,1,"m",rev=.05,hp=32,drums=True); s.lay("es",drum("....x.......x..o",40,16,84),25,-12,.05,.1,1,"m",rev=.2,drums=True)
+    s.lay("rsq",M,80,-9,.3,.3,2,rev=.2,det=12,**R); s.lay("rch",arp(V,[0,1,2,3,4,5,4,3],.25,96,.7,12),81,-14,-.4,.3,2,rev=.2,lp=7000,**R); return s,dict(rt=1.5)
+def gargoyle():
+    """文法石像鬼：鐘聲、低音合唱、長號，石頭一樣重。"""
+    s,P,V,M,C,H=boss(116,-4,"tick spic bg")
+    s.lay("tb",tr(M,-24),57,-4,.2,.25,4,rev=.45,hp=60); s.lay("bhn",tr(M,-12),60,-6,-.25,.25,4,rev=.5); s.lay("mel",tr(seg(M,32,64),-12),48,-7,-.1,.35,4,rev=.4,early=.03); s.lay("men",[(t,d*1.03,p-12,88) for t,d,x in V for p in x]+[(t,d*1.03,near(c.bass,48),88) for t,d,c in P],52,-6,0,.6,4,rev=.65)
+    s.lay("bell",[(t,3.8,near(c.root,60),100) for t,d,c in P if t%8==0],14,-8,.15,.15,2,rev=.7); s.lay("org",[(t,d*1.02,near(c.bass,43),80) for t,d,c in P]+pads(V,60,1.02),19,-13,0,.4,2,rev=.6,hp=40); s.lay("anv",drum("........x.......",67,16,58),0,-20,.35,.1,1,"m",rev=.5,drums=True); s.lay("stp",drum("X.......X.......",36,16,112),48,-7,0,.2,2,rev=.5,hp=32,drums=True); s.lay("mar",drum("....x..ox...x.oo",38,16,60),48,-16,-.2,.2,2,rev=.4,drums=True)
+    s.lay("rbl",[(t,2,near(c.root,60),110) for t,d,c in P],14,-9,.1,.2,2,rev=.6,**R); s.lay("rmen",[(t,d*1.03,p,100) for t,d,x in V for p in x],52,-8,0,.6,2,rev=.6,**R); return s,dict(rt=2.9)
+def shade():
+    """月影刺客：尺八、三味線、太鼓和木魚，快、輕、突然一刀。"""
+    s,P,V,M,C,H=boss(162,0,"low hnc tick timp cr")
+    s.lay("ku",tr(seg(M,0,32),-12)+tr(seg(grace(M,-2),0,32),-12),77,-4,.1,.15,2,rev=.6); s.lay("ku2",seg(M,32,64),77,-7,-.15,.2,2,rev=.55); s.lay("mel",tr(seg(M,32,64),-12),48,-8,-.3,.3,4,rev=.35,early=.02)
+    s.lay("sm",[(t+k*.5,.4,near(c.bass if k in(0,3,6) else c.pcs[(k%2)+1],57),100 if k in(0,3,6) else 74) for t,d,c in P for k in range(8)],106,-6,-.4,.2,2,rev=.2); s.lay("pz",arp(V,[0,2,1,2],.5,76,.35,12),45,-12,.4,.2,2,rev=.35)
+    s.lay("tkb",drum("X.....X...X.....",41,16,108),48,-6,0,.3,2,rev=.45,hp=32,drums=True); s.lay("tkh",drum("..xx..x.xx..x.xx",48,16,72),48,-13,.3,.2,2,rev=.35,drums=True); s.lay("wd",drum("x..x..x...x.x...",76,16,74),0,-15,.35,.1,2,rev=.35,drums=True); s.lay("cut",[(b,1.5,49,92) for b in(0,16,32,48)],48,-13,-.3,.2,2,rev=.5,hp=700,drums=True)
+    s.lay("rsm",trem(tr(M,-12),.25),106,-7,-.35,.2,2,rev=.2,**R); s.lay("rku",M,77,-8,.25,.2,2,rev=.4,**R); s.lay("rtkh",drum("xxxxXxxxxxxxXxxx",48,16,96),48,-11,.3,.3,2,rev=.3,drums=True,**R); return s,dict(rt=2.2)
+def vampire():
+    """合約吸血鬼：手風琴和提琴的探戈，優雅地請你簽名。"""
+    s,P,V,M,C,H=boss(126,-2,"low spic tick tk hnc timp")
+    s.lay("acc",tr(M,-12),21,-4,.15,.2,2,rev=.3); s.lay("bnd",tr(H,-12),23,-11,.35,.2,2,rev=.3); s.lay("vln",M,40,-6,-.2,.15,3,rev=.45,early=.02,det=9); s.lay("vlv",tr(seg(M,32,64),-12),48,-8,-.3,.3,4,rev=.4,early=.03); s.lay("cel",tr(C,-12,6),42,-7,.3,.2,3,rev=.4,hp=70,early=.02)
+    tg=((0,104),(1.5,92),(2,86),(3,96)); s.lay("pno",[(t+k,.4,p,v) for t,d,x in V for k,v in tg if k<d for p in x+[x[0]-12]],0,-8,-.1,.3,2,rev=.25); s.lay("ach",[(t+k,.35,p,v-16) for t,d,x in V for k,v in tg if k<d for p in x],21,-14,.4,.2,2,rev=.25); s.lay("cbs",[(t+k,.7,near(c.bass if k!=2 else c.pcs[2],38),v) for t,d,c in P for k,v in tg if k<d],43,-4,0,.15,2,rev=.2,hp=36)
+    s.lay("snr",drum("x.....x.x...x.oo",38,16,58),48,-15,.2,.15,2,rev=.35,drums=True); s.lay("cst",drum("x..xx...x..xx.x.",85,16,62),0,-19,-.4,.1,1,"m",rev=.3,drums=True); s.lay("sld",[(b-.5+i*.0625,.08,midi("A4")+i,70+i*4) for b in(16,32,48,64) for i in range(8)],40,-14,-.2,.2,2,rev=.4)
+    s.lay("rac",trem(M,.5),21,-8,.3,.25,2,rev=.3,**R); s.lay("rvl",tr(M,0),40,-9,-.35,.2,2,rev=.35,**R); return s,dict(rt=1.9)
+def ghost():
+    """考場幽靈：音樂盒、顫音弦樂，時鐘一直滴答。"""
+    s,P,V,M,C,H=boss(134,1,"low lowc spic tick tk hnc timp bg")
+    s.lay("bx",M,10,-4,.15,.2,2,rev=.6); s.lay("cel",tr(M,-12),8,-9,-.2,.2,2,rev=.6); s.lay("wh",tr(seg(M,32,64),-12),78,-9,0,.3,2,rev=.7,det=16); s.lay("ooh",pads(V,78,1.04)+[(t,d,p,70) for t,d,p,v in tr(C,0)],53,-7,0,.6,4,rev=.7,det=12); s.lay("trm",pads(V,72,1.03),44,-8,.1,.5,4,rev=.5)
+    s.lay("clk",[(t,.2,76 if t%2==0 else 77,84) for t in range(64)],0,-10,.25,.1,2,rev=.4,drums=True); s.lay("gls",arp(V,[0,2,4,5,4,2,3,1],.5,58,1.6,12),11,-14,-.4,.2,2,rev=.6); s.lay("cbs",[(t+k,1.5,near(c.bass,38),84) for t,d,c in P for k in(0,2.5)],45,-6,0,.2,2,rev=.4,hp=36); s.lay("cbl",[(t,d*1.02,near(c.bass,38),76) for t,d,c in P],43,-8,-.1,.15,2,rev=.3,hp=36,early=.03); s.lay("hb",drum("X..x............",36,16,84),48,-10,0,.1,2,rev=.4,hp=32,drums=True); s.lay("bl",[(t,3.5,near(c.root,62),70) for t,d,c in P if t%16==0],14,-15,.3,.1,2,rev=.8)
+    s.lay("rbx",trem(M,.25),10,-10,.3,.25,2,rev=.4,**R); s.lay("rclk",drum("x.x.x.x.x.x.x.x.",76,16,100),0,-12,-.3,.1,2,rev=.25,drums=True,**R); s.lay("rcho",pads(V,100,1.03),52,-7,0,.6,4,rev=.6,**R); return s,dict(rt=3.0)
+def kraken():
+    """深淵海妖：海浪、低音合唱、三味線和太鼓，像從海底唱上來。"""
+    s,P,V,M,C,H=boss(126,-5,"tick spic bg")
+    s.lay("cho",tr(M,-12),52,-3,0,.5,4,rev=.65); s.lay("sm",tr(M+grace(M,-1),-12),106,-7,.25,.2,2,rev=.3); s.lay("vcs",tr(M,-24),42,-7,-.25,.3,3,rev=.4,early=.03,hp=60); s.lay("ku",seg(M,32,64),77,-11,-.3,.15,2,rev=.6); s.lay("bas",[(t,d*1.03,p-12,84) for t,d,x in V for p in x],52,-10,0,.6,2,rev=.65)
+    s.lay("hrp",arp(V,[0,1,2,3,4,5,4,3],.5,72,1.6),46,-11,.4,.2,2,rev=.5); s.lay("tba",[(t+k,l,near(c.bass,36),98) for t,d,c in P for k,l in((0,1.4),(1.5,1.3),(3,.9))],58,-5,0,.2,2,rev=.3,hp=34); s.lay("tkb",drum("X.....x...X.x...",41,16,104),48,-6,0,.3,2,rev=.5,hp=32,drums=True); s.lay("sea",[(t,7.5,60,90) for t in(0,8,16,24,32,40,48,56)],122,-17,0,.6,2,rev=.3,hp=200)
+    s.lay("rsm",trem(tr(M,-12),.25),106,-9,.3,.2,2,rev=.2,**R); s.lay("rcho",M,52,-6,0,.6,4,rev=.6,**R); return s,dict(rt=2.8)
+def lava():
+    """熔岩巨像：低音銅管、電吉他和鐵砧，每一步都震。"""
+    s,P,V,M,C,H=boss(112,-7,"tick spic")
+    s.lay("tb",tr(M,-12),57,-4,.2,.3,4,rev=.4,hp=60); s.lay("tba",tr(M,-24),58,-5,-.15,.25,2,rev=.35,hp=40); s.lay("mel",tr(seg(M,32,64),0),48,-8,-.2,.35,4,rev=.4,early=.03); s.lay("men",[(t,d*1.03,p-12,86) for t,d,x in V for p in x],52,-8,0,.6,4,rev=.6)
+    gt=[(t+k,l,q,98) for t,d,c in P for k,l in((0,.9),(1,.4),(1.5,1.3),(3,.4),(3.5,.4)) for q in(near(c.bass,43),near(c.bass,43)+12)]; s.lay("gL",gt,30,-13,-.8,.05,2,rev=.12,det=6,lp=3500); s.lay("gR",gt,30,-13,.8,.05,2,"fm",rev=.12,det=6,lp=3500)
+    s.lay("stp",drum("X...x...X...x.x.",36,16,112),48,-5,0,.25,2,rev=.45,hp=30,drums=True); s.lay("tkb",drum("X.......X.....xx",41,16,110),48,-5,0,.3,2,rev=.45,hp=32,drums=True); s.lay("anv",drum("....x.......x...",67,16,80),0,-17,.3,.1,2,rev=.4,drums=True); s.lay("sn",drum("....x.......x...",38,16,84),16,-11,.05,.1,2,rev=.35,drums=True)
+    s.lay("rtb",tr(M,-24),57,-5,.1,.3,4,rev=.35,hp=50,**R); s.lay("ranv",drum("x...X...x...X...",67,16,104),0,-15,-.3,.1,2,rev=.35,drums=True,**R); return s,dict(rt=2.4)
+def storm():
+    """雷霆龍王：小號、合唱、飛快的弦樂和滾雷，最壯闊的週王。"""
+    s,P,V,M,C,H=boss(160,-1,"tick")
+    s.lay("tp",tr(M,-12),56,-4,.2,.2,3,rev=.45); s.lay("mel",M,48,-5,-.3,.3,4,rev=.4,early=.02); s.lay("tb",tr(seg(H,32,64),-12),57,-10,.35,.2,2,rev=.4); s.lay("cho",pads(V,88,1.03)+[(t,d*1.03,x[0]+12,84) for t,d,x in V],52,-7,0,.6,4,rev=.6)
+    s.lay("str16",arp(V,[0,1,2,3,4,3,2,1],.25,86,.8,0),48,-11,.35,.35,4,rev=.3,early=.01,hum=.006); s.lay("run",[x for b,to in((16,"D6"),(32,"D6"),(48,"D6"),(63.99,"A5")) for x in run(to,b,14,2,96,.125,HM)],48,-9,-.3,.3,2,rev=.35,hum=.004); s.lay("runw",[x for b,to in((16,"D6"),(32,"D6"),(48,"D6"),(63.99,"A5")) for x in run(to,b,14,2,92,.125,HM)],73,-12,.3,.2,2,rev=.4,hum=.004)
+    s.lay("thu",[(b-1.5+i*.125,.12,35,int(40+i*6)) for b in(16,32,48,64) for i in range(12)]+[(b,2,35,120) for b in(0,16,32,48)],48,-6,0,.4,2,rev=.7,hp=30,drums=True); s.lay("mar",drum("x.ooxx.ox.ooxxxx",38,16,64),48,-14,.15,.2,2,rev=.35,drums=True); s.lay("bell",[(t,3,near(c.root,62),92) for t,d,c in P if t%8==0],14,-12,.1,.2,2,rev=.6)
+    s.lay("rch",M,52,-6,0,.6,4,rev=.55,**R); s.lay("rtp",tr(M,-12,14),56,-5,-.2,.2,3,rev=.35,**R); return s,dict(rt=2.4)
+BOSSES="slime worm mummy fox hydra gargoyle shade vampire ghost kraken lava storm".split()
 # 曲名 -> (做法, 響度)。有 rage 層的曲子會多一個暴走版
-SONGS=dict(theme=(theme,-14.5),cat=(cat,-17),battle=(battle,-17),brawl=(brawl,-15.5),king=(king,-17),ink=(ink,-17))
+SONGS=dict(theme=(theme,-14.5),cat=(cat,-17),battle=(battle,-17),brawl=(brawl,-15.5),king=(king,-17),ink=(ink,-17),**{n:(globals()[n],-17) for n in BOSSES})
 PAD=.25   # 前後各多錄一小段循環，MP3 解碼多出來的空白就不會變成斷點
 def save(name,x,out):
     n=int(PAD*SR); x=np.concatenate([x[-n:],x,x[:n]]); wavfile.write(TMP+name+".wav",SR,x.astype(np.float32))

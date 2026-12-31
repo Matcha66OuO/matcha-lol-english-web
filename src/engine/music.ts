@@ -17,6 +17,18 @@ export const TRACKS: Record<string, Track> = {
   king: { bpm: 150, gain: 1, rage: true },
   // A king with its own tune is a key here; every other one plays "king".
   ink: { bpm: 140, gain: 1, rage: true },
+  slime: { bpm: 118, gain: 1, rage: true },
+  worm: { bpm: 144, gain: 1, rage: true },
+  mummy: { bpm: 122, gain: 1, rage: true },
+  fox: { bpm: 130, gain: 1, rage: true },
+  hydra: { bpm: 156, gain: 1, rage: true },
+  gargoyle: { bpm: 116, gain: 1, rage: true },
+  shade: { bpm: 162, gain: 1, rage: true },
+  vampire: { bpm: 126, gain: 1, rage: true },
+  ghost: { bpm: 134, gain: 1, rage: true },
+  kraken: { bpm: 126, gain: 1, rage: true },
+  lava: { bpm: 112, gain: 1, rage: true },
+  storm: { bpm: 160, gain: 1, rage: true },
 };
 export const trackFor = ({ scene, id }: Request) => scene === "king" && id && TRACKS[id]?.rage ? id : scene;
 // 16 bars of 4 unless `beats` says otherwise. The file starts a quarter of a second before the
