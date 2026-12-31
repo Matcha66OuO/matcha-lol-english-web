@@ -29,7 +29,8 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Bosses that fight in their own style: hitting you, being hit, going down.
 const OWN_SOUNDS: Record<string, readonly [Sound, Sound, Sound] | undefined> = {
-  mummy: ["printer", "stamp", "shredder"], hydra: ["crash", "glitch", "powerOff"], ghost: ["chalk", "eraser", "bell"], shade: ["inkCut", "drip", "sliced"] };
+  mummy: ["printer", "stamp", "shredder"], hydra: ["crash", "glitch", "powerOff"], ghost: ["chalk", "eraser", "bell"], shade: ["inkCut", "drip", "sliced"],
+  yeti: ["aircon", "puff", "melt"], gargoyle: ["redPen", "chisel", "stone"], kraken: ["wave", "plop", "sink"], lava: ["paint", "squish", "sold"], storm: ["smash", "crack", "shatter"] };
 
 // Three claw marks, thick in the middle and sharp at both ends.
 const CLAWS = ["M8 62Q34 40 66 6 44 48 8 62Z", "M14 84Q50 58 88 12 60 66 14 84Z", "M38 94Q66 72 94 40 74 80 38 94Z"];

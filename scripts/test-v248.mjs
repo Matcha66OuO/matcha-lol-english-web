@@ -364,6 +364,13 @@ try {
     }
     assert.match(show(createElement(KingStrike, { id: "mummy", lost: 1, late: true, charge: false, word: "" })), /發呆太久.*應付.*1 滴血/s);
     assert.ok(show(createElement(KingStrike, { id: "ghost", lost: 1, late: false, charge: false, word: "receipt" })).includes("receipt  receipt"));
+    // The tricks of the five painted ones, and every picture they throw.
+    for (const [id, says, late] of [["yeti", "16°C", "發呆容易著涼"], ["gargoyle", "退回重寫", "空白卷"], ["kraken", "答錯沖浪裏", "發呆沖浪裏"], ["lava", "《你又答錯了》", "《發呆的人》"], ["storm", "照價賠償", "看太久"]]) {
+      const strike = slow => show(createElement(KingStrike, { id, lost: 2, late: slow, charge: false, word: "receipt" }));
+      assert.ok(painted(id, "blow") && strike(false).includes(says) && strike(true).includes(late), id);
+      const struck = [0, 1, 2].map(turn => show(createElement(KingStruck, { id, big: false, turn })));
+      assert.equal(new Set(struck).size, 3, `${id} repeats itself`);
+    }
     assert.ok(!hasStrike("slime") && !hasStrike("ink"));
     assert.ok(show(createElement(KingButton, { p: at(0), at: friday, onClick: none })).includes("魔王對決"));
     assert.ok(show(createElement(KingButton, { p: half, at: friday, onClick: none })).includes("打到一半"));

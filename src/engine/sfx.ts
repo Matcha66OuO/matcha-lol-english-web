@@ -2,7 +2,8 @@ import { soundVoice } from "./sound";
 
 export type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast"
   | "meow" | "purr" | "dress" | "buy" | "wish" | "prize" | "claw" | "seal" | "slash" | "maul" | "roar" | "topple"
-  | "printer" | "stamp" | "shredder" | "crash" | "glitch" | "powerOff" | "chalk" | "eraser" | "bell" | "inkCut" | "drip" | "sliced";
+  | "printer" | "stamp" | "shredder" | "crash" | "glitch" | "powerOff" | "chalk" | "eraser" | "bell" | "inkCut" | "drip" | "sliced"
+  | "aircon" | "puff" | "melt" | "redPen" | "chisel" | "stone" | "wave" | "plop" | "sink" | "paint" | "squish" | "sold" | "smash" | "crack" | "shatter";
 // `to` slides the note there; "noise" is a rush of air around that frequency.
 type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType | "noise", to?: number, gain?: number];
 
@@ -67,6 +68,26 @@ const effects: Record<Sound, Note[]> = {
   // One long cut and what it throws; a drop of water; two halves parting.
   inkCut: [[1200, .18, .16, "noise", 5200, .6], [2960, .24, .5, "triangle", undefined, .035], [420, .36, .2, "noise", 160, .9], [700, .46, .09, "noise", 300, .5], [560, .58, .1, "noise", 240, .4], [150, .52, .14, "triangle", 60, .28]],
   drip: [[520, .14, .09, "sine", 1250, .14], [380, .24, .1, "sine", 820, .07]],
+  // The remote beeps and the wind comes; stuffing pops out; a warm puddle.
+  aircon: [[2100, .16, .07, "sine", undefined, .1], [2100, .3, .07, "sine", undefined, .1], [1575, .44, .16, "sine", undefined, .1], [260, .3, 1, "noise", 1500, .7], [70, .4, .9, "triangle", 64, .12]],
+  puff: [[500, .06, .1, "noise", 180, .9], [330, .07, .1, "sine", 150, .16], [900, .16, .07, "noise", 400, .35]],
+  melt: [[620, .1, 1.1, "sine", 120, .13], [310, .1, 1.1, "triangle", 60, .12], ...[.5, .72, .9, 1.04].map((at, i): Note => [420 + i * 60, at, .08, "sine", 900 + i * 90, .1])],
+  // A felt pen crossing it out twice; a chisel on stone; a statue set down for good.
+  redPen: [[1900, .18, .17, "noise", 2900, .5], [2600, .44, .1, "noise", 1700, .75], [2300, .6, .1, "noise", 1500, .75], [140, .82, .12, "triangle", 62, .32]],
+  chisel: [[2637, .06, .12, "triangle", undefined, .07], [3951, .06, .07, "sine", undefined, .04], [1500, .06, .04, "noise", 700, .8], [700, .15, .09, "noise", 300, .3]],
+  stone: [[400, .08, .5, "noise", 140, .7], [95, .5, .4, "triangle", 34, .45], [260, .5, .22, "noise", 90, 1], [1100, .74, .05, "noise", 600, .4], [900, .9, .05, "noise", 500, .3]],
+  // A breaker, a bubble, and a long way down.
+  wave: [[240, .16, .5, "noise", 1700, .7], [1900, .6, .75, "noise", 320, .85], [80, .5, .6, "triangle", 44, .2]],
+  plop: [[240, .07, .08, "sine", 760, .2], [420, .17, .07, "sine", 1050, .12]],
+  sink: [[1300, .06, .5, "noise", 240, .7], [230, .2, 1.1, "sine", 62, .16], ...[.45, .62, .75, .92, 1.06].map((at, i): Note => [300 - i * 26, at, .09, "sine", 640 - i * 60, .1])],
+  // Three loads of paint, one wet touch, and the hammer comes down.
+  paint: [[520, .18, .15, "noise", 200, .9], [470, .36, .15, "noise", 180, .9], [420, .54, .18, "noise", 150, 1], [120, .54, .16, "triangle", 60, .25]],
+  squish: [[330, .06, .11, "noise", 900, .7], [210, .08, .11, "sine", 90, .16]],
+  sold: [[190, .1, .09, "triangle", 90, .4], [1200, .1, .03, "noise", 500, .8], [190, .4, .1, "triangle", 90, .45], [1200, .4, .03, "noise", 500, .9], [1046.5, .62, .5, "sine", undefined, .08], [1318.5, .74, .5, "sine", undefined, .08], [1568, .86, .7, "sine", undefined, .08]],
+  // Glass: one crack, a pane, a whole window.
+  crack: [[3800, .06, .05, "noise", 2400, .9], [2793, .07, .16, "triangle", undefined, .05], [3520, .13, .12, "triangle", undefined, .035]],
+  smash: [[70, .14, .5, "sawtooth", 38, .09], [5200, .2, .24, "noise", 1900, .9], ...[2637, 3520, 3136, 4186, 2960].map((f, i): Note => [f, .24 + i * .075, .22, "triangle", undefined, .04])],
+  shatter: [[4600, .28, .5, "noise", 1300, .9], [90, .28, .4, "triangle", 40, .3], ...[3951, 3136, 4699, 2637, 3520, 2093, 4186, 3322].map((f, i): Note => [f, .34 + i * .1, .26, "triangle", undefined, .04])],
   sliced: [[1400, 0, .2, "noise", 6000, .5], [2793, .06, .8, "triangle", undefined, .04], [4186, .06, .6, "sine", undefined, .025], [500, .75, .4, "noise", 130, .6], [82, .8, .45, "triangle", 36, .36]],
 };
 

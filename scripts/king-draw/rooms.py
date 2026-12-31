@@ -67,6 +67,22 @@ def gargoyle():
     ink=np.maximum(black*(1-disc),tw)*(1-ct*tw)
     p=flat('#b5402c')*(1+(n(2)-.5)*.06)[...,None];p=mix(p,C('#e9dcbd'),disc*.96);ring=np.clip(1-np.abs(np.hypot(xx-cx,yy-cy)-318+(n(40)-.5)*6)/6,0,1);p=mix(p,C('#1d1917'),ring)
     dry=(n(2.2)*.6+n(7)*.4)>.27;p=mix(p,C('#1d1917'),ink*(.93*dry+.07));p=mix(p,C('#1d1917'),np.clip(1-(yy+(n(60)-.5)*70-90)/50,0,1)*(.9*dry+.1));save(p,'gargoyle')
+def wave(p,wood,y0,amp,step,cols,flip,seed):
+    q=np.random.default_rng(seed);xs=np.arange(-step,1100+step,step);body=[];foam=[];lines=[]
+    for x in xs:
+        a=amp*q.uniform(.75,1.15);top=[(x,y0),(x+step*.32,y0-a*.45),(x+step*.62,y0-a*.98),(x+step*.92,y0-a*.86),(x+step*1.02,y0-a*.52),(x+step*.86,y0-a*.44)]
+        c=smooth(top,3);body.append(list(c)+list(smooth([(x+step*.86,y0-a*.44),(x+step*.80,y0-a*.18),(x+step*1.05,y0+6)],3)));foam.append((c,a));lines+=[smooth([(x+step*(.1+k*.13),y0+20+k*8),(x+step*(.38+k*.10),y0-a*(.28-k*.05)),(x+step*(.66+k*.05),y0-a*(.74-k*.13)),(x+step*(.86+k*.01),y0-a*(.74-k*.12))],3) for k in range(3)]
+    F=(lambda a:a[:,W-1::-1] if flip else a)
+    def mk(f): m=draw(f,2);return np.pad(m[:,:W][:,::-1],((0,0),(0,H-W))) if flip else m
+    B=mk(lambda d,S:([d.polygon(P(b,S),fill=255) for b in body],d.rectangle([-10,y0*S-2,H*S,H*S],fill=255)))
+    O=np.clip(grow(B,4)-B,0,1);p=mix(p,C('#17324c'),O);p=mix(p,C(cols[0])*(1+wood[...,None]*.03),B)
+    p=mix(p,C(cols[1]),mk(lambda d,S:[d.line(P(l,S),fill=255,width=int(9*S)) for l in lines])*B)
+    def claws(d,S,g=0):
+        for c,a in foam:
+            for i in range(int(len(c)*.42),len(c),max(6,len(c)//13)):
+                x,y=c[i];s=a*.085*(1+.5*np.sin(i));d.ellipse(P([(x-s-g,y-s-g),(x+s+g,y+s+g)],S),fill=255)
+                for t in (.7,1.5,2.3): d.polygon(P([(x+s*np.cos(t-.4),y+s*np.sin(t-.4)),(x+(s*2.3+g)*np.cos(t+.35),y+(s*2.3+g)*np.sin(t+.35)),(x+s*np.cos(t+.5),y+s*np.sin(t+.5))],S),fill=255)
+    p=mix(p,C('#17324c'),mk(lambda d,S:claws(d,S,4)));return mix(p,C('#f4ecd2'),mk(claws))
 def kraken():
     r=np.random.default_rng(3);n=lambda s:noise(r,s,H);grain=np.repeat(noise(r,3,H,H)[:1],H,0)
     wood=np.asarray(Image.fromarray(noise(r,60,64,H)).resize((H,H),Image.BICUBIC));wood=np.sin((yy*.10+wood*26+n(500)*18))
@@ -75,23 +91,7 @@ def kraken():
     # flat bands of cloud with a printed edge
     for y,x0,x1 in ((420,-60,470),(500,560,1100),(570,180,640)):
         m=draw(lambda d,S:[d.rounded_rectangle([a*S,b*S,c*S,(b+34)*S],17*S,fill=255) for a,b,c in ((x0,y,x1),(x0+70,y+26,x1-90))],2);p=mix(p,C('#f0e6c8'),m*.9);e=np.clip(blur(m,1.4)*4*(1-m),0,1);p=mix(p,C('#3a5a76'),e*.45)
-    def wave(p,y0,amp,step,cols,flip,seed):
-        q=np.random.default_rng(seed);xs=np.arange(-step,1100+step,step);body=[];foam=[];lines=[]
-        for x in xs:
-            a=amp*q.uniform(.75,1.15);top=[(x,y0),(x+step*.32,y0-a*.45),(x+step*.62,y0-a*.98),(x+step*.92,y0-a*.86),(x+step*1.02,y0-a*.52),(x+step*.86,y0-a*.44)]
-            c=smooth(top,3);body.append(list(c)+list(smooth([(x+step*.86,y0-a*.44),(x+step*.80,y0-a*.18),(x+step*1.05,y0+6)],3)));foam.append((c,a));lines+=[smooth([(x+step*(.1+k*.13),y0+20+k*8),(x+step*(.38+k*.10),y0-a*(.28-k*.05)),(x+step*(.66+k*.05),y0-a*(.74-k*.13)),(x+step*(.86+k*.01),y0-a*(.74-k*.12))],3) for k in range(3)]
-        F=(lambda a:a[:,W-1::-1] if flip else a)
-        def mk(f): m=draw(f,2);return np.pad(m[:,:W][:,::-1],((0,0),(0,H-W))) if flip else m
-        B=mk(lambda d,S:([d.polygon(P(b,S),fill=255) for b in body],d.rectangle([-10,y0*S-2,H*S,H*S],fill=255)))
-        O=np.clip(grow(B,4)-B,0,1);p=mix(p,C('#17324c'),O);p=mix(p,C(cols[0])*(1+wood[...,None]*.03),B)
-        p=mix(p,C(cols[1]),mk(lambda d,S:[d.line(P(l,S),fill=255,width=int(9*S)) for l in lines])*B)
-        def claws(d,S,g=0):
-            for c,a in foam:
-                for i in range(int(len(c)*.42),len(c),max(6,len(c)//13)):
-                    x,y=c[i];s=a*.085*(1+.5*np.sin(i));d.ellipse(P([(x-s-g,y-s-g),(x+s+g,y+s+g)],S),fill=255)
-                    for t in (.7,1.5,2.3): d.polygon(P([(x+s*np.cos(t-.4),y+s*np.sin(t-.4)),(x+(s*2.3+g)*np.cos(t+.35),y+(s*2.3+g)*np.sin(t+.35)),(x+s*np.cos(t+.5),y+s*np.sin(t+.5))],S),fill=255)
-        p=mix(p,C('#17324c'),mk(lambda d,S:claws(d,S,4)));return mix(p,C('#f4ecd2'),mk(claws))
-    p=wave(p,790,130,215,('#6f97a8','#a9c3c4'),False,4);p=wave(p,930,190,320,('#3f6f91','#8db0bd'),True,7);p=wave(p,1090,170,280,('#27517a','#6f97ad'),False,9);p=wave(p,1290,170,360,('#1f4166','#547f9a'),True,12)
+    p=wave(p,wood,790,130,215,('#6f97a8','#a9c3c4'),False,4);p=wave(p,wood,930,190,320,('#3f6f91','#8db0bd'),True,7);p=wave(p,wood,1090,170,280,('#27517a','#6f97ad'),False,9);p=wave(p,wood,1290,170,360,('#1f4166','#547f9a'),True,12)
     p*=(1+(n(3)-.5)*.05)[...,None];save(p,'kraken')
 def lava():
     r=np.random.default_rng(4);h=768;y,x=np.mgrid[0:h,0:h].astype('f4');n=lambda s:noise(r,s,h)
