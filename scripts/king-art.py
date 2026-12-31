@@ -54,7 +54,7 @@ def nib(d):
 # box: the part of the body picture that differs between faces. head: the square used for the avatar.
 KINGS = {
     "slime": dict(box=(468, 724, 740, 864), whole=("rage",), head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
-    "worm": dict(box=(496, 144, 872, 340), head=(300, 0, 960, 660), wax="#a32f35", emblem=book),
+    "worm": dict(box=(496, 144, 872, 340), whole=("rage",), head=(300, 0, 960, 660), wax="#a32f35", emblem=book),
     "mummy": dict(whole=("sweat", "rage"), head=(250, 20, 880, 650), wax="#d99a2b", emblem=receipt),
     "yeti": dict(whole=("sweat", "rage"), head=(400, 90, 860, 550), wax="#4aa6e0", emblem=flake),
     "hydra": dict(whole=("sweat", "rage"), head=(360, 40, 860, 540), wax="#2f8f62", emblem=bars),
@@ -64,8 +64,8 @@ KINGS = {
     "kraken": dict(whole=("sweat", "rage"), head=(360, 430, 800, 870), wax="#e0503c", emblem=anchor),
     "lava": dict(whole=("sweat", "rage"), head=(440, 50, 880, 490), wax="#e8641c", emblem=key),
     "storm": dict(whole=("sweat", "rage"), head=(420, 10, 960, 550), wax="#9a3fe0", emblem=bolt),
-    "ink": dict(box=(524, 204, 764, 396), head=(380, 0, 900, 520), wax="#1c86ee", emblem=nib),
-    "vampire": dict(box=(488, 112, 864, 424), head=(400, 0, 930, 530)),
+    "ink": dict(box=(524, 204, 764, 396), whole=("rage",), head=(380, 0, 900, 520), wax="#1c86ee", emblem=nib),
+    "vampire": dict(box=(488, 112, 864, 424), whole=("rage",), head=(400, 0, 930, 530)),
 }
 
 def save(image, path, quality):
@@ -102,7 +102,8 @@ def soften(image, reach=44):
     """A cape that runs out of the picture ends in a straight cut. Fade it out where it touches a side or the bottom."""
     a = np.asarray(image, float).copy()
     h, w = a.shape[:2]
-    ramp = np.minimum.reduce(np.broadcast_arrays(np.arange(w)[None, :], np.arange(w)[None, ::-1], np.arange(h)[::-1, None]))
+    sides = ((a[:, :4], np.arange(w)[None, :]), (a[:, -4:], np.arange(w)[None, ::-1]), (a[-4:], np.arange(h)[::-1, None]))
+    ramp = np.minimum.reduce(np.broadcast_arrays(np.full((h, w), reach), *(far for edge, far in sides if edge[..., 3].max() > 40)))
     a[..., 3] *= np.clip(ramp/reach, 0, 1)
     return Image.fromarray(a.astype("uint8"), "RGBA")
 
