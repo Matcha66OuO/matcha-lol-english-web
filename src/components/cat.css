@@ -11,13 +11,16 @@
   .matcha-cat:not([data-still]) .cat-steam { animation:cat-steam 2.6s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-float { animation:cat-float 1.9s ease-in-out infinite alternate }
   .matcha-cat:not([data-still]) .cat-aura { transform-origin:100px 98px; animation:cat-turn 26s linear infinite }
-  .painted-cat img { animation:painted-in .28s cubic-bezier(.3,1.6,.5,1),painted-breath 2.6s .28s ease-in-out infinite alternate }
+  .painted-cat .cat-pose { animation:painted-in .28s cubic-bezier(.3,1.6,.5,1),painted-breath 2.6s .28s ease-in-out infinite alternate }
   .painted-cat[data-hop] .painted-ground { animation:hop-ground .7s both }
   .painted-cat[data-hop] .painted-air { animation:hop-air .7s both }
   .painted-cat[data-hop]::before { animation:hop-shadow .7s both }
   .cat-hearts i { animation:cat-heart 1.4s ease-out forwards }
   .cat-stage:active .painted-cat { transform:translateX(-50%) scale(1.03,.96); transform-origin:50% 93% }
   .cat-stage .painted-cat { transition:transform .18s cubic-bezier(.3,1.7,.6,1) }
+  .cat-change { animation:cat-flash .7s ease-out forwards }
+  .cat-set i { animation:cat-petal 6s linear infinite }
+  .cat-set[data-set=scene-attic] i { animation:cat-twinkle 2.8s ease-in-out infinite }
   .cat-rays { animation:cat-turn 40s linear infinite }
   .cat-ceremony-cat[data-charging] { animation:cat-charge .11s linear infinite alternate }
   .cat-ceremony-cat:not([data-charging]) { animation:cat-pop .55s cubic-bezier(.3,1.6,.5,1) }
@@ -25,6 +28,9 @@
   .cat-loot li:nth-child(2) { animation-delay:.12s }
   .cat-loot li:nth-child(n+3) { animation-delay:.22s }
 }
+@keyframes cat-flash { from { opacity:1; transform:scale(.35) } to { opacity:0; transform:scale(1.35) } }
+@keyframes cat-petal { from { transform:translate(0,-12%) rotate(0) } to { transform:translate(38px,var(--fall,430px)) rotate(300deg) } }
+@keyframes cat-twinkle { 0%,100% { opacity:0; transform:scale(.3) } 50% { opacity:1; transform:scale(1.1) } }
 @keyframes painted-in { from { transform:scale(1.03,.95) } }
 @keyframes painted-breath { to { transform:scale(.994,1.014) } }
 /* The jumping picture is drawn 12% above the floor, so it starts and ends that much lower. */
@@ -65,20 +71,38 @@
 .cat-stage { display:block; width:100%; padding:0; border-radius:12px }
 .cat-room>img:first-child { object-fit:cover; background:#3a2418 }
 .cat-stage .cat-room { aspect-ratio:1170/1540; display:grid; place-items:end center; padding-bottom:17%; border:1px solid #6fae5a8c; border-radius:12px }
-.cat-bubble { position:absolute; top:10px; left:10px; max-width:58%; padding:6px 11px; color:#1b2a22; font-size:13px; font-weight:700; text-align:left; background:#fffdf2; border-radius:12px 12px 12px 3px; box-shadow:0 3px 10px #0005 }
+.cat-bubble { z-index:1; position:absolute; top:10px; left:10px; max-width:58%; padding:6px 11px; color:#1b2a22; font-size:13px; font-weight:700; text-align:left; background:#fffdf2; border-radius:12px 12px 12px 3px; box-shadow:0 3px 10px #0005 }
 /* The canvas is centred on the cat; its feet (93% down) stay on the same spot of
    the floor whatever --cat is, so one number sets how big she looks in the room. */
 .painted-cat { --cat:61%; position:absolute; left:50%; bottom:calc(20% - var(--cat) * .06); width:var(--cat); transform:translateX(-50%) }
 .painted-cat::before { content:""; position:absolute; left:27%; right:27%; bottom:4%; height:5%; border-radius:50%; background:radial-gradient(#0009,#0000 70%) }
 .painted-cat:has([data-pose=sleep])::before { left:8%; right:8% }
 .painted-ground { position:relative; display:block; transform-origin:50% 93% }
-.painted-cat img { position:relative; display:block; width:100%; height:auto; transform-origin:50% 93% }
+.cat-pose { position:relative; display:block; width:100%; transform-origin:50% 93% }
+.cat-pose[hidden] { display:none }
+.cat-pose img { display:block; width:100%; height:auto; max-width:none }
+.cat-pose .cat-layer { position:absolute; inset:0 }
 .painted-cat .painted-air { position:absolute; inset:0; opacity:0 }
 .painted-figure { position:relative; display:block; flex:none }
-.painted-figure img { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; max-width:none; transform:translateX(-52%) }
+.painted-figure .cat-pose { position:absolute; left:50%; bottom:-7%; width:auto; height:124%; aspect-ratio:768/900; transform:translateX(-52%) }
 .gear-art { display:block }
+.wear-art { display:block; object-fit:contain }
 .outfit-art { display:block; width:auto; margin:0 auto }
 .gear-room { display:block } .gear-room .cat-room { width:100%; height:100% }
+.cat-change { position:absolute; inset:8% 0 4%; opacity:0; border-radius:50%; background:radial-gradient(#fffef0 0 18%,#ffe79ad0 38%,#ffb4e000 70%) }
+.cat-set { position:absolute; inset:0; overflow:hidden; pointer-events:none }
+.cat-set i { position:absolute; top:-14px; left:calc(var(--n)*11%); font-size:28px; line-height:1; font-style:normal; color:#ff7fb4; text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 2px 5px #0007 }
+.cat-set i::before { content:"✿" } .cat-set[data-set=scene-music] i:nth-child(3n)::before { content:"♪" }
+.cat-set[data-set=scene-attic] i { top:calc(6% + var(--n)*7%); left:calc(4% + var(--x)*1%); color:#fff; font-size:32px; text-shadow:0 0 6px #fff,0 0 14px #6fc0ff,0 0 22px #3b8dff } .cat-set[data-set=scene-attic] i::before { content:"✦" }
+.cat-set i:nth-child(1) { --n:0; --x:6; animation-delay:-0.3s!important }
+.cat-set i:nth-child(2) { --n:1; --x:84; animation-delay:-3.1s!important }
+.cat-set i:nth-child(3) { --n:2; --x:18; animation-delay:-1.7s!important }
+.cat-set i:nth-child(4) { --n:3; --x:74; animation-delay:-4.6s!important }
+.cat-set i:nth-child(5) { --n:4; --x:2; animation-delay:-2.4s!important }
+.cat-set i:nth-child(6) { --n:5; --x:90; animation-delay:-5.3s!important }
+.cat-set i:nth-child(7) { --n:6; --x:12; animation-delay:-0.9s!important }
+.cat-set i:nth-child(8) { --n:7; --x:80; animation-delay:-3.8s!important }
+.cat-set i:nth-child(9) { --n:8; --x:46; animation-delay:-2s!important }
 .cat-hearts { position:absolute; left:50%; bottom:62%; width:0 }
 .cat-hearts i { position:absolute; left:-9px; font-size:24px; font-style:normal; color:#ff7d9c; text-shadow:0 0 6px #fff6 }
 .cat-hearts i:nth-child(1) { left:-72px; animation-delay:.1s }
@@ -101,13 +125,12 @@
 .cat-options span { font-size:13px; font-weight:700 }
 .cat-options small { display:inline-flex; align-items:center; gap:3px }
 .cat-options [aria-pressed=true] small { color:#b9f08d }
-.cat-options [data-locked] .gear-art,.cat-options [data-locked] .outfit-art,.cat-forms [data-locked] img { filter:grayscale(.92) brightness(.75) opacity(.5) }
+.cat-options [data-locked] :is(.gear-art,.wear-art),.cat-options [data-locked] .outfit-art,.cat-forms [data-locked] img { filter:grayscale(.92) brightness(.75) opacity(.5) }
 .cat-options [data-locked] .cat-room { filter:grayscale(1) brightness(.45) }
 .cat-options [data-locked] span { color:#8fa0b0 }
 .cat-forms { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:0; padding:0; list-style:none }
 .cat-forms li { display:grid; justify-items:center; gap:2px; text-align:center }
-.cat-forms img,.cat-forms i { display:grid; place-items:center; width:56px; height:56px; border-radius:12px; background:#1b3a35 }
-.cat-forms i { color:#6f8f86; font:800 24px var(--numbers) }
+.cat-forms img { width:56px; height:56px; border-radius:12px; background:#1b3a35 }
 .cat-forms b { font:800 14px var(--numbers); color:#c9f59b }
 .cat-road,.cat-earn { display:grid; gap:0; margin:0; padding:0; list-style:none; border:1px solid var(--control-edge,#53678272); border-radius:10px; overflow:hidden }
 .cat-road li { display:grid; grid-template-columns:62px 1fr; padding:10px 12px; font-size:14px }
@@ -139,6 +162,11 @@
 .cat-loot .cat-room { width:74px; height:50px }
 .cat-loot .avatar-frame { margin:5px 0 }
 .cat-ceremony-actions { display:flex; gap:10px; width:100%; max-width:340px }
+.prize-reveal[data-rarity=史詩] { background:radial-gradient(circle at 50% 38%,#7a3fc0,#24134f 48%,#070a1c) } .prize-reveal[data-rarity=稀有] { background:radial-gradient(circle at 50% 38%,#2a6fc2,#0f2450 48%,#060b1a) } .prize-reveal[data-rarity=傳說] { background:radial-gradient(circle at 50% 38%,#c98a22,#4a2a10 48%,#120a08) }
+.prize-art { display:grid; place-items:center; min-width:220px; min-height:220px } .prize-art .good-room { width:260px; max-width:none }
+.cat-ceremony-cat[data-charging] .prize-art { filter:brightness(6) saturate(0) drop-shadow(0 0 20px #fff) }
+.cat-ceremony .prize-name { font-family:inherit; font-size:30px; color:var(--ivory) }
+.cat-match { color:#ffd9ea!important }
 .cat-ceremony .action { flex:1; min-height:52px }
 
 /* First-run guide */
