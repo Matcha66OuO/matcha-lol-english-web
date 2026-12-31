@@ -28,7 +28,7 @@ import { Guide } from "./components/Journey";
 import { addReport, bonus, claimDaily, creditStreak, openDay } from "./engine/daily";
 import { localDay } from "./engine/activity";
 import { claimReward, type Drill } from "./engine/profile";
-import { Cat, Medal, ChartNoAxesCombined, Download, Layers, Swords, Volume2, VolumeX, X } from "lucide-react";
+import { Cat, Medal, ChartNoAxesCombined, Download, Layers, Swords, Music2, Volume2, VolumeX, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { BackupDialog, type BackupMode } from "./components/BackupDialog";
@@ -42,6 +42,7 @@ import {
 } from "./engine/adaptiveEngine";
 import { rankView } from "./engine/rankSystem";
 import { answerSound, comboCount, controlSound, finishControlSound, playSound, setSoundMuted, setSoundPack } from "./engine/sfx";
+import { setMusic, setMusicOn } from "./engine/music";
 import { pauseSpeech, resumeSpeech, stopSpeech } from "./engine/speech";
 import { reviewWeakPoint, reviewCard } from "./engine/srsEngine";
 import { initialProgress, lastSeenSaveRaw, loadProgress, parseProgress, saveProgress, STORAGE_KEY } from "./engine/storage";
@@ -431,6 +432,11 @@ export default function App() {
   if (reading && !reads) setReading(false);
   // A live question owns the whole screen: no tab bar and no status strips.
   const inBattle = brawl || !!versus || exam || reads || (progress.tab === "ranked" && !lobby) || (progress.tab === "placement" && !!progress.active);
+  // 閱讀模式 and 模擬考 stay silent, like a real exam room.
+  const settled = !casual && !drill && matchFinished(progress) && !setVerdictPending(progress);
+  const scene = exam || reads ? null : progress.tab === "cat" ? "cat" : inBattle && !brawl && !settled ? "battle" : "theme";
+  useEffect(() => setMusic(scene), [scene]);
+  useEffect(() => setMusicOn(!!progress.music), [progress.music]);
 
   function beginReview() {
     const ids = reviewSet(current.current);
@@ -1542,6 +1548,10 @@ export default function App() {
                   if (next.sound) void playSound("toggle");
                 }}>
                 {progress.sound ? <Volume2 size={19} /> : <VolumeX size={19} />}音效
+              </button>
+              <button type="button" className="icon-button sound-toggle music-toggle" aria-label={progress.music ? "關閉背景音樂" : "開啟背景音樂"} aria-pressed={progress.music}
+                title={progress.music ? "關閉背景音樂" : "開啟背景音樂"} onClick={() => commit(old => ({ ...old, music: !old.music }))}>
+                <Music2 size={19} />音樂
               </button>
             </div>
           </div>

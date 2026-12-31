@@ -1,3 +1,4 @@
+import { duckMusic } from "./music";
 import { feel, playSound, soundOutput } from "./sfx";
 import { loadSamples, playSample, vary, type Take } from "./samples";
 
@@ -22,6 +23,7 @@ const pick = (name: string, count: number) => `${name}${(last = (last + 1 + Math
 export function soundKingHit(id: string, { burst, broke, combo }: { burst: boolean; broke: boolean; combo: number }) {
   const own = OWN[id];
   feel(burst ? [0, 600, 30] : 12);
+  if (burst) duckMusic(1100);
   if (burst) { play("seal", { gain: .75 }); play("slash"); }
   else {
     const strong = combo > 3;
@@ -35,13 +37,15 @@ export function soundKingHit(id: string, { burst, broke, combo }: { burst: boole
 export function soundKingStrike(id: string, raging: boolean) {
   const own = OWN[id];
   feel([0, 200, 45]);
+  duckMusic(700);
   const heard = play(raging ? "smash" : "maul", { gain: own ? .6 : 1, rate: vary(.03) });
   if (own) play(own[0]);
   if (!heard) void playSound("wrong");
 }
-export const soundKingRage = () => { feel([0, 40, 60, 90]); play("roar"); };
+export const soundKingRage = () => { feel([0, 40, 60, 90]); duckMusic(1300); play("roar"); };
 export function soundKingFall(id: string) {
   const own = OWN[id];
   feel(own ? [0, 350, 60] : [0, 930, 60]);
+  duckMusic(1700);
   play(own?.[2] ?? "topple");
 }

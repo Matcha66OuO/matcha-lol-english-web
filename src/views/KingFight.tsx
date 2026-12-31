@@ -13,6 +13,7 @@ import { INK, KING_BY_ID } from "../engine/kingList";
 import { enterFight, kingStatus, SEAL_POWER, type KingPrize } from "../engine/kings";
 import { powerAt, sealCount } from "../engine/power";
 import { loadKingSounds, soundKingFall, soundKingHit, soundKingRage, soundKingStrike } from "../engine/kingSound";
+import { useHush, useMusic } from "../engine/music";
 import { playSound } from "../engine/sfx";
 import type { Progress } from "../types";
 import "../components/cat.css";
@@ -196,6 +197,10 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
     window.addEventListener("keydown", key);
     return () => { document.removeEventListener("visibilitychange", hidden); window.removeEventListener("keydown", key); };
   });
+
+  // The boss's own tune, with drums and brass once it rages, and the lobby's under the result.
+  useMusic(phase === "done" ? "theme" : "king", { id, rage: (flash?.hp ?? fight.hp) * 3 <= fight.full });
+  useHush(phase === "paused");
 
   const color = { "--king": king.color, "--king-deep": king.deep } as CSSProperties;
   if (phase === "done") return <Result p={p} at={at} fight={fight} prize={prize} had={had} color={color} again={fight.practice ? retry : onPractice} leave={onLeave}/>;

@@ -279,6 +279,7 @@ export type Progress = {
   goal: DailyGoal;
   accent: Accent;
   sound: boolean;
+  music?: boolean;
   timedMode: boolean;
   mockMode?: boolean;
   totalResponseMs: number;

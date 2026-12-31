@@ -4,6 +4,7 @@ import { glossOf } from "../data/gloss";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { pictureOf, themeOf } from "../engine/route";
 import { speak } from "../engine/speech";
+import { useHush } from "../engine/music";
 import type { Accent, Progress } from "../types";
 import { Action, AudioControls } from "./ui";
 import "./beginner.css";
@@ -32,6 +33,7 @@ export function HintBar({ used, text, onHint }: { used: boolean; text?: string; 
 // A word that is only heard. Whoever cannot listen now may read it instead.
 export function HeardWord({ text, accent, onShow }: { text: string; accent: Accent; onShow: () => void }) {
   const [failed, setFailed] = useState(false);
+  useHush(true);
   return <div className="heard-word">
     <Action className="action-primary listening-play" onClick={() => { setFailed(false); speak(text, accent, false, false, () => setFailed(true)); }}><AudioLines size={25} />播放單字</Action>
     {failed && <p className="audio-error" role="status">目前無法播放發音，請改看單字。</p>}

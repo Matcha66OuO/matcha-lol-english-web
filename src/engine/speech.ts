@@ -23,6 +23,13 @@ function pausedMs() {
 // during the buffering window used to find an idle engine, arm nothing,
 // and the utterance then started and played to a hidden page.
 let speechActive = false;
+let speechListener: ((active: boolean) => void) | undefined;
+/** Background music steps aside for as long as a voice is speaking. */
+export function onSpeech(listener: (active: boolean) => void) { speechListener = listener; }
+function setSpeechActive(active: boolean) {
+  speechActive = active;
+  speechListener?.(active);
+}
 // Set once a bounded wait for the voice list ends with it still empty:
 // engines that never populate getVoices() (some WebViews speak fine from
 // u.lang alone) must not pay the wait on every tap.
@@ -245,7 +252,7 @@ export function speakListening(url: string | undefined, text: string, accent: Ac
     if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
   } catch { return fallback(); }
 
-  speechActive = true;
+  setSpeechActive(true);
   let started = false;
   let paused = false;
   let attempt = 0;
@@ -255,7 +262,7 @@ export function speakListening(url: string | undefined, text: string, accent: Ac
     window.clearTimeout(timer);
     audio.onplaying = audio.onended = audio.onerror = audio.onwaiting = null;
     recording = undefined;
-    speechActive = false;
+    setSpeechActive(false);
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
@@ -327,7 +334,7 @@ export function speak(text: string, accent: Accent, slow: boolean | number, chin
     // callbacks live, so a counted play could still charge after the
     // caller had already been told this tap failed.
     generation++;
-    speechActive = false;
+    setSpeechActive(false);
     pausedByVisibility = false;
     pausedAt = 0;
     pausedAccumMs = 0;
@@ -338,7 +345,7 @@ export function speak(text: string, accent: Accent, slow: boolean | number, chin
   const locale = chinese ? "zh-TW" : locales[resolveAccent(accent, text)];
   const synthesis = window.speechSynthesis;
   const mine = ++generation;
-  speechActive = true;
+  setSpeechActive(true);
   pausedByVisibility = false;
   pausedAt = 0;
   pausedAccumMs = 0;
@@ -347,7 +354,7 @@ export function speak(text: string, accent: Accent, slow: boolean | number, chin
   if (!queue.length) {
     // Punctuation-only text: fail unstarted (never charged) rather
     // than letting finish() report a silent "play" as ended.
-    speechActive = false;
+    setSpeechActive(false);
     hooks.onFailed?.(false);
     return;
   }
@@ -384,7 +391,7 @@ export function speak(text: string, accent: Accent, slow: boolean | number, chin
     // already taken at onStarted must be refundable.
     if (failed || ended || mine !== generation) return;
     failed = true;
-    speechActive = false;
+    setSpeechActive(false);
     hooks.onFailed?.(partial);
   };
   const notifyStarted = () => {
@@ -399,7 +406,7 @@ export function speak(text: string, accent: Accent, slow: boolean | number, chin
   const finish = () => {
     if (ended || failed || mine !== generation) return;
     ended = true;
-    speechActive = false;
+    setSpeechActive(false);
     // Whole-play silent drop: the queue "finished" far faster than the
     // text could be spoken and no chunk ever ended after a plausible
     // duration. That is silence, not a listen, even when onstart fired:
@@ -751,7 +758,7 @@ export function speak(text: string, accent: Accent, slow: boolean | number, chin
 export function stopSpeech() {
   recording?.stop();
   generation++;
-  speechActive = false;
+  setSpeechActive(false);
   pausedByVisibility = false;
   pausedAt = 0;
   pausedAccumMs = 0;

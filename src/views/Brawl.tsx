@@ -11,6 +11,7 @@ import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
 import { answerBrawl, BRAWL_BY_ID, burstPoints, isBurst, multiplier, newRound, PAID_PER_DAY, paidLeft, ROUND_MS, TOP_STAGE_BONUS, type BrawlRound, type BrawlVerdict } from "../engine/brawl";
 import { loadBrawlSounds, setBeatPace, soundBlow, soundFinale, soundHurt, startBeat, stopBeat } from "../engine/brawlSound";
+import { useHush, useMusic } from "../engine/music";
 import { playSound } from "../engine/sfx";
 import type { Earnings, Progress } from "../types";
 import "../components/cat.css";
@@ -191,6 +192,9 @@ export function Brawl({ p, at, onSettle, onLeave }: {
   const fever = (flash ?? round).combo >= FEVER;
   const beating = phase === "play" && fever;
   useEffect(() => { void loadBrawlSounds(); }, []);
+  useMusic(fighting ? "brawl" : "theme");
+  // The fever brings its own beat, and the last blow deserves the room.
+  useHush(phase === "paused" || (!!p.sound && (beating || phase === "over")));
   useEffect(() => {
     if (!beating) return;
     startBeat();
