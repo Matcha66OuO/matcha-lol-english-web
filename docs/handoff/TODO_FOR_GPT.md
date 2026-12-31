@@ -48,11 +48,11 @@ Claude 試做過換色、改圖和特效，接得上你的畫風。
 
 ## 現在請畫：3 張
 
-### 九尾狐妖（週王），第二輪三張平時圖
+### 九尾狐妖（週王），第三輪三張
 
-第一輪的 `kitsune-a`～`c` 業主看過了，說「感覺風格有點被限制住了，但 A 是最接近的」。所以第一輪的條件都取消，放手設計。畫 `boss/fox/kitsune-d.png`、`kitsune-e.png`、`kitsune-f.png`，再拼一張 `boss/fox/kitsune-overview-2.png`，給業主挑一種。只畫平時，冒汗和抓狂等業主挑好再畫。
+前兩輪的狐狸業主都不用，前兩輪的說明也全部作廢。這輪畫 `boss/fox/kitsune-g.png`、`kitsune-h.png`、`kitsune-i.png`，給業主挑一種。
 
-只剩幾條底線，看 [BOSS_FOR_GPT.md](https://github.com/Matcha66OuO/matcha-lol-english-web/blob/claude/project-thread-8w33jn/docs/handoff/BOSS_FOR_GPT.md) 最上面一節，以那份為準。
+**這三張的規格和其他圖不同：** 1024×1536 直式，人和場景畫在一起，不去背。其他要求只看 [BOSS_FOR_GPT.md](https://github.com/Matcha66OuO/matcha-lol-english-web/blob/claude/project-thread-8w33jn/docs/handoff/BOSS_FOR_GPT.md) 最上面一節，以那份為準。
 
 ## 先不要畫
 
