@@ -1,6 +1,7 @@
 import { scoreRange } from "./predictedScore";
 import { growthOf, levelAt } from "./growth";
 import { rankName, rankView } from "./rankSystem";
+import { levelsOf } from "./skillLevel";
 import type { Progress } from "../types";
 
 export const FEEL = ["太簡單", "剛剛好", "太難"] as const;
@@ -16,6 +17,8 @@ export function testerReport(p: Progress, answers: TesterAnswers, at = Date.now(
     predicted: needed ? null : [low, high],
     rank: rankName(rankView(p.rank)),
     abilities: Object.fromEntries(Object.entries(p.abilities).map(([key, value]) => [key, value.rating])),
+    // [estimate, how unsure, answers] per skill.
+    levels: Object.fromEntries(Object.entries({ ...p.levels, ...levelsOf(p) }).map(([key, value]) => [key, [Math.round(value.rating), Math.round(value.spread), value.answers]])),
     placement: p.placements[0]?.answers.map(a => [a.id, a.mode, Number(a.correct)]) ?? [],
     played: p.played, casual: p.casualPlayed, matches: p.duelStats?.matches ?? 0, wins: p.duelStats?.wins ?? 0,
     streak: p.currentStreak, longest: p.longestStreak, mastered: p.masteredWeakPoints, coins: p.coins ?? 0,

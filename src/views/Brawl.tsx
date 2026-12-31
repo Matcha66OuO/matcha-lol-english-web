@@ -3,6 +3,7 @@ import { Play, RotateCcw, Trophy, X, Zap } from "lucide-react";
 import { BossHit } from "../components/Boss";
 import { MatchaGain } from "../components/Matcha";
 import { PaintedFigure } from "../components/PaintedCat";
+import { SkillStrip } from "../components/SkillLevel";
 import { FORMS } from "../engine/cat";
 import { topForm } from "../engine/growth";
 import { blowTier, BrawlArena, FEVER, loadArena } from "../components/brawlArena";
@@ -220,6 +221,7 @@ export function Brawl({ p, at, onSettle, onLeave }: {
         <li><b className="up">答對</b>加時間，連擊越高分數越多，選項也越像</li>
         <li><b className="down">答錯</b>扣 3 秒，連擊歸零，那個字等等會再來</li>
       </ul>
+      <SkillStrip p={p} skill="vocab">題目照你的程度出。這裡搶快，不會讓程度升降，練習和對戰才會。</SkillStrip>
     </div>
     <footer><Action className="action-primary" onClick={start}><Zap size={20}/>開始</Action>
       <small>不影響段位和預測分{paidLeft(p, at) ? "" : " · 今天的獎勵拿滿了，現在純衝紀錄"}</small></footer>
