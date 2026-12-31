@@ -54,13 +54,15 @@ def drum(pat,note,bars,v=90,step=.25,beats=4,t=0):
         if c!=".": out.append((t+i*step,.2,note,{"X":min(127,v+22),"x":v,"o":int(v*.62),"g":int(v*.38)}[c]))
     return out
 class Song:
-    def __init__(s,bpm,beats,swing=0): s.bpm=bpm;s.beats=beats;s.swing=swing;s.spb=60/bpm;s.L=int(round(beats*s.spb*SR));s.st={};s.jobs=[];s.rng=np.random.default_rng(7)
+    def __init__(s,bpm,beats,swing=0,key=0,skip=""): s.key=key;s.skip=skip.split();s.bpm=bpm;s.beats=beats;s.swing=swing;s.spb=60/bpm;s.L=int(round(beats*s.spb*SR));s.st={};s.jobs=[];s.rng=np.random.default_rng(7)
     def sec(s,b):
         f=b%1
         if s.swing: f=f*(.5+s.swing)/.5 if f<=.5 else (.5+s.swing)+(f-.5)*(.5-s.swing)/.5
         return (int(b//1)+f)*s.spb
     def lay(s,name,notes,prog,gain=0,pan=0,w=.35,n=2,fonts="mf",rev=.25,det=7,hum=.012,early=0,dyn=None,hp=130,lp=0,drums=False,layer="base",cc=None):
-        """n 層：不同音色、微微走音、時間錯開，左右攤開 w"""
+        """n 層：不同音色、微微走音、時間錯開，左右攤開 w。key 是整首升降幾個半音，skip 是不要的聲部"""
+        if name in s.skip: return
+        if not drums: notes=[(t,d,p+s.key,v) for t,d,p,v in notes]
         s.jobs.append((name,list(notes),prog,gain,pan,w,n,fonts,rev,det,hum,early,dyn,hp,lp,drums,layer,cc,int(s.rng.integers(1<<30))))
     def one(s,job):
         name,notes,prog,gain,pan,w,n,fonts,rev,det,hum,early,dyn,hp,lp,drums,layer,cc,seed=job; r=np.random.default_rng(seed); tot=np.zeros((s.L+SR*5,2))

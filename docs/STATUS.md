@@ -39,6 +39,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
+| 每隻魔王自己的曲子（做好了，等業主試聽；要等魔王對決上線才聽得到） | Claude | `scripts/music/`、`public/audio/music/`、`src/engine/music.ts` 的 `TRACKS` |
 
 ## 接下來
 
