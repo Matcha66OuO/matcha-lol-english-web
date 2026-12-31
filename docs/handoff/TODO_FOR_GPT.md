@@ -48,11 +48,11 @@ Claude 試做過換色、改圖和特效，接得上你的畫風。
 
 ## 現在請畫：3 張
 
-### 九尾狐妖（週王），三種畫風各一張平時圖
+### 九尾狐妖（週王），第二輪三張平時圖
 
-業主看過 `fox-a`～`fox-c` 三隻小狐狸，都不用。要的是嫵媚、有週王氣勢的人形九尾狐妖，取代冷氣雪怪。畫 `boss/fox/kitsune-a.png`、`kitsune-b.png`、`kitsune-c.png`，再拼一張 `boss/fox/kitsune-overview.png`，給業主挑一種。只畫平時，冒汗和抓狂等業主挑好再畫。
+第一輪的 `kitsune-a`～`c` 業主看過了，說「感覺風格有點被限制住了，但 A 是最接近的」。所以第一輪的條件都取消，放手設計。畫 `boss/fox/kitsune-d.png`、`kitsune-e.png`、`kitsune-f.png`，再拼一張 `boss/fox/kitsune-overview-2.png`，給業主挑一種。只畫平時，冒汗和抓狂等業主挑好再畫。
 
-角色設定、三種畫風和規格看 [BOSS_FOR_GPT.md](https://github.com/Matcha66OuO/matcha-lol-english-web/blob/claude/project-thread-8w33jn/docs/handoff/BOSS_FOR_GPT.md) 最上面一節。要是成年角色、服裝完整，造型自己設計，不要照抄別的遊戲角色。
+只剩幾條底線，看 [BOSS_FOR_GPT.md](https://github.com/Matcha66OuO/matcha-lol-english-web/blob/claude/project-thread-8w33jn/docs/handoff/BOSS_FOR_GPT.md) 最上面一節，以那份為準。
 
 ## 先不要畫
 
