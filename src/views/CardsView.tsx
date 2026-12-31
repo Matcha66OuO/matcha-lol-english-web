@@ -6,7 +6,7 @@ import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Action, AudioControls, SelectField, StarButton } from "../components/ui";
 import { spring } from "../components/presentation";
 import { WordExample } from "../components/QuestionCard";
-import { CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
+import { CEFR_LEVELS, ITEMS, PARAPHRASE_ITEMS, PART2_ITEMS, PASSAGE_ITEMS, READS_ITEMS, WORD_SKILL_ITEMS, TOPICS, matchesTopic, savedLegacyItems } from "../data/wordBank";
 import { RANKS } from "../engine/rankSystem";
 import { deckOverview, type DeckCard, masteryOf, reviewSchedule } from "../engine/srsEngine";
 import { recallPrompt, recallRating } from "../engine/recall";
@@ -169,7 +169,7 @@ function searchableText(item: StudyItem) {
     .filter(Boolean).join(" ").toLowerCase();
 }
 
-const vaultIndex = [...ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS, ...PASSAGE_ITEMS, ...WORD_SKILL_ITEMS].map((item) => ({ item, text: searchableText(item) }));
+const vaultIndex = [...ITEMS, ...PART2_ITEMS, ...PARAPHRASE_ITEMS, ...PASSAGE_ITEMS, ...READS_ITEMS, ...WORD_SKILL_ITEMS].map((item) => ({ item, text: searchableText(item) }));
 const formatCount = new Intl.NumberFormat("zh-TW");
 
 function Vault({ progress, onAccent, onStar }: Pick<CardProps, "progress" | "onAccent" | "onStar">) {

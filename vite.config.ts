@@ -39,6 +39,7 @@ export default defineConfig({
             { name: 'toeic-reading-advanced', test: /\/toeicReadingAdvanced\.json$/ },
             { name: 'toeic-long', test: /\/toeicLong\.json$/ },
             { name: 'toeic-mid', test: /\/toeicMid\.json$/ },
+            { name: 'toeic-reads', test: /\/toeicReads\.json$/ },
             { name: 'toeic-starter', test: /\/toeicStarter\.json$/ },
             { name: 'toeic-bridge', test: /\/toeicBridge\.json$/ },
             { name: 'route', test: /\/route\.json$/ },

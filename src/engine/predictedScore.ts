@@ -11,6 +11,8 @@ function section(rating: number) {
   const [x,y] = anchors[i-1], [end,high] = anchors[i];
   return 5 * Math.round((y + (high-y)*(rating-x)/(end-x))/5);
 }
+/** The score a single ability stands for, on the same scale as predictedScore. */
+export const scoreOfRating = (rating: number) => 2 * section(rating);
 const readingRating = (a: Progress["abilities"]) => (a.vocab.rating*2+a.grammar.rating*3+a.reading.rating*4+a.paraphrase.rating)/10;
 
 export function predictedScore(a: Progress["abilities"]) {

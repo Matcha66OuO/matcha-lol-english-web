@@ -6,7 +6,7 @@ import { useBattleFit } from "./useBattleFit";
 import { ArrowRight, AudioLines, BookOpen, Check, ChevronDown, CircleHelp, ListTree, Lightbulb, Shield, Swords, Timer, Volume2, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ITEM_BY_ID, LISTENING34_ITEMS, READING7_ITEMS } from "../data/wordBank";
+import { ITEM_BY_ID, LISTENING34_ITEMS, READING_MODE_ITEMS } from "../data/wordBank";
 import { itemRank, MODE_LABEL, questionPrompt, rankTimeLimit, weaknessLabels } from "../engine/adaptiveEngine";
 import { pictureOptions } from "../engine/route";
 import { POINTS, signedLp } from "../engine/rankSystem";
@@ -177,7 +177,9 @@ function LongPassage({ text }: { text: string }) {
   </div>;
 }
 
-export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, earlier, helpful = false, hinted = false, onHint }: {
+export function QuestionCard({ standalone = false, deferStudy = false, onMute, question, picked, feedback, lpPending, accent, marked, onAccent, onStar, onPick, onNext, nextLabel = "下一題", timedFrom, mockMode = false, examMode = false, diagnosedWeaknesses = [], listeningPlays, onListeningPlay, onListeningPlayFailed, earlier, helpful = false, hinted = false, onHint, level }: {
+  // level: how hard the text is, in place of the rank it belongs to.
+  level?: string;
   // helpful: words can be tapped for their Chinese and a hint is offered.
   // hinted: help was already used on this question (kept in the save).
   helpful?: boolean; hinted?: boolean; onHint?: () => void;
@@ -224,7 +226,7 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
   // The deferred explanations are repaid on the set's final question so the
   // anti-leak delay does not cost the learner the earlier questions' why.
   const setSoFar = !standalone && picked !== null && passage && (passage.questionCount ?? 1) > 1 && (passage.questionIndex ?? 1) === passage.questionCount
-    ? (passage.kind === "listening" ? LISTENING34_ITEMS : READING7_ITEMS).filter(entry =>
+    ? (passage.kind === "listening" ? LISTENING34_ITEMS : READING_MODE_ITEMS).filter(entry =>
       entry.passage?.groupId === passage.groupId && (entry.passage?.questionIndex ?? 1) < (passage.questionIndex ?? 1)) : [];
   const extended = !!(passage?.long || passage?.medium);
   const [gloss, setGloss] = useState<Gloss | null>(null);
@@ -570,11 +572,12 @@ export function QuestionCard({ standalone = false, deferStudy = false, onMute, q
         <div className="question-meta">
           <div className="question-tags">
             <span className="mode-tag"><span className="tag-diamond" />{MODE_LABEL[mode]}{question.tag && <small>{question.tag === "review" ? "🔁 弱點複習" : "⚡ 進階挑戰"}</small>}</span>
-            <span className="level-tag" title={`這題是${rank.zh}的程度，多益約 ${rank.toeic} 分`}>{rank.zh} · {rank.toeic}</span>
+            {level ? <span className="level-tag">{level}</span>
+              : <span className="level-tag" title={`這題是${rank.zh}的程度，多益約 ${rank.toeic} 分`}>{rank.zh} · {rank.toeic}</span>}
             <span className="topic-tag tag-extra">{item.topic}</span>
             {item.part && <span className="topic-tag tag-extra">Part {item.part}</span>}
             {mode === "paraphrase" && <span className="topic-tag tag-extra">Part 7</span>}
-            {passage?.long && <span className="topic-tag long-tag">金色長篇</span>}
+            {passage?.long && <span className="topic-tag long-tag">{level ? "長篇" : "金色長篇"}</span>}
             {passage?.medium && <span className="topic-tag">中篇</span>}
             {passage && (passage.questionCount ?? 1) > 1 && <span className="topic-tag">題組 {passage.questionIndex ?? 1}/{passage.questionCount}</span>}
           </div>

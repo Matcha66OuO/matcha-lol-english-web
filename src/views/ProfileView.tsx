@@ -15,6 +15,7 @@ import { BackupButtons, BackupDialog } from "../components/BackupDialog";
 import type { BackupMode } from "../components/BackupDialog";
 import { BackupStatus } from "../components/BackupReminder";
 import { DailyRing, TrainingBadges } from "../components/RankDisplay";
+import { SkillLevels } from "../components/SkillLevel";
 import { SkillRadar } from "../components/SkillRadar";
 import { HexRadar } from "../components/HexRadar";
 import { achievementPages, radarStats, SOURCES, sourceOf, weakDrills } from "../engine/profile";
@@ -309,11 +310,11 @@ export type DuelRevealView = {
   };
 } | null;
 
-export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, wardrobe, onWardrobeShown, onDrill, onClaim, onClaimAll, onImport, onReset, onEquip, onShopVisit, onBuy, onWish, onOpenChest }: {
+export function ProfileView({ onPlacement, progress, at, saved, duelReveal = null, onGoal, page, setPage, wardrobe, onWardrobeShown, onDrill, onReading, onClaim, onClaimAll, onImport, onReset, onEquip, onShopVisit, onBuy, onWish, onOpenChest }: {
   onPlacement?: () => void;
   progress: Progress; at: number; saved: boolean; duelReveal?: DuelRevealView;
   onGoal: (goal: DailyGoal) => void;
-  page:number; setPage:(page:number)=>void; wardrobe?:"avatar"|"badge"; onWardrobeShown?:()=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
+  page:number; setPage:(page:number)=>void; wardrobe?:"avatar"|"badge"; onWardrobeShown?:()=>void; onDrill:(source:number,cat?:string,ids?:string[])=>void; onReading:()=>void; onClaim:(id:string)=>void; onClaimAll:()=>void;
   onEquip: (id: string, kind: Collectible["kind"]) => void;
   onShopVisit: () => void; onBuy: (id: string) => boolean; onWish: (id: string) => void;
   onOpenChest: () => (Pick<Collectible, "id" | "kind"> & { duplicate?: boolean }) | null;
@@ -537,15 +538,15 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
           </div>
         </section>
         <section className="panel profile-section radar-panel">
-          <SectionTitle title="能力分析" icon={<Activity size={18}/>}/>
-          <div className="segmented" role="group" aria-label="能力分析圖表">
-            <button aria-pressed={!radar} onClick={() => setRadar(false)}>五科數值</button>
+          <SectionTitle title="各科程度" icon={<Activity size={18}/>}/>
+          <div className="segmented" role="group" aria-label="各科程度圖表">
+            <button aria-pressed={!radar} onClick={() => setRadar(false)}>程度</button>
             <button aria-pressed={radar} onClick={() => setRadar(true)}>能力雷達</button>
           </div>
           {radar ? <>
             <HexRadar axes={axes}/>
             <p className="panel-note">五項能力依答對比例計算。速度取最近最多 30 題，按各題模擬時限剩餘比例評分，滿分 100。</p>
-          </> : <SkillRadar progress={progress} at={at}/>}
+          </> : <SkillLevels p={progress} at={at} disabled={!!duelReveal} onPractise={skill => skill.key === "reading" ? onReading() : onDrill(skill.source)}/>}
         </section>
         <section className="panel profile-section breakdown">
           <SectionTitle title="弱點診斷與錯題專練" icon={<Crosshair size={18}/>}/>
@@ -573,6 +574,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
         </section>
         <details className="panel profile-section breakdown">
           <summary>詳細紀錄與分析</summary>
+          <SkillRadar progress={progress} at={at}/>
           <TrainingBadges progress={progress} at={at} />
           <p className="panel-note">已精通 {mastered} 題 · {BANK_LABEL}</p>
           <section className="panel profile-section">

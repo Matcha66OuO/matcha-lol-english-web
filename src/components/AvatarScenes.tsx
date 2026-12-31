@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// The special editions (V2.49.1) each have a pose and a drawing style of their own,
+// The special editions (V2.52) each have a pose and a drawing style of their own,
 // so each brings its own backdrop in that style and its own place in the frame.
 // place: x, y and size of the square picture, in the 100-unit frame.
 type Scene = { place: [number, number, number]; back: ReactNode; front?: ReactNode };
