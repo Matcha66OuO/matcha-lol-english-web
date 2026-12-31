@@ -368,3 +368,9 @@
 5 張 1254×1254 透明背景，只畫平時：`boss/yeti/boss-smug-v2.png`（毛氈黏土玩偶）、`boss/gargoyle/boss-smug-v2.png`（木刻版畫）、`boss/kraken/boss-smug-v2.png`（浮世繪木版畫）、`boss/lava/boss-smug-v2.png`（厚塗油畫）、`boss/storm/boss-smug-v2.png`（彩繪玻璃）。整隻重新設計，舊的 `boss-smug.png` 未覆蓋。四周留白至少 132 像素。
 
 總覽圖：boss/styles-overview.png。
+
+## 十個稀有頭像重新設計（12-31 08:44 清單第 2 組，avatars/avatar-*-v2.png）
+
+10 張 1024×1024 透明背景：`avatar-dragon-v2`（水墨）、`avatar-aurora-v2`（彩繪玻璃）、`avatar-astronaut-v2`（復古海報）、`avatar-comet-v2`（美式漫畫）、`avatar-phoenix-v2`（紙雕）、`avatar-shark-v2`（黑白加一點紅）、`avatar-bat-v2`（剪影加霓虹線）、`avatar-knight-v2`（中世紀手抄本）、`avatar-whale-v2`（浮世繪）、`avatar-wizard-v2`（水彩繪本）。舊的 `avatar-*.png` 未覆蓋，九尾靈狐未動。四周留白至少 59 像素。
+
+總覽圖：avatars/v7-group-2-avatars-contact-sheet.png。
