@@ -129,7 +129,7 @@ export type MatchAnswer = PlacementAnswer & { delta: number; responseMs: number;
 // nonce/mock are optional for old saves: nonce seeds the AI's per-match
 // rolls, mock snapshots whether this match was a 990 mock at completion so
 // toggling the mode afterwards cannot relabel the summary.
-export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number };
+export type Earnings = { coins: number; score: number; unlocks: string[]; xp?: number; hit?: number; levels?: SkillKey[] };
 // village: this match is played in the beginner village (engine/village.ts).
 // lesson: the words shown before its first question, lessonDone once read.
 // shortOnly: the player passed on a text, so the rest of the match is short.
@@ -225,6 +225,8 @@ export type Progress = {
   quests: { date: string; bestCombo: number; reviews: number; claimed: number[]; duels?: number; drills?: number };
   reports: IssueReport[];
   abilities: Record<Ability, { rating: number; toeic: string; cefr: string }>;
+  // 各科程度 (V2.51). Absent until the first answer after the update; see engine/skillLevel.ts.
+  levels?: Partial<SkillLevels>;
   weakPoints: Record<string, { due: number; box: number }>;
   casualPlayed: number;
   casualWins: number;
@@ -304,6 +306,12 @@ export type Progress = {
   chestPity?: number;
 };
 export type IssueReport = { id: string; mode: QuestionMode; issue: string; note: string; timestamp: number };
+
+// The four skills a player sees a colour for. `band` is the colour, `top` the best
+// one shown so far (-1 before the first) and `at` when that was reached.
+export type SkillKey = Exclude<Ability, "paraphrase">;
+export type SkillLevel = { rating: number; spread: number; answers: number; band: number; top: number; at?: number };
+export type SkillLevels = Record<SkillKey, SkillLevel>;
 
 export type Weekly = {
   key: string;

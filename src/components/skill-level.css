@@ -1,0 +1,37 @@
+/* 各科程度: five colours like the TOEIC certificate. --c is the colour of a level. */
+.skill-levels { display:grid; gap:12px }
+.skill-levels>p { margin:0; font-size:14px; color:#c8d9e9 }
+.skill-levels>small { font-size:13px; line-height:1.5; color:#b2c3d8 }
+.skill-levels ul { display:grid; gap:14px; margin:0; padding:0; list-style:none }
+.skill-levels li,.skill-strip { display:grid; grid-template-columns:auto auto auto 1fr auto; align-items:center; gap:7px 9px }
+.skill-levels li>svg,.skill-strip>svg { color:#9cc4e6 }
+.skill-levels li strong,.skill-strip.skill-strip strong { font-size:17px; color:#f1f6ff }
+.skill-levels li small,.skill-strip.skill-strip small { font-size:13.5px; color:#d3deec }
+.skill-levels li .skill-wait,.skill-strip.skill-strip .skill-wait { grid-column:3/-1; color:#b2c3d8 }
+.skill-levels li em,.skill-strip.skill-strip em { justify-self:start; margin:0; padding:3px 11px; border-radius:7px; font-size:14.5px; font-style:normal; font-weight:800; color:#0d1522; background:var(--c); vertical-align:baseline }
+.skill-levels li>span { padding:3px 9px; border:1px solid #ffd97888; border-radius:99px; font-size:12.5px; font-weight:700; color:#ffd978 }
+.skill-levels li>span[data-fresh] { border-color:#8ff0c488; color:#8ff0c4 }
+.skill-levels .action { min-height:48px; justify-content:center }
+
+.skill-track { position:relative; grid-column:1/-1; display:grid; grid-template-columns:repeat(5,1fr); gap:3px }
+.skill-track i { height:9px; border-radius:3px; background:linear-gradient(90deg,var(--c) calc(var(--f)*100%),color-mix(in srgb,var(--c) 24%,#131f33) 0) }
+.skill-track i:first-child { border-radius:9px 3px 3px 9px }
+.skill-track i:nth-child(5) { border-radius:3px 9px 9px 3px }
+[data-unknown]>.skill-track i { background:#24344d }
+.skill-track b { position:absolute; top:50%; width:17px; height:17px; border:3px solid #fff; border-radius:50%; background:var(--c); translate:-50% -50%; box-shadow:0 1px 5px #000a }
+.skill-scale { display:grid; grid-template-columns:repeat(5,1fr); margin-top:-5px; text-align:center; font-size:12.5px; color:#b2c3d8 }
+
+.skill-strip { grid-template-columns:auto auto auto 1fr; padding:12px 14px; border:1px solid #7fa6d040; border-radius:14px; text-align:left; background:#0e1828 }
+.skill-strip.skill-strip p { grid-column:1/-1; margin:0; font-size:13.5px; line-height:1.5; color:#c8d9e9 }
+.skill-strip.skill-strip p b { color:#d8efff }
+.skill-strip[data-slim] { grid-template-columns:auto auto auto 1fr; padding:9px 12px }
+.skill-strip.skill-strip[data-slim] small { justify-self:end }
+.skill-strip[data-slim] .skill-track i { height:7px }
+
+.skill-up { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:10px 12px; padding:14px; border:2px solid var(--c); border-radius:16px; text-align:left; background:color-mix(in srgb,var(--c) 18%,#0e1828) }
+.skill-up>svg { color:var(--c) }
+.skill-up span { display:grid; gap:2px }
+.skill-up strong { font-size:20px; color:#fff }
+.skill-up small { font-size:14px; color:#e2ebf7 }
+.practice-result .skill-up { margin-block:10px }
+.brawl-hello .skill-strip { width:min(100%,330px) }
