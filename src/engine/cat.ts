@@ -26,9 +26,6 @@ export const stored = (slot: string) => STORED.includes(slot as Slot);
 // Only the cat without clothes shows a bare neck, and the wizard's hat, the helmet and the crown come with the outfit.
 export const BARE = "outfit-bare";
 export const covers = (outfit: string | undefined, slot: Slot) => slot === "neck" ? outfit !== BARE : slot === "hat" && ["outfit-mage", "outfit-knight", "outfit-king"].includes(outfit ?? "");
-// The café is still the old flat drawing and clashes with the painted cat. Whoever
-// had it on sees the morning tea house until it is painted; the save keeps the choice.
-export const roomShown = (scene?: string) => scene === "scene-cafe" ? undefined : scene;
 // Matcha keeps the phone's hours: in bed from eleven to seven.
 export const bedtime = (at: number) => { const hour = new Date(at).getHours(); return hour >= 23 || hour < 7; };
 // Levels give these. None of them is in a chest.
