@@ -70,7 +70,32 @@
 .strike-fine b { font:900 25px/1.3 var(--display) }
 .strike-fine span { font-size:18px; font-weight:900 }
 
-.struck:is([data-by=yeti],[data-by=gargoyle],[data-by=kraken],[data-by=lava],[data-by=storm]) b { position:absolute; left:3%; bottom:20%; z-index:1; padding:5px 15px; white-space:nowrap; font:900 34px/1.25 var(--display); rotate:-8deg }
+.strike-goo { position:absolute; overflow:visible; left:50%; top:16%; width:max(112%,430px); max-width:none; translate:-50% 0 }
+.strike-bang { position:absolute; right:3%; top:12%; width:172px; display:grid; place-items:center; rotate:9deg }
+.strike-bang>* { grid-area:1/1 }
+.strike-bang b { font:900 40px/1 var(--display); color:#e0262e; -webkit-text-stroke:7px #fff; paint-order:stroke fill }
+.strike-balloon { position:absolute; left:7%; top:45%; margin:0; padding:11px 19px; font:900 21px/1.35 var(--display); color:#0f1a33; background:#fff; border:4px solid #0f1a33; border-radius:26px 26px 26px 5px; rotate:-3deg }
+.strike-leaf { position:absolute; left:50%; top:19%; width:min(82%,330px); margin-left:max(-41%,-165px); padding:16px 16px 18px 42px; display:grid; gap:3px; color:#27343b; background:linear-gradient(90deg,#0000 29px,#e06a5a 29px 31px,#0000 31px),repeating-linear-gradient(#fbf3df 0 33px,#a9c6cf 33px 35px); border-radius:3px 14px 14px 3px; box-shadow:0 1px 0 #cbbd9c,5px 6px 0 #efe2c4,6px 7px 0 #b9a987,0 20px 26px #000a; rotate:-3deg }
+.strike-leaf small { font-size:14px; font-weight:800; color:#7b6a4a }
+.strike-leaf b { font:900 clamp(24px,9vw,40px)/1.2 Georgia,"Noto Serif",serif; overflow-wrap:anywhere }
+.strike-leaf u { margin:0 2px; padding:0 7px; color:#d8372b; text-decoration:none; border:4px solid #d8372b; border-radius:50% }
+.strike-leaf span { font-size:20px; font-weight:900; color:#d8372b }
+.strike-leaf em { justify-self:end; font:900 17px/1 var(--display) }
+.strike-letter { position:absolute; left:50%; top:30%; width:58px; height:58px; margin-left:-29px; display:grid; place-content:center; font:900 38px/1 Georgia,serif; color:#27343b; background:#fbf3df; border-radius:7px; box-shadow:3px 4px 0 #cbb98f,0 9px 12px #0008 }
+.strike-letter:nth-of-type(2n) { color:#fff; background:#e06a5a; box-shadow:3px 4px 0 #9c3f33,0 9px 12px #0008 }
+.strike-contract { position:absolute; left:50%; top:16%; width:min(74%,300px); margin-left:max(-37%,-150px); padding:22px 22px 18px; display:grid; gap:7px; text-align:center; color:#3a1622; background:radial-gradient(circle at 14% 88%,#c9a56a66,#0000 34%),linear-gradient(160deg,#f9ecd0,#e4c998); border:2px solid #a47b43; outline:6px double #8a1230; outline-offset:-13px; box-shadow:0 18px 28px #000b; rotate:2deg }
+.strike-contract b { font:900 30px/1.2 "Noto Serif TC","Songti TC","Noto Serif CJK TC",serif }
+.strike-contract i { height:26px; margin:0 12px; background:repeating-linear-gradient(#3a162280 0 1.5px,#0000 1.5px 5px); mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 16px,#000 16px 25px,#0000 25px 28px) }
+.strike-contract p { margin:0; font-size:19px; font-weight:800 }
+.strike-contract strong { font:900 27px/1.3 var(--display); color:#b3122f }
+.strike-contract small { font-size:12.5px; color:#7d5a3c }
+.strike-contract em { position:absolute; right:-14px; bottom:-20px; width:76px; height:76px; display:grid; place-content:center; color:#ffd9c9; font:900 40px/1 var(--display); border-radius:46% 54% 52% 48%; background:radial-gradient(circle at 36% 30%,#e8405a,#8a1230 70%); box-shadow:0 5px 9px #0009,inset 0 0 0 7px #a51a38,inset 0 0 0 9px #5d0a20 }
+.strike-spill { position:absolute; left:50%; top:5%; width:max(112%,430px); max-width:none; translate:-50% 0; fill:#0b0d24; filter:drop-shadow(0 0 1.5px #8f9bff) drop-shadow(0 0 13px #5b6cffb0) }
+.strike-verse { position:absolute; left:0; right:0; top:19%; display:grid; gap:8px; text-align:center; color:#eef0ff }
+.strike-verse b { font:900 54px/1.1 "Noto Serif TC","Songti TC","Noto Serif CJK TC",serif; letter-spacing:.06em; text-shadow:0 0 20px #7f8bff }
+.strike-verse span { font-size:20px; font-weight:800; color:#b9c1ff }
+
+.struck:is([data-by=yeti],[data-by=gargoyle],[data-by=kraken],[data-by=lava],[data-by=storm],[data-by=slime],[data-by=worm],[data-by=vampire],[data-by=ink]) b { position:absolute; left:3%; bottom:20%; z-index:1; padding:5px 15px; white-space:nowrap; font:900 34px/1.25 var(--display); rotate:-8deg }
 .struck[data-by=yeti] b { color:#fff; background:#4d86a0; border:3px dashed #fff; outline:6px solid #4d86a0; border-radius:14px }
 .struck[data-by=yeti] img { position:absolute; left:44%; bottom:38%; width:19% }
 .struck[data-by=gargoyle] b { color:#e33a22; background:#efe3c4; border:5px solid #e33a22; border-radius:50%; padding:10px 24px }
@@ -80,6 +105,12 @@
 .struck[data-by=lava] b { color:#2c2018; background:#fffaf0; border:4px solid #d8431b; border-radius:3px }
 .struck[data-by=lava] i { display:none; position:absolute; inset:12% 5% 3%; border:20px solid; border-color:#f3d583 #b67f26 #9a6618 #e2b954; outline:3px solid #5d3c0c; box-shadow:0 14px 28px #000b,inset 0 0 0 3px #5d3c0c,inset 0 0 0 7px #f6e2a4,inset 0 0 26px 6px #0008 }
 .struck[data-by=lava] i::after { position:absolute; content:"售"; right:-10px; bottom:-10px; width:46px; height:46px; display:grid; place-content:center; color:#fff; font:900 24px/1 var(--display); border-radius:50%; background:#d9241c; box-shadow:0 3px 6px #0009 }
+.struck[data-by=slime] b { left:9%; bottom:31%; padding:0; font-size:46px; color:#0f1a33; -webkit-text-stroke:8px #fff; paint-order:stroke fill }
+.struck[data-by=slime] svg { position:absolute; left:3%; bottom:12%; width:62%; fill:#ffe14a; stroke:#0f1a33; stroke-width:6; stroke-linejoin:round }
+.struck[data-by=worm] b { color:#d8372b; background:#fbf3df; border-bottom:5px double #d8372b; border-radius:2px; box-shadow:4px 5px 0 #cbb98f,0 9px 14px #0008 }
+.struck[data-by=vampire] b { color:#b3122f; background:#f9ecd0e6; border:5px double #b3122f }
+.struck[data-by=ink] b { left:12%; bottom:23%; padding:0; color:#fff; text-shadow:0 0 14px #7f8bff,0 2px 3px #000 }
+.struck[data-by=ink] svg { position:absolute; left:0; bottom:8%; width:66%; fill:#0b0d24; filter:drop-shadow(0 0 5px #7f8bff) }
 .struck[data-by=storm] b { color:#14151a; background:#ffd84a; border:4px solid #14151a; border-radius:6px }
 .struck[data-by=storm] svg { position:absolute; left:14%; bottom:14%; width:72%; fill:none; stroke:#14151a; stroke-width:2.2; stroke-linejoin:round; filter:drop-shadow(1px 1px 0 #fff) }
 
@@ -127,13 +158,28 @@
   .strike-flash { animation:strike-out .26s .22s both }
   .strike-storm { animation:strike-burst 1.05s .2s cubic-bezier(.1,.75,.4,1) both }
   .strike-fine { animation:strike-slam .17s .5s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.25s forwards }
-  .struck:is([data-by=yeti],[data-by=gargoyle],[data-by=kraken],[data-by=lava],[data-by=storm]) b { animation:strike-slam .16s calc(var(--lag) + .1s) cubic-bezier(.3,1.5,.5,1) backwards }
+  .strike-goo { transform-origin:50% 100%; animation:strike-flop .5s .12s cubic-bezier(.4,0,.6,1) backwards,strike-ooze .28s 1.14s ease-in forwards }
+  .strike-bang { animation:strike-slam .16s .46s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.2s forwards }
+  .strike-balloon { animation:strike-pop .12s .66s backwards,strike-out .2s 1.25s forwards }
+  .strike-leaf { transform-origin:0 50%; animation:strike-open .26s .3s cubic-bezier(.2,.8,.4,1.2) backwards,strike-out .2s 1.25s forwards }
+  .strike-leaf u { display:inline-block; animation:strike-slam .16s .7s cubic-bezier(.3,1.5,.5,1) backwards }
+  .strike-letter { --x:-120px; animation:strike-throw .38s .06s cubic-bezier(.5,0,1,.7) both }
+  .strike-letter:nth-of-type(2) { --x:110px; animation-delay:.12s }
+  .strike-letter:nth-of-type(3) { --x:-30px; animation-delay:.18s }
+  .strike-letter:nth-of-type(4) { --x:60px; animation-delay:.24s }
+  .strike-contract { animation:strike-serve .3s .16s cubic-bezier(.2,.9,.3,1.1) backwards,strike-out .22s 1.25s forwards }
+  .strike-contract em { animation:strike-slam .17s .66s cubic-bezier(.3,1.5,.5,1) backwards }
+  .strike-spill { transform-origin:50% 0; animation:strike-splat .2s .2s cubic-bezier(.2,.8,.3,1.2) backwards,strike-run .4s 1.08s ease-in forwards }
+  .strike-verse { animation:strike-write .3s .42s linear backwards,strike-out .2s 1.15s forwards }
+  .struck:is([data-by=yeti],[data-by=gargoyle],[data-by=kraken],[data-by=lava],[data-by=storm],[data-by=slime],[data-by=worm],[data-by=vampire],[data-by=ink]) b { animation:strike-slam .16s calc(var(--lag) + .1s) cubic-bezier(.3,1.5,.5,1) backwards }
   .struck[data-by=yeti] img { --x:-150%; animation:strike-fluff .56s calc(var(--lag) + .06s) ease-out both }
   .struck[data-by=yeti] img+img { --x:40% }
   .struck[data-by=yeti] img+img+img { --x:190% }
-  .struck:is([data-by=gargoyle],[data-by=storm]) svg { animation:strike-pop .1s calc(var(--lag) + .05s) steps(2) backwards }
+  .struck:is([data-by=gargoyle],[data-by=storm],[data-by=slime],[data-by=ink]) svg { animation:strike-pop .1s calc(var(--lag) + .05s) steps(2) backwards }
   .king-fight:is([data-act=hit],[data-act=break]) {
     &[data-own=hydra] .king-figure { animation:strike-glitch .42s calc(var(--lag) + .06s) steps(1) }
+    &[data-own=slime] .king-figure { transform-origin:50% 92%; animation:strike-jelly .5s calc(var(--lag) + .06s) ease-out }
+    &[data-own=ink] .king-figure { animation:strike-bleed .5s calc(var(--lag) + .1s) ease-out }
     &[data-own=ghost] .king-figure { mask:linear-gradient(100deg,#000 34%,#0003 44% 58%,#000 68%) 0 0/300% 100%; animation:strike-wiped .5s calc(var(--lag) + .06s) ease-in-out both }
     &[data-own=shade] .king-figure { animation:strike-bleed .5s calc(var(--lag) + .16s) ease-out }
   }
@@ -151,6 +197,11 @@
   .king-fight[data-phase=falling][data-own=hydra] .king-foe>div { transform-origin:50% 55%; animation:strike-off .95s calc(var(--lag) + .15s) both }
   .king-fight[data-phase=falling][data-own=ghost] .king-foe>div { mask:linear-gradient(100deg,#0000 46%,#000 54%) 0 0/300% 100%; animation:strike-erase 1.1s calc(var(--lag) + .1s) linear both }
   .king-fight[data-phase=falling][data-own=yeti] .king-foe>div { transform-origin:50% 92%; animation:strike-melt 1.25s calc(var(--lag) + .1s) ease-in both }
+  .king-fight[data-phase=falling][data-own=slime] .king-foe>div { transform-origin:50% 92%; animation:strike-wake 1.25s calc(var(--lag) + .1s) both }
+  .king-fight[data-phase=falling][data-own=worm] .king-foe { perspective:900px }
+  .king-fight[data-phase=falling][data-own=worm] .king-foe>div { transform-origin:0 50%; animation:strike-turn 1.05s calc(var(--lag) + .25s) cubic-bezier(.5,0,.6,1) both }
+  .king-fight[data-phase=falling][data-own=vampire] .king-foe>div { mask:linear-gradient(#000 40%,#0009 47%,#0000 50%) 0 0/100% 250%; animation:strike-ash 1.2s calc(var(--lag) + .12s) ease-in both }
+  .king-fight[data-phase=falling][data-own=ink] .king-foe>div { mask:linear-gradient(#0000 44%,#0008 49%,#000 56%) 0 100%/100% 250%; animation:strike-drain 1.2s calc(var(--lag) + .12s) ease-in both }
   .king-fight[data-phase=falling][data-own=gargoyle] .king-foe>div { animation:strike-petrify 1.25s calc(var(--lag) + .08s) both }
   .king-fight[data-phase=falling][data-own=kraken] .king-foe>div { animation:strike-sink 1.25s calc(var(--lag) + .1s) ease-in both }
   .king-fight[data-phase=falling] .struck:is([data-by=kraken],[data-by=lava]) { animation:none }
@@ -201,3 +252,13 @@
 @keyframes strike-tide { from { opacity:0; transform:translateY(60%) } }
 @keyframes strike-pose { to { transform:scale(.6) translateY(-13%); filter:saturate(.8) } }
 @keyframes strike-shards { 0% { transform:none; filter:brightness(1.8) } 14% { filter:none } 70% { opacity:1 } 100% { opacity:0; transform:translate(var(--x),120px) rotate(var(--r)) scale(.9) } }
+@keyframes strike-flop { from { transform:translateY(-110%) scale(.8,1.25) } 60% { transform:scale(1.22,.66) } 82% { transform:scale(.94,1.08) } }
+@keyframes strike-ooze { to { opacity:0; transform:translateY(46%) scale(1.3,.24) } }
+@keyframes strike-open { from { opacity:0; transform:perspective(900px) rotateY(-96deg) } }
+@keyframes strike-serve { from { opacity:0; transform:translateY(-80%) rotate(-14deg) } }
+@keyframes strike-splat { from { opacity:0; transform:scale(.2) } }
+@keyframes strike-jelly { 0% { transform:none } 20% { transform:scale(1.2,.76) } 42% { transform:scale(.88,1.14) } 62% { transform:scale(1.07,.94) } 80% { transform:scale(.98,1.03) } 100% { transform:none } }
+@keyframes strike-wake { 0% { transform:none } 14% { transform:scale(1.2,.74) } 34% { transform:translateY(-34%) scale(.84,1.2) } 52% { transform:scale(1.26,.6) } 72% { opacity:1; transform:scale(1.36,.34) } 100% { opacity:0; transform:scale(1.7,.05) } }
+@keyframes strike-turn { 0% { transform:none } 100% { opacity:.2; transform:rotateY(-104deg) skewY(-7deg); filter:brightness(.5) } }
+@keyframes strike-ash { from { mask-position:0 0; filter:none } 30% { filter:sepia(.7) saturate(3) brightness(1.15) } to { mask-position:0 100%; filter:sepia(1) saturate(4) brightness(.6) } }
+@keyframes strike-drain { from { mask-position:0 100%; filter:none } to { mask-position:0 0; filter:blur(3px) brightness(.5) } }
