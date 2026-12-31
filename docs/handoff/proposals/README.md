@@ -338,3 +338,9 @@
 3 張 1254×1254 透明背景：`boss-monthly/{mecha,alarm,chrono}.png`。總覽圖左邊兩張是已完成的 seen、delay 參考。活動王 7 隻全部完成。
 
 總覽圖：boss-monthly/v4-group-7-monthly-c-contact-sheet.png。
+
+## 拼字書蟲重畫版（12-31 新清單第 1 組，boss/worm）
+
+4 張，已覆蓋原本的舊版。紙雕繪本風，保留圓眼鏡與厚書，表情改為收斂的小型變化。`boss/worm/background.png` 為 941×1672 不透明；`boss-smug.png`、`boss-sweat.png`、`boss-rage.png` 為 1254×1254 透明背景，三張只有臉部不同。
+
+總覽圖：boss/worm/v5-group-1-worm-contact-sheet.png。
