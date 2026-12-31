@@ -350,3 +350,9 @@
 1 張 1024×1024 透明背景：`avatars/avatar-aurora.png`，已覆蓋舊版。改為深夜藍身體、短短一撮極光色鬃毛與霧面象牙角。總覽圖左邊是新版，右邊是舊版對照。
 
 總覽圖：avatars/v5-group-2-aurora-contact-sheet.png。
+
+## 每日和每週寶箱（12-31 新清單第 3 組，chests）
+
+4 張 1254×1254 透明背景：`chests/daily-closed.png`、`daily-open.png`、`weekly-closed.png`、`weekly-open.png`。每日為暖蜂蜜色木箱，每週為藍綠色木箱，大小和位置對齊商城寶箱。總覽圖最右欄是商城寶箱對照。
+
+總覽圖：chests/v5-group-3-chests-contact-sheet.png。
