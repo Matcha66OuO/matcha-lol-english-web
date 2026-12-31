@@ -1,0 +1,120 @@
+/* Each hand-made boss fights in its own style. All of it is motion, so nothing shows without. */
+.strike,.struck { display:none; pointer-events:none; user-select:none }
+.king-fight[data-own] .king-hurt svg { display:none }
+/* Bright rooms and wild faces reach the top, where the name and the health have to read. */
+.king-fight[data-own]>header::before { position:absolute; content:""; inset:-24px -24px -26px; z-index:-1; background:linear-gradient(#0a0614d9 40%,#0a061400); pointer-events:none }
+.king-fight[data-own] .king-foe { bottom:-20px }
+.king-fight[data-own] .king-foe::before { opacity:.28 }
+.king-foe>.king-rest { position:absolute; inset:0 }
+
+.strike-bill { position:absolute; left:50%; top:20%; width:min(66%,270px); margin-left:max(-33%,-135px); padding:16px 18px 30px; color:#23202c; font:700 17px/1.45 ui-monospace,"Noto Sans Mono CJK TC",monospace; text-align:center; background:#f6f4ec; filter:drop-shadow(0 8px 10px #0009); --z:14px; clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+  mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--z)) no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 50% 100%/calc(var(--z)*1.6) var(--z) repeat-x }
+.strike-bill b { display:block; font-size:22px }
+.strike-bill small { display:block; font-size:12.5px; color:#5d4f86 }
+.strike-bill hr { margin:7px 0; border:0; border-top:2.5px dashed #23202c }
+.strike-bill p { display:flex; justify-content:space-between; margin:2px 0 }
+.strike-bill .strike-total { font-size:27px; font-weight:900; color:#c81d2b }
+.strike-bill i { display:block; height:38px; margin:9px 6px 6px; background:repeating-linear-gradient(90deg,#23202c 0 3px,#0000 3px 5px,#23202c 5px 6px,#0000 6px 10px,#23202c 10px 15px,#0000 15px 17px) }
+
+.strike-window { position:absolute; left:9%; top:23%; width:72%; max-width:330px; padding:3px; color:#d9ffa6; font:800 18px/1.4 ui-monospace,"Noto Sans Mono CJK TC",monospace; text-align:center; background:#0d2a18; border:4px solid #4cc65f; box-shadow:0 0 0 4px #08190f,10px 12px 0 #08190fb0 }
+.strike-window:nth-child(2) { left:16%; top:33% }
+.strike-window:nth-child(3) { left:22%; top:43% }
+.strike-window b { display:flex; justify-content:space-between; padding:3px 9px; font-size:15px; color:#08190f; background:#4cc65f }
+.strike-window:nth-child(3) b { background:#ff5a48 }
+.strike-window:nth-child(3) { border-color:#ff5a48 }
+.strike-window i { font-style:normal }
+.strike-window p { margin:14px 6px 10px }
+.strike-window span { display:inline-block; margin-bottom:11px; padding:3px 24px; font-size:15px; border:3px solid #4cc65f; background:#14452a }
+
+.strike-chalk { position:absolute; left:50%; top:26%; width:84px }
+.strike-lines { position:absolute; left:4%; right:4%; top:23%; padding:14px 10px; overflow:hidden; color:#f3f1e8; rotate:-3deg; border-radius:10px; background:#24392fe6 }
+.strike-lines b { display:block; margin-bottom:4px; font:900 27px/1.2 var(--display); color:#f6d978 }
+.strike-lines p { margin:0; font:italic 700 24px/1.5 "Segoe Print","Bradley Hand","Comic Sans MS",cursive; white-space:pre }
+.strike-cross { position:absolute; left:50%; top:20%; width:min(92%,380px); translate:-50% 0 }
+
+.strike-cut { position:absolute; left:50%; top:8%; width:min(128vw,640px); translate:-50% 0; max-width:none }
+.strike-seal { position:absolute; right:9%; top:45%; width:74px; height:74px; display:grid; place-content:center; color:#fbeee0; font:900 50px/1 var(--display); background:#c5261c; border:4px solid #fbeee0; outline:4px solid #c5261c; border-radius:7px; rotate:-7deg }
+
+.struck { position:absolute; z-index:3; left:50%; bottom:-20px; width:min(calc(100% - 10px),400px); aspect-ratio:1; translate:-50% 0 }
+.struck[data-by=mummy] b { position:absolute; left:3%; bottom:20%; padding:4px 15px; color:#d2202c; font:900 44px/1.15 var(--display); border:6px solid #d2202c; border-radius:9px; background:#fff8; white-space:nowrap }
+.struck[data-by=hydra] b { position:absolute; left:4%; bottom:24%; padding:2px 10px; font:900 34px/1.2 ui-monospace,monospace; color:#08190f; background:#ff5a48; box-shadow:6px 6px 0 #08190f }
+.struck[data-by=hydra] i { position:absolute; left:12%; width:44%; height:16px; bottom:52%; background:#4cc65f }
+.struck[data-by=hydra] i+i { left:52%; width:30%; bottom:41%; background:#ff5a48 }
+.struck[data-by=hydra] i+i+i { left:30%; width:40%; height:8px; bottom:33%; background:#d9ffa6 }
+.struck[data-by=ghost] img { position:absolute; left:0; bottom:30%; width:44% }
+.struck[data-by=shade] svg { position:absolute; left:18%; bottom:18%; width:60%; overflow:visible }
+.struck[data-by=shade] path { fill:#bcd6da; stroke:#5d7f88; stroke-width:2.5 }
+.struck[data-by=shade] ellipse { fill:none; stroke:#5d7f88; stroke-width:2.5 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .strike { display:block; position:absolute!important; inset:0; z-index:7; overflow:hidden }
+  .struck { display:block }
+  .strike-bill { animation:strike-print .46s .2s steps(12) both,strike-tear .3s 1.12s ease-in forwards }
+  .strike-window { animation:strike-pop .09s .2s steps(2) backwards,strike-shut .12s 1.16s steps(3) forwards }
+  .strike-window:nth-child(2) { animation-delay:.38s,1.23s }
+  .strike-window:nth-child(3) { animation-delay:.56s,1.3s }
+  .king-fight[data-own=hydra]:is([data-act=claw],[data-act=smash]) .king-scene { animation:strike-freeze .9s .2s steps(1) }
+  .strike-chalk { animation:strike-throw .34s .1s cubic-bezier(.5,0,1,.7) both; --x:-120px }
+  .strike-chalk+.strike-chalk { animation-delay:.17s; --x:110px }
+  .strike-chalk+.strike-chalk+.strike-chalk { animation-delay:.24s; --x:-10px }
+  .strike-lines { animation:strike-board .1s .4s backwards,strike-out .2s 1.2s forwards }
+  .strike-lines p { animation:strike-write .16s .44s linear backwards }
+  .strike-lines p+p { animation-delay:.52s }
+  .strike-lines p+p+p { animation-delay:.6s }
+  .strike-lines p+p+p+p { animation-delay:.68s }
+  .strike-cross { animation:strike-slam .16s .82s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.2s forwards }
+  .strike-cut { animation:strike-cut .15s .24s cubic-bezier(.6,0,.2,1) backwards,strike-run .5s .85s ease-in forwards }
+  .strike-seal { animation:strike-slam .16s .52s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .25s 1.1s forwards }
+  .struck { animation:strike-out .14s calc(var(--lag) + .56s) forwards }
+  .struck[data-by=mummy] b { rotate:-13deg; animation:strike-slam .16s calc(var(--lag) + .1s) cubic-bezier(.3,1.5,.5,1) backwards }
+  .struck[data-by=hydra] :is(b,i) { animation:strike-pop .1s calc(var(--lag) + .08s) steps(2) backwards }
+  .struck[data-by=hydra] i+i { animation-delay:calc(var(--lag) + .14s) }
+  .struck[data-by=hydra] i+i+i { animation-delay:calc(var(--lag) + .2s) }
+  .struck[data-by=ghost] img { animation:strike-rub .5s calc(var(--lag) + .04s) ease-in-out both }
+  .struck[data-by=shade] path { transform-origin:50% 60%; animation:strike-drip .18s calc(var(--lag) + .02s) ease-in both }
+  .struck[data-by=shade] ellipse { transform-origin:50px 62px; animation:strike-ring .36s calc(var(--lag) + .18s) ease-out both }
+  .struck[data-by=shade] ellipse+ellipse { animation-delay:calc(var(--lag) + .26s) }
+  .king-fight:is([data-act=hit],[data-act=break]) {
+    &[data-own=hydra] .king-figure { animation:strike-glitch .42s calc(var(--lag) + .06s) steps(1) }
+    &[data-own=ghost] .king-figure { mask:linear-gradient(100deg,#000 34%,#0003 44% 58%,#000 68%) 0 0/300% 100%; animation:strike-wiped .5s calc(var(--lag) + .06s) ease-in-out both }
+    &[data-own=shade] .king-figure { animation:strike-bleed .5s calc(var(--lag) + .16s) ease-out }
+  }
+  /* How each of them goes. */
+  .king-fight[data-phase=falling][data-own] .king-foe { animation:none }
+  .king-fight[data-phase=falling][data-own] .king-foe>div { animation:none }
+  .king-fight[data-phase=falling] .struck:not([data-by=ghost]) { display:none }
+  .king-fight[data-phase=falling] .struck[data-by=ghost] { bottom:6%; animation:none }
+  .king-fight[data-phase=falling] .struck[data-by=ghost] img { animation-duration:1.15s }
+  .king-fight[data-phase=falling][data-own=shade] .king-foe>div { clip-path:polygon(0 0,100% 0,100% 26%,0 66%); animation:strike-half-up 1.1s calc(var(--lag) + .3s) cubic-bezier(.6,0,.9,.6) both }
+  .king-fight[data-phase=falling][data-own=shade] .king-foe>.king-rest { clip-path:polygon(0 66%,100% 26%,100% 100%,0 100%); animation-name:strike-half-down }
+  .king-fight[data-phase=falling][data-own=mummy] .king-foe>div { animation:strike-feed 1.2s calc(var(--lag) + .1s) linear both }
+  .king-fight[data-phase=falling][data-own=mummy] .king-foe>.king-rest { --cut:repeating-linear-gradient(90deg,#000 0 9px,#0000 9px 13px); mask:var(--cut); animation-name:strike-shred }
+  .king-fight[data-phase=falling][data-own=mummy] .king-foe::after { position:absolute; content:"碎紙機"; left:4%; right:4%; bottom:27%; height:46px; z-index:2; display:grid; place-content:center; color:#f6f4ec; font:900 19px/1 var(--display); letter-spacing:.3em; border:4px solid #23202c; border-radius:9px; background:linear-gradient(#6a5b8c,#43264f 60%,#23202c); box-shadow:0 7px 0 #23202c; animation:strike-jolt .12s 10 linear }
+  .king-fight[data-phase=falling][data-own=hydra] .king-foe>div { transform-origin:50% 55%; animation:strike-off .95s calc(var(--lag) + .15s) both }
+  .king-fight[data-phase=falling][data-own=ghost] .king-foe>div { mask:linear-gradient(100deg,#0000 46%,#000 54%) 0 0/300% 100%; animation:strike-erase 1.1s calc(var(--lag) + .1s) linear both }
+}
+@keyframes strike-print { from { clip-path:polygon(0 0,100% 0,100% 0,0 0) } to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%) } }
+@keyframes strike-tear { 25% { transform:rotate(-5deg) } to { transform:translateY(110vh) rotate(13deg) } }
+@keyframes strike-pop { from { opacity:0; transform:scale(.7) } }
+@keyframes strike-shut { to { opacity:0; transform:scaleY(.04) } }
+@keyframes strike-freeze { 0% { filter:none } 5% { filter:grayscale(1) brightness(1.7) } 95% { filter:none } }
+@keyframes strike-throw { from { opacity:1; transform:translate(-50%,0) scale(.25) } 99% { opacity:1 } to { opacity:0; transform:translate(calc(-50% + var(--x)),190px) rotate(620deg) scale(2.7) } }
+@keyframes strike-board { from { opacity:0 } }
+@keyframes strike-write { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0) } }
+@keyframes strike-slam { from { opacity:0; transform:scale(2.1) } }
+@keyframes strike-out { to { opacity:0 } }
+@keyframes strike-cut { from { clip-path:polygon(100% 0,100% 0,100% 0,100% 0) } to { clip-path:polygon(-60% 40%,60% -60%,160% 60%,40% 160%) } }
+@keyframes strike-run { to { opacity:0; transform:translateY(54px) scaleY(1.12); filter:blur(5px) } }
+@keyframes strike-rub { 0% { opacity:0; transform:translate(-20%,20%) rotate(-8deg) } 14% { opacity:1 } 40% { transform:translate(60%,-60%) rotate(6deg) } 62% { transform:translate(86%,30%) rotate(-6deg) } 88% { opacity:1 } 100% { opacity:0; transform:translate(160%,-50%) rotate(8deg) } }
+@keyframes strike-wiped { from { mask-position:100% 0 } to { mask-position:0 0 } }
+@keyframes strike-drip { 0% { opacity:1; transform:translateY(-130px) } 99% { opacity:1; transform:none } 100% { opacity:0; transform:scale(1.4,.2) } }
+@keyframes strike-ring { 0% { opacity:1; transform:scale(.2) } 100% { opacity:0; transform:scale(1.9) } }
+@keyframes strike-bleed { 0% { filter:none } 28% { filter:blur(7px) contrast(1.5) opacity(.8) } 100% { filter:blur(0) } }
+@keyframes strike-glitch { 0% { clip-path:inset(0 0 58% 0); transform:translateX(22px) } 20% { clip-path:inset(34% 0 30% 0); transform:translateX(-26px) } 40% { clip-path:inset(0); transform:translateX(12px); filter:invert(1) hue-rotate(90deg) } 60% { clip-path:inset(18% 0 44% 0); transform:translateX(-14px) } 80%,100% { clip-path:none; transform:none } }
+@keyframes strike-half-up { 0% { transform:none } 70% { opacity:1 } 100% { opacity:0; transform:translate(-88px,54px) rotate(-9deg); filter:blur(4px) } }
+@keyframes strike-half-down { 0% { transform:none } 70% { opacity:1 } 100% { opacity:0; transform:translate(70px,30px) rotate(5deg); filter:blur(4px) } }
+@keyframes strike-feed { from { transform:none; clip-path:inset(0 0 30% 0) } to { transform:translateY(72%); clip-path:inset(0 0 100% 0) } }
+@keyframes strike-shred { from { transform:none; clip-path:inset(72% 0 0 0) } to { transform:translateY(72%); clip-path:inset(0) } }
+@keyframes strike-jolt { 50% { transform:translate(2px,-2px) } }
+@keyframes strike-off { 0% { transform:none; filter:none } 22% { transform:scale(1.06,.9); filter:brightness(2.4) } 48% { transform:scale(1.25,.012); filter:brightness(6) } 78% { opacity:1; transform:scale(.02,.012); filter:brightness(9) } 100% { opacity:0; transform:scale(0) } }
+@keyframes strike-erase { from { mask-position:100% 0 } to { mask-position:0 0 } }

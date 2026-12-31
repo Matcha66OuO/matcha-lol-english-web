@@ -27,7 +27,8 @@ try {
   const { KingsPage, KingButton } = await load("components/Kings.tsx");
   const { KingFight, Prompt, Result } = await load("views/KingFight.tsx");
   const { KingBits } = await load("components/KingBits.tsx");
-  const { painted } = await load("components/KingFigure.tsx");
+  const { painted, WHOLE } = await load("components/KingFigure.tsx");
+  const { FAREWELL, hasStrike, KingStrike, KingStruck } = await load("components/KingStrike.tsx");
   const DAY = 86400000, WEEK = 7 * DAY;
   const friday = new Date(2027, 0, 8, 10).getTime(); // the week of Thursday 2027-01-07
   const at = (step, more = {}) => ({ ...initialProgress(friday), rank: { ...initialProgress(friday).rank, step, lp: 40 }, peakStep: step, coins: 100, ...more });
@@ -354,6 +355,16 @@ try {
       assert.equal(/king-fight"[^>]*data-stage="(\w+)"/.exec(html)?.[1], stage, `${hp}`);
     }
     for (const { id } of ALL_KINGS) assert.equal(show(createElement(KingBits, { id, wild: true })).match(/<svg/g).length, 12, id);
+    // Bosses with their own art: every whole-picture mood is there, and their tricks name what the answer really cost.
+    for (const [id, moods] of Object.entries(WHOLE)) for (const mood of moods) assert.ok(painted(id, mood), `${id} has no ${mood} picture`);
+    for (const id of Object.keys(FAREWELL)) {
+      const html = show(createElement(KingStrike, { id, lost: 1, late: false, charge: false, word: "receipt" }));
+      assert.ok(KING_BY_ID.has(id) && html.includes('aria-hidden="true"') && !/undefined|src=""/.test(html), id);
+      assert.ok(!/undefined/.test(show(createElement(KingStruck, { id, big: false, turn: 3 }))), id);
+    }
+    assert.match(show(createElement(KingStrike, { id: "mummy", lost: 1, late: true, charge: false, word: "" })), /發呆太久.*應付.*1 滴血/s);
+    assert.ok(show(createElement(KingStrike, { id: "ghost", lost: 1, late: false, charge: false, word: "receipt" })).includes("receipt  receipt"));
+    assert.ok(!hasStrike("slime") && !hasStrike("ink"));
     assert.ok(show(createElement(KingButton, { p: at(0), at: friday, onClick: none })).includes("魔王對決"));
     assert.ok(show(createElement(KingButton, { p: half, at: friday, onClick: none })).includes("打到一半"));
     for (const id of [...ready, "ink"]) for (const practice of [false, true]) {

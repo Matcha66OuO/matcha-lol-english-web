@@ -3,6 +3,7 @@ import { Heart, Pause, Play, RotateCcw } from "lucide-react";
 import { AvatarSkin } from "../components/AvatarSkin";
 import { KingBits } from "../components/KingBits";
 import { CAT_FACE, CAT_SLASH, KingFigure, painted, WaxSeal, WHOLE, type KingMood } from "../components/KingFigure";
+import { farewell, hasStrike, KingStrike, KingStruck, splits } from "../components/KingStrike";
 import { CatPower, MarkBar, Scroll } from "../components/Kings";
 import { Action } from "../components/ui";
 import { ITEM_BY_ID } from "../data/wordBank";
@@ -11,7 +12,7 @@ import { comeBack, FREE_BREAKS, newFight, SEAL_EVERY, solution, strike, type Blo
 import { INK, KING_BY_ID } from "../engine/kingList";
 import { enterFight, kingStatus, SEAL_POWER, type KingPrize } from "../engine/kings";
 import { powerAt, sealCount } from "../engine/power";
-import { playSound } from "../engine/sfx";
+import { playSound, type Sound } from "../engine/sfx";
 import type { Progress } from "../types";
 import "../components/cat.css";
 import "../components/boss.css";
@@ -20,11 +21,15 @@ import "./king.css";
 
 const INTRO_MS = 1500;
 const HIT_MS = 620, BREAK_MS = 950, BURST_MS = 1450; // the blow lands before the next question
-const WRONG_MS = 1700;  // long enough to read the right answer; a tap moves on
+const WRONG_MS = 1700;  // long enough to read the right answer; a tap moves on. A boss with its own trick needs a little more
 const SKIP_MS = 550;
 const DEATH_MS = 1500, CUT_MS = 650; // the cat's cut-in comes first
 const DEBOUNCE_MS = 150;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Bosses that fight in their own style: hitting you, being hit, going down.
+const OWN_SOUNDS: Record<string, readonly [Sound, Sound, Sound] | undefined> = {
+  mummy: ["printer", "stamp", "shredder"], hydra: ["crash", "glitch", "powerOff"], ghost: ["chalk", "eraser", "bell"], shade: ["inkCut", "drip", "sliced"] };
 
 // Three claw marks, thick in the middle and sharp at both ends.
 const CLAWS = ["M8 62Q34 40 66 6 44 48 8 62Z", "M14 84Q50 58 88 12 60 66 14 84Z", "M38 94Q66 72 94 40 74 80 38 94Z"];
@@ -119,13 +124,15 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
     latest.current = result.fight;
     setFlash({ picked: option, blow, combo: result.fight.combo, hp: result.fight.hp, hearts: result.fight.hearts });
     const { hp, full, over } = result.fight;
-    if (!blow.correct) void playSound("maul");
+    const own = OWN_SOUNDS[id];
+    if (!blow.correct) { void playSound("maul"); if (own) void playSound(own[0]); }
     else {
       // The combo's rising note stays on top of the blow, so a streak can be heard climbing.
       void playSound(blow.burst ? "seal" : "claw");
       if (blow.burst) void playSound("slash");
+      else if (own) void playSound(own[1]);
       void playSound(blow.broke ? "blast" : "hit", blow.broke ? 2 : result.fight.combo);
-      if (over) falls.current = window.setTimeout(() => void playSound("topple"), blow.burst ? CUT_MS : 100);
+      if (over) falls.current = window.setTimeout(() => void playSound(own?.[2] ?? "topple"), blow.burst ? CUT_MS : 100);
       else if (hp * 3 <= full && fight.hp * 3 > full) falls.current = window.setTimeout(() => void playSound("roar"), blow.burst ? CUT_MS + 150 : 200);
     }
     save();
@@ -133,7 +140,7 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
     if (result.fight.over === "win") {
       setPhase("falling");
       timer.current = window.setTimeout(finish, calm() ? 300 : DEATH_MS + (blow.burst ? CUT_MS : 0));
-    } else timer.current = window.setTimeout(next, blow.correct ? blow.burst ? BURST_MS : blow.broke ? BREAK_MS : HIT_MS : WRONG_MS);
+    } else timer.current = window.setTimeout(next, blow.correct ? blow.burst ? BURST_MS : blow.broke ? BREAK_MS : HIT_MS : WRONG_MS + (own ? 400 : 0));
   }
   // Read the right answer already? A tap goes on.
   function skip() {
@@ -212,9 +219,9 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
   const big = blow?.broke || blow?.burst;
   const speech = phase === "intro" ? resumed && !fight.practice ? "還沒打完呢，繼續。" : king.lines.meet : phase === "falling" ? king.lines.beat : q.charge && !blow ? king.lines.charge : weak && blow?.correct ? king.lines.hurt : "";
   const seal = blow?.burst ? 3 : combo % SEAL_EVERY as 0 | 1 | 2;
-  const scene = painted(id, "scene");
+  const scene = painted(id, "scene"), own = hasStrike(id);
   return <section className="brawl king-fight" aria-label={`挑戰${king.name}`} style={color} data-act={act} data-phase={phase} data-burst={blow?.burst || undefined} data-charge={(q.charge && !blow) || undefined}
-    data-stage={stage} data-grows={!!WHOLE[id] || undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
+    data-stage={stage} data-grows={!!WHOLE[id] || undefined} data-own={own ? id : undefined} data-final={id === INK.id || undefined} onPointerDown={skip}>
     {scene && <img className="king-scene" src={scene} alt="" draggable={false}/>}
     <header>
       <button type="button" className="icon-button" aria-label="暫停" onClick={pause}><Pause size={20} fill="currentColor"/></button>
@@ -224,7 +231,8 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
     </header>
     <div className="king-stage">
       {stage && phase !== "intro" && <KingBits key={stage} id={id} wild={stage === "rage"}/>}
-      <div className="king-foe"><div><KingFigure id={id} mood={mood}/></div></div>
+      <div className="king-foe"><div><KingFigure id={id} mood={mood}/></div>{phase === "falling" && splits(id) && <div className="king-rest" aria-hidden="true"><KingFigure id={id} mood={mood}/></div>}</div>
+      {own && blow?.correct && <KingStruck id={id} big={!!big} turn={fight.asked}/>}
       {blow?.correct && <><svg className="king-slash" viewBox="0 0 100 100" aria-hidden="true">{CLAWS.map((d, i) => <g key={i}><path d={d}/><path d={d}/></g>)}</svg>
         <span className="king-damage" data-big={big || undefined}>{blow.burst ? "破封！" : blow.broke ? "打斷！" : ""}<b>{blow.damage}</b></span></>}
       {speech && <span className="king-says" key={speech}>{speech}</span>}
@@ -244,8 +252,9 @@ export function KingFight({ p, at, id, practice, onRecord, onLeave, onPractice }
       className={flash ? option === q.answer ? "right" : option === flash.picked ? "wrong" : "dim" : undefined}
       onPointerDown={event => { if (event.isPrimary && !event.button) answer(option); }}
       onClick={event => { if (!event.detail) answer(option); }}>{option}</button>)}</div>
-    {phase === "falling" && <strong className="king-ko">打倒了！</strong>}
+    {phase === "falling" && <strong className="king-ko">{farewell(id)}</strong>}
     {blow && !blow.correct && <div className="king-hurt" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">{CLAWS.map((d, i) => <path key={i} d={d}/>)}</svg></div>}
+    {own && blow && !blow.correct && <KingStrike id={id} lost={fight.hearts - hearts} late={!flash?.picked} charge={!!q.charge} word={q.mode === "enZh" ? ITEM_BY_ID.get(q.id)!.term : q.answer}/>}
     {phase === "intro" && <div className="king-intro" aria-hidden="true"><small>{king.title}</small><strong>{king.name}</strong></div>}
     {phase === "paused" && <div className="brawl-pause" role="dialog" aria-label="暫停中">
       <h2>暫停中</h2>

@@ -1,7 +1,8 @@
 """把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/，頭像放進 src/art/avatar/。需要 Pillow 和 numpy。
 用法：python3 scripts/king-art.py <原圖資料夾> <id> [<id> …]
 原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。
-表情只換 box 裡的臉；whole 列的表情（史萊姆抓狂）是整張圖。"""
+表情只換 box 裡的臉；whole 列的表情（例如史萊姆抓狂）是整張圖。
+木乃伊、九頭蛇、月影刺客、考場幽靈的原圖由 scripts/king-draw/ 畫出來。"""
 import math, sys
 from pathlib import Path
 import numpy as np
@@ -53,12 +54,12 @@ def nib(d):
 KINGS = {
     "slime": dict(box=(468, 724, 740, 864), whole=("rage",), head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
     "worm": dict(box=(496, 144, 872, 340), head=(300, 0, 960, 660), wax="#a32f35", emblem=book),
-    "mummy": dict(box=(352, 120, 792, 536), head=(270, 0, 880, 610), wax="#d99a2b", emblem=receipt),
+    "mummy": dict(whole=("sweat", "rage"), head=(250, 20, 880, 650), wax="#d99a2b", emblem=receipt),
     "yeti": dict(box=(404, 124, 856, 528), head=(330, 20, 930, 620), wax="#4aa6e0", emblem=flake),
-    "hydra": dict(box=(436, 136, 940, 460), head=(360, 10, 980, 630), wax="#2f8f62", emblem=bars),
+    "hydra": dict(whole=("sweat", "rage"), head=(360, 40, 860, 540), wax="#2f8f62", emblem=bars),
     "gargoyle": dict(box=(396, 52, 868, 512), head=(300, 0, 950, 650), wax="#8a6fd6", emblem=quote),
-    "shade": dict(box=(372, 280, 820, 636), head=(270, 130, 920, 780), wax="#1f9c86", emblem=crescent),
-    "ghost": dict(box=(392, 256, 844, 604), head=(290, 60, 950, 720), wax="#5f62d8", emblem=clock),
+    "shade": dict(whole=("sweat", "rage"), head=(190, 60, 910, 780), wax="#a8322a", emblem=crescent),
+    "ghost": dict(whole=("sweat", "rage"), head=(260, 60, 960, 760), wax="#5f62d8", emblem=clock),
     "kraken": dict(box=(296, 116, 904, 756), head=(260, 40, 940, 720), wax="#e0503c", emblem=anchor),
     "lava": dict(box=(340, 40, 904, 436), head=(300, 10, 940, 650), wax="#e8641c", emblem=key),
     "storm": dict(box=(364, 164, 904, 724), head=(300, 60, 960, 720), wax="#9a3fe0", emblem=bolt),

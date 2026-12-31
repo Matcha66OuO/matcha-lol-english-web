@@ -1,7 +1,8 @@
 import { soundVoice } from "./sound";
 
-type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast"
-  | "claw" | "seal" | "slash" | "maul" | "roar" | "topple";
+export type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast"
+  | "claw" | "seal" | "slash" | "maul" | "roar" | "topple"
+  | "printer" | "stamp" | "shredder" | "crash" | "glitch" | "powerOff" | "chalk" | "eraser" | "bell" | "inkCut" | "drip" | "sliced";
 // `to` slides the note there; "noise" is a rush of air around that frequency.
 type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType | "noise", to?: number, gain?: number];
 
@@ -44,6 +45,22 @@ const effects: Record<Sound, Note[]> = {
   roar: [[92, 0, .75, "sawtooth", 58, .12], [138, .02, .7, "sawtooth", 78, .07], [340, 0, .8, "noise", 150, .6], [900, .08, .5, "noise", 380, .22]],
   // It goes down: wobbling, falling, and the floor shakes.
   topple: [[300, 0, .12, "sawtooth", 240, .05], [300, .16, .12, "sawtooth", 220, .05], [420, .34, .62, "sawtooth", 70, .06], [900, .4, .55, "noise", 160, .3], [78, .95, .55, "triangle", 34, .42], [240, .95, .4, "noise", 90, .9]],
+  // Bosses that fight in their own style. A till printing the bill, a rubber stamp, a paper shredder.
+  printer: [...Array.from({ length: 9 }, (_, i): Note => [i % 2 ? 1900 : 1500, .2 + i * .05, .036, "noise", undefined, .5]), [230, .2, .46, "square", 250, .03], [3200, 1.1, .12, "noise", 1200, .5]],
+  stamp: [[150, .08, .13, "triangle", 60, .34], [900, .08, .05, "noise", 300, .6]],
+  shredder: [[105, .1, 1.15, "sawtooth", 96, .06], [210, .1, 1.15, "square", 190, .02], ...Array.from({ length: 12 }, (_, i): Note => [2400, .14 + i * .09, .06, "noise", 1300, .4])],
+  // Three error beeps; a skipping picture; a screen going dark.
+  crash: [[440, .2, .1, "square", undefined, .05], [440, .38, .1, "square", undefined, .05], [330, .56, .3, "square", undefined, .06], [90, .56, .3, "sawtooth", 60, .06]],
+  glitch: [[880, .06, .04, "square", undefined, .035], [220, .11, .05, "square", undefined, .045], [1320, .17, .04, "square", undefined, .03], [160, .22, .09, "square", 90, .045]],
+  powerOff: [[1500, .1, .5, "square", 60, .045], [6000, .1, .42, "noise", 300, .22], [2400, .62, .06, "sine", undefined, .06], [55, .1, .6, "sawtooth", 34, .06]],
+  // Chalk on a board, the felt eraser, and the bell everybody waited for.
+  chalk: [[1700, .2, .03, "noise", undefined, .9], [2000, .27, .03, "noise", undefined, .9], [1500, .34, .03, "noise", undefined, .9], [2900, .44, .1, "noise", 2300, .32], [2600, .54, .1, "noise", 3100, .32], [3000, .64, .1, "noise", 2400, .32], [2200, .82, .07, "noise", 1300, .8], [1800, .92, .09, "noise", 1000, .8]],
+  eraser: [[700, .04, .16, "noise", 1100, .4], [1000, .2, .13, "noise", 600, .4], [650, .33, .18, "noise", 1200, .35]],
+  bell: [[659.25, .1, .5, "sine", undefined, .16], [523.25, .42, .5, "sine", undefined, .16], [587.33, .74, .5, "sine", undefined, .16], [392, 1.06, .8, "sine", undefined, .18], [1318.5, .1, .3, "sine", undefined, .03], [1046.5, .42, .3, "sine", undefined, .03], [1174.66, .74, .3, "sine", undefined, .03]],
+  // One long cut and what it throws; a drop of water; two halves parting.
+  inkCut: [[1200, .18, .16, "noise", 5200, .6], [2960, .24, .5, "triangle", undefined, .035], [420, .36, .2, "noise", 160, .9], [700, .46, .09, "noise", 300, .5], [560, .58, .1, "noise", 240, .4], [150, .52, .14, "triangle", 60, .28]],
+  drip: [[520, .14, .09, "sine", 1250, .14], [380, .24, .1, "sine", 820, .07]],
+  sliced: [[1400, 0, .2, "noise", 6000, .5], [2793, .06, .8, "triangle", undefined, .04], [4186, .06, .6, "sine", undefined, .025], [500, .75, .4, "noise", 130, .6], [82, .8, .45, "triangle", 36, .36]],
 };
 
 // 單字亂鬥 climbs a five-note scale for two octaves, then keeps circling its top,

@@ -30,7 +30,7 @@
 .king-fight>.king-scene { transition:scale .7s calc(var(--lag) + .1s),filter .5s }
 .king-fight[data-stage=rage]>.king-scene { scale:1.1 }
 .king-foe { transition:scale .45s calc(var(--lag) + .1s) cubic-bezier(.2,1.5,.35,1),translate .45s calc(var(--lag) + .1s); transform-origin:50% 100%; scale:var(--rest,.68) }
-.king-fight[data-grows] .king-foe { --rest:1 }
+.king-fight[data-grows]:not([data-own]) .king-foe { --rest:1 }
 .king-fight[data-final] .king-foe { --rest:.8 }
 .king-fight[data-stage=sweat] .king-foe { scale:calc(var(--rest,.68)*.92) }
 .king-fight[data-stage=rage] .king-foe { scale:1 }
@@ -117,7 +117,7 @@
   .king-intro { animation:king-fade 1.5s linear forwards }
   .king-intro strong { animation:brawl-slam .35s .45s cubic-bezier(.2,1.5,.4,1) backwards }
   .king-ko { animation:brawl-slam .35s calc(var(--lag) + .4s) cubic-bezier(.2,1.5,.4,1) backwards }
-  .king-figure[data-whole] .king-face[data-on] { transform-origin:50% 88%; animation:king-transform .7s calc(var(--lag) + .1s) cubic-bezier(.2,1.5,.35,1) backwards }
+  .king-fight[data-stage=rage] .king-figure[data-whole] .king-face[data-on] { transform-origin:50% 88%; animation:king-transform .7s calc(var(--lag) + .1s) cubic-bezier(.2,1.5,.35,1) backwards }
   .king-fight[data-stage=sweat]:not([data-act]) .king-figure { animation:king-tremble 1.9s linear infinite }
   .king-fight[data-stage=rage] .king-foe>div { animation-duration:.8s; animation-name:king-heave }
   .king-fight[data-stage=rage] .king-foe::before { animation:king-glow .8s ease-in-out infinite alternate }
