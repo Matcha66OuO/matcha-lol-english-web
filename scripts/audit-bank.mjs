@@ -2684,7 +2684,7 @@ for (const { name, file, cefr, digit, sentence, short, passage } of [
   if (longest / rows.length > .4) errors.push(`medium: the answer is the longest option in ${longest}/${rows.length}`);
   console.log(`Medium sets: ${groups.size}, ${rows.length} questions; answer strictly longest in ${longest}`);
 }
-// Texts for the reading mode only (toeicReads.json, V2.49). Each names the rank
+// Texts for the reading mode only (toeicReads.json, V2.50). Each names the rank
 // it was written for, which sets its difficulty, its label and its length.
 {
   const lengths = { iron: [12, 32], bronze: [30, 50], silver: [60, 95], gold: [70, 105], platinum: [100, 150], emerald: [120, 220], diamond: [180, 260], master: [200, 280] };

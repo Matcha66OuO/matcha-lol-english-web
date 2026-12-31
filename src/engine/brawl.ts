@@ -1,4 +1,5 @@
 import brawlSets from "../data/brawlSets.json";
+import brawlTraps from "../data/brawlTraps.json";
 import { ITEM_BY_ID } from "../data/wordBank";
 import type { BrawlRecord, Progress } from "../types";
 import { dayNumber, latestDay, localDay, newActivity } from "./activity";
@@ -12,6 +13,8 @@ import { MASTERY_STEPS, reviewWeakPoint } from "./srsEngine";
 // them can be the near options. `far` names two sets from another field for the
 // option that is easy to rule out. `apart` names pairs that are close enough for
 // either to pass (renew 續約, extend 延長): they never meet in one question.
+// brawlTraps.json holds the Chinese of words that only look like the answer
+// (receipt 收據, recipe 食譜). They come in once the player is on a roll (V2.49).
 //
 // Four quick choices can be guessed, so nothing here touches the rank, LP, the
 // ability estimate, the predicted score or the accuracy on the profile.
@@ -29,9 +32,17 @@ export const BRAWL_WORDS: BrawlWord[] = SETS.flatMap((set, i) => Object.entries(
   return { id, term, zh, rating: itemMmr(ITEM_BY_ID.get(id)!), set: i };
 }));
 export const BRAWL_BY_ID = new Map(BRAWL_WORDS.map(word => [word.id, word]));
+const TRAPS = brawlTraps as Record<string, Record<string, string>>;
 /** The wrong options a word may ever be shown with. */
 export const nearOptions = (word: BrawlWord) => glosses[word.set].filter(zh => zh !== word.zh && !kept.get(word.term)?.includes(zh));
 export const farOptions = (word: BrawlWord) => farGlosses[word.set];
+export const trapOptions = (word: BrawlWord) => Object.values(TRAPS[word.term] ?? {});
+const termByGloss = SETS.map(set => new Map(Object.entries(set.words).map(([term, zh]) => [zh, term])));
+/** The English behind a wrong option, to say what the word was mixed up with. */
+export function optionTerm(word: BrawlWord, zh: string) {
+  const trap = Object.entries(TRAPS[word.term] ?? {}).find(([, gloss]) => gloss === zh);
+  return trap?.[0] ?? [word.set, ...SETS[word.set].far.map(term => setOf.get(term)!)].map(i => termByGloss[i].get(zh)).find(Boolean);
+}
 
 export const ROUND_MS = 60_000;
 export const PENALTY_MS = 3_000;
@@ -42,22 +53,33 @@ const POINTS = 10;
 export const isBurst = (combo: number) => combo === 10 || combo === 30 || (combo > 0 && combo % 50 === 0);
 export const burstPoints = (combo: number) => combo * 5;
 
-const EASE = 220;      // the first words sit well below the player
+const EASE = 220;      // a beginner's first words sit well below them
+const EASE_SKILLED = 100; // everybody else starts closer to their own level
 const REACH = 260;     // and the hardest ones a little above
 const BEGINNER = 660;  // vocabulary rating below which the opening is gentler
 const RETURNS = [5, 9]; // a missed word comes back after this many others, twice at most
 const OLD_MISSES = 3;  // words waiting for review that one round brings back
 const RECENT = 150;
 
-export type BrawlQuestion = { word: BrawlWord; options: string[]; back: boolean };
+// Five right in a row take the options up a stage, a miss takes them down one.
+const STAGE = 5;
+export type BrawlStage = 0 | 1 | 2;
+export const stageOf = (heat: number) => Math.min(2, Math.floor(heat / STAGE)) as BrawlStage;
+export const warmer = (heat: number, correct: boolean) => correct ? Math.min(3 * STAGE - 1, heat + 1) : Math.max(0, (stageOf(heat) - 1) * STAGE);
+export const TOP_STAGE_BONUS = 1.5;
+
+/** `stage` is what the question is worth, whatever options the word had to offer. */
+export type BrawlQuestion = { word: BrawlWord; options: string[]; back: boolean; stage: BrawlStage };
 export type BrawlRound = {
   score: number; combo: number; best: number; right: number; asked: number;
-  ability: number; level: number;
+  ability: number; level: number; heat: number;
   seen: string[]; returning: { id: string; at: number; times: number }[]; old: string[]; avoid: string[];
   missed: string[]; saved: string[];
   q: BrawlQuestion;
 };
-export type BrawlVerdict = { correct: boolean; points: number; burst: number; time: number; saved: boolean };
+export type BrawlVerdict = { correct: boolean; points: number; burst: number; time: number; saved: boolean;
+  /** The word whose Chinese was picked by mistake. */
+  mixed?: string };
 
 type Random = () => number;
 function take<T>(pool: T[], count: number, random: Random) {
@@ -66,48 +88,53 @@ function take<T>(pool: T[], count: number, random: Random) {
   return out;
 }
 
-// Two near options and one far one. The first words of a beginner get one near
-// option, and a long combo gets three.
-export const nearCount = (ability: number, asked: number, combo: number) =>
-  ability < BEGINNER && asked < 5 ? 1 : combo >= 30 ? 3 : 2;
+// Stage 0 has two near options and a far one, or a single near one for the first
+// words of a beginner. Stage 1 has three near ones. Stage 2 has two that look
+// like the answer and one near, but a beginner never meets more than one of those.
+export const optionPlan = (ability: number, asked: number, stage: BrawlStage) =>
+  stage === 2 ? ability < BEGINNER ? { traps: 1, near: 2 } : { traps: 2, near: 1 }
+    : { traps: 0, near: stage === 1 ? 3 : ability < BEGINNER && asked < 5 ? 1 : 2 };
 
-function question(word: BrawlWord, near: number, back: boolean, random: Random): BrawlQuestion {
-  const wrong = take(nearOptions(word), near, random);
-  wrong.push(...take(farOptions(word).filter(zh => !wrong.includes(zh)), 3 - wrong.length, random));
-  return { word, options: take([word.zh, ...wrong], 4, random), back };
+function question(word: BrawlWord, round: Omit<BrawlRound, "q">, back: boolean, random: Random): BrawlQuestion {
+  const stage = stageOf(round.heat), plan = optionPlan(round.ability, round.asked, stage);
+  const wrong = take(trapOptions(word), plan.traps, random);
+  // A word without look-alikes gets near options in their place.
+  const fill = (pool: string[], count: number) => wrong.push(...take(pool.filter(zh => !wrong.includes(zh)), count, random));
+  fill(nearOptions(word), plan.near + plan.traps - wrong.length);
+  fill(farOptions(word), 3 - wrong.length);
+  return { word, options: take([word.zh, ...wrong], 4, random), back, stage };
 }
 
 function draw(round: Omit<BrawlRound, "q">, last: BrawlQuestion | undefined, random: Random): BrawlQuestion {
-  const near = nearCount(round.ability, round.asked, round.combo);
   // Never two in a row, or a bad start would go around the same few words.
   const back = last?.back ? undefined : round.returning.find(entry => entry.at <= round.asked && entry.id !== last?.word.id);
-  if (back) return question(BRAWL_BY_ID.get(back.id)!, near, true, random);
+  if (back) return question(BRAWL_BY_ID.get(back.id)!, round, true, random);
   const old = round.asked > 0 && round.asked % 8 === 0 ? round.old.find(id => !round.seen.includes(id)) : undefined;
-  if (old) return question(BRAWL_BY_ID.get(old)!, near, false, random);
+  if (old) return question(BRAWL_BY_ID.get(old)!, round, false, random);
   const seen = new Set(round.seen), avoid = new Set(round.avoid);
   const fresh = BRAWL_WORDS.filter(word => !seen.has(word.id));
   const gap = (word: BrawlWord) => Math.abs(word.rating - round.level) + (avoid.has(word.id) ? 150 : 0);
   // The whole bank in one round is out of reach for a person; start over if it happens.
   const pool = (fresh.length ? fresh : BRAWL_WORDS.filter(word => word.id !== last?.word.id)).sort((a, b) => gap(a) - gap(b)).slice(0, 24);
-  return question(pool[Math.floor(random() * pool.length)], near, false, random);
+  return question(pool[Math.floor(random() * pool.length)], round, false, random);
 }
 
 export function newRound(p: Progress, random: Random = Math.random): BrawlRound {
   const ability = p.abilities.vocab.rating;
   const old = Object.entries(p.weakPoints).filter(([id, point]) => point.box < MASTERY_STEPS && BRAWL_BY_ID.has(id))
     .sort(([, a], [, b]) => a.due - b.due).slice(0, OLD_MISSES).map(([id]) => id);
-  const round = { score: 0, combo: 0, best: 0, right: 0, asked: 0, ability, level: ability - EASE,
+  const round = { score: 0, combo: 0, best: 0, right: 0, asked: 0, ability, level: ability - (ability < BEGINNER ? EASE : EASE_SKILLED), heat: 0,
     seen: [], returning: [], old, avoid: p.brawl?.recent ?? [], missed: [], saved: [] };
   return { ...round, q: draw(round, undefined, random) };
 }
 
 export function answerBrawl(round: BrawlRound, picked: string, random: Random = Math.random): { round: BrawlRound; verdict: BrawlVerdict } {
-  const { word, back } = round.q;
+  const { word, back, stage } = round.q;
   const correct = picked === word.zh;
   const combo = correct ? round.combo + 1 : 0;
   const right = round.right + Number(correct);
   const burst = correct && isBurst(combo) ? combo : 0;
-  const points = correct ? POINTS * multiplier(combo) + (burst && burstPoints(burst)) : 0;
+  const points = correct ? POINTS * multiplier(combo) * (stage === 2 ? TOP_STAGE_BONUS : 1) + (burst && burstPoints(burst)) : 0;
   const asked = round.asked + 1;
   // Words climb faster while the combo is hot and step well back after a miss.
   const level = Math.max(round.ability - EASE - 120, Math.min(round.ability + REACH, round.level + (correct ? combo >= 10 ? 16 : 9 : -60)));
@@ -115,12 +142,12 @@ export function answerBrawl(round: BrawlRound, picked: string, random: Random = 
   const times = round.returning.find(entry => entry.id === word.id)?.times ?? 0;
   if (!correct && times < RETURNS.length) returning.push({ id: word.id, at: asked + RETURNS[times], times: times + 1 });
   const saved = correct && back;
-  const next = { ...round, score: round.score + points, combo, best: Math.max(round.best, combo), right, asked, level, returning,
+  const next = { ...round, score: round.score + points, combo, best: Math.max(round.best, combo), right, asked, level, returning, heat: warmer(round.heat, correct),
     seen: round.seen.includes(word.id) ? round.seen : [...round.seen, word.id],
     missed: correct || round.missed.includes(word.id) ? round.missed : [...round.missed, word.id],
     saved: saved ? [...round.saved.filter(id => id !== word.id), word.id] : correct ? round.saved : round.saved.filter(id => id !== word.id) };
   return { round: { ...next, q: draw(next, round.q, random) },
-    verdict: { correct, points, burst, saved, time: correct ? bonusMs(right) : -PENALTY_MS } };
+    verdict: { correct, points, burst, saved, time: correct ? bonusMs(right) : -PENALTY_MS, ...(!correct && { mixed: optionTerm(word, picked) }) } };
 }
 
 // Rewards ---------------------------------------------------------------------

@@ -60,7 +60,7 @@ export const LENGTHS: readonly { from: number; shelves: readonly Shelf[] }[] = [
 ];
 
 // Before the first text the rank is the best guess. Whoever read here before
-// V2.49 already has a reading ability that says more.
+// V2.50 already has a reading ability that says more.
 const KNOWN_READER = 3;
 function startLevel(p: Progress) {
   if (TEXTS.filter(text => text.items.some(item => met(p, item))).length >= KNOWN_READER) {

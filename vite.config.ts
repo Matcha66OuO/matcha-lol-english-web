@@ -47,6 +47,7 @@ export default defineConfig({
             { name: 'sentence-zh', test: /\/sentenceZh\.json$/ },
             { name: 'option-zh', test: /\/optionZh\.json$/ },
             { name: 'brawl-sets', test: /\/brawlSets\.json$/ },
+            { name: 'brawl-traps', test: /\/brawlTraps\.json$/ },
             { name: 'mock-exams', test: /\/data\/mock\/[^/]+\.json$/ },
             { name: 'mock-audio', test: /\/mockAudio\.json$/ },
             { name: 'recall-examples', test: /\/recallExamples\.json$/ },

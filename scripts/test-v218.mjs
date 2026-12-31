@@ -29,7 +29,7 @@ try {
   const text = html => html.replace(/<[^>]+>/g, "");
   const NOW = new Date(2027, 0, 11, 10).getTime();
   const starter = data("toeicStarter"), mid = data("toeicMid"), bridge = data("toeicBridge"), more = data("toeicMore");
-  // Texts only the reading mode serves (V2.49): rated in groups of their own.
+  // Texts only the reading mode serves (V2.50): rated in groups of their own.
   const reads = new Set(data("toeicReads").map(row => row.id));
   const added = new Set([...starter.words.map(([term]) => `v:${term}`), ...mid.map(row => row.id),
     ...["phrases", "grammar", "wordSkill", "paraphrase", "part2", "passages"].flatMap(kind => [...starter[kind], ...bridge[kind], ...more[kind]].map(row => row.id))]);

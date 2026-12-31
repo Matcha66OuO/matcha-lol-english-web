@@ -136,7 +136,7 @@ export const WORD_SKILL_ITEMS: StudyItem[] = ([...wordSkillData, ...starterData.
 }));
 export const LISTENING34_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "listening");
 export const READING7_ITEMS = PASSAGE_ITEMS.filter((item) => item.passage!.kind === "reading");
-// Texts written for the reading mode (V2.49). Nothing else draws them, so
+// Texts written for the reading mode (V2.50). Nothing else draws them, so
 // matches, practice and placement keep the questions they had.
 export const READS_ITEMS: StudyItem[] = reads.map(passageItem);
 export const READING_MODE_ITEMS = [...READING7_ITEMS, ...READS_ITEMS];
