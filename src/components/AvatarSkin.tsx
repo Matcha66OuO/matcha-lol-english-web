@@ -3,6 +3,7 @@ import { frameTier } from "../engine/boss";
 import type { Progress } from "../types";
 import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
+import { SCENES } from "./AvatarScenes";
 import { bossFrame } from "./BossFrames";
 import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
@@ -915,7 +916,9 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const tier = shown ?? won;
   const gems = useContext(SummitContext);
   const uid = useId();
-  const skin = SKINS[id ?? ""] ?? SKINS["avatar-matcha"];
+  // A special edition shares the colours of the avatar it is made from.
+  const base = SKINS[(id ?? "").replace(/-sp$/, "")];
+  const skin = base ?? SKINS["avatar-matcha"];
   const item = COLLECTIBLES.find(c => c.id === id);
   const rarity = item?.rarity ?? "普通";
   const legendary = rarity === "傳說", epic = rarity === "史詩";
@@ -925,7 +928,8 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const { behind, front } = boss ?? effects(frame ?? "", tone, light, gems);
   const [sky, glow, silhouette, lights] = stages[skin.kind];
   const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
-  const picture = PAINTED[SKINS[id ?? ""] ? id! : "avatar-matcha"];
+  const picture = PAINTED[base ? id! : "avatar-matcha"];
+  const scene = picture ? SCENES[id ?? ""] : undefined;
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
     <defs>
@@ -941,6 +945,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
     </defs>
     {behind && <g className="frame-fx">{behind}</g>}
     <g clipPath={fill("crop")}>
+      {scene ? <>{scene.back}<image href={picture} x={scene.place[0]} y={scene.place[1]} width={scene.place[2]} height={scene.place[2]}/>{scene.front}</> : <>
       <rect width="100" height="100" fill={fill("sky")}/>
       {atmosphere(skin.kind)}
       <path d={silhouette} fill={ink} opacity=".68"/>
@@ -956,7 +961,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
           </g>
         </>}
       </g>}
-      <rect width="100" height="100" fill={fill("shade")}/>
+      <rect width="100" height="100" fill={fill("shade")}/></>}
     </g>
     <g fill="none" stroke={fill("rim")}>
       <rect x="2.5" y="2.5" width="95" height="95" rx="14" stroke={ink} strokeWidth="5"/>

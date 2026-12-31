@@ -37,7 +37,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.49.1 其餘 49 個頭像和 7 個房間換成新畫風（等業主決定上線） | Claude | `src/art/avatar/`、`src/art/cat/room-*`、`MatchaCat.tsx`、`PaintedCat.tsx`、`Matcha.tsx`、`src/engine/cat.ts` |
+| V2.49.1 其餘 49 個頭像和 7 個房間換成新畫風，另加 10 個特別版頭像（等業主決定上線） | Claude | `src/art/avatar/`、`AvatarSkin.tsx`、`AvatarScenes.tsx`、`duel.ts`、`shop.ts`、`src/art/cat/room-*`、`MatchaCat.tsx`、`PaintedCat.tsx`、`Matcha.tsx`、`src/engine/cat.ts` |
 
 ## 接下來
 
