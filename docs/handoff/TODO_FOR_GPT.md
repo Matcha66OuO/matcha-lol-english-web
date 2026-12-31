@@ -54,6 +54,7 @@ Claude 試做過換色、改圖和特效，接得上你的畫風。
 
 - **冒汗：** 姿勢也要變，縮起來、往後躲，不能只換臉。四周一樣留空。
 - **抓狂：** 整隻大變身，撲到鏡頭前塞滿畫面，至少占圖的九成。每隻的點子在 [BOSS_FOR_GPT.md](https://github.com/Matcha66OuO/matcha-lol-english-web/blob/claude/project-thread-8w33jn/docs/handoff/BOSS_FOR_GPT.md) 最下面的表。
+- **海妖的抓狂要直向塞滿整張**，觸手往上下伸，不要又是橫的一條。
 - **邊緣要柔順：** 這次去背的邊有鋸齒，外圍還留一圈淺色。請讓邊緣半透明漸變，不要留淺色邊。
 
 背景由 Claude 用同一種畫風做，不用畫。
