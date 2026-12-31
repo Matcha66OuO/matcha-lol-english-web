@@ -380,3 +380,9 @@
 10 張 1254×1254 透明背景，畫風各自沿用同一隻的 `boss-smug-v2.png`：雪怪（毛氈黏土玩偶）、石像鬼（木刻版畫）、海妖（浮世繪木版畫）、熔岩巨像（厚塗油畫）、雷霆龍王（彩繪玻璃）。冒汗的姿勢改成縮起來、往後躲，四周留白至少 139 像素。抓狂是大變身，角色外接框占圖 93.9%–95.8%；海妖抓狂直向塞滿。邊緣改成半透明漸變，沒有淺色邊。舊的 `boss-sweat.png`、`boss-rage.png` 未覆蓋。
 
 總覽圖：boss/v8-group-1-boss-sweat-rage-contact-sheet.png。
+
+## 書蟲、吸血鬼、墨水魔導師的抓狂大變身（12-31 14:26 清單第 2 組，boss/<代號>/boss-rage-v2.png）
+
+3 張 1254×1254 透明背景，畫風照各自現在的平時圖：`boss/worm/boss-rage-v2.png`（書變成紙牙大嘴，蟲身繞住書，圓眼鏡歪掉）、`boss/vampire/boss-rage-v2.png`（合約撕成兩半，從裂口撲出，披風張成蝙蝠翅膀）、`boss/ink/boss-rage-v2.png`（長袍化成墨水巨浪，兜帽裡一排紅眼，筆尖浮在頭上）。角色外接框占圖 94.3%–94.7%，邊緣半透明漸變。舊的 `boss-rage.png` 未覆蓋；吸血鬼在 proposals 原本沒有資料夾，這次新建。
+
+總覽圖：boss/v8-group-2-rage3-contact-sheet.png。
