@@ -2,7 +2,7 @@ import fieldPicture from "../art/brawl/field.webp";
 import catPicture from "../art/brawl/cat-base.webp";
 import armPicture from "../art/brawl/cat-arm.webp";
 
-// The fight above the word in 單字亂鬥 (V2.52): one canvas where every right
+// The fight above the word in 單字亂鬥 (V2.53): one canvas where every right
 // answer sends a stationery monster flying. It only draws. Nothing here decides
 // a score, holds up an answer or covers the word and its options.
 const MOBS = import.meta.glob<string>("../art/brawl/*-{walk,hit}.webp", { eager: true, import: "default" });

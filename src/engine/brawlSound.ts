@@ -1,6 +1,6 @@
 import { soundOutput } from "./sfx";
 
-// The blows of 單字亂鬥 (V2.52): a crack of noise over a short drum, and a beat
+// The blows of 單字亂鬥 (V2.53): a crack of noise over a short drum, and a beat
 // that runs through the fever. They go through the same output as every other
 // sound, so the mute switch covers them too.
 type Output = NonNullable<ReturnType<typeof soundOutput>>;

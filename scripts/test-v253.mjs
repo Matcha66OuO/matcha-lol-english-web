@@ -1,4 +1,4 @@
-// V2.52: 單字亂鬥 gets its fight and its beat. Plays thousands of blows on a
+// V2.53: 單字亂鬥 gets its fight and its beat. Plays thousands of blows on a
 // stand-in canvas, and the sounds on a stand-in audio clock, to check that the
 // fight never runs dry, piles up or draws nonsense, and that mute means mute.
 import assert from "node:assert/strict";
@@ -138,4 +138,4 @@ try {
   await server.close();
 }
 if (failures.length) { console.error(`\n${failures.length} 項沒過：${failures.join("、")}`); process.exit(1); }
-console.log("v2.52: the fight in the word brawl keeps going, and keeps quiet when asked");
+console.log("v2.53: the fight in the word brawl keeps going, and keeps quiet when asked");
