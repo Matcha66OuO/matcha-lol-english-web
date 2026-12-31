@@ -183,6 +183,9 @@ try {
   await check("the pictures stay light enough for a phone", () => {
     const folder = new URL("../src/art/cat/outfits/", import.meta.url);
     for (const file of readdirSync(folder)) assert.ok(statSync(new URL(file, folder)).size < (file.includes("-small") ? 25_000 : 60_000), file);
+    const chests = new URL("../src/art/chest/", import.meta.url);
+    for (const kind of ["daily", "weekly", "shop"]) for (const state of ["closed", "open"])
+      assert.ok(statSync(new URL(`${kind}-${state}.webp`, chests)).size < 60_000, `${kind} chest ${state}`);
   });
 } finally { await server.close(); }
 if (failures.length) { console.error(`${failures.length} failed`); process.exit(1); }

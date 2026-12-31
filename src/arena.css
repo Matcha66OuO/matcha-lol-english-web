@@ -314,21 +314,14 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
 .chest-stage[open] { grid-template-columns:minmax(0,1fr); isolation:isolate }
 .chest-stage :is(.charging,.drop) { grid-area:1/1 }
 .charging { position:relative; width:min(100%,360px); gap:14px; padding:0; isolation:isolate }
-.hex-chest { width:100%; overflow:visible; filter:drop-shadow(0 15px 23px #01050f) }
-.chest-body { transform-origin:160px 242px }
-.shop-box { position:relative; display:block }
-.shop-box img { display:block; width:100%; height:auto; transform-origin:50% 96% }
-.shop-box .chest-open { position:absolute; inset:0; opacity:0 }
-.charging[data-open=true] .shop-box .chest-body { opacity:0 }
-.charging[data-open=true] .shop-box .chest-open { animation:chest-pop .52s cubic-bezier(.16,.87,.3,1) both }
+.hex-chest { position:relative; display:block; width:100%; overflow:visible; filter:drop-shadow(0 15px 23px #01050f) }
+.hex-chest img { display:block; width:100%; height:auto; transform-origin:50% 96% }
+.hex-chest .chest-open { position:absolute; inset:0; opacity:0 }
+.charging[data-open=true] .hex-chest .chest-body { opacity:0 }
+.charging[data-open=true] .hex-chest .chest-open { animation:chest-pop .52s cubic-bezier(.16,.87,.3,1) both }
 @keyframes chest-pop { from { opacity:1; transform:scale(1.05,.86) } 45% { transform:scale(.97,1.06) } to { opacity:1; transform:none } }
 .charging[data-open=false] .chest-body { animation:windup 1.5s ease-in both }
-.crystal-halo { animation:flare .42s ease-in-out infinite alternate }
-.chest-lid { transform-origin:160px 99px }
-.opening-light { opacity:0; transform-origin:160px 155px }
 .charging[data-open=true] { pointer-events:none; animation:evaporate .72s both }
-.charging[data-open=true] .chest-lid { animation:lid-lift .52s cubic-bezier(.16,.87,.3,1) both }
-.charging[data-open=true] .opening-light { animation:beam .55s ease-out both }
 .charging[data-open=true]>span:last-child { visibility:hidden }
 .embers { position:absolute; inset:0; z-index:-1; pointer-events:none }
 .embers i { position:absolute; bottom:22%; width:3px; height:8px; background:#9effff; box-shadow:0 0 10px cyan; animation:ember 2.1s infinite linear }
@@ -363,9 +356,6 @@ dialog.chest-stage { background:radial-gradient(circle at 50% 44%,color-mix(in s
   32%,62%,78%,90%,97% { transform:rotate(-3deg) translateY(-3px) }
   68%,81%,87%,92%,99% { transform:rotate(4deg) translateY(-5px) }
 }
-@keyframes flare { from { opacity:.5 } to { opacity:1; filter:brightness(1.65) } }
-@keyframes lid-lift { to { transform:translateY(-95px) scaleY(.58) rotate(-8deg) } }
-@keyframes beam { 0% { transform:scale(.25,0); opacity:0 } 45%,85% { opacity:1 } to { transform:scale(1.4,1.9); opacity:0 } }
 @keyframes evaporate { 0%,45% { opacity:1 } to { opacity:0; transform:scale(.86) translateY(26px); visibility:hidden } }
 @keyframes ember { 0% { opacity:0 } 20% { opacity:1 } to { opacity:0; transform:translate(18px,-290px) rotate(135deg) } }
 @keyframes turn-card {

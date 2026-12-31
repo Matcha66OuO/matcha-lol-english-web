@@ -2,7 +2,7 @@ import { SETS, setOwned } from "../engine/sets";
 import { Shop } from "./Shop";
 import { openModal } from "../components/modal";
 import { AchievementWall } from "../components/AchievementWall";
-import { ShopChest } from "../components/HexChest";
+import { HexChest } from "../components/HexChest";
 import { ItemArt, KIND_LABEL } from "../components/ItemArt";
 import { BadgeArt } from "../components/BadgeArt";
 import { AccountCard } from "../components/AccountCard";
@@ -668,7 +668,7 @@ export function ProfileView({ onPlacement, progress, at, saved, duelReveal = nul
             ? <p className="panel-note" role="status">1v1 結算揭曉中，金幣和寶箱會在揭曉後公布。</p>
             : <>
           <Shop p={duelView} at={at} gear={displayEquipped} locked={!!duelReveal} onVisit={onShopVisit} onBuy={onBuy} onWish={onWish} onEquip={onEquip}>
-          <div className="shop-chest"><ShopChest/>
+          <div className="shop-chest"><HexChest kind="shop"/>
             <div><strong>收藏寶箱</strong><small>{pool.length ? `還有 ${pool.length} 件沒開到，開過的不會重複。` : "寶箱裡的收藏全部拿到了。"}
               {odds.epicRemaining ? odds.pityReady ? "下一箱保底史詩以上！" : `再 ${CHEST_PITY_LIMIT + 1 - (progress.chestPity ?? 0)} 箱內必出史詩以上。` : ""}</small></div>
             <Action className="action-primary" disabled={!!duelReveal || coins < CHEST_COST || !pool.length} onClick={openChest}>

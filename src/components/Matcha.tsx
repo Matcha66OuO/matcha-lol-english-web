@@ -3,9 +3,10 @@ import { ArrowRight, Lock, Sparkles } from "lucide-react";
 import type { Progress } from "../types";
 import { localDay } from "../engine/activity";
 import { campaign } from "../engine/campaign";
-import tea from "../art/avatar/avatar-matcha.webp";
+import kitten from "../art/cat/form/kitten.webp";
 import wave from "../art/avatar/avatar-cat-10.webp";
-import sword from "../art/avatar/avatar-cat-25.webp";
+import ranger from "../art/cat/form/ranger.webp";
+import king from "../art/cat/form/king.webp";
 import { BARE, bedtime, covers, FORMS, GEAR, opened, roomShown, SLOTS, stored, type Slot } from "../engine/cat";
 import { DAILY_FULL, gearOwned, growthOf, growthStatus, nextTreat, topForm, type LevelReward, XP } from "../engine/growth";
 import { RANKS } from "../engine/rankSystem";
@@ -86,7 +87,7 @@ function Wardrobe({ p, onDress }: { p: Progress; onDress: (slot: Slot) => void }
 }
 
 // The forms that are painted already; the others show a question mark until then.
-const FORM_ART = [tea, wave, sword];
+const FORM_ART = [kitten, wave, ranger, undefined, king];
 function Road({ p }: { p: Progress }) {
   const { level } = growthStatus(p);
   const { claimed, kept } = growthOf(p);
