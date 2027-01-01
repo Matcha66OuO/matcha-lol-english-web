@@ -238,7 +238,7 @@ node scripts/audit-bank.mjs   # 題庫檢查：重複、缺欄位、簡體字、
 
 圖放在 `src/assets/kings/<魔王 id>/`：`scene`、`body`、`sweat`、`rage`、`thumb`、`seal-intact`、`seal-cracked`、`seal-shattered`，都是 webp。加一隻的步驟：
 
-1. `scripts/king-art.py` 的 `KINGS` 加一行再執行（縮小、切臉、替空白蠟封上色和加圖案）。用程式畫的四隻先執行 `scripts/king-draw/<id>.py` 和 `scenes.py` 產生原圖。GPT 畫的（石像鬼版畫、海妖浮世繪、熔岩油畫、龍王彩繪玻璃）先執行 `scripts/king-draw/gpt.py` 修邊（九尾妖狐的邊已經乾淨，不用修），場景用 `rooms.py` 畫（冒汗、抓狂的檔名是 `boss-sweat-v2.png`、`boss-rage-v2.png`）。
+1. `scripts/king-art.py` 的 `KINGS` 加一行再執行（縮小、切臉、替空白蠟封上色和加圖案）。用程式畫的四隻先執行 `scripts/king-draw/<id>.py` 和 `scenes.py` 產生原圖。GPT 畫的（石像鬼版畫、海妖浮世繪、熔岩油畫、龍王彩繪玻璃）先執行 `scripts/king-draw/gpt.py` 修邊（九尾妖狐的邊已經乾淨，只調大小），場景用 `rooms.py` 畫（冒汗、抓狂的檔名是 `boss-sweat-v2.png`、`boss-rage-v2.png`）。
 2. 把 `box`（臉的位置）換算成左、上、寬、高，寫進 `src/components/KingFigure.tsx` 的 `FACE`；像史萊姆抓狂那樣整隻變形的，寫進 `WHOLE`。
 3. `kingList.ts` 加 `ready: true`。少圖的話測試會失敗。
 

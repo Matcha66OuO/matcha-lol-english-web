@@ -18,8 +18,16 @@ def clean(im):
     out.putalpha(a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.3)).point(lambda v:max(0,min(255,int((v-60)*1.7)))));return out
 def place(im,s,lift):
     im=im.crop(im.getchannel('A').getbbox());sq=Image.new('RGBA',(s,s));sq.paste(im,((s-im.width)//2,int(s*(.965-lift))-im.height));return sq.resize((N,N),Image.LANCZOS)
+def fox(d):
+    """The fox comes with clean edges. Her other two pictures are cut close and made as large as the calm one."""
+    for mood,s in (('sweat',1130),('rage',1106)):
+        im=Image.open(d/f'boss-{mood}-v2.png').convert('RGBA');im=im.crop(im.getchannel('A').getbbox());s=max(s,*im.size);sq=Image.new('RGBA',(s,s))
+        sq.paste(im,((s-im.width)//2,2 if mood=='rage' else s-im.height));sq.resize((N,N),Image.LANCZOS).save(d/f'boss-{mood}.png')
+    Image.open(d/'kitsune-m.png').save(d/'boss-smug.png');Image.open(d/'boss-bg.png').save(d/'background.png')
 def main(root):
+    if (root/'fox').exists(): fox(root/'fox')
     for id,s in SIDE.items():
+        if not (root/id).exists(): continue
         d=root/id;load=lambda mood:Image.open(d/f'boss-{mood}-v2.png').convert('RGBA')
         place(clean(load('smug')),s,LIFT.get(id,0)).save(d/'boss-smug.png');place(load('sweat'),SWEAT.get(id,s),0).save(d/'boss-sweat.png');load('rage').save(d/'boss-rage.png')
 if __name__=='__main__': main(Path(sys.argv[1]))

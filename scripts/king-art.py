@@ -1,7 +1,7 @@
 """把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/，頭像放進 src/art/avatar/。需要 Pillow 和 numpy。
 用法：python3 scripts/king-art.py <原圖資料夾> <id> [<id> …]
 原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。
-石像鬼、海妖、熔岩巨像、雷霆龍王的原圖是 GPT 畫的，先用 scripts/king-draw/gpt.py 修邊，場景由 rooms.py 畫。九尾妖狐也是 GPT 畫的，邊已經乾淨，直接用。
+石像鬼、海妖、熔岩巨像、雷霆龍王的原圖是 GPT 畫的，先用 scripts/king-draw/gpt.py 修邊，場景由 rooms.py 畫。九尾妖狐也是，邊已經乾淨，gpt.py 只調大小。
 表情只換 box 裡的臉；whole 列的表情（例如史萊姆抓狂）是整張圖。
 木乃伊、九頭蛇、月影刺客、考場幽靈的原圖由 scripts/king-draw/ 畫出來。"""
 import math, sys

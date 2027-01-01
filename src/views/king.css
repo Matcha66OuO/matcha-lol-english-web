@@ -35,6 +35,8 @@
 .king-fight[data-styled=fox] .king-foe { --rest:.92 }
 .king-fight[data-stage=sweat] .king-foe { scale:calc(var(--rest,.68)*.92) }
 .king-fight[data-stage=rage] .king-foe { scale:1 }
+.king-fight[data-styled=fox]:is([data-stage=sweat],[data-phase=falling]) .king-foe { scale:.92 }
+.king-fight[data-styled=fox][data-stage=rage] .king-foe { scale:1.13; translate:-50% 8% }
 .king-fight[data-stage=rage]:not([data-grows]) .king-foe { scale:1.2; translate:-50% 15% }
 .king-fight[data-stage=rage] .king-figure { filter:drop-shadow(0 0 16px color-mix(in srgb,var(--king) 40%,#ff2b1f)) }
 .king-fight[data-stage=rage] .king-foe::before { opacity:.95; background:radial-gradient(closest-side,color-mix(in srgb,var(--king) 60%,#ff2b1f),transparent) }
