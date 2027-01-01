@@ -5,7 +5,7 @@ import "./king-strike.css";
 
 // Every boss fights in the style it is drawn in. The mummy prints you a
 // bill, the hydra throws error windows, the ghost gives you lines, the assassin cuts.
-// The yeti turns the air conditioning down, the gargoyle marks you in red, the kraken
+// The fox hands you your fortune, the gargoyle marks you in red, the kraken
 // is a famous print, the lava giant hangs in a museum and the dragon breaks its window.
 // The slime is a comic strip, the bookworm corrects your spelling, the vampire sends a
 // contract with small print and the ink mage spills the bottle.
@@ -13,7 +13,7 @@ import "./king-strike.css";
 
 /** What the screen says when each of them goes down, instead of the usual words. */
 export const FAREWELL: Record<string, string> = { mummy: "碎紙完成！", hydra: "強制關閉！", ghost: "下課！", shade: "一刀兩斷！",
-  yeti: "融化了！", gargoyle: "變回石頭！", kraken: "沉下去了！", lava: "已售出！", storm: "碎碎平安！",
+  fox: "溜走了！", gargoyle: "變回石頭！", kraken: "沉下去了！", lava: "已售出！", storm: "碎碎平安！",
   slime: "鬧鐘響了！", worm: "全書完！", vampire: "合約到期！", ink: "墨水見底！" };
 export const hasStrike = (id: string) => id in FAREWELL;
 
@@ -36,8 +36,12 @@ const Lines = ({ word, late }: Hit) => <>
 const Cut = () => <><img className="strike-cut" src={painted("shade", "blow")} alt="" draggable={false}/><b className="strike-seal">斬</b></>;
 
 const Blow = ({ id }: { id: string }) => <img className={`strike-${id}`} src={painted(id, "blow")} alt="" draggable={false}/>;
-const Cold = ({ late, charge }: Hit) => <><i className="strike-frost"/>{[0, 1, 2, 3, 4].map(i => <Blow key={i} id="yeti"/>)}
-  <div className="strike-remote"><small>{charge ? "超強風" : "強風"}</small><b>16°C</b><span>{late ? "發呆容易著涼" : "答錯再降十度"}</span><em>遙控器在牠手上</em></div></>;
+/** One of her tails, thick at the right and curling to its dark tip at the left. */
+const Tail = () => <svg className="strike-tail" viewBox="0 0 400 210"><g stroke="#170b22" strokeWidth="6" strokeLinejoin="round"><path d="M396 192C340 202 250 198 190 170 130 142 104 98 60 86 44 82 28 84 14 94 14 52 52 20 104 24 170 30 206 74 250 96 300 120 350 112 396 92Z" fill="#fff6ea"/>
+    <path d="M132 132C106 104 84 92 60 86 44 82 28 84 14 94 14 52 52 20 104 24 126 26 144 32 160 41 152 46 150 51 152 57 161 56 170 60 176 68 165 68 159 72 158 79 167 82 173 88 176 97 165 94 157 96 152 103 158 108 160 114 159 122 151 117 140 120 132 132Z" fill="#a021b4"/></g>
+  <path d="M393 189C340 198 254 194 196 168 176 158 164 148 154 138 190 152 212 166 262 168 300 170 350 166 393 152Z" fill="#cbb0e6"/><path d="M262 124C300 136 340 134 376 122M214 104C232 118 250 126 270 132" fill="none" stroke="#cbb0e6" strokeWidth="6" strokeLinecap="round"/><path d="M38 64C56 44 84 36 118 42" fill="none" stroke="#dd7bea" strokeWidth="8" strokeLinecap="round"/><path d="M40 84C62 78 88 86 112 104" fill="none" stroke="#6d1285" strokeWidth="6" strokeLinecap="round"/></svg>;
+const Fortune = ({ lost, late, charge }: Hit) => <><Tail/><Tail/><Tail/>
+  <div className="strike-slip"><small>妖狐神社　御神籤</small><b>{charge ? "大大凶" : "大凶"}</b><span><i>考運</i>{late ? "想太久了" : "這題答錯"}</span><span><i>戀愛</i>她在騙你</span><span><i>失物</i>{lost} 顆心</span></div></>;
 const Marked = ({ lost, late }: Hit) => <><Blow id="gargoyle"/><div className="strike-note"><b>{late ? "空白卷" : "退回重寫"}</b><span>扣 {lost} 顆心</span></div></>;
 const Print = ({ late }: Hit) => <><Blow id="kraken"/><div className="strike-title"><b>{late ? "發呆沖浪裏" : "答錯沖浪裏"}</b><i>海妖</i></div></>;
 const Museum = ({ lost, late }: Hit) => <><Blow id="lava"/><div className="strike-plaque"><b>{late ? "《發呆的人》" : "《你又答錯了》"}</b><span>熔岩巨像 作</span><span>油彩、畫布、{lost} 顆心</span></div></>;
@@ -57,7 +61,7 @@ const Contract = ({ lost, late, charge }: Hit) => <div className="strike-contrac
 const Spill = ({ late, charge }: Hit) => <><svg className="strike-spill" viewBox="0 0 400 420"><path d="M34 60C74 8 150 34 196 22 262 4 330 10 366 66 396 116 372 160 382 206 392 262 354 262 350 330 348 378 324 380 320 332 316 282 286 300 280 262 262 250 254 300 252 360 250 412 222 412 220 362 218 300 204 276 176 284 150 290 152 330 148 352 142 384 118 380 118 344 118 296 92 292 66 262 20 214 40 176 24 138 14 108 18 82 34 60Z"/><circle cx="372" cy="374" r="15"/><circle cx="60" cy="330" r="20"/><circle cx="88" cy="384" r="9"/><circle cx="296" cy="398" r="8"/></svg>
   <div className="strike-verse"><b>{late ? "墨都乾了" : charge ? "整瓶打翻" : "這題塗黑"}</b><span>{late ? "你還在想" : "看不見，就不算會"}</span></div></>;
 
-const HIT: Record<string, (hit: Hit) => ReactNode> = { slime: Snooze, worm: Spelling, vampire: Contract, ink: Spill, mummy: Bill, hydra: Crash, ghost: Lines, shade: Cut, yeti: Cold, gargoyle: Marked, kraken: Print, lava: Museum, storm: Broken };
+const HIT: Record<string, (hit: Hit) => ReactNode> = { slime: Snooze, worm: Spelling, vampire: Contract, ink: Spill, mummy: Bill, hydra: Crash, ghost: Lines, shade: Cut, fox: Fortune, gargoyle: Marked, kraken: Print, lava: Museum, storm: Broken };
 /** The boss hits you. It is gone well before the answer has to be read. */
 export const KingStrike = (hit: Hit) => {
   const Own = HIT[hit.id];
@@ -67,7 +71,7 @@ export const KingStrike = (hit: Hit) => {
 const SAYS: Record<string, { big: string; hits: string[] }> = {
   slime: { big: "起床！！", hits: ["ㄉㄨㄞ～", "彈！", "ㄉㄨㄞㄉㄨㄞ～"] }, worm: { big: "整頁撕掉", hits: ["錯字", "漏一個 e", "拼對了"] },
   vampire: { big: "合約作廢", hits: ["條款無效", "看到小字了", "塗改無效"] }, ink: { big: "拔掉筆蓋", hits: ["筆尖歪了", "斷水", "寫錯字"] },
-  yeti: { big: "改成 28°C", hits: ["脫線了", "棉花漏了", "掉毛了"] }, gargoyle: { big: "滿分", hits: ["通順", "時態正確", "有主詞"] },
+  fox: { big: "狐狸尾巴露出來了", hits: ["掉毛了", "妝花了", "面具歪了"] }, gargoyle: { big: "滿分", hits: ["通順", "時態正確", "有主詞"] },
   kraken: { big: "整隻下鍋", hits: ["章魚燒一份", "章魚燒兩份", "章魚燒三份"] }, lava: { big: "鎮館之寶掉漆", hits: ["油漆未乾", "請勿觸摸", "顏料掉了"] },
   storm: { big: "整片都裂了", hits: ["易碎品", "小心玻璃", "又裂一塊"] } };
 const ERRORS = ["#REF!", "#N/A", "#NAME?", "#VALUE!"];
@@ -76,7 +80,7 @@ export function KingStruck({ id, big, turn }: { id: string; big: boolean; turn: 
   return <div className="struck" data-by={id} data-big={big || undefined} aria-hidden="true">{
     id === "mummy" ? <b>{big ? "全額退費" : ["作廢", "退貨", "已過期"][turn % 3]}</b>
     : id === "hydra" ? <><b>{big ? "#DIV/0!" : ERRORS[turn % 4]}</b><i/><i/><i/></>
-    : SAYS[id] ? <><b>{big ? SAYS[id].big : SAYS[id].hits[turn % 3]}</b>{id === "yeti" && [0, 1, 2].map(i => <Blow key={i} id={id}/>)}
+    : SAYS[id] ? <><b>{big ? SAYS[id].big : SAYS[id].hits[turn % 3]}</b>{id === "fox" && [0, 1, 2].map(i => <svg key={i} viewBox="0 0 60 60"><path d="M6 50C4 30 16 10 52 6 44 14 46 20 50 24 42 24 40 30 42 36 34 34 30 40 32 46 24 42 16 46 6 50Z"/></svg>)}
       {id === "slime" && <svg viewBox="0 0 200 190"><path d={STAR}/></svg>}{id === "ink" && <svg viewBox="0 0 100 100"><path d="M50 22C60 30 74 20 76 36 78 48 92 48 86 60 80 72 70 66 62 76 54 88 44 82 40 74 32 64 16 72 14 58 12 46 26 46 28 34 32 20 42 16 50 22Z"/><circle cx="88" cy="26" r="5"/><circle cx="14" cy="84" r="6"/><circle cx="78" cy="88" r="4"/></svg>}
       {id === "kraken" && <Blow id={id}/>}{id === "lava" && <i/>}{id === "gargoyle" && <svg viewBox="0 0 100 100"><path d="M52 4 47 27 62 41 44 55 57 70 41 96 48 71 34 57 51 42 38 28Z"/></svg>}
       {id === "storm" && <svg viewBox="0 0 100 100"><path d="M50 50 12 20M50 50 44 4M50 50 88 22M50 50 97 58M50 50 66 95M50 50 26 92M50 50 3 60M33 37 47 26 67 37 76 54 58 74 39 71 26 56Z"/></svg>}</>

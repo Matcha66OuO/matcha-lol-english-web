@@ -126,13 +126,13 @@ try {
   });
 
   await check("a king: two layers in step, rage swaps them without a restart", async () => {
-    let leave = music.holdMusic({ scene: "king", id: "yeti" });
+    let leave = music.holdMusic({ scene: "king", id: "nobody" });
     await tick();
     assert.deepEqual(names(), ["king", "king-rage"], "a king without its own tune plays the common one");
     const [calm, rage] = live();
     assert.ok(calm.next.gain.value > 0 && rage.next.gain.value === 0);
     leave();
-    leave = music.holdMusic({ scene: "king", id: "yeti", rage: true });
+    leave = music.holdMusic({ scene: "king", id: "nobody", rage: true });
     await tick();
     assert.deepEqual(live(), [calm, rage]);
     assert.ok(calm.next.gain.value === 0 && rage.next.gain.value > 0);

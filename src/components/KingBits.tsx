@@ -8,7 +8,7 @@ const BITS: Record<string, Bit> = {
   slime: { d: "M20 3C9 3 3 10 4 20L6 21C8 17 9 16 13 15 11 15 10 14 10 14 16 14 20 9 20 3Z", fill: "#fff" },
   worm: { d: page, fill: "#f3d9a4", line: "M8 9 16 10M8.5 13 16 14" },
   mummy: { d: "M7 1 17 2 16 21 13.5 19 11 21.5 8.5 19 6 21Z", fill: "#f6f4ec", line: "M9.5 6H14M9.5 10H14M9.5 14H12" },
-  yeti: { d: "M12 1 14 9 22 7 16 12 22 17 14 15 12 23 10 15 2 17 8 12 2 7 10 9Z", fill: "#eafaff" },
+  fox: { d: "M13 1C15 6 20 9 20 15A8 8 0 0 1 4 15C4 11 7 10 7 6 9 7 10 8 10 10 12 8 13 5 13 1Z", fill: "#c77dff", up: true },
   hydra: { d: "M4 4H14V9H20V19H9V14H4Z", fill: "#4cc65f" },
   gargoyle: { d: "M5 4 17 2 22 12 14 22 3 16Z", fill: "#b9aac9", line: "M9 6 13 12 10 17" },
   shade: { d: "M16 1A11.5 11.5 0 1 0 22 18 9 9 0 1 1 16 1Z", fill: "#ff3b4e" },

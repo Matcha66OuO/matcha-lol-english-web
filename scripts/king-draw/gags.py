@@ -9,13 +9,6 @@ def out(rgb,a,id,size,box=None,q=80):
     im=Image.fromarray((np.dstack([rgb,a])*255).clip(0,255).round().astype('u1'),'RGBA');im=im.crop(box) if box else im
     im.resize(size,Image.LANCZOS).save(OUT/id/"blow.webp","WEBP",quality=q,method=6,alpha_quality=80)
 yy,xx=np.mgrid[0:N,0:N].astype('f4')
-def yeti():
-    n=360;r=np.random.default_rng(4);y,x=yy[:n,:n],xx[:n,:n];im=Image.new('L',(n*2,n*2));d=ImageDraw.Draw(im)
-    for _ in range(2600):
-        a,b=r.uniform(0,6.28,2);q=r.uniform(0,150)**1.0;l=r.uniform(16,44);px,py=360+q*2*np.cos(a),360+q*2*np.sin(a);d.line([px,py,px+l*np.cos(b),py+l*np.sin(b)],fill=int(r.integers(70,255)),width=2)
-    fib=blur(np.asarray(im.resize((n,n),Image.LANCZOS)).astype('f4')/255,.6);rad=np.hypot(x-180,y-180);edge=150+(noise(r,20,n)-.5)*16+(noise(r,5,n)-.5)*9
-    a=np.clip((edge-rad)/2.5,0,1);lit=1-.34*np.clip(((x-180)*.5+(y-180)*.86+60)/210,0,1)-.12*np.clip((rad-110)/40,0,1);c=np.array([.97,.975,.96])*(lit*(.9+.16*fib))[...,None];c[...,2]+=.05*(1-lit)
-    out(c.astype('f4'),a,'yeti',(220,220))
 def gargoyle():
     r=np.random.default_rng(5);t=np.linspace(-2.2,4.6,60);ring=[(630+470*np.cos(k)*(1+.012*i/10),600+330*np.sin(k)*(1+.004*i),34+34*np.sin(i/60*3.14)) for i,k in enumerate(t)]
     a=np.maximum(poly(ribbon(curve(ring))),np.maximum(poly(ribbon(curve([(250,250,20),(600,560,74),(1010,960,14)]))),poly(ribbon(curve([(1010,240,16),(650,590,70),(240,980,12)])))))
@@ -45,4 +38,4 @@ def storm():
             a=poly(pts);inn=1-grow(1-a,7);P.lay('#14151a',a);pick=cols[r.integers(7)];col=np.array([int(pick[i:i+2],16)/255 for i in (1,3,5)],'f4');g=col*(.72+.5*noise(r,60)+.18*noise(r,5))[...,None];shine=np.clip(1-np.abs((xx-cx)+(yy-cy)*.6)/16,0,1)*.45;P.lay((g+shine[...,None]).clip(0,1),inn*.96)
     out(P.c,P.a,'storm',(820,820))
 if __name__=="__main__":
-    for id in sys.argv[1:] or ("yeti","gargoyle","kraken","lava","storm"): globals()[id]()
+    for id in sys.argv[1:] or ("gargoyle","kraken","lava","storm"): globals()[id]()

@@ -1,7 +1,7 @@
 """把魔王原圖縮小、切臉、替蠟封上色，放進 src/assets/kings/<id>/，頭像放進 src/art/avatar/。需要 Pillow 和 numpy。
 用法：python3 scripts/king-art.py <原圖資料夾> <id> [<id> …]
 原圖資料夾要有 <id>/background.png、boss-smug.png、boss-sweat.png、boss-rage.png 和 seal-blank/seal-*.png。
-雪怪、石像鬼、海妖、熔岩巨像、雷霆龍王的原圖是 GPT 畫的，先用 scripts/king-draw/gpt.py 修邊，場景由 rooms.py 畫。
+石像鬼、海妖、熔岩巨像、雷霆龍王的原圖是 GPT 畫的，先用 scripts/king-draw/gpt.py 修邊，場景由 rooms.py 畫。九尾妖狐也是 GPT 畫的，邊已經乾淨，直接用。
 表情只換 box 裡的臉；whole 列的表情（例如史萊姆抓狂）是整張圖。
 木乃伊、九頭蛇、月影刺客、考場幽靈的原圖由 scripts/king-draw/ 畫出來。"""
 import math, sys
@@ -26,12 +26,10 @@ def receipt(d):
     for y, w in ((-80, 44), (-46, 44), (-12, 26), (22, 44)): poly(d, [(-44, y), (w, y), (w, y+12), (-44, y+12)], 0)
 def quote(d):
     for x in (-56, 56): dot(d, x, -8, 44); poly(d, [(x+44, -12), (x+40, 40), (x-22, 88), (x-30, 74), (x+4, 24)])
-def flake(d):
-    for i in range(6):
-        t = i*math.pi/3; u = (math.sin(t), -math.cos(t)); v = (u[1], -u[0])
-        at = lambda r, w: (u[0]*r+v[0]*w, u[1]*r+v[1]*w)
-        poly(d, [at(0, -9), at(118, -9), at(118, 9), at(0, 9)])
-        for side in (-1, 1): poly(d, [at(52, 0), at(92, side*40), at(104, side*30), at(70, 0)])
+def fox(d):                        # her mask: two ears, a pointed chin, slanted eyes
+    poly(d, [(-96, -118), (-34, -62), (34, -62), (96, -118), (104, -4), (58, 62), (0, 118), (-58, 62), (-104, -4)])
+    for x in (-1, 1): poly(d, [(x*80, -84), (x*50, -50), (x*84, -36)], 0); poly(d, [(x*72, -14), (x*20, 20), (x*52, 24)], 0)
+    poly(d, [(-13, 74), (13, 74), (0, 92)], 0); poly(d, [(-9, -60), (9, -60), (0, -18)], 0)
 def bars(d):
     for x, top in ((-92, 30), (-30, -18), (32, -66)): poly(d, [(x, top), (x+44, top), (x+44, 92), (x, 92)])
     poly(d, [(-100, -8), (-14, -72), (4, -56), (52, -104), (40, -116), (114, -122), (104, -50), (92, -64), (4, 20-44), (-14, -40), (-92, 16)])
@@ -56,7 +54,7 @@ KINGS = {
     "slime": dict(box=(468, 724, 740, 864), whole=("rage",), head=(327, 494, 927, 1094), wax="#1f9fe6", emblem=moon),
     "worm": dict(box=(496, 144, 872, 340), whole=("rage",), head=(300, 0, 960, 660), wax="#a32f35", emblem=book),
     "mummy": dict(whole=("sweat", "rage"), head=(250, 20, 880, 650), wax="#d99a2b", emblem=receipt),
-    "yeti": dict(whole=("sweat", "rage"), head=(400, 90, 860, 550), wax="#4aa6e0", emblem=flake),
+    "fox": dict(whole=("sweat", "rage"), head=(410, 5, 800, 395), wax="#c2409c", emblem=fox),
     "hydra": dict(whole=("sweat", "rage"), head=(360, 40, 860, 540), wax="#2f8f62", emblem=bars),
     "gargoyle": dict(whole=("sweat", "rage"), head=(440, 40, 1000, 600), wax="#8a6fd6", emblem=quote),
     "shade": dict(whole=("sweat", "rage"), head=(190, 60, 910, 780), wax="#a8322a", emblem=crescent),

@@ -40,7 +40,7 @@
 
 | 工作 | 誰 | 會動到哪裡 |
 | --- | --- | --- |
-| V2.48 週王和月王對決（做完，等業主看畫面；圖都換好了，只剩雪怪要換成九尾妖狐；全遊戲音效也在這個 PR 重做） | Claude | `src/engine/king*.ts`、`power.ts`、`boss.ts`、`bosses.ts`、`sfx.ts`、`src/components/King*.tsx`、`Boss.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`growth.ts`、`cat.ts`、`AchievementWall.tsx`、`AvatarSkin.tsx` |
+| V2.48 週王和月王對決（做完，等業主看畫面；雪怪已換成九尾妖狐，只差妖狐打到一半、暴走和背景的圖；全遊戲音效也在這個 PR 重做） | Claude | `src/engine/king*.ts`、`power.ts`、`boss.ts`、`bosses.ts`、`sfx.ts`、`src/components/King*.tsx`、`Boss.tsx`、`src/assets/kings/`、`src/views/KingFight.tsx`；小改 `App.tsx`、`BattleLobby.tsx`、`storage.ts`、`saveMerge.ts`、`duel.ts`、`profile.ts`、`growth.ts`、`cat.ts`、`AchievementWall.tsx`、`AvatarSkin.tsx` |
 
 ## 接下來
 
@@ -63,8 +63,8 @@
 
 - V2.48 的勝率只用模擬玩家算過（表在 README「魔王對決」），沒有真人手感。難度剛好的那隻，約五到九成會贏。重跑：`node scripts/sim-v248.mjs`。要改就改 `src/engine/kingList.ts` 的 `hits` 和 `hearts`。
 - V2.48 每週四用手機的時間重置，飛到別的時區可能早幾個小時或晚幾個小時。沒有後端，把整個存檔還原成舊備份的人還是能重打；改日期不行。
-- V2.48 每隻魔王換一種畫風。九頭蛇、月影刺客、考場幽靈、木乃伊已用程式重畫三階段，也有專屬攻擊特效（業主 2026-12-31 同意四隻都用）。雪怪、石像鬼、海妖、熔岩巨像、雷霆龍王是 GPT 畫的（[製圖說明](handoff/BOSS_FOR_GPT.md)），背景由程式畫；冒汗和抓狂也都裝好了；書蟲、吸血鬼、墨水魔導師的抓狂也換成整張大變身。業主 2026-12-31 決定雪怪換成妖狐；妖狐先前的圖業主都不滿意，Claude 用程式畫的三種也不滿意。業主 2027-01-01 給了參考圖，第四輪的王座版和遊戲畫風差太多，正在請 GPT 用遊戲的卡通畫法重畫 2 張（第五輪），在那之前雪怪先留著（`kingList.ts` 把 `yeti` 的 `ready` 改成 `false` 就能先收起來，其他魔王不受影響）。13 隻都有專屬攻擊特效和音效。書蟲、吸血鬼、墨水魔導師打到一半時還只換表情，要補三張整隻的圖，說明已寫好，等業主決定要不要給 GPT。整張重畫的圖要登記在 `KingFigure.tsx` 的 `WHOLE`。
-- V2.48 重做了整個遊戲的音效（README「音效」），只用數據檢查過音量、頻率和時間，沒有人用實體手機聽過。V2.54 的背景音樂已接進魔王對決：平時一層，暴走疊上鼓和銅管，重擊時音樂讓開；每隻魔王有自己的曲子，雪怪換成妖狐前先放通用曲。
+- V2.48 每隻魔王換一種畫風。九頭蛇、月影刺客、考場幽靈、木乃伊已用程式重畫三階段，也有專屬攻擊特效（業主 2026-12-31 同意四隻都用）。雪怪、石像鬼、海妖、熔岩巨像、雷霆龍王是 GPT 畫的（[製圖說明](handoff/BOSS_FOR_GPT.md)），背景由程式畫；冒汗和抓狂也都裝好了；書蟲、吸血鬼、墨水魔導師的抓狂也換成整張大變身。業主 2026-12-31 決定雪怪換成妖狐，試了五輪，2027-01-01 看過卡通版（`kitsune-l`、`kitsune-m`）後說要像吸血鬼那樣做好幾個狀態。遊戲裡的雪怪已經整隻換成 `fox`（名字、台詞、蠟封、特效、音效、曲子）；**打到一半和暴走先放平時那張，背景是 Claude 暫畫的，等 GPT 的 `boss-sweat.png`、`boss-rage.png`、`boss-bg.png` 到了再換，換好之前不要上線。**13 隻都有專屬攻擊特效和音效。書蟲、吸血鬼、墨水魔導師打到一半時還只換表情，要補三張整隻的圖，說明已寫好，等業主決定要不要給 GPT。整張重畫的圖要登記在 `KingFigure.tsx` 的 `WHOLE`。
+- V2.48 重做了整個遊戲的音效（README「音效」），只用數據檢查過音量、頻率和時間，沒有人用實體手機聽過。V2.54 的背景音樂已接進魔王對決：平時一層，暴走疊上鼓和銅管，重擊時音樂讓開；每隻魔王有自己的曲子。
 - 業主提過聽力要不要獨立成一個模式，Claude 建議公開後再做：聽力現在已經在積分對戰、自由練習和模擬考裡。
 - V2.48 的卷軸、王之印加成和終極魔王的傳說武器，要等打怪小遊戲做好才用得到，現在只先存著。「貓咪戰力」照小遊戲設計的公式算，小遊戲改了公式，`src/engine/power.ts` 要一起改。
 - V2.54 的音樂由 Claude 用程式編曲，只量過音量、和聲與循環接點，Claude 聽不到聲音。只在電腦上的 Chrome 模擬手機跑過，沒有在實體 iPhone、Android 上試過音量、耗電，以及和別的 App 的音樂會不會互相打斷。

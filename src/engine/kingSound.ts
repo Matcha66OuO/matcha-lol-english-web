@@ -6,7 +6,7 @@ import { loadSamples, playSample, vary, type Take } from "./samples";
 // own: hitting you, being hit, going down.
 const OWN: Record<string, readonly [string, string, string] | undefined> = {
   mummy: ["printer", "stamp", "shredder"], hydra: ["crash", "glitch", "powerOff"], ghost: ["chalk", "eraser", "bell"], shade: ["inkCut", "drip", "sliced"],
-  yeti: ["aircon", "puff", "melt"], gargoyle: ["redPen", "chisel", "stone"], kraken: ["wave", "plop", "sink"], lava: ["paint", "squish", "sold"], storm: ["smashGlass", "crack", "shatter"],
+  fox: ["omikuji", "tuft", "vanish"], gargoyle: ["redPen", "chisel", "stone"], kraken: ["wave", "plop", "sink"], lava: ["paint", "squish", "sold"], storm: ["smashGlass", "crack", "shatter"],
   slime: ["snore", "boing", "alarm"], worm: ["dictionary", "paperTear", "bookShut"], vampire: ["contract", "voided", "ash"], ink: ["spill", "scribble", "drained"] };
 const COMMON = ["hit1", "hit2", "hit3", "heavy1", "heavy2", "seal", "slash", "maul", "smash", "roar", "topple"];
 /** Every file a fight with this boss can need. */

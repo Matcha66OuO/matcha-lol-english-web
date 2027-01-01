@@ -32,6 +32,7 @@
 .king-foe { transition:scale .45s calc(var(--lag) + .1s) cubic-bezier(.2,1.5,.35,1),translate .45s calc(var(--lag) + .1s); transform-origin:50% 100%; scale:var(--rest,.68) }
 .king-fight[data-grows=slime] .king-foe { --rest:1 }
 .king-fight:is([data-final],[data-styled=storm],[data-styled=kraken]) .king-foe { --rest:.8 }
+.king-fight[data-styled=fox] .king-foe { --rest:.92 }
 .king-fight[data-stage=sweat] .king-foe { scale:calc(var(--rest,.68)*.92) }
 .king-fight[data-stage=rage] .king-foe { scale:1 }
 .king-fight[data-stage=rage]:not([data-grows]) .king-foe { scale:1.2; translate:-50% 15% }

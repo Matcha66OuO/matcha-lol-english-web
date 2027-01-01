@@ -12,40 +12,6 @@ def draw(f,S=1,mode='L'):
     im=Image.new(mode,(H*S,H*S));f(ImageDraw.Draw(im),S);return np.asarray(im.resize((H,H),Image.LANCZOS)).astype('f4')/255
 P=lambda p,S:[(float(x)*S,float(y)*S) for x,y in p]
 smooth=lambda p,st=4:curve([(x,y,0) for x,y in p],st)[:,:2]
-def yeti():
-    r=np.random.default_rng(1);n=lambda s:noise(r,s,H)
-    fib=np.zeros((H,H),'f4')
-    for k in range(3):
-        def hairs(d,S,k=k):
-            for _ in range(5200):
-                x,y=r.integers(0,H,2);a=r.uniform(0,6.28);l=r.uniform(10,34);b=a+r.uniform(-1.2,1.2);d.line([x,y,x+l*np.cos(a),y+l*np.sin(a),x+l*np.cos(a)+l*np.cos(b),y+l*np.sin(a)+l*np.sin(b)],fill=int(r.integers(60,200)))
-        fib+=draw(hairs)*(.5**k)
-    fib=blur(fib/1.5,.7);felt=lambda c,s:flat(c)*(1+((fib-.25)*.16+(n(3)-.5)*.07+(n(90)-.5)*.10)*s)[...,None]
-    p=felt('#4f7f92',1);p=mix(p,C('#2d5468'),np.clip((420-yy)/520,0,1)*.7)
-    def piece(p,m,c,stitch=None):
-        m=warp(m,(n(16)-.5)*7,(n(16)-.5)*7);sh=np.roll(m,(16,7),(0,1));sh[:16]=0;sh[:,:7]=0;sh=blur(sh,13);p=p*(1-.42*sh*(1-m))[...,None]
-        edge=np.clip(m-blur(np.roll(m,(-9,-5),(0,1)),7),0,1);p=mix(p,(felt(c,1.2)*(1-.30*np.clip(blur(1-m,11)*2,0,1)*m*min(1,m.sum()/9000))[...,None]+.10*edge[...,None]).clip(0,1),m)
-        if stitch is not None:
-            def st(d,S):
-                for i in range(0,len(stitch)-9,15): d.line(P([stitch[i],stitch[i+8]],S),fill=255,width=7)
-            s=draw(st);p=p*(1-.4*np.roll(s,4,0))[...,None];p=mix(p,C('#f7efe0'),s)
-        return p
-    m=draw(lambda d,S:d.ellipse([640,150,900,410],fill=255));t=np.linspace(0,6.28,300);p=piece(p,m,'#f0dfae',np.stack([770+108*np.cos(t),280+108*np.sin(t)],1))
-    for x,y,s in ((230,300,1.0),(860,560,.8),(120,640,.7)):
-        def cl(d,S):
-            for dx,dy,q in ((-80,12,52),(-20,-22,72),(54,-2,60),(100,18,40)): d.ellipse([x+(dx-q)*s,y+(dy-q)*s,x+(dx+q)*s,y+(dy+q)*s],fill=255)
-            d.rectangle([x-82*s,y+10*s,x+102*s,y+58*s],fill=255)
-        th=draw(lambda d,S:d.line([x,-10,x,y],fill=255,width=4));p=p*(1-.3*np.roll(th,5,1))[...,None];p=mix(p,C('#e8dcc4'),th);p=piece(p,draw(cl),'#dfe9ea')
-    for y0,c,q in ((760,'#8fb6c2',[(-60,60),(180,-60),(430,30),(700,-90),(1100,20)]),(920,'#b9d3d9',[(-60,-40),(240,50),(520,-30),(820,40),(1100,-50)]),(1090,'#e9eeea',[(-60,20),(300,-40),(640,20),(1100,-40)])):
-        l=smooth([(x,y0+y) for x,y in q]);p=piece(p,poly(list(l)+[(1200,1700),(-100,1700)],1,n=H),c,l+np.array([0,30]))
-    def tree(p,x,y,s):
-        p=piece(p,draw(lambda d,S:d.rectangle([x-12*s,y,x+12*s,y+60*s],fill=255)),'#8c6a4c')
-        for k in range(3): p=piece(p,draw(lambda d,S:d.polygon([(x,y-(190-k*62)*s),(x+(62+k*22)*s,y-(60-k*62)*s),(x-(62+k*22)*s,y-(60-k*62)*s)],fill=255)),['#3f7f78','#377169','#2f635d'][k])
-        return p
-    for a in ((120,900,1.1),(925,850,1.2),(800,830,.7)): p=tree(p,*a)
-    for _ in range(26):
-        x,y=r.uniform(20,1000),r.uniform(40,1050);q=r.uniform(7,14);p=piece(p,draw(lambda d,S:d.ellipse([x-q,y-q,x+q,y+q],fill=255)),'#f6f4ee') if _<12 else p
-    save(p,'yeti')
 def gargoyle():
     r=np.random.default_rng(2);n=lambda s:noise(r,s,H);cx,cy=512,560
     def rays(d,S):
@@ -131,4 +97,4 @@ def storm():
     lit=np.clip(np.roll(blur(le,2),(2,2),(0,1))-blur(le,2),0,1);p=mix(p,C('#14151a'),le);p+=lit[...,None]*.10*le[...,None]
     bloom=np.stack([blur(p[...,k],26) for k in range(3)],2);p=p+bloom*.22;p*=(1-.55*np.clip((120-yy)/120,0,1))[...,None];save(p,'storm')
 if __name__=="__main__":
-    for id in sys.argv[2:] or ("yeti","gargoyle","kraken","lava","storm"): globals()[id]()
+    for id in sys.argv[2:] or ("gargoyle","kraken","lava","storm"): globals()[id]()

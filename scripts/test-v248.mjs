@@ -287,10 +287,10 @@ try {
     for (const bad of [5, "x", [], null]) assert.equal(reload({ ...old, kings: bad }).coins, old.coins);
     const week = k.kingWeek(friday), sound = half.kings.tries.worm;
     const mended = k.cleanKings({ tries: { worm: { ...sound, hp: 900, hearts: -2, word: "a", missed: [3, "x"] }, slime: { ...sound, key: "9999-W01" }, ink: { ...sound, key: "2027-13" }, nobody: sound, vampire: 7 },
-      scrolls: { 100: 900, 60: -3, 10: "a" }, wins: { slime: 2, nobody: 4, worm: 1.5 }, seals: { slime: "soon", yeti: week }, day: 4 });
+      scrolls: { 100: 900, 60: -3, 10: "a" }, wins: { slime: 2, nobody: 4, worm: 1.5 }, seals: { slime: "soon", fox: week }, day: 4 });
     assert.deepEqual(Object.keys(mended.tries), ["worm"]);
     assert.deepEqual([mended.tries.worm.hp, mended.tries.worm.over, mended.tries.worm.word, mended.tries.worm.missed], [24, "lose", -1, ["x"]], "damage is never a win or a new try");
-    assert.deepEqual([mended.scrolls, mended.wins, mended.seals], [{ 100: 30, 60: 0, 10: 0 }, { slime: 2 }, { yeti: week }]);
+    assert.deepEqual([mended.scrolls, mended.wins, mended.seals], [{ 100: 30, 60: 0, 10: 0 }, { slime: 2 }, { fox: week }]);
     // Two devices.
     const other = play(old, "vampire", 0).p, both = k.mergeKings(p.kings, other.kings);
     assert.deepEqual([both.tries.vampire.over, both.wins], ["win", { vampire: 1 }]);
@@ -365,11 +365,11 @@ try {
     assert.match(show(createElement(KingStrike, { id: "mummy", lost: 1, late: true, charge: false, word: "" })), /發呆太久.*應付.*1 滴血/s);
     assert.ok(show(createElement(KingStrike, { id: "ghost", lost: 1, late: false, charge: false, word: "receipt" })).includes("receipt  receipt"));
     // The tricks of the five painted ones, and every picture they throw.
-    for (const [id, says, late] of [["yeti", "16°C", "發呆容易著涼"], ["gargoyle", "退回重寫", "空白卷"], ["kraken", "答錯沖浪裏", "發呆沖浪裏"], ["lava", "《你又答錯了》", "《發呆的人》"], ["storm", "照價賠償", "看太久"],
+    for (const [id, says, late] of [["fox", "這題答錯", "想太久了"], ["gargoyle", "退回重寫", "空白卷"], ["kraken", "答錯沖浪裏", "發呆沖浪裏"], ["lava", "《你又答錯了》", "《發呆的人》"], ["storm", "照價賠償", "看太久"],
       ["slime", "翻個身", "你也睡著了"], ["worm", "少一個字母", "整格空白"], ["vampire", "視同違約", "視同同意"], ["ink", "這題塗黑", "墨都乾了"]]) {
       const strike = slow => show(createElement(KingStrike, { id, lost: 2, late: slow, charge: false, word: "receipt" }));
-      // The four drawn with code alone (slime, worm, vampire, ink) have no picture to throw.
-      assert.ok((painted(id, "blow") || ["slime", "worm", "vampire", "ink"].includes(id)) && strike(false).includes(says) && strike(true).includes(late), id);
+      // Those drawn with code alone have no picture to throw.
+      assert.ok((painted(id, "blow") || ["fox", "slime", "worm", "vampire", "ink"].includes(id)) && strike(false).includes(says) && strike(true).includes(late), id);
       const struck = [0, 1, 2].map(turn => show(createElement(KingStruck, { id, big: false, turn })));
       assert.equal(new Set(struck).size, 3, `${id} repeats itself`);
     }

@@ -18,7 +18,7 @@ export type KingMood = "smug" | "sweat" | "rage";
  *  and nine others, each in an art style of its own, cower and then fill the screen. */
 const ALL: KingMood[] = ["sweat", "rage"];
 export const WHOLE: Record<string, KingMood[] | undefined> = { slime: ["rage"], worm: ["rage"], vampire: ["rage"], ink: ["rage"], mummy: ALL, hydra: ALL, shade: ALL, ghost: ALL,
-  yeti: ALL, gargoyle: ALL, kraken: ALL, lava: ALL, storm: ALL };
+  fox: ALL, gargoyle: ALL, kraken: ALL, lava: ALL, storm: ALL };
 /** The boss at full size. All pictures are loaded at once, so changing one never blinks. */
 export function KingFigure({ id, mood = "smug" }: { id: string; mood?: KingMood }) {
   const place = (piece: KingMood) => {
