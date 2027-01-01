@@ -4,6 +4,7 @@ import { giftSeedOf } from "../engine/gifts";
 import { mergeBoss } from "../engine/boss";
 import { mergeRivals } from "../engine/rivals";
 import { mergeBrawl } from "../engine/brawl";
+import { mergeKings } from "../engine/kings";
 import { mergeLevels } from "../engine/skillLevel";
 import { mergeExams } from "../engine/exam";
 import { mergeRecords } from "../engine/records";
@@ -75,6 +76,8 @@ export function mergeSaves(local: Progress, cloud?: Progress | null, meta: Meta 
   if (levels) p.levels = levels;
   const brawl = mergeBrawl(a.brawl, b.brawl);
   if (brawl) p.brawl = brawl;
+  const kings = mergeKings(a.kings, b.kings);
+  if (kings) p.kings = kings;
   // The device that finished a text last knows the level best.
   const reading = (b.reading?.at ?? -1) > (a.reading?.at ?? -1) ? b.reading : a.reading;
   if (reading) p.reading = reading;

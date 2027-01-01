@@ -162,12 +162,12 @@ export type Growth = { xp: number; claimed: number; kept: number; day: string; t
 // daily limit, `chests` the wins not opened yet, `opened` the last week whose
 // chest was. See engine/boss.ts.
 export type BossRun = { key: string; id: string; hurt: number; day: string; today: number; opened: string;
-  chests: { key: string; id: string }[]; fled?: string;
-  // Days on which it was hurt. Absent in a run from before V2.35.
+  chests: { key: string; id: string }[];
+  // Days on which something was added. Absent in a run from before V2.35.
   days?: number };
 // The best single tries, for the hardest goal of a mode (V2.35). `drill` and
 // `read` are right answers in a row, each with the row under way; `hunt` is the
-// fewest days a boss was beaten in, `siege` the most weeks in a row with a win.
+// fewest days the weekly chest was filled in, `siege` the most weeks in a row.
 export type Records = { drill?: number; drillRun?: number; read?: number; readRun?: number; hunt?: number; siege?: number; siegeRun?: number };
 // The reading mode (V2.50). `level` is the TOEIC score of the texts it picks,
 // `run` the right (or, below zero, wrong) answers in a row that count towards
@@ -182,7 +182,18 @@ export type BrawlRecord = { best: number; combo: number; rounds: number; paid: n
 // and per Part 1 to 7; the score ranges are kept as they were shown. See engine/exam.ts.
 export type ExamRecord = { form: string; at: number; right: [number, number]; answered: [number, number]; parts: number[];
   total: [number, number]; listening: [number, number]; reading: [number, number] };
+// 魔王對決. One try per boss and week (or month): `key` says which one, and until
+// `over` it can be picked up again where it stopped. `word` and `line` are how far
+// this save has come through the boss's questions, so they carry over to the next.
+export type KingTry = { key: string; hp: number; hearts: number; asked: number; right: number; combo: number; best: number;
+  breaks: number; word: number; line: number; missed: string[]; over?: "win" | "lose" };
+// `wins` counts every win per boss for good, and `seals` the week each seal was
+// earned. How strong they make the cat is worked out, never stored (engine/kings.ts).
+export type Kings = { tries: Record<string, KingTry>; wins: Record<string, number>; seals: Record<string, string>;
+  scrolls: { "100": number; "60": number; "10": number }; day: string; filed: number };
 export type Progress = {
+  // Absent until the first boss is fought (V2.48).
+  kings?: Kings;
   // Stars already paid per everyday theme. Absent until the first one (V2.29).
   route?: Record<string, number>;
   // Newest first. Absent until the first mock exam (V2.26).

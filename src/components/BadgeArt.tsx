@@ -66,7 +66,7 @@ export const BadgeArt = memo(function BadgeArt({ id, size = 24, locked = false, 
     <circle cx="50" cy="46" r="37" fill={field} stroke={ink} strokeWidth="2.5"/>
     <g clipPath={`url(#${uid}c)`} strokeLinejoin="round" strokeLinecap="round" stroke={ink} strokeWidth="3">
       <path d="M8 46A42 42 0 0 1 92 46Q50 30 8 46Z" fill="#fff" opacity=".13" stroke="none"/>
-      {boss ? <g transform="translate(9 9)"><BossArt id={boss} size={82} still/></g> : <g transform="translate(7.5 6.5) scale(.85)">{glyph}</g>}
+      {boss ? <g transform="translate(9 9)"><BossArt id={boss} size={82}/></g> : <g transform="translate(7.5 6.5) scale(.85)">{glyph}</g>}
     </g>
   </svg>;
 });

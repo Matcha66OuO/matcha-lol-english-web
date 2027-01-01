@@ -30,7 +30,7 @@ export const covers = (outfit: string | undefined, slot: Slot) => slot === "neck
 export const bedtime = (at: number) => { const hour = new Date(at).getHours(); return hour >= 23 || hour < 7; };
 // Levels give these. None of them is in a chest.
 // The ones with `sale` are bought in the daily shop (V2.43), at that rarity.
-// The ones with `bosses` come from beating that many different weekly bosses.
+// The ones with `bosses` come from beating that many different bosses.
 // Outfits (V2.47) change how the whole cat looks and never how strong it is.
 // `from` says where one comes from; `rank` is the step on the rank ladder.
 // `match` is the room it looks best in ("plain" is the tea house): together they get a small effect.

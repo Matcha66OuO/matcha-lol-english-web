@@ -1,0 +1,266 @@
+/* Each hand-made boss fights in its own style. All of it is motion, so nothing shows without. */
+.strike,.struck { display:none; pointer-events:none; user-select:none }
+.king-fight[data-own] .king-hurt svg { display:none }
+/* Bright rooms and wild faces reach the top, where the name and the health have to read. */
+.king-fight[data-styled]>header::before { position:absolute; content:""; inset:-24px -24px -26px; z-index:-1; background:linear-gradient(#0a0614d9 40%,#0a061400); pointer-events:none }
+.king-fight[data-styled] .king-foe { bottom:-20px }
+.king-fight[data-styled] .king-foe::before { opacity:.28 }
+.king-foe>.king-rest { position:absolute; inset:0 }
+
+.strike-bill { position:absolute; left:50%; top:20%; width:min(66%,270px); margin-left:max(-33%,-135px); padding:16px 18px 30px; color:#23202c; font:700 17px/1.45 ui-monospace,"Noto Sans Mono CJK TC",monospace; text-align:center; background:#f6f4ec; filter:drop-shadow(0 8px 10px #0009); --z:14px; clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+  mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--z)) no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 50% 100%/calc(var(--z)*1.6) var(--z) repeat-x }
+.strike-bill b { display:block; font-size:22px }
+.strike-bill small { display:block; font-size:12.5px; color:#5d4f86 }
+.strike-bill hr { margin:7px 0; border:0; border-top:2.5px dashed #23202c }
+.strike-bill p { display:flex; justify-content:space-between; margin:2px 0 }
+.strike-bill .strike-total { font-size:27px; font-weight:900; color:#c81d2b }
+.strike-bill i { display:block; height:38px; margin:9px 6px 6px; background:repeating-linear-gradient(90deg,#23202c 0 3px,#0000 3px 5px,#23202c 5px 6px,#0000 6px 10px,#23202c 10px 15px,#0000 15px 17px) }
+
+.strike-window { position:absolute; left:9%; top:23%; width:72%; max-width:330px; padding:3px; color:#d9ffa6; font:800 18px/1.4 ui-monospace,"Noto Sans Mono CJK TC",monospace; text-align:center; background:#0d2a18; border:4px solid #4cc65f; box-shadow:0 0 0 4px #08190f,10px 12px 0 #08190fb0 }
+.strike-window:nth-child(2) { left:16%; top:33% }
+.strike-window:nth-child(3) { left:22%; top:43% }
+.strike-window b { display:flex; justify-content:space-between; padding:3px 9px; font-size:15px; color:#08190f; background:#4cc65f }
+.strike-window:nth-child(3) b { background:#ff5a48 }
+.strike-window:nth-child(3) { border-color:#ff5a48 }
+.strike-window i { font-style:normal }
+.strike-window p { margin:14px 6px 10px }
+.strike-window span { display:inline-block; margin-bottom:11px; padding:3px 24px; font-size:15px; border:3px solid #4cc65f; background:#14452a }
+
+.strike-chalk { position:absolute; left:50%; top:26%; width:84px }
+.strike-lines { position:absolute; left:4%; right:4%; top:23%; padding:14px 10px; overflow:hidden; color:#f3f1e8; rotate:-3deg; border-radius:10px; background:#24392fe6 }
+.strike-lines b { display:block; margin-bottom:4px; font:900 27px/1.2 var(--display); color:#f6d978 }
+.strike-lines p { margin:0; font:italic 700 24px/1.5 "Segoe Print","Bradley Hand","Comic Sans MS",cursive; white-space:pre }
+.strike-cross { position:absolute; left:50%; top:20%; width:min(92%,380px); translate:-50% 0 }
+
+.strike-cut { position:absolute; left:50%; top:8%; width:min(128vw,640px); translate:-50% 0; max-width:none }
+.strike-seal { position:absolute; right:9%; top:45%; width:74px; height:74px; display:grid; place-content:center; color:#fbeee0; font:900 50px/1 var(--display); background:#c5261c; border:4px solid #fbeee0; outline:4px solid #c5261c; border-radius:7px; rotate:-7deg }
+
+.struck { position:absolute; z-index:3; left:50%; bottom:-20px; width:min(calc(100% - 10px),400px); aspect-ratio:1; translate:-50% 0 }
+.struck[data-by=mummy] b { position:absolute; left:3%; bottom:20%; padding:4px 15px; color:#d2202c; font:900 44px/1.15 var(--display); border:6px solid #d2202c; border-radius:9px; background:#fff8; white-space:nowrap }
+.struck[data-by=hydra] b { position:absolute; left:4%; bottom:24%; padding:2px 10px; font:900 34px/1.2 ui-monospace,monospace; color:#08190f; background:#ff5a48; box-shadow:6px 6px 0 #08190f }
+.struck[data-by=hydra] i { position:absolute; left:12%; width:44%; height:16px; bottom:52%; background:#4cc65f }
+.struck[data-by=hydra] i+i { left:52%; width:30%; bottom:41%; background:#ff5a48 }
+.struck[data-by=hydra] i+i+i { left:30%; width:40%; height:8px; bottom:33%; background:#d9ffa6 }
+.struck[data-by=ghost] img { position:absolute; left:0; bottom:30%; width:44% }
+.struck[data-by=shade] svg { position:absolute; left:18%; bottom:18%; width:60%; overflow:visible }
+.struck[data-by=shade] path { fill:#bcd6da; stroke:#5d7f88; stroke-width:2.5 }
+.struck[data-by=shade] ellipse { fill:none; stroke:#5d7f88; stroke-width:2.5 }
+
+.strike-gargoyle { position:absolute; left:50%; top:17%; width:min(94%,390px); translate:-50% 0 }
+.strike-note { position:absolute; right:7%; top:47%; padding:8px 18px 10px; display:grid; text-align:center; color:#efe3c4; background:#1d1917; border:3px solid #efe3c4; outline:5px solid #1d1917; rotate:-6deg }
+.strike-note b { font:900 33px/1.2 var(--display) }
+.strike-note span { color:#ff6a50; font-size:18px; font-weight:900 }
+.strike-kraken { position:absolute; left:50%; bottom:0; width:max(112%,64vh); translate:-50% 0; max-width:none }
+.strike-title { position:absolute; right:8%; top:13%; padding:13px 7px 9px; display:flex; align-items:center; gap:9px; writing-mode:vertical-rl; background:#efe0b6; border:3px solid #17324c; box-shadow:0 8px 16px #0a1c2c99 }
+.strike-title b { color:#17324c; font:900 34px/1.1 var(--display); letter-spacing:.06em; white-space:nowrap }
+.strike-title i { padding:5px 4px; font-style:normal; color:#fbeee0; font:900 17px/1 var(--display); background:#c5261c; border-radius:4px }
+.strike-lava { position:absolute; left:50%; top:9%; width:max(104%,420px); max-width:none; translate:-50% 0; rotate:-5deg }
+.strike-plaque { position:absolute; left:50%; top:47%; width:258px; margin-left:-129px; padding:14px 12px; display:grid; gap:3px; text-align:center; color:#2c2018; font:700 16.5px/1.4 "Noto Serif TC","Songti TC","Noto Serif CJK TC",serif; background:linear-gradient(150deg,#fffdf6,#e9e0cd); border-radius:3px; box-shadow:0 2px 0 #b8aa8c,0 12px 22px #0009 }
+.strike-plaque b { font-size:27px; line-height:1.35 }
+.strike-flash { position:absolute; inset:0; background:#fff }
+.strike-storm { position:absolute; left:50%; top:36%; width:max(135%,560px); max-width:none; translate:-50% -50% }
+.strike-fine { position:absolute; left:50%; top:29%; width:276px; margin-left:-138px; padding:14px 10px 15px; display:grid; gap:4px; text-align:center; color:#14151a; background:#ffd84a; border:5px solid #14151a; border-radius:8px; rotate:3deg; box-shadow:0 12px 20px #000a }
+.strike-fine b { font:900 25px/1.3 var(--display) }
+.strike-fine span { font-size:18px; font-weight:900 }
+
+.strike-tail { position:absolute; left:10%; top:11%; width:96%; max-width:none; filter:drop-shadow(0 8px 8px #0007) }
+.strike-tail:nth-of-type(2) { left:-6%; top:23%; scale:-1 1 }
+.strike-tail:nth-of-type(3) { top:35% }
+.strike-slip { position:absolute; left:50%; top:13%; width:222px; margin-left:-111px; padding:15px 17px 17px; display:grid; gap:7px; text-align:center; color:#2a0f2e; background:linear-gradient(90deg,#e9dcc4,#fffaf0 12% 88%,#e9dcc4); border:3px solid #c4202f; outline:7px solid #fffaf0; box-shadow:0 0 0 8.5px #170b22,0 18px 24px 8px #0009; rotate:3deg }
+.strike-slip small { font-size:14.5px; font-weight:800; color:#c4202f }
+.strike-slip b { padding:5px 0 9px; font:900 60px/1 var(--display); color:#c4202f; border-block:2px solid #c4202f }
+.strike-slip span { display:flex; justify-content:space-between; font-size:20px; font-weight:850; line-height:1.3 }
+.strike-slip i { font-style:normal; color:#8b6a78 }
+.strike-goo { position:absolute; overflow:visible; left:50%; top:16%; width:max(112%,430px); max-width:none; translate:-50% 0 }
+.strike-bang { position:absolute; right:3%; top:12%; width:172px; display:grid; place-items:center; rotate:9deg }
+.strike-bang>* { grid-area:1/1 }
+.strike-bang b { font:900 40px/1 var(--display); color:#e0262e; -webkit-text-stroke:7px #fff; paint-order:stroke fill }
+.strike-balloon { position:absolute; left:7%; top:45%; margin:0; padding:11px 19px; font:900 21px/1.35 var(--display); color:#0f1a33; background:#fff; border:4px solid #0f1a33; border-radius:26px 26px 26px 5px; rotate:-3deg }
+.strike-leaf { position:absolute; left:50%; top:19%; width:min(82%,330px); margin-left:max(-41%,-165px); padding:16px 16px 18px 42px; display:grid; gap:3px; color:#27343b; background:linear-gradient(90deg,#0000 29px,#e06a5a 29px 31px,#0000 31px),repeating-linear-gradient(#fbf3df 0 33px,#a9c6cf 33px 35px); border-radius:3px 14px 14px 3px; box-shadow:0 1px 0 #cbbd9c,5px 6px 0 #efe2c4,6px 7px 0 #b9a987,0 20px 26px #000a; rotate:-3deg }
+.strike-leaf small { font-size:14px; font-weight:800; color:#7b6a4a }
+.strike-leaf b { font:900 clamp(24px,9vw,40px)/1.2 Georgia,"Noto Serif",serif; overflow-wrap:anywhere }
+.strike-leaf u { margin:0 2px; padding:0 7px; color:#d8372b; text-decoration:none; border:4px solid #d8372b; border-radius:50% }
+.strike-leaf span { font-size:20px; font-weight:900; color:#d8372b }
+.strike-leaf em { justify-self:end; font:900 17px/1 var(--display) }
+.strike-letter { position:absolute; left:50%; top:30%; width:58px; height:58px; margin-left:-29px; display:grid; place-content:center; font:900 38px/1 Georgia,serif; color:#27343b; background:#fbf3df; border-radius:7px; box-shadow:3px 4px 0 #cbb98f,0 9px 12px #0008 }
+.strike-letter:nth-of-type(2n) { color:#fff; background:#e06a5a; box-shadow:3px 4px 0 #9c3f33,0 9px 12px #0008 }
+.strike-contract { position:absolute; left:50%; top:16%; width:min(74%,300px); margin-left:max(-37%,-150px); padding:22px 22px 18px; display:grid; gap:7px; text-align:center; color:#3a1622; background:radial-gradient(circle at 14% 88%,#c9a56a66,#0000 34%),linear-gradient(160deg,#f9ecd0,#e4c998); border:2px solid #a47b43; outline:6px double #8a1230; outline-offset:-13px; box-shadow:0 18px 28px #000b; rotate:2deg }
+.strike-contract b { font:900 30px/1.2 "Noto Serif TC","Songti TC","Noto Serif CJK TC",serif }
+.strike-contract i { height:26px; margin:0 12px; background:repeating-linear-gradient(#3a162280 0 1.5px,#0000 1.5px 5px); mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 16px,#000 16px 25px,#0000 25px 28px) }
+.strike-contract p { margin:0; font-size:19px; font-weight:800 }
+.strike-contract strong { font:900 27px/1.3 var(--display); color:#b3122f }
+.strike-contract small { font-size:12.5px; color:#7d5a3c }
+.strike-contract em { position:absolute; right:-14px; bottom:-20px; width:76px; height:76px; display:grid; place-content:center; color:#ffd9c9; font:900 40px/1 var(--display); border-radius:46% 54% 52% 48%; background:radial-gradient(circle at 36% 30%,#e8405a,#8a1230 70%); box-shadow:0 5px 9px #0009,inset 0 0 0 7px #a51a38,inset 0 0 0 9px #5d0a20 }
+.strike-spill { position:absolute; left:50%; top:5%; width:max(112%,430px); max-width:none; translate:-50% 0; fill:#0b0d24; filter:drop-shadow(0 0 1.5px #8f9bff) drop-shadow(0 0 13px #5b6cffb0) }
+.strike-verse { position:absolute; left:0; right:0; top:19%; display:grid; gap:8px; text-align:center; color:#eef0ff }
+.strike-verse b { font:900 54px/1.1 "Noto Serif TC","Songti TC","Noto Serif CJK TC",serif; letter-spacing:.06em; text-shadow:0 0 20px #7f8bff }
+.strike-verse span { font-size:20px; font-weight:800; color:#b9c1ff }
+
+.struck:is([data-by=fox],[data-by=gargoyle],[data-by=kraken],[data-by=lava],[data-by=storm],[data-by=slime],[data-by=worm],[data-by=vampire],[data-by=ink]) b { position:absolute; left:3%; bottom:20%; z-index:1; padding:5px 15px; white-space:nowrap; font:900 34px/1.25 var(--display); rotate:-8deg }
+.struck[data-by=fox] b { color:#fff; background:#7d1f96; border:3px solid #ffd35a; outline:5px solid #2a0f38; border-radius:4px }
+.struck[data-by=fox] svg { position:absolute; left:44%; bottom:38%; width:17%; fill:#fff6ea; stroke:#170b22; stroke-width:4; stroke-linejoin:round }
+.struck[data-by=gargoyle] b { color:#e33a22; background:#efe3c4; border:5px solid #e33a22; border-radius:50%; padding:10px 24px }
+.struck[data-by=gargoyle] svg { position:absolute; left:22%; bottom:10%; width:60%; fill:#efe3c4; stroke:#1d1917; stroke-width:2.5; stroke-linejoin:round }
+.struck[data-by=kraken] b { color:#fbeee0; background:#c5261c; border:3px solid #fbeee0; outline:4px solid #c5261c; font-family:"Noto Serif TC","Songti TC","Noto Serif CJK TC",serif }
+.struck[data-by=kraken] img { display:none; position:absolute; left:50%; bottom:-34%; width:150%; max-width:none; translate:-50% 0 }
+.struck[data-by=lava] b { color:#2c2018; background:#fffaf0; border:4px solid #d8431b; border-radius:3px }
+.struck[data-by=lava] i { display:none; position:absolute; inset:12% 5% 3%; border:20px solid; border-color:#f3d583 #b67f26 #9a6618 #e2b954; outline:3px solid #5d3c0c; box-shadow:0 14px 28px #000b,inset 0 0 0 3px #5d3c0c,inset 0 0 0 7px #f6e2a4,inset 0 0 26px 6px #0008 }
+.struck[data-by=lava] i::after { position:absolute; content:"售"; right:-10px; bottom:-10px; width:46px; height:46px; display:grid; place-content:center; color:#fff; font:900 24px/1 var(--display); border-radius:50%; background:#d9241c; box-shadow:0 3px 6px #0009 }
+.struck[data-by=slime] b { left:9%; bottom:31%; padding:0; font-size:46px; color:#0f1a33; -webkit-text-stroke:8px #fff; paint-order:stroke fill }
+.struck[data-by=slime] svg { position:absolute; left:3%; bottom:12%; width:62%; fill:#ffe14a; stroke:#0f1a33; stroke-width:6; stroke-linejoin:round }
+.struck[data-by=worm] b { color:#d8372b; background:#fbf3df; border-bottom:5px double #d8372b; border-radius:2px; box-shadow:4px 5px 0 #cbb98f,0 9px 14px #0008 }
+.struck[data-by=vampire] b { color:#b3122f; background:#f9ecd0e6; border:5px double #b3122f }
+.struck[data-by=ink] b { left:12%; bottom:23%; padding:0; color:#fff; text-shadow:0 0 14px #7f8bff,0 2px 3px #000 }
+.struck[data-by=ink] svg { position:absolute; left:0; bottom:8%; width:66%; fill:#0b0d24; filter:drop-shadow(0 0 5px #7f8bff) }
+.struck[data-by=storm] b { color:#14151a; background:#ffd84a; border:4px solid #14151a; border-radius:6px }
+.struck[data-by=storm] svg { position:absolute; left:14%; bottom:14%; width:72%; fill:none; stroke:#14151a; stroke-width:2.2; stroke-linejoin:round; filter:drop-shadow(1px 1px 0 #fff) }
+
+@media (prefers-reduced-motion:no-preference) {
+  .strike { display:block; position:absolute!important; inset:0; z-index:7; overflow:hidden }
+  .struck { display:block }
+  .strike-bill { animation:strike-print .46s .2s steps(12) both,strike-tear .3s 1.12s ease-in forwards }
+  .strike-window { animation:strike-pop .09s .2s steps(2) backwards,strike-shut .12s 1.16s steps(3) forwards }
+  .strike-window:nth-child(2) { animation-delay:.38s,1.23s }
+  .strike-window:nth-child(3) { animation-delay:.56s,1.3s }
+  .king-fight[data-own=hydra]:is([data-act=claw],[data-act=smash]) .king-scene { animation:strike-freeze .9s .2s steps(1) }
+  .strike-chalk { animation:strike-throw .34s .1s cubic-bezier(.5,0,1,.7) both; --x:-120px }
+  .strike-chalk+.strike-chalk { animation-delay:.17s; --x:110px }
+  .strike-chalk+.strike-chalk+.strike-chalk { animation-delay:.24s; --x:-10px }
+  .strike-lines { animation:strike-board .1s .4s backwards,strike-out .2s 1.2s forwards }
+  .strike-lines p { animation:strike-write .16s .44s linear backwards }
+  .strike-lines p+p { animation-delay:.52s }
+  .strike-lines p+p+p { animation-delay:.6s }
+  .strike-lines p+p+p+p { animation-delay:.68s }
+  .strike-cross { animation:strike-slam .16s .82s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.2s forwards }
+  .strike-cut { animation:strike-cut .15s .24s cubic-bezier(.6,0,.2,1) backwards,strike-run .5s .85s ease-in forwards }
+  .strike-seal { animation:strike-slam .16s .52s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .25s 1.1s forwards }
+  .struck { animation:strike-out .14s calc(var(--lag) + .56s) forwards }
+  .struck[data-by=mummy] b { rotate:-13deg; animation:strike-slam .16s calc(var(--lag) + .1s) cubic-bezier(.3,1.5,.5,1) backwards }
+  .struck[data-by=hydra] :is(b,i) { animation:strike-pop .1s calc(var(--lag) + .08s) steps(2) backwards }
+  .struck[data-by=hydra] i+i { animation-delay:calc(var(--lag) + .14s) }
+  .struck[data-by=hydra] i+i+i { animation-delay:calc(var(--lag) + .2s) }
+  .struck[data-by=ghost] img { animation:strike-rub .5s calc(var(--lag) + .04s) ease-in-out both }
+  .struck[data-by=shade] path { transform-origin:50% 60%; animation:strike-drip .18s calc(var(--lag) + .02s) ease-in both }
+  .struck[data-by=shade] ellipse { transform-origin:50px 62px; animation:strike-ring .36s calc(var(--lag) + .18s) ease-out both }
+  .struck[data-by=shade] ellipse+ellipse { animation-delay:calc(var(--lag) + .26s) }
+  .strike-gargoyle { animation:strike-scrawl .56s .16s linear backwards,strike-out .2s 1.2s forwards }
+  .strike-note { animation:strike-slam .16s .8s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.25s forwards }
+  .strike-kraken { animation:strike-surge 1.05s .06s both }
+  .strike-title { animation:strike-slam .18s .52s cubic-bezier(.3,1.4,.5,1) backwards,strike-out .2s 1.25s forwards }
+  .strike-lava { animation:strike-daub .54s .16s steps(24) backwards,strike-out .22s 1.22s forwards }
+  .strike-plaque { animation:strike-hang .3s .6s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.25s forwards }
+  .strike-flash { animation:strike-out .26s .22s both }
+  .strike-storm { animation:strike-burst 1.05s .2s cubic-bezier(.1,.75,.4,1) both }
+  .strike-fine { animation:strike-slam .17s .5s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.25s forwards }
+  .strike-tail { --x:120%; animation:strike-sweep .3s .08s cubic-bezier(.2,.8,.3,1.1) backwards,strike-unsweep .26s 1.16s ease-in forwards }
+  .strike-tail:nth-of-type(2) { animation-delay:.16s,1.2s }
+  .strike-tail:nth-of-type(3) { animation-delay:.24s,1.24s }
+  .strike-slip { transform-origin:50% 0; animation:strike-unroll .24s .44s cubic-bezier(.2,.8,.3,1.2) backwards,strike-out .2s 1.2s forwards }
+  .strike-slip b { animation:strike-slam .17s .7s cubic-bezier(.3,1.5,.5,1) backwards }
+  .strike-goo { transform-origin:50% 100%; animation:strike-flop .5s .12s cubic-bezier(.4,0,.6,1) backwards,strike-ooze .28s 1.14s ease-in forwards }
+  .strike-bang { animation:strike-slam .16s .46s cubic-bezier(.3,1.5,.5,1) backwards,strike-out .2s 1.2s forwards }
+  .strike-balloon { animation:strike-pop .12s .66s backwards,strike-out .2s 1.25s forwards }
+  .strike-leaf { transform-origin:0 50%; animation:strike-open .26s .3s cubic-bezier(.2,.8,.4,1.2) backwards,strike-out .2s 1.25s forwards }
+  .strike-leaf u { display:inline-block; animation:strike-slam .16s .7s cubic-bezier(.3,1.5,.5,1) backwards }
+  .strike-letter { --x:-120px; animation:strike-throw .38s .06s cubic-bezier(.5,0,1,.7) both }
+  .strike-letter:nth-of-type(2) { --x:110px; animation-delay:.12s }
+  .strike-letter:nth-of-type(3) { --x:-30px; animation-delay:.18s }
+  .strike-letter:nth-of-type(4) { --x:60px; animation-delay:.24s }
+  .strike-contract { animation:strike-serve .3s .16s cubic-bezier(.2,.9,.3,1.1) backwards,strike-out .22s 1.25s forwards }
+  .strike-contract em { animation:strike-slam .17s .66s cubic-bezier(.3,1.5,.5,1) backwards }
+  .strike-spill { transform-origin:50% 0; animation:strike-splat .2s .2s cubic-bezier(.2,.8,.3,1.2) backwards,strike-run .4s 1.08s ease-in forwards }
+  .strike-verse { animation:strike-write .3s .42s linear backwards,strike-out .2s 1.15s forwards }
+  .struck:is([data-by=fox],[data-by=gargoyle],[data-by=kraken],[data-by=lava],[data-by=storm],[data-by=slime],[data-by=worm],[data-by=vampire],[data-by=ink]) b { animation:strike-slam .16s calc(var(--lag) + .1s) cubic-bezier(.3,1.5,.5,1) backwards }
+  .struck[data-by=fox] svg { --x:-150%; animation:strike-fluff .56s calc(var(--lag) + .06s) ease-out both }
+  .struck[data-by=fox] svg+svg { --x:40% }
+  .struck[data-by=fox] svg+svg+svg { --x:190% }
+  .struck:is([data-by=gargoyle],[data-by=storm],[data-by=slime],[data-by=ink]) svg { animation:strike-pop .1s calc(var(--lag) + .05s) steps(2) backwards }
+  .king-fight:is([data-act=hit],[data-act=break]) {
+    &[data-own=hydra] .king-figure { animation:strike-glitch .42s calc(var(--lag) + .06s) steps(1) }
+    &[data-own=slime] .king-figure { transform-origin:50% 92%; animation:strike-jelly .5s calc(var(--lag) + .06s) ease-out }
+    &[data-own=ink] .king-figure { animation:strike-bleed .5s calc(var(--lag) + .1s) ease-out }
+    &[data-own=ghost] .king-figure { mask:linear-gradient(100deg,#000 34%,#0003 44% 58%,#000 68%) 0 0/300% 100%; animation:strike-wiped .5s calc(var(--lag) + .06s) ease-in-out both }
+    &[data-own=shade] .king-figure { animation:strike-bleed .5s calc(var(--lag) + .16s) ease-out }
+  }
+  /* How each of them goes. */
+  .king-fight[data-phase=falling][data-own] .king-foe { animation:none }
+  .king-fight[data-phase=falling][data-own] .king-foe>div { animation:none }
+  .king-fight[data-phase=falling] .struck:not([data-by=ghost],[data-by=kraken],[data-by=lava]) { display:none }
+  .king-fight[data-phase=falling] .struck[data-by=ghost] { bottom:6%; animation:none }
+  .king-fight[data-phase=falling] .struck[data-by=ghost] img { animation-duration:1.15s }
+  .king-fight[data-phase=falling][data-own=shade] .king-foe>div { clip-path:polygon(0 0,100% 0,100% 26%,0 66%); animation:strike-half-up 1.1s calc(var(--lag) + .3s) cubic-bezier(.6,0,.9,.6) both }
+  .king-fight[data-phase=falling][data-own=shade] .king-foe>.king-rest { clip-path:polygon(0 66%,100% 26%,100% 100%,0 100%); animation-name:strike-half-down }
+  .king-fight[data-phase=falling][data-own=mummy] .king-foe>div { animation:strike-feed 1.2s calc(var(--lag) + .1s) linear both }
+  .king-fight[data-phase=falling][data-own=mummy] .king-foe>.king-rest { --cut:repeating-linear-gradient(90deg,#000 0 9px,#0000 9px 13px); mask:var(--cut); animation-name:strike-shred }
+  .king-fight[data-phase=falling][data-own=mummy] .king-foe::after { position:absolute; content:"碎紙機"; left:4%; right:4%; bottom:27%; height:46px; z-index:2; display:grid; place-content:center; color:#f6f4ec; font:900 19px/1 var(--display); letter-spacing:.3em; border:4px solid #23202c; border-radius:9px; background:linear-gradient(#6a5b8c,#43264f 60%,#23202c); box-shadow:0 7px 0 #23202c; animation:strike-jolt .12s 10 linear }
+  .king-fight[data-phase=falling][data-own=hydra] .king-foe>div { transform-origin:50% 55%; animation:strike-off .95s calc(var(--lag) + .15s) both }
+  .king-fight[data-phase=falling][data-own=ghost] .king-foe>div { mask:linear-gradient(100deg,#0000 46%,#000 54%) 0 0/300% 100%; animation:strike-erase 1.1s calc(var(--lag) + .1s) linear both }
+  .king-fight[data-phase=falling][data-own=fox] .king-foe>div { transform-origin:50% 60%; animation:strike-vanish .95s calc(var(--lag) + .1s) ease-in both }
+  .king-fight[data-phase=falling][data-own=fox] .king-foe::after { position:absolute; content:""; inset:8% 2% 12%; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 190'%3E%3Cpath d='M52 168C22 172 6 148 20 128 0 112 8 80 34 78 30 44 66 26 90 44 106 14 152 20 156 54 188 52 202 88 180 108 200 132 180 166 150 160 136 184 98 188 86 168 76 178 62 178 52 168Z' fill='%23fff6ea' stroke='%23170b22' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M50 160C28 162 16 148 26 132 44 148 66 142 74 128 88 150 124 150 134 128 148 142 168 138 176 116 190 136 174 158 148 152 134 176 100 178 88 160 76 170 62 170 50 160Z' fill='%23d9bdf0'/%3E%3Cpath d='M44 84C60 78 72 86 74 98M100 52C116 48 128 58 128 72M118 104C130 96 146 102 148 114M62 124C66 114 80 112 88 120' fill='none' stroke='%23170b22' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; animation:strike-poof .9s calc(var(--lag) + .62s) ease-out both }
+  .king-fight[data-phase=falling][data-own=slime] .king-foe>div { transform-origin:50% 92%; animation:strike-wake 1.25s calc(var(--lag) + .1s) both }
+  .king-fight[data-phase=falling][data-own=worm] .king-foe { perspective:900px }
+  .king-fight[data-phase=falling][data-own=worm] .king-foe>div { transform-origin:0 50%; animation:strike-turn 1.05s calc(var(--lag) + .25s) cubic-bezier(.5,0,.6,1) both }
+  .king-fight[data-phase=falling][data-own=vampire] .king-foe>div { mask:linear-gradient(#000 40%,#0009 47%,#0000 50%) 0 0/100% 250%; animation:strike-ash 1.2s calc(var(--lag) + .12s) ease-in both }
+  .king-fight[data-phase=falling][data-own=ink] .king-foe>div { mask:linear-gradient(#0000 44%,#0008 49%,#000 56%) 0 100%/100% 250%; animation:strike-drain 1.2s calc(var(--lag) + .12s) ease-in both }
+  .king-fight[data-phase=falling][data-own=gargoyle] .king-foe>div { animation:strike-petrify 1.25s calc(var(--lag) + .08s) both }
+  .king-fight[data-phase=falling][data-own=kraken] .king-foe>div { animation:strike-sink 1.25s calc(var(--lag) + .1s) ease-in both }
+  .king-fight[data-phase=falling] .struck:is([data-by=kraken],[data-by=lava]) { animation:none }
+  .king-fight[data-phase=falling] .struck:is([data-by=kraken],[data-by=lava]) b { display:none }
+  .king-fight[data-phase=falling] .struck[data-by=kraken] img { display:block; animation:strike-tide .7s calc(var(--lag) + .1s) ease-out backwards }
+  .king-fight[data-phase=falling][data-own=lava] .king-foe>div { transform-origin:50% 100%; animation:strike-pose .4s calc(var(--lag) + .1s) ease-out both }
+  .king-fight[data-phase=falling] .struck[data-by=lava] i { display:block; animation:strike-slam .22s calc(var(--lag) + .3s) cubic-bezier(.3,1.4,.5,1) backwards }
+  .king-fight[data-phase=falling][data-own=storm] .king-foe>div { clip-path:polygon(0 0,54% 0,40% 22%,62% 40%,36% 58%,56% 78%,44% 100%,0 100%); --x:-74px; --r:-13deg; animation:strike-shards 1.15s calc(var(--lag) + .26s) cubic-bezier(.5,0,.9,.6) both }
+  .king-fight[data-phase=falling][data-own=storm] .king-foe>.king-rest { clip-path:polygon(54% 0,100% 0,100% 100%,44% 100%,56% 78%,36% 58%,62% 40%,40% 22%); --x:80px; --r:15deg }
+}
+@keyframes strike-print { from { clip-path:polygon(0 0,100% 0,100% 0,0 0) } to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%) } }
+@keyframes strike-tear { 25% { transform:rotate(-5deg) } to { transform:translateY(110vh) rotate(13deg) } }
+@keyframes strike-pop { from { opacity:0; transform:scale(.7) } }
+@keyframes strike-shut { to { opacity:0; transform:scaleY(.04) } }
+@keyframes strike-freeze { 0% { filter:none } 5% { filter:grayscale(1) brightness(1.7) } 95% { filter:none } }
+@keyframes strike-throw { from { opacity:1; transform:translate(-50%,0) scale(.25) } 99% { opacity:1 } to { opacity:0; transform:translate(calc(-50% + var(--x)),190px) rotate(620deg) scale(2.7) } }
+@keyframes strike-board { from { opacity:0 } }
+@keyframes strike-write { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0) } }
+@keyframes strike-slam { from { opacity:0; transform:scale(2.1) } }
+@keyframes strike-out { to { opacity:0 } }
+@keyframes strike-cut { from { clip-path:polygon(100% 0,100% 0,100% 0,100% 0) } to { clip-path:polygon(-60% 40%,60% -60%,160% 60%,40% 160%) } }
+@keyframes strike-run { to { opacity:0; transform:translateY(54px) scaleY(1.12); filter:blur(5px) } }
+@keyframes strike-rub { 0% { opacity:0; transform:translate(-20%,20%) rotate(-8deg) } 14% { opacity:1 } 40% { transform:translate(60%,-60%) rotate(6deg) } 62% { transform:translate(86%,30%) rotate(-6deg) } 88% { opacity:1 } 100% { opacity:0; transform:translate(160%,-50%) rotate(8deg) } }
+@keyframes strike-wiped { from { mask-position:100% 0 } to { mask-position:0 0 } }
+@keyframes strike-drip { 0% { opacity:1; transform:translateY(-130px) } 99% { opacity:1; transform:none } 100% { opacity:0; transform:scale(1.4,.2) } }
+@keyframes strike-ring { 0% { opacity:1; transform:scale(.2) } 100% { opacity:0; transform:scale(1.9) } }
+@keyframes strike-bleed { 0% { filter:none } 28% { filter:blur(7px) contrast(1.5) opacity(.8) } 100% { filter:blur(0) } }
+@keyframes strike-glitch { 0% { clip-path:inset(0 0 58% 0); transform:translateX(22px) } 20% { clip-path:inset(34% 0 30% 0); transform:translateX(-26px) } 40% { clip-path:inset(0); transform:translateX(12px); filter:invert(1) hue-rotate(90deg) } 60% { clip-path:inset(18% 0 44% 0); transform:translateX(-14px) } 80%,100% { clip-path:none; transform:none } }
+@keyframes strike-half-up { 0% { transform:none } 70% { opacity:1 } 100% { opacity:0; transform:translate(-88px,54px) rotate(-9deg); filter:blur(4px) } }
+@keyframes strike-half-down { 0% { transform:none } 70% { opacity:1 } 100% { opacity:0; transform:translate(70px,30px) rotate(5deg); filter:blur(4px) } }
+@keyframes strike-feed { from { transform:none; clip-path:inset(0 0 30% 0) } to { transform:translateY(72%); clip-path:inset(0 0 100% 0) } }
+@keyframes strike-shred { from { transform:none; clip-path:inset(72% 0 0 0) } to { transform:translateY(72%); clip-path:inset(0) } }
+@keyframes strike-jolt { 50% { transform:translate(2px,-2px) } }
+@keyframes strike-off { 0% { transform:none; filter:none } 22% { transform:scale(1.06,.9); filter:brightness(2.4) } 48% { transform:scale(1.25,.012); filter:brightness(6) } 78% { opacity:1; transform:scale(.02,.012); filter:brightness(9) } 100% { opacity:0; transform:scale(0) } }
+@keyframes strike-erase { from { mask-position:100% 0 } to { mask-position:0 0 } }
+@keyframes strike-shiver { 50% { transform:translateX(4px) } }
+@keyframes strike-scrawl { from { clip-path:inset(0 100% 0 0) } 48% { clip-path:inset(0) ; opacity:1 } 56% { transform:scale(1.05) } to { clip-path:inset(0); transform:none } }
+@keyframes strike-surge { 0% { transform:translate(-14%,100%) } 36% { transform:translate(0,0) } 48% { transform:translate(3%,-3%) } 62% { transform:translate(4%,6%) } 100% { transform:translate(8%,104%) } }
+@keyframes strike-daub { 0% { clip-path:polygon(0 0,0 0,0 33%,0 33%,0 33%,0 66%,0 66%,0 100%) } 33% { clip-path:polygon(0 0,100% 0,100% 37%,0 37%,0 37%,0 66%,0 66%,0 100%) } 66% { clip-path:polygon(0 0,100% 0,100% 67%,0 67%,0 67%,0 67%,0 67%,0 100%) } 100% { clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 100%,0 100%,0 100%,0 100%) } }
+@keyframes strike-hang { from { opacity:0; transform:translateY(-34px) rotate(9deg) } 55% { transform:rotate(-4deg) } }
+@keyframes strike-burst { from { opacity:0; transform:scale(.3) } 12% { opacity:1 } 45% { opacity:1; transform:scale(1) } to { opacity:0; transform:translateY(24vh) scale(1.16) rotate(4deg) } }
+@keyframes strike-fluff { from { opacity:1; transform:scale(.3) } 70% { opacity:1 } to { opacity:0; transform:translate(var(--x),-120%) scale(1.15) rotate(70deg) } }
+@keyframes strike-petrify { 0% { filter:none; transform:none } 22%,30% { filter:grayscale(1) contrast(.75) brightness(1.1); transform:none } 36% { transform:translateX(-5px) } 42% { transform:translateX(5px) } 48% { transform:translateY(-14px) } 58% { transform:none } 74% { filter:grayscale(1) contrast(.75) brightness(1.1); transform:none } 100% { filter:grayscale(1) contrast(.75) brightness(1.1); transform:translateY(112%) } }
+@keyframes strike-sink { 0% { transform:none } 28% { transform:translateY(-4%) rotate(4deg) } 52% { transform:translateY(24%) rotate(-5deg) } 70% { opacity:1 } 88%,100% { opacity:0; transform:translateY(62%) rotate(6deg) } }
+@keyframes strike-tide { from { opacity:0; transform:translateY(60%) } }
+@keyframes strike-pose { to { transform:scale(.6) translateY(-13%); filter:saturate(.8) } }
+@keyframes strike-shards { 0% { transform:none; filter:brightness(1.8) } 14% { filter:none } 70% { opacity:1 } 100% { opacity:0; transform:translate(var(--x),120px) rotate(var(--r)) scale(.9) } }
+@keyframes strike-flop { from { transform:translateY(-110%) scale(.8,1.25) } 60% { transform:scale(1.22,.66) } 82% { transform:scale(.94,1.08) } }
+@keyframes strike-ooze { to { opacity:0; transform:translateY(46%) scale(1.3,.24) } }
+@keyframes strike-open { from { opacity:0; transform:perspective(900px) rotateY(-96deg) } }
+@keyframes strike-serve { from { opacity:0; transform:translateY(-80%) rotate(-14deg) } }
+@keyframes strike-splat { from { opacity:0; transform:scale(.2) } }
+@keyframes strike-jelly { 0% { transform:none } 20% { transform:scale(1.2,.76) } 42% { transform:scale(.88,1.14) } 62% { transform:scale(1.07,.94) } 80% { transform:scale(.98,1.03) } 100% { transform:none } }
+@keyframes strike-wake { 0% { transform:none } 14% { transform:scale(1.2,.74) } 34% { transform:translateY(-34%) scale(.84,1.2) } 52% { transform:scale(1.26,.6) } 72% { opacity:1; transform:scale(1.36,.34) } 100% { opacity:0; transform:scale(1.7,.05) } }
+@keyframes strike-turn { 0% { transform:none } 100% { opacity:.2; transform:rotateY(-104deg) skewY(-7deg); filter:brightness(.5) } }
+@keyframes strike-ash { from { mask-position:0 0; filter:none } 30% { filter:sepia(.7) saturate(3) brightness(1.15) } to { mask-position:0 100%; filter:sepia(1) saturate(4) brightness(.6) } }
+@keyframes strike-drain { from { mask-position:0 100%; filter:none } to { mask-position:0 0; filter:blur(3px) brightness(.5) } }
+@keyframes strike-sweep { from { transform:translate(var(--x),30%) rotate(24deg) } }
+@keyframes strike-unsweep { to { transform:translate(var(--x),20%) rotate(18deg) } }
+@keyframes strike-unroll { from { opacity:0; transform:scaleY(.04) } }
+@keyframes strike-vanish { 0% { transform:none } 30% { transform:scale(1.08,.94) } 62% { opacity:1; transform:scale(.5,1.12) } 72%,100% { opacity:0; transform:scale(.05,.9) } }
+@keyframes strike-poof { 0% { opacity:0; transform:scale(.2) } 22% { opacity:1; transform:scale(1) } 55% { opacity:1; transform:scale(1.08) } 100% { opacity:0; transform:translateY(-14%) scale(1.3) } }

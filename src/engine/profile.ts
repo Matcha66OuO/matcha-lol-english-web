@@ -156,9 +156,10 @@ export function nextModeReward(p: Progress, mode: GameMode) {
 }
 
 // Where a collectible comes from: the collection groups what is still missing by this.
-export const SOURCES = ["寶箱", "商城", "模式獎勵", "魔王", "牌位", "養貓", "套組"] as const;
+export const SOURCES = ["寶箱", "商城", "模式獎勵", "魔王", "週王", "牌位", "養貓", "套組"] as const;
 export function sourceOf(item: Collectible): typeof SOURCES[number] {
-  return !item.limited ? "寶箱" : item.sale ? "商城" : /-rank-/.test(item.id) ? "牌位" : /-boss-/.test(item.id) || item.id === "avatar-hound" ? "魔王"
+  return !item.limited ? "寶箱" : item.sale ? "商城" : /-rank-/.test(item.id) ? "牌位" : /-king-/.test(item.id) ? "週王"
+    : /-boss-/.test(item.id) || item.id === "avatar-hound" ? "魔王"
     : /-cat-/.test(item.id) ? "養貓" : /-set-/.test(item.id) ? "套組" : "模式獎勵";
 }
 
@@ -170,7 +171,7 @@ const bests: Record<GameMode, { rule: string; goal: number; best: (p: Progress) 
   brawl: { goal: 1500, rule: "60 秒內拿到 1,500 分，連擊越高分數越多。", best: p => p.brawl?.best ?? 0, say: n => `${n.toLocaleString("en-US")} 分` },
   read: { goal: 20, rule: "只算第一次讀的文章，可以分好幾天累積，答錯就重新算。", best: p => p.records?.read ?? 0, say: n => `連對 ${n} 題` },
   exam: { goal: GOLD_SCORE, rule: "金色證書的門檻。同一份考卷隔 30 天再考才算。", best: bestScore, say: n => `${n} 分` },
-  king: { goal: 8, rule: "每週都打倒一次，漏掉一週就重新算。換月換了魔王也接著算。", best: p => p.records?.siege ?? 0, say: n => `連續 ${n} 週` },
+  king: { goal: 8, rule: "每週都集滿一次，漏掉一週就重新算。", best: p => p.records?.siege ?? 0, say: n => `連續 ${n} 週` },
 };
 export function summitOf(p: Progress, mode: GameMode) {
   const { id, name } = SUMMITS[mode], { goal, rule, best, say } = bests[mode];

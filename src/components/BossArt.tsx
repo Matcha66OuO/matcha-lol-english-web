@@ -1,21 +1,10 @@
 import { memo, type ReactNode } from "react";
 import { BOSS_BY_ID } from "../engine/bosses";
+import { ball, both, eye, glow, gold, ink, limb, line, plain, shadow, solid, spark, white } from "./bossArtKit";
 import "./boss.css";
 
 // The twelve bosses, drawn flat like Matcha: no ids, so copies never clash.
 // Each stands in a 200 by 200 box with its feet near y=190.
-const ink = "#141a30", gold = "#ffc83d", white = "#fffaf0", shadow = "#00000038";
-const solid = (d: string, fill: string) => <path d={d} fill={fill}/>;
-const plain = (d: string, fill: string, opacity = 1) => <path d={d} fill={fill} stroke="none" opacity={opacity}/>;
-const line = (d: string, stroke = ink, width = 4) => <path d={d} fill="none" stroke={stroke} strokeWidth={width}/>;
-const limb = (d: string, fill: string, width: number) => <>{line(d, ink, width + 7)}{line(d, fill, width)}</>;
-const both = (draw: ReactNode) => <>{draw}<g transform="translate(200 0) scale(-1 1)">{draw}</g></>;
-const ball = (x: number, y: number, r: number, fill: string) => <circle cx={x} cy={y} r={r} fill={fill}/>;
-const glow = (x: number, y: number, r: number, fill: string) => <circle key={x} cx={x} cy={y} r={r} fill={fill} stroke="none"/>;
-const spark = (x: number, y: number, s: number, fill: string) => <path stroke="none" fill={fill} transform={`translate(${x} ${y}) scale(${s})`} d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/>;
-// Angry brows over round eyes: the left one, mirrored by `both`.
-const eye = (x: number, y: number, r: number, iris: string, sclera = white) => <>{ball(x, y, r, sclera)}{glow(x + r * .2, y + r * .1, r * .52, iris)}{glow(x + r * .2, y + r * .1, r * .26, ink)}{glow(x - r * .15, y - r * .3, r * .2, "#fff")}</>;
-
 const ART: Record<string, ReactNode> = {
   overtime: <>
     <g className="boss-back">{[0, 1, 2, 3, 4, 5, 6].map(i => <g key={i} transform={`translate(${30 + (i % 3) * 3} ${186 - i * 11})`}><rect x="-26" y="-5" width="52" height="11" rx="2" fill={i % 3 === 2 ? "#ffd84f" : i % 2 ? white : "#e6dcc4"}/></g>)}
@@ -159,8 +148,8 @@ const ART: Record<string, ReactNode> = {
   </>,
 };
 
-export const BossArt = memo(function BossArt({ id, size = 120, mood, still = false }: { id: string; size?: number; mood?: "hurt" | "down"; still?: boolean }) {
-  return <svg className="boss-art" data-mood={mood} data-still={still || undefined} width={size} height={size} viewBox="-6 -14 212 214" role="img" aria-label={BOSS_BY_ID.get(id)?.name}>
+export const BossArt = memo(function BossArt({ id, size = 120 }: { id: string; size?: number }) {
+  return <svg className="boss-art" width={size} height={size} viewBox="-6 -14 212 214" role="img" aria-label={BOSS_BY_ID.get(id)?.name}>
     <ellipse cx="100" cy="193" rx="72" ry="8" fill={shadow}/>
     <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">{ART[id]}</g></svg>;
 });

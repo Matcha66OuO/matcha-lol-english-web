@@ -5,6 +5,7 @@ import { COLLECTIBLES } from "../engine/duel";
 import { CatArt } from "./MatchaCat";
 import { SCENES } from "./AvatarScenes";
 import { bossFrame } from "./BossFrames";
+import { KING_BY_ID } from "../engine/kingList";
 import { SHOP_POSES, SHOP_RIMS, SHOP_SKINS, SHOP_STAGES, shopFrame, shopSkin } from "./ShopSkins";
 import { TIER_METAL, type FrameTier } from "./bossFrameKit";
 
@@ -901,7 +902,7 @@ function effects(frame: string, tone: string, light: string, gems = "") {
 // Whether a frame draws outside the picture, so a layout can keep room for it.
 export function frameSpills(frame = "") {
   const { behind, front } = effects(frame, "", "");
-  return frame.startsWith("frame-boss-") || !!behind || !!front;
+  return frame.startsWith("frame-boss-") || frame === "frame-king-ink" || !!behind || !!front;
 }
 
 // The player's boss wins, which set the grade of every boss frame on screen.
@@ -913,12 +914,13 @@ export const SummitContext = createContext("");
 type Props = { inline?: boolean; id?: string; size?: number; label?: string; locked?: boolean; frame?: string; tier?: FrameTier };
 export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locked = false, frame, inline, tier: shown }: Props) {
   const won = frameTier(useContext(TrophyContext), frame);
-  const tier = shown ?? won;
+  const tier = frame === "frame-king-ink" ? 3 : shown ?? won;
   const gems = useContext(SummitContext);
   const uid = useId();
+  const king = KING_BY_ID.get(id?.startsWith("avatar-king-") ? id.slice(12) : "");
   // A special edition shares the colours of the avatar it is made from.
   const base = SKINS[(id ?? "").replace(/-sp$/, "")];
-  const skin = base ?? SKINS["avatar-matcha"];
+  const skin = king ? { ...SKINS["avatar-hound"], bg: king.deep, face: white, accent: king.color } : base ?? SKINS["avatar-matcha"];
   const item = COLLECTIBLES.find(c => c.id === id);
   const rarity = item?.rarity ?? "普通";
   const legendary = rarity === "傳說", epic = rarity === "史詩";
@@ -926,9 +928,10 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
   const boss = bossFrame(frame, tier, uid);
   const [tone, light, gem] = rims[frame ?? ""] ?? rims["frame-blackgold"];
   const { behind, front } = boss ?? effects(frame ?? "", tone, light, gems);
-  const [sky, glow, silhouette, lights] = stages[skin.kind];
+  const stage = stages[skin.kind];
+  const [sky, glow, silhouette, lights] = king ? [king.deep, king.color, stage[2], stage[3]] : stage;
   const cat = Number(/^cat-(\d)$/.exec(skin.kind)?.[1] ?? 0);
-  const picture = PAINTED[base ? id! : "avatar-matcha"];
+  const picture = PAINTED[king || base ? id! : "avatar-matcha"];
   const scene = picture ? SCENES[id ?? ""] : undefined;
   const fill = (name:string) => `url(#${uid}${name})`;
   const art = <svg className="avatar-skin" data-rarity={rarity} data-locked={locked || undefined} width={size} height={size} viewBox="0 0 100 100" overflow={behind || front ? "visible" : undefined} role="img" aria-label={label ?? item?.name ?? "抹茶貓"}>
@@ -947,7 +950,7 @@ export const AvatarSkin = memo(function AvatarSkin({ id, size = 56, label, locke
     <g clipPath={fill("crop")}>
       {scene ? <>{scene.back}<image href={picture} x={scene.place[0]} y={scene.place[1]} width={scene.place[2]} height={scene.place[2]}/>{scene.front}</> : <>
       <rect width="100" height="100" fill={fill("sky")}/>
-      {atmosphere(skin.kind)}
+      {!king && atmosphere(skin.kind)}
       <path d={silhouette} fill={ink} opacity=".68"/>
       <path d={lights} stroke={skin.kind==="fox"?ice:white} strokeWidth="1.35" opacity=".62" fill="none"/>
       <g fill={white} opacity=".76">

@@ -19,6 +19,7 @@ import { cleanBoss, cleanTrophies } from "./boss";
 import { beaten } from "./bosses";
 import { cleanRivals } from "./rivals";
 import { cleanBrawl } from "./brawl";
+import { cleanKings } from "./kings";
 import { cleanLevels } from "./skillLevel";
 import { cleanExams } from "./exam";
 import { cleanGrowth, newGrowth, pastXp } from "./growth";
@@ -404,7 +405,7 @@ function sanitizeOptional(value: Record<string, unknown>) {
   const owned = (id: unknown, kind: string) => {
     const item = COLLECTIBLES.find((entry) => entry.id === id && entry.kind === kind);
     if (!item) return undefined;
-    const probe = { campaigns: count(value.campaigns), trophies: cleanTrophies(value.trophies), growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
+    const probe = { campaigns: count(value.campaigns), trophies: cleanTrophies(value.trophies), kings: cleanKings(value.kings), growth: cleanGrowth(value.growth, 0), roadStep: integer(value.roadStep,0,MAX_RANK_STEP) ? value.roadStep : undefined, peakStep: integer(value.peakStep,0,MAX_RANK_STEP) ? value.peakStep : 0, rank: rank(value.rank) ? value.rank : undefined, inventory: cleanInventory, achievements: cleanAchievements, duelStats: cleanDuelStats } as Progress;
     return cleanInventory.includes(item.id) || item.test(probe) ? item.id : undefined;
   };
   // New grammar categories must not invalidate saves written before the
@@ -643,11 +644,13 @@ function sanitizeOptional(value: Record<string, unknown>) {
   if (levels) repaired.levels = levels; else delete repaired.levels;
   const brawl = cleanBrawl(value.brawl);
   if (brawl) repaired.brawl = brawl; else delete repaired.brawl;
+  const kings = cleanKings(value.kings);
+  if (kings) repaired.kings = kings; else delete repaired.kings;
   const route = cleanRoute(value.route);
   if (route) repaired.route = route; else delete repaired.route;
   const exams = cleanExams(value.exams);
   if (exams) repaired.exams = exams; else delete repaired.exams;
-  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired.trophies as Progress["trophies"]), cleanInventory, roadStep(repaired as Progress));
+  repaired.growth = cleanGrowth(value.growth, pastXp(repaired as Progress), beaten(repaired as Progress), cleanInventory, roadStep(repaired as Progress));
   const shop = cleanShop(value.shop);
   if (shop) repaired.shop = shop;
   else delete repaired.shop;
@@ -764,7 +767,7 @@ function stripNestedJunk(repaired: Record<string, unknown>) {
 }
 
 const KNOWN_PROGRESS_KEYS = new Set([
-  "boss", "trophies", "rivals", "brawl", "exams", "route", "growth", "shop", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
+  "boss", "trophies", "rivals", "kings", "brawl", "exams", "route", "growth", "shop", "giftSeed", "resultsSeen", "log", "gains", "campaigns",
   "onboarded", "targetScore", "reports", "quests", "currentStreak", "longestStreak", "lastActiveDate", "streakShield",
   "weekly", "playerName", "muted", "customCards",
   "version", "peakStep", "roadStep", "mmr", "rank", "streak", "best", "momentum", "wins", "played", "casualWins", "casualPlayed",

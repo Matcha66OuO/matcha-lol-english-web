@@ -100,7 +100,7 @@ function Shelf({ p, mode, ids }: { p: Progress; mode?: GameMode; ids: string[] }
   if (items.length > 8) return <details className="award-shelf"><summary>{title}</summary>{list}</details>;
   return <section className="award-shelf"><header>{title}</header>{list}
     {next && <p>下一個獎勵：{next.name ? `${next.kind}「${next.name}」` : `${rewardFor(next.id)} 金幣`}，{short(next.value)} / {short(next.goal)} {next.unit}</p>}
-    {mode === "king" && <p>每隻魔王另外有自己的特效框、稱號和徽章，打倒那一隻就會拿到。</p>}
+    {mode === "king" && <p>每隻魔王另外有自己的收藏，在「魔王對決」裡打倒牠就能慢慢集齊。</p>}
   </section>;
 }
 

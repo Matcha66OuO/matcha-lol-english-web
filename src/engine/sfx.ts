@@ -1,7 +1,10 @@
+import { loadSamples, playSample, vary } from "./samples";
 import { soundVoice } from "./sound";
 
-type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast" | "meow" | "purr" | "dress" | "buy" | "wish" | "prize";
-type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType, to?: number];
+export type Sound = "unlock" | "tap" | "shake" | "spark" | "correct" | "wrong" | "combo" | "rankUp" | "reveal" | "achievement" | "chest" | "victory" | "defeat" | "tick" | "nav" | "toggle" | "press" | "battle" | "equip" | "flip" | "burst" | "open" | "close" | "next" | "hit" | "blast"
+  | "meow" | "purr" | "dress" | "buy" | "wish" | "prize";
+// `to` slides the note there; "noise" is a rush of air around that frequency.
+type Note = [frequency: number, delay: number, duration: number, shape?: OscillatorType | "noise", to?: number, gain?: number];
 
 const effects: Record<Sound, Note[]> = {
   unlock: [],
@@ -47,6 +50,29 @@ function hitPitch(combo: number) {
   return 2 ** ((12 * Math.floor(step / 5) + SCALE[step % 5]) / 12);
 }
 
+// The recorded sounds of the whole app. Those of 單字亂鬥 and 魔王對決 come with their page.
+export const EVERYDAY = ["tap", "press", "nav", "toggle", "open", "close", "next", "flip", "tick", "correct", "wrong", "streak3", "streak5", "streak10",
+  "note1", "note2", "note3", "blast", "battle", "victory", "defeat", "reveal", "achievement", "chest", "rankUp", "shake", "burst",
+  "spark1", "spark2", "spark3", "spark4", "equip", "buy", "wish", "prize", "dress", "meow1", "meow2", "purr"];
+let meows = 0;
+function playRecorded(output: { context: AudioContext; master: AudioNode }, sound: Sound, level: number) {
+  switch (sound) {
+    case "correct":
+      if ([3, 5, 10].includes(level)) playSample(output, `streak${level}`, { at: .13, gain: .8 });
+      return playSample(output, "correct", { rate: 1 + .042 * Math.min(level - 1, 10) });
+    case "hit": {
+      // One recording for each octave; in between, the speed makes the note.
+      const pitch = hitPitch(Math.max(1, level)), octave = Math.min(2, Math.floor(Math.log2(pitch) + .001));
+      return playSample(output, `note${octave + 1}`, { rate: pitch / 2 ** octave });
+    }
+    case "blast": return playSample(output, "blast", { rate: 1 + .06 * (level - 1) });
+    case "spark": return playSample(output, `spark${Math.max(0, Math.min(3, level)) + 1}`);
+    case "meow": return playSample(output, `meow${meows++ % 2 + 1}`, { rate: vary(.06) });
+    case "tap": case "press": case "shake": return playSample(output, sound, { rate: vary(.04) });
+    default: return playSample(output, sound);
+  }
+}
+
 let context: AudioContext | undefined;
 let master: GainNode | undefined;
 const volume = .36;
@@ -56,11 +82,21 @@ let ready: (() => void) | undefined;
 export const soundContext = () => context;
 export function onSoundReady(listener: () => void) { ready = listener; }
 let effectSerial = 0;
+let air: AudioBuffer | undefined;
+function noise(audio: AudioContext) {
+  if (!air) {
+    air = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const data = air.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return air;
+}
 let pack = "sound-classic";
 export function setSoundPack(id?: string) { pack = id ?? "sound-classic"; }
 
 export function setSoundMuted(value: boolean) {
   muted = value;
+  if (!value) void loadSamples(EVERYDAY);
   if (!context || !master) return;
   master.gain.setValueAtTime(value ? 0 : volume, context.currentTime);
 }
@@ -85,8 +121,12 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
     // Retry inside each gesture even if an earlier iOS resume is still pending.
     if (context.state !== "running") await context.resume();
     if (muted || !master) return;
+    if (sound === "unlock") return;
     const now = context.currentTime;
     const voice = preview ?? pack;
+    // The other sound packs are timbres of the built-in notes below, which also
+    // stand in until the recorded sound has arrived.
+    if (voice === "sound-classic" && playRecorded({ context, master }, sound, level)) return;
     const notes = effects[sound].slice();
     if (sound === "correct" && [3, 5, 10].includes(level)) {
       const count = level === 3 ? 2 : level === 5 ? 3 : 4;
@@ -101,7 +141,22 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
       : sound === "hit" ? hitPitch(Math.max(1, level))
       : sound === "blast" ? 1 + .12 * (level - 1)
       : sound === "spark" ? .52 + level * .14 : 1;
-    for (const [frequency, delay, duration, shape = "triangle", to] of notes) {
+    for (const [frequency, delay, duration, shape = "triangle", to, loud] of notes) {
+      if (shape === "noise") {
+        const source = context.createBufferSource(), band = context.createBiquadFilter(), swell = context.createGain(), from = now + delay;
+        source.buffer = noise(context);
+        band.type = "bandpass";
+        band.Q.value = .9;
+        band.frequency.setValueAtTime(frequency, from);
+        if (to) band.frequency.exponentialRampToValueAtTime(to, from + duration);
+        swell.gain.setValueAtTime(.0001, from);
+        swell.gain.exponentialRampToValueAtTime(loud ?? .3, from + Math.min(.03, duration * .25));
+        swell.gain.exponentialRampToValueAtTime(.0001, from + duration);
+        source.connect(band).connect(swell).connect(master);
+        // A different stretch of air each time, so repeated blows do not sound copied.
+        source.start(from, Math.random() * .1, duration + .02);
+        continue;
+      }
       const oscillator = context.createOscillator();
       const envelope = context.createGain();
       const start = now + delay;
@@ -114,7 +169,7 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
       if (["tap", "wrong", "shake", "close", "flip", "burst"].includes(sound))
         oscillator.frequency.exponentialRampToValueAtTime(48, start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
-      const peak = tone.type === "square" ? .052 : sound === "tap" ? .085 : .135;
+      const peak = loud ?? (tone.type === "square" ? .052 : sound === "tap" ? .085 : .135);
       envelope.gain.exponentialRampToValueAtTime(peak, start + .006);
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(envelope).connect(master);
@@ -126,7 +181,13 @@ export async function playSound(sound: Sound, level = 1, preview?: string) {
   }
 }
 
-/** Where sounds that build themselves (brawlSound.ts) go; nothing while muted or locked. */
+/** For a page that makes its own sound on a tap: the button's click stays out of the way, and the phone buzzes. */
+export function feel(pattern: number | number[]) {
+  if (muted) return;
+  effectSerial++;
+  if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern);
+}
+/** Where the blows of brawlSound.ts and kingSound.ts go; nothing while muted or locked. */
 export const soundOutput = () => context?.state === "running" && master && !muted ? { context, master } : undefined;
 
 export function unlockSound() {

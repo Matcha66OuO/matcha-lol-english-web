@@ -1,5 +1,6 @@
 import { rankItems } from "./rankRewards";
-import { bossItems } from "./bosses";
+import { beaten, bossItems } from "./bosses";
+import { kingItems } from "./kingList";
 import { catItems } from "./cat";
 import { setDone } from "./sets";
 import type { Equipped, MatchAnswer, Progress, Tier } from "../types";
@@ -16,7 +17,7 @@ export const OPPONENTS: Opponent[] = [
   { id: "presenter", name: "外商簡報王", title: "傳奇貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.55, tier: 4 },
   { id: "listener", name: "聽力狙擊手", title: "傳奇貓級 AI", minMs: 13000, maxMs: 20000, accuracy: 0.56, tier: 4 },
   { id: "gatekeeper", name: "金色證書守門員", title: "大師貓 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.58, tier: 5, boss: true },
-  { id: "final-990", name: "990 終極魔王", title: "喵上王者 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.65, tier: 6, boss: true },
+  { id: "final-990", name: "990 滿分王", title: "喵上王者 Boss", minMs: 13000, maxMs: 20000, accuracy: 0.65, tier: 6, boss: true },
   // The village sparring partner. Kept last: opponentFor picks by position.
   { id: "sprout", name: "茶園小芽", title: "新手村陪練 AI", minMs: 15000, maxMs: 20000, accuracy: 0.42, tier: 1 },
 ];
@@ -139,6 +140,7 @@ export const COLLECTIBLES: Collectible[] = [
   ...rankItems,
   ...catItems,
   ...bossItems,
+  ...kingItems,
   { id:"frame-mastery",limited:true,kind:"frame",name:"破曉之冠",rarity:"傳說",condition:"攻克 20 個弱點",...achievementItem("weak-20") },
   { id:"badge-reader",limited:true,kind:"badge",name:"雙卷秘印",rarity:"史詩",condition:"完成 5 組雙篇閱讀",...achievementItem("double-5") },
   { id:"title-reader",limited:true,kind:"title",name:"晨讀新芽",rarity:"稀有",condition:"閱讀模式讀懂 5 篇",...achievementItem("read-5") },
@@ -149,7 +151,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"title-rookie",kind:"title",name:"初出茅廬",rarity:"普通",condition:"初始擁有",test:()=>true },
   { id:"title-fast",limited:true,kind:"title",name:"秒答快槍手",rarity:"稀有",condition:"單場平均 12 秒內且最多錯 1 題",...achievementItem("fast-answer") },
   { id:"title-comeback",limited:true,kind:"title",name:"決勝翻盤王",rarity:"史詩",condition:"決勝加倍題逆轉勝",...achievementItem("final-comeback") },
-  { id:"title-990",limited:true,kind:"title",name:"990 挑戰者",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
+  { id:"title-990",limited:true,kind:"title",name:"990 挑戰者",rarity:"傳說",condition:"擊敗 990 滿分王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
   { id:"title-night",limited:true,kind:"title",name:"深夜刷題鬼",rarity:"稀有",condition:"午夜完成一場對戰",...achievementItem("night-duel") },
   { id:"badge-first",limited:true,kind:"badge",name:"首勝徽章",rarity:"普通",condition:"首次 1v1 獲勝",achievement:"first-duel-win",test:p=>wins(p)>=1 },
   { id:"badge-streak",limited:true,kind:"badge",name:"五連對徽章",rarity:"稀有",condition:"單場 5 連對",...achievementItem("five-streak") },
@@ -159,7 +161,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"frame-cyan",limited:true,kind:"frame",name:"青能框",rarity:"稀有",condition:"累計 3 勝",test:p=>wins(p)>=3 },
   { id:"frame-emerald",limited:true,kind:"frame",name:"翡翠框",rarity:"史詩",condition:"累計 10 勝",achievement:"wins-10",test:p=>wins(p)>=10 },
   { id:"frame-crimson",limited:true,kind:"frame",name:"緋紅框",rarity:"史詩",condition:"決勝逆轉勝",...achievementItem("final-comeback") },
-  { id:"frame-star",limited:true,kind:"frame",name:"星穹框",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
+  { id:"frame-star",limited:true,kind:"frame",name:"星穹框",rarity:"傳說",condition:"擊敗 990 滿分王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
   { id:"title-commuter",limited:true,kind:"title",name:"通勤刷題客",rarity:"普通",condition:"累計答對 100 題",...achievementItem("correct-100") },
   { id:"title-deadline",limited:true,kind:"title",name:"期限守護者",rarity:"稀有",condition:"完成今日戰役 10 次",test:p=>(p.campaigns ?? 0)>=10 },
   { id:"title-inbox",limited:true,kind:"title",name:"收件匣清道夫",rarity:"稀有",condition:"清空錯題本",...achievementItem("clear-book") },
@@ -186,7 +188,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"avatar-mooncat",limited:true,kind:"avatar",name:"深夜月貓",rarity:"稀有",condition:"午夜完成一場對戰",...achievementItem("night-duel") },
   { id:"avatar-phoenix",limited:true,kind:"avatar",name:"連勝鳳凰",rarity:"史詩",condition:"連續答對 10 題",...achievementItem("streak-10") },
   { id:"avatar-lion",limited:true,kind:"avatar",name:"金色守門獅",rarity:"史詩",condition:"擊敗金色證書守門員",achievement:"gatekeeper",test:p=>!!p.duelStats?.bossWins.includes("gatekeeper") },
-  { id:"avatar-dragon",limited:true,kind:"avatar",name:"990 緋龍",rarity:"傳說",condition:"擊敗 990 終極魔王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
+  { id:"avatar-dragon",limited:true,kind:"avatar",name:"990 緋龍",rarity:"傳說",condition:"擊敗 990 滿分王",achievement:"final-990",test:p=>!!p.duelStats?.bossWins.includes("final-990") },
   { id:"avatar-frog",kind:"avatar",name:"期限青蛙",rarity:"普通",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-penguin",kind:"avatar",name:"出差企鵝",rarity:"稀有",condition:"寶箱隨機取得",test:()=>false },
   { id:"avatar-tiger",kind:"avatar",name:"簡報老虎",rarity:"史詩",condition:"寶箱隨機取得",test:()=>false },
@@ -256,8 +258,8 @@ export const COLLECTIBLES: Collectible[] = [
   { id:"title-thousand",limited:true,kind:"title",name:"千分傳說",rarity:"傳說",condition:"單字亂鬥一局 1,500 分",...achievementItem("points-1500") },
   { id:"title-insight",limited:true,kind:"title",name:"過目不忘",rarity:"傳說",condition:"閱讀新文章連對 20 題",...achievementItem("insight-20") },
   { id:"title-honours",limited:true,kind:"title",name:"金榜題名",rarity:"傳說",condition:"模擬考估分 860",...achievementItem("cert-860") },
-  { id:"title-swift",limited:true,kind:"title",name:"兩日屠魔",rarity:"史詩",condition:"兩天內打倒魔王",...achievementItem("swift-1") },
-  { id:"title-siege",limited:true,kind:"title",name:"鎮魔大將",rarity:"傳說",condition:"連續 8 週打倒魔王",...achievementItem("siege-8") },
+  { id:"title-swift",limited:true,kind:"title",name:"兩日屠魔",rarity:"史詩",condition:"兩天內集滿每週寶箱進度",...achievementItem("swift-1") },
+  { id:"title-siege",limited:true,kind:"title",name:"鎮魔大將",rarity:"傳說",condition:"連續 8 週集滿每週寶箱進度",...achievementItem("siege-8") },
   { id:"frame-summit",limited:true,kind:"frame",name:"登峰寶石框",rarity:"傳說",condition:"完成任何一個模式的最高挑戰",test:hasPeak },
   { id:"frame-set-office",limited:true,kind:"frame",name:"準時下班框",rarity:"史詩",condition:"集滿「辦公室小隊」",test:p=>setDone(p,"frame-set-office") },
   { id:"frame-set-forest",limited:true,kind:"frame",name:"螢火森林框",rarity:"史詩",condition:"集滿「森林夥伴」",test:p=>setDone(p,"frame-set-forest") },
@@ -305,7 +307,7 @@ export const SUMMITS = {
   brawl: { id: "points-1500", name: "單字亂鬥一局 1,500 分", short: "一局 1,500 分" },
   read: { id: "insight-20", name: "閱讀新文章連對 20 題", short: "新文章連對 20 題" },
   exam: { id: "cert-860", name: "模擬考估分 860", short: "估分 860" },
-  king: { id: "siege-8", name: "連續 8 週打倒魔王", short: "連續 8 週打倒" },
+  king: { id: "siege-8", name: "連續 8 週集滿每週寶箱進度", short: "連續 8 週集滿" },
 } as const;
 export const summitsReached = (p: Pick<Progress, "achievements">) =>
   Object.values(SUMMITS).map(({ id }) => Object.hasOwn(p.achievements ?? {}, id));
@@ -335,7 +337,7 @@ export const ACHIEVEMENT_PAGES: { id: string; name: string; series: Series[] }[]
     one("streak-10","連續答對 10 題"), one("final-comeback","最後一題加倍逆轉勝"),
     one("promo-comeback","晉級賽先敗再連勝兩場"), one("close-win","極限壓線王"), one("perfect-duel","完美零封"),
     one("night-duel","深夜刷題黨"), one("boss-win","擊敗 AI Boss"), one("gatekeeper","擊敗金色證書守門員"),
-    one("final-990","擊敗 990 終極魔王"),
+    one("final-990","擊敗 990 滿分王"),
     summit("ranked"),
   ] },
   { id: "drill", name: "自由練習", series: [
@@ -362,10 +364,10 @@ export const ACHIEVEMENT_PAGES: { id: string; name: string; series: Series[] }[]
     one("papers-5","5 回模擬考全部考過"), one("rise-100","估分進步 100 分，或達到 860"),
     summit("exam"),
   ] },
-  { id: "king", name: "魔王", series: [
+  { id: "king", name: "魔王和每週寶箱", series: [
     { name: "打倒魔王", steps: [["king-1","打倒魔王 1 次"],["king-8","打倒魔王 8 次"]] },
     one("hunt-6","打倒 6 隻不同的魔王"),
-    one("swift-1","兩天內打倒魔王"),
+    one("swift-1","兩天內集滿每週寶箱進度"),
     summit("king"),
   ] },
   { id: "habit", name: "學習習慣", series: [
@@ -410,8 +412,8 @@ export const tracks: Record<string, (p: Progress) => number> = {
     const scores = sat(p).sort((a, b) => a.at - b.at).map(middle);
     return scores.some(score => score >= GOLD_SCORE) ? 100 : Math.max(0, Math.floor(Math.max(0, ...scores) - (scores[0] ?? 0)));
   },
-  king: p => Object.values(p.trophies ?? {}).reduce((sum, entry) => sum + entry.kills, 0),
-  hunt: p => Object.keys(p.trophies ?? {}).length,
+  king: p => Object.values(p.trophies ?? {}).reduce((sum, entry) => sum + entry.kills, 0) + Object.values(p.kings?.wins ?? {}).reduce((sum, wins) => sum + wins, 0),
+  hunt: p => beaten(p),
 };
 export function learningRewards(p: Progress, at: number): Progress {
   let next = p;

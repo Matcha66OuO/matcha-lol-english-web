@@ -1,11 +1,13 @@
 import type { Progress, Topic } from "../types";
+import { KING_BY_ID } from "./kingList";
 
-// The twelve monthly bosses. Only data lives here: duel.ts reads it while
-// loading, so this file must not import another engine module.
+// The twelve bosses that took turns by the month until V2.48. Five of them are
+// weekly bosses now (kingList.ts has them too) and the other seven wait for
+// events. Their frames, badges and titles stay, and so does every one already won.
+// Only data lives here: duel.ts reads it while loading, so this file must not
+// import an engine module other than the other list.
 //
-// The order is the calendar: the first is January's, the last December's, funny
-// and fierce in turn. Next year starts over by itself, so nothing has to be
-// published every month.
+// The order is still the calendar of practice themes: the first is January's.
 export type Boss = {
   id: string; name: string; side: "office" | "arena"; topic: Topic; title: string;
   // What the player may call themselves after beating it.
@@ -40,29 +42,37 @@ export const BOSSES: Boss[] = [
 ];
 export const BOSS_BY_ID = new Map(BOSSES.map(boss => [boss.id, boss]));
 
-// The Monday the first boss arrived, and the year whose January is its month.
-// Never move either: it would shuffle the calendar players already see.
+// The Monday the calendar started, and the year whose January is its first month.
+// Never move either: it would shuffle the themes players already see.
 export const SEASON_START = "2026-12-28";
 export const SEASON_YEAR = 2027;
 
 export const TIERS = ["", "銅", "銀", "金"] as const;
 export type Trophies = NonNullable<Progress["trophies"]>;
-export const beaten = (trophies: Progress["trophies"], side?: Boss["side"]) =>
-  BOSSES.filter(boss => (!side || boss.side === side) && trophies?.[boss.id]).length;
+type Wins = Pick<Progress, "trophies" | "kings">;
+/** Wins against one boss: under the old monthly calendar and in the duels since. */
+const killsOf = (p: Wins, id: string) => (p.trophies?.[id]?.kills ?? 0) + (p.kings?.wins[id] ?? 0);
+/** The wins that grade the frames of these twelve, wherever they were earned. */
+export const trophiesOf = (p: Wins): Trophies =>
+  Object.fromEntries(BOSSES.filter(({ id }) => killsOf(p, id)).map(({ id }) => [id, { kills: killsOf(p, id), last: p.trophies?.[id]?.last ?? "" }]));
+/** How many different bosses were beaten: any at all, or of one side of these twelve. */
+export const beaten = (p: Wins, side?: Boss["side"]) => side ? BOSSES.filter(boss => boss.side === side && killsOf(p, boss.id)).length
+  : new Set([...Object.keys(p.trophies ?? {}), ...Object.keys(p.kings?.wins ?? {})]).size;
 export const tierOf = (trophies: Progress["trophies"], id: string) =>
   Math.min(3, trophies?.[id]?.kills ?? 0) as 0 | 1 | 2 | 3;
 
 const limited = { limited: true as const };
 const sideTitle = (id: string, side: Boss["side"], name: string, label: string) => ({
   id, kind: "title" as const, name, rarity: "傳說", condition: `打倒全部 ${BOSSES.filter(boss => boss.side === side).length} 隻${label}`, ...limited,
-  test: (p: Progress) => beaten(p.trophies, side) === BOSSES.filter(boss => boss.side === side).length });
+  test: (p: Progress) => beaten(p, side) === BOSSES.filter(boss => boss.side === side).length });
+const how = ({ id, name }: Boss) => `打倒${KING_BY_ID.has(id) ? "週王" : "活動魔王"}「${name}」`;
 export const bossItems = [
   ...BOSSES.map(boss => ({ id: `frame-boss-${boss.id}`, kind: "frame" as const, name: boss.frame, rarity: "史詩",
-    condition: `打倒每月魔王「${boss.name}」`, ...limited, test: (p: Progress) => !!p.trophies?.[boss.id] })),
+    condition: how(boss), ...limited, test: (p: Progress) => killsOf(p, boss.id) > 0 })),
   ...BOSSES.map(boss => ({ id: `badge-boss-${boss.id}`, kind: "badge" as const, name: `${boss.name}徽章`, rarity: "稀有",
-    condition: `打倒每月魔王「${boss.name}」`, ...limited, test: (p: Progress) => !!p.trophies?.[boss.id] })),
+    condition: how(boss), ...limited, test: (p: Progress) => killsOf(p, boss.id) > 0 })),
   ...BOSSES.map(boss => ({ id: `title-boss-${boss.id}`, kind: "title" as const, name: boss.honor, rarity: "史詩",
-    condition: `打倒每月魔王「${boss.name}」`, ...limited, test: (p: Progress) => !!p.trophies?.[boss.id] })),
+    condition: how(boss), ...limited, test: (p: Progress) => killsOf(p, boss.id) > 0 })),
   sideTitle("title-boss-office", "office", "職場生存王", "職場魔王"),
   sideTitle("title-boss-arena", "arena", "討伐隊長", "電競魔王"),
 ];

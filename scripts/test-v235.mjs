@@ -131,7 +131,6 @@ try {
     let p = fresh;
     for (let week = 0; week < 7; week++) p = reload(win(p, week));
     assert.deepEqual([p.records.siege, p.records.siegeRun, has(p, "siege-8")], [7, 7, false]);
-    assert.equal(Object.keys(p.trophies).length > 1, true, "the boss changed on the way");
     const eight = win(p, 7);
     assert.ok(has(eight, "siege-8") && owns(eight, "title-siege"));
     assert.deepEqual([win(p, 8).records.siege, win(p, 8).records.siegeRun], [7, 1], "a week without a win starts again");
@@ -145,7 +144,7 @@ try {
     const { days: _, ...run } = boss.startBoss(fresh, monday).boss;
     const old = reload({ ...fresh, boss: { ...run, hurt: 9000, day: "2027-1-4", today: 9000 } });
     const won = hit(old, 14000, monday + DAY);
-    assert.ok(won.trophies.overtime && !won.records?.hunt && !has(won, "swift-1"));
+    assert.ok(won.boss.chests.length === 1 && !won.records?.hunt && !has(won, "swift-1"));
     const untouched = reload({ ...fresh, boss: run });
     assert.equal(hit(untouched, 3200, monday).boss.days, 1, "one not hurt yet starts counting");
   });

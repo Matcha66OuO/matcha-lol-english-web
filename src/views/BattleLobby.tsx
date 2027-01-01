@@ -7,6 +7,7 @@ import { RankCrest } from "../components/RankCrest";
 import { BackupReminder, InAppNotice } from "../components/BackupReminder";
 import { backupDay, useBackup } from "../components/useBackup";
 import { BossStrip } from "../components/Boss";
+import { KingButton } from "../components/Kings";
 import { RouteStrip } from "../components/Route";
 import { ScoreEstimate } from "../components/StudyTools";
 import { Showcase } from "../components/Showcase";
@@ -29,7 +30,7 @@ const collectibleName = new Map(COLLECTIBLES.map(item => [item.id, item.name]));
 
 // App keeps unrevealed settlements in the duel, including legacy saves
 // without a snapshot. No credited card or export mounts until reveal.
-export function BattleLobby({ progress, at, owed = false, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl, onReading, onExam, onBackup }: {
+export function BattleLobby({ progress, at, owed = false, onName, onMode, onReview, onPlacement, onWardrobe, onBrawl, onKings, onReading, onExam, onBackup }: {
   progress: Progress;
   at: number;
   // The last match is over but its results have not been shown yet.
@@ -41,6 +42,7 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
   onWardrobe: (kind: "avatar" | "badge") => void;
   // The word brawl shows its button only once there is a brawl to open.
   onBrawl?: () => void;
+  onKings?: () => void;
   onReading?: () => void;
   onExam?: () => void;
   onBackup?: (mode: "export" | "import") => void;
@@ -100,6 +102,7 @@ export function BattleLobby({ progress, at, owed = false, onName, onMode, onRevi
         {!fresh && (villageLevel(progress) && currentTheme(progress) ? <RouteStrip progress={progress} /> : <ScoreEstimate p={progress} brief />)}
         <div className="lobby-modes" data-solo={!onBrawl || undefined}>
           <button type="button" className="mode-ranked" onClick={battle}><Swords /><span><strong>積分對戰</strong><small>{hint}</small></span></button>
+          {onKings && !fresh && <KingButton p={progress} at={at} onClick={onKings}/>}
           <button type="button" onClick={() => onMode(true)}><Crosshair /><span><strong>自由練習</strong><small>{prize("drill")}</small></span></button>
           {onBrawl && <button type="button" onClick={onBrawl}><Zap /><span><strong>單字亂鬥</strong><small>{prize("brawl")}</small></span></button>}
           {onReading && <button type="button" onClick={onReading}><BookOpen /><span><strong>閱讀模式</strong><small>{prize("read")}</small></span></button>}

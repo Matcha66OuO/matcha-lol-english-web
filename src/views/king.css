@@ -1,0 +1,316 @@
+/* 魔王對決: the boss fills the stage, the question is written on a contract below it. */
+.brawl.king-fight { --lag:0s; --column:min(100vw,620px); gap:0; background:linear-gradient(180deg,var(--king-deep),#0a0a20 70%) }
+.king-fight[data-burst] { --lag:.62s }
+.king-fight>* { position:relative }
+.king-fight img { user-select:none; -webkit-user-drag:none }
+.king-scene { position:absolute!important; inset:0 auto 0 50%; width:var(--column,min(100vw,620px)); height:100%; translate:-50% 0; object-fit:cover; object-position:50% 100%; pointer-events:none }
+@media (min-width:621px) { .king-scene { mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent) } }
+/* The last boss wears the colours of its own room, so the room steps back. */
+.king-fight[data-final] .king-scene { filter:brightness(.55) saturate(.8) }
+.king-fight[data-final] .king-foe::before { background:radial-gradient(closest-side,#7f8bff,#5b6cff66 60%,transparent); opacity:.7 }
+.king-fight>header { display:grid; grid-template-columns:48px minmax(0,1fr); align-items:center; gap:10px; z-index:5 }
+.king-fight .icon-button { color:#fff; background:#160c2bb8; border:1.5px solid #e3b75a99; border-radius:14px }
+.king-health { display:grid; gap:5px }
+.king-health span { display:flex; justify-content:space-between; align-items:baseline; text-shadow:0 2px 3px #000 }
+.king-health strong { font-size:19px }
+.king-health b { font:800 19px/1 var(--numbers); color:#ffe2b0; font-variant-numeric:tabular-nums }
+.king-health>div { position:relative; height:20px; overflow:hidden; border:2.5px solid #e3b75a; border-radius:99px; background:#1a0d24; box-shadow:0 0 0 2px #1a0d24,0 3px 10px #000a }
+.king-health i,.king-health em { position:absolute; inset:0; border-radius:99px; transform-origin:0 50% }
+.king-health i { background:#ffe9b0; transition:transform .5s calc(var(--lag) + .28s) ease-out }
+.king-health em { background:linear-gradient(180deg,#ff9d8a,#f0304a 45%,#a50f30); transition:transform .12s var(--lag) }
+.king-stage { flex:1; min-height:210px; margin:0 calc(-1*max(14px,50vw - 260px)) }
+.king-foe { position:absolute; left:50%; bottom:-46px; z-index:1; height:min(calc(100% + 40px),124vw,560px); aspect-ratio:1; translate:-50% 0 }
+.king-foe>div { width:100%; height:100%; transform-origin:50% 100% }
+.king-foe::before { position:absolute; content:""; inset:-4% -8% 0; border-radius:50%; background:radial-gradient(closest-side,color-mix(in srgb,var(--king) 60%,transparent),transparent); opacity:.55 }
+/* Three stages. A boss stands back with room around it, so the screen stays calm. At two thirds it
+   shrinks and trembles. Only at one third does it fill the screen: it jumps forward, the room takes
+   its colour and its things fly about. --rest is how large it stands before that. */
+.king-fight::before { position:absolute; content:""; inset:0; z-index:0; opacity:0; pointer-events:none; background:radial-gradient(circle at 50% 34%,transparent 26%,color-mix(in srgb,var(--king) 34%,#c4102a) 128%); transition:opacity .5s calc(var(--lag) + .1s) }
+.king-fight[data-stage=rage]::before { opacity:.85 }
+.king-fight>.king-scene { transition:scale .7s calc(var(--lag) + .1s),filter .5s }
+.king-fight[data-stage=rage]>.king-scene { scale:1.1 }
+.king-foe { transition:scale .45s calc(var(--lag) + .1s) cubic-bezier(.2,1.5,.35,1),translate .45s calc(var(--lag) + .1s); transform-origin:50% 100%; scale:var(--rest,.68) }
+.king-fight[data-grows=slime] .king-foe { --rest:1 }
+.king-fight:is([data-final],[data-styled=storm],[data-styled=kraken]) .king-foe { --rest:.8 }
+.king-fight[data-styled=fox] .king-foe { --rest:.92 }
+.king-fight[data-stage=sweat] .king-foe { scale:calc(var(--rest,.68)*.92) }
+.king-fight[data-stage=rage] .king-foe { scale:1 }
+.king-fight[data-styled=fox]:is([data-stage=sweat],[data-phase=falling]) .king-foe { scale:.92 }
+.king-fight[data-styled=fox][data-stage=rage] .king-foe { scale:1.13; translate:-50% 8% }
+.king-fight[data-stage=rage]:not([data-grows]) .king-foe { scale:1.2; translate:-50% 15% }
+.king-fight[data-stage=rage] .king-figure { filter:drop-shadow(0 0 16px color-mix(in srgb,var(--king) 40%,#ff2b1f)) }
+.king-fight[data-stage=rage] .king-foe::before { opacity:.95; background:radial-gradient(closest-side,color-mix(in srgb,var(--king) 60%,#ff2b1f),transparent) }
+.king-bits { display:none; position:absolute; inset:-60px 0 -30px; z-index:2; overflow:hidden; pointer-events:none }
+.king-bits svg { position:absolute; top:-40px }
+.king-foe .boss-art { width:100%; height:100% }
+.king-figure { position:relative; display:block; width:100%; height:100%; filter:drop-shadow(0 10px 14px #0009) }
+.king-figure>img { display:block; width:100%; height:100% }
+.king-figure>.king-face { position:absolute; opacity:0 }
+.king-face[data-on] { opacity:1 }
+.king-figure[data-whole]>img:first-child { opacity:0 }
+.king-says { position:absolute; left:max(10px,calc(50vw - 262px)); top:12px; z-index:3; max-width:min(46%,190px); padding:9px 12px; color:#2b1622; font-size:14.5px; font-weight:800; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; background:#fff8e6; border:2.5px solid #2b1622; border-radius:16px 16px 4px 16px; box-shadow:0 4px 0 #0005 }
+.king-warning { position:absolute; left:50%; bottom:48px; z-index:3; translate:-50% 0; padding:7px 15px; color:#2a0b06; font-size:15px; font-weight:850; white-space:nowrap; border:2px solid #2a0b06; border-radius:99px; background:linear-gradient(#ffe69a,#ffa52b); box-shadow:0 0 22px #ff9a1f }
+.king-combo { position:absolute; right:max(12px,calc(50vw - 256px)); top:8px; z-index:3; display:grid; justify-items:center; color:#ffe9b0; font-size:15px; font-weight:900; text-shadow:0 2px 0 #2b0f33,0 0 8px #000 }
+.king-combo b { font:900 52px/.95 var(--numbers); color:#fff; -webkit-text-stroke:7px #3b1450; paint-order:stroke fill; text-shadow:0 0 18px var(--king) }
+.king-damage { position:absolute; left:50%; top:44%; z-index:4; display:grid; justify-items:center; translate:-50% 0; color:#ffe27a; font-size:26px; font-weight:900; line-height:1.1; white-space:nowrap; -webkit-text-stroke:6px #3a0d10; paint-order:stroke fill }
+.king-damage b { font:900 62px/1 var(--numbers); color:#fff }
+.king-damage[data-big] b { font-size:86px; color:#ffd83d }
+.king-fight[data-burst] .king-damage { font-size:38px }
+.king-slash { position:absolute; left:50%; top:4%; z-index:3; height:92%; aspect-ratio:1; translate:-50% 0; overflow:visible; pointer-events:none }
+.king-slash path { fill:#8dff5a; stroke:#3fd11f; stroke-width:3; stroke-linejoin:round; opacity:.85 }
+.king-slash path+path { fill:#fff; stroke:none; opacity:1 }
+.king-fight[data-act=break] .king-slash g>path:first-child { fill:#ffe14d; stroke:#ff9a1f }
+.king-hurt { position:absolute!important; inset:0; z-index:7; pointer-events:none; box-shadow:inset 0 0 90px 30px #ff1f3cc9 }
+.king-hurt svg { position:absolute; inset:6% -4% 20%; width:108%; height:74% }
+.king-hurt path { fill:#ff2745; stroke:#4a0013; stroke-width:1.2; stroke-linejoin:round }
+.king-fight[data-act=claw] .king-hurt svg { opacity:.9 }
+.king-fight[data-charge] .king-figure { filter:drop-shadow(0 0 14px #ff9a1f) drop-shadow(0 0 30px #ff3b1f) }
+
+/* The cat cuts in only when the seal bursts. It stays in the page so the picture is ready. */
+.king-cutin { position:absolute; left:50%; top:-8px; bottom:0; z-index:4; width:var(--column); translate:-50% 0; overflow:hidden; visibility:hidden; clip-path:polygon(0 20%,100% 0,100% 82%,0 100%) }
+.king-cutin i { position:absolute; inset:0 -40%; background:repeating-linear-gradient(168deg,#ffffff00 0 13px,#eaffb566 13px 16px,#ffffff00 16px 31px,#0b4a2566 31px 37px),linear-gradient(168deg,#0b5a2e,#7bd62a 52%,#0c6a3a) }
+.king-cutin img { position:absolute; left:50%; bottom:-7%; height:104%; max-width:none; translate:-50% 0; filter:drop-shadow(0 0 0 #fff) drop-shadow(0 6px 10px #0008) }
+.king-fight[data-burst] .king-cutin { visibility:visible }
+
+.king-ask { z-index:5; display:grid; align-content:center; min-height:150px; margin-bottom:14px; padding:30px 14px 22px; text-align:center; color:#33160f; border:3px solid #8a4b14; border-radius:16px; background:radial-gradient(circle at 50% 40%,#fff3d2,#f3d59c 78%,#dcae66); box-shadow:inset 0 0 0 3px #f6cf6e,inset 0 0 0 4.5px #a9661f,0 6px 0 #4d2410,0 12px 22px #000a }
+.king-me { position:absolute; left:-6px; top:-34px; display:flex; align-items:center }
+.king-me span { z-index:1; width:62px; height:62px; overflow:hidden; border:3px solid #f6cf6e; border-radius:50%; background:radial-gradient(#d5f5b4,#3f9a4c); box-shadow:0 0 0 2.5px #4d2410,0 4px 8px #0009 }
+.king-me img { width:100%; height:100%; scale:1.02 }
+.king-me b { display:flex; gap:2px; margin-left:-12px; padding:5px 11px 5px 17px; color:#ff3f5c; border:2px solid #f6cf6e; border-radius:0 99px 99px 0; background:#2a1230 }
+.king-me [data-many] { flex-wrap:wrap; width:176px; gap:1px; border-radius:0 14px 14px 0 }
+.king-me [data-many] svg { width:17px; height:17px }
+.king-health strong small { margin-left:7px; padding:1px 7px; font-size:12px; vertical-align:2px; color:#10301d; border-radius:99px; background:#8fe6b4; text-shadow:none }
+.king-me [data-lost] { color:#ffffff24; stroke:#ffffff55 }
+.king-seal { position:absolute; right:0; top:-66px; width:64px; filter:drop-shadow(0 4px 4px #0007) }
+.king-seal[data-stage="2"] { filter:drop-shadow(0 0 9px #ffcf3f) }
+.king-time { position:absolute; left:14px; right:14px; bottom:10px; height:9px; overflow:hidden; border-radius:99px; background:#6b35174d }
+.king-time>div { height:100%; border-radius:99px; transform-origin:0 50%; background:linear-gradient(90deg,#1f9d57,#6fd63a) }
+.king-time>[data-hurry] { background:linear-gradient(90deg,#d81f2f,#ff7a2e) }
+.king-ask h2 { display:grid; place-content:center; min-height:58px; color:#33160f; font:850 min(46px,calc((min(100vw,548px) - 66px) / var(--letters,10) / .64))/1.2 var(--font-sans,Inter,system-ui,sans-serif) }
+.king-ask .king-sentence { display:block; min-height:0; padding:0 4px; font-size:20.5px; font-weight:750; line-height:1.4; text-wrap:balance }
+.king-sentence u { display:inline-block; line-height:1.2; padding:0 5px; text-decoration:none; border-bottom:3px solid #a9391c }
+.king-gap { white-space:nowrap }
+.king-sentence mark { display:inline-block }
+.king-sentence u[data-filled] { color:#0a7440; border-color:#0a7440 }
+.king-sentence mark { padding:0 4px; color:#33160f; border-radius:5px; background:#ffc93f }
+.king-meaning { display:grid; gap:4px }
+.king-meaning small { font-size:13px; font-weight:700; color:#7a3f16 }
+.king-note { min-height:19px; margin:0; font-size:14px; line-height:19px; font-weight:800; color:#8a4b14 }
+.king-fight:is([data-act=claw],[data-act=smash]) .king-note { color:#c01530 }
+.king-fight .king-options { z-index:5; grid-auto-rows:clamp(62px,9.4dvh,84px); gap:11px }
+.king-fight .king-options button { font-size:20px; border:2.5px solid #e3b75a; border-radius:16px; background:linear-gradient(180deg,#5b3392,#371a68 62%,#2b1354); box-shadow:inset 0 2px 0 #ffffff3d,0 5px 0 #170a30,0 9px 14px #0008; text-shadow:0 2px 2px #0008 }
+.king-fight .king-options .right { border-color:#eaffc0; background:linear-gradient(180deg,#46d873,#12914a); box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 #06431f,0 0 26px #5dff8a99 }
+.king-fight .king-options .wrong { border-color:#ffc4b8; background:linear-gradient(180deg,#f0564a,#a11b28); box-shadow:inset 0 2px 0 #ffffff4d,0 5px 0 #4d0912 }
+.king-fight .king-options .dim { opacity:.45 }
+/* Whole sentences in Chinese: wrap anywhere, but never start a line with a question mark. */
+.king-fight .king-options[data-phrase] button { word-break:normal; overflow-wrap:break-word; line-break:strict; text-wrap:balance }
+.king-fight .king-options[data-long] button { font-size:16.5px; line-height:1.3 }
+
+.king-intro { position:absolute!important; inset:0; z-index:6; display:grid; align-content:end; justify-items:center; gap:4px; padding-bottom:22%; pointer-events:none; text-align:center; background:linear-gradient(180deg,transparent 56%,#0a0418e6 72%,#0a0418e6 90%,transparent) }
+.king-intro small { font-size:18px; font-weight:800; color:#ffd978 }
+.king-intro strong { font:900 54px/1.1 var(--display); color:#fff; -webkit-text-stroke:8px #4a1030; paint-order:stroke fill; text-shadow:0 0 30px var(--king) }
+.king-fight[data-phase=intro] :is(.king-ask,.king-options),.king-fight[data-phase=falling] :is(.king-ask,.king-options) { visibility:hidden }
+.king-ko { position:absolute!important; inset:auto 0 16%; z-index:6; text-align:center; font:900 72px/1.1 var(--display); color:#ffe27a; -webkit-text-stroke:9px #5a1a08; paint-order:stroke fill; text-shadow:0 0 34px #ffb844 }
+.king-fight .brawl-pause { z-index:8 }
+.king-fight .brawl-pause p,.king-fight .brawl-pause small { font-size:14px; color:#c4d0e4 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .king-foe>div { animation:king-breathe 2.6s ease-in-out infinite alternate }
+  .king-fight[data-phase=intro] .king-foe { animation:king-enter .7s .1s cubic-bezier(.2,1.3,.4,1) backwards }
+  .king-intro { animation:king-fade 1.5s linear forwards }
+  .king-intro strong { animation:brawl-slam .35s .45s cubic-bezier(.2,1.5,.4,1) backwards }
+  .king-ko { animation:brawl-slam .35s calc(var(--lag) + .4s) cubic-bezier(.2,1.5,.4,1) backwards }
+  .king-fight[data-stage=rage] .king-figure[data-whole] .king-face[data-on] { transform-origin:50% 88%; animation:king-transform .7s calc(var(--lag) + .1s) cubic-bezier(.2,1.5,.35,1) backwards }
+  .king-fight[data-stage=sweat]:not([data-act]) .king-figure { animation:king-tremble 1.9s linear infinite }
+  .king-fight[data-stage=rage] .king-foe>div { animation-duration:.8s; animation-name:king-heave }
+  .king-fight[data-stage=rage] .king-foe::before { animation:king-glow .8s ease-in-out infinite alternate }
+  .king-bits { display:block }
+  .king-bits svg { animation:king-drift var(--time) var(--wait) linear infinite }
+  .king-bits[data-up] svg { top:auto; bottom:-40px; animation-name:king-rise }
+  .king-says { animation:cat-pop .28s cubic-bezier(.3,1.6,.5,1) }
+  .king-combo b { animation:brawl-pop .18s ease-out }
+  .king-fight:is([data-act=hit],[data-act=break]) .king-foe>div { animation:king-struck .5s calc(var(--lag) + .06s) ease-out }
+  .king-slash g { transform-origin:50% 50%; animation:king-cut .42s var(--lag) ease-out both }
+  .king-slash g+g { animation-delay:calc(var(--lag) + .05s) }
+  .king-slash g+g+g { animation-delay:calc(var(--lag) + .1s) }
+  .king-damage { animation:king-number .66s calc(var(--lag) + .08s) cubic-bezier(.2,1.4,.4,1) both }
+  .king-fight[data-burst] .king-damage { animation-duration:.85s }
+  .king-fight:is([data-act=break],[data-burst]) :is(.king-scene,.king-stage) { animation:king-shake .32s calc(var(--lag) + .08s) linear }
+  .king-cutin { animation:none }
+  .king-fight[data-burst] .king-cutin { animation:king-cutin .74s ease-out both }
+  .king-fight[data-burst] .king-cutin i { animation:king-rush .74s linear both }
+  .king-fight[data-burst] .king-cutin img { animation:king-cat .74s cubic-bezier(.1,.9,.3,1) both }
+  .king-seal[data-stage="1"] { animation:king-crack .3s ease-out }
+  .king-seal[data-stage="2"] { animation:king-crack .3s ease-out,king-throb .5s .3s ease-in-out infinite alternate }
+  .king-seal[data-stage="3"] { animation:king-burst .7s calc(var(--lag) + .02s) ease-out both }
+  .king-fight:is([data-act=claw],[data-act=smash]) .king-foe { z-index:6; animation:king-attack .6s cubic-bezier(.5,0,.3,1) }
+  .king-fight[data-act=claw] :is(.king-ask,.king-options) { animation:king-shake .34s .24s linear }
+  .king-fight[data-act=smash] :is(.king-scene,.king-ask,.king-options) { animation:king-quake .55s .24s linear }
+  .king-fight:is([data-act=claw],[data-act=smash]) .king-me span { animation:king-ouch .5s .24s ease-out }
+  .king-me [data-gone] { animation:king-heart .6s .24s ease-out backwards }
+  .king-hurt { animation:king-blood .85s .22s ease-out both }
+  .king-hurt path { transform-origin:50% 50%; animation:king-rake .5s .22s ease-out both }
+  .king-hurt path+path { animation-delay:.27s }
+  .king-hurt path+path+path { animation-delay:.32s }
+  .king-fight[data-charge] .king-foe { animation:king-charge .12s linear infinite alternate }
+  .king-warning { animation:king-blink .45s ease-in-out infinite alternate }
+  .king-fight[data-stage=rage]:not([data-act]) .king-health>div { animation:king-blink .5s ease-in-out infinite alternate }
+  .king-fight[data-phase=falling] .king-foe { animation:king-fall 1.3s calc(var(--lag) + .1s) ease-in both }
+}
+@keyframes king-transform { 0% { opacity:0; transform:scale(.35); filter:brightness(3) } 35% { opacity:1; transform:scale(1.2); filter:brightness(1.8) } 60% { transform:scale(.96) rotate(-1.5deg); filter:none } 80% { transform:scale(1.03) rotate(1deg) } }
+@keyframes king-tremble { 0%,62% { transform:none } 66%,74%,82%,90% { transform:translateX(-3px) rotate(-.7deg) } 70%,78%,86%,94% { transform:translateX(3px) rotate(.7deg) } }
+@keyframes king-heave { from { transform:translateY(4px) scale(.99) rotate(-.8deg) } to { transform:translateY(-8px) scale(1.035) rotate(.8deg) } }
+@keyframes king-glow { from { transform:scale(.94) } to { transform:scale(1.12) } }
+@keyframes king-drift { from { transform:rotate(0) } 50% { transform:translate(var(--sway),260px) rotate(160deg) } to { transform:translateY(560px) rotate(330deg) } }
+@keyframes king-rise { from { transform:none } 50% { transform:translate(var(--sway),-260px) scale(1.15) } to { transform:translateY(-560px) scale(.7) } }
+@keyframes king-breathe { from { transform:translateY(2px) scale(1,.992) } to { transform:translateY(-5px) scale(1.008,1.008) } }
+@keyframes king-enter { from { opacity:0; transform:translateY(-60px) scale(1.4) } }
+@keyframes king-fade { 0% { opacity:0 } 14%,80% { opacity:1 } 100% { opacity:0 } }
+@keyframes king-struck { 0% { transform:none } 14% { transform:translateY(-16px) scale(1.07,.93) rotate(3deg); filter:brightness(2.4) saturate(.5) } 38% { transform:translateY(5px) scale(.97,1.03) rotate(-3deg); filter:none } 65% { transform:rotate(1.5deg) } 100% { transform:none } }
+@keyframes king-cut { 0% { opacity:0; transform:translate(-30%,30%) scale(.3) } 30%,55% { opacity:1; transform:none } 100% { opacity:0; transform:translate(8%,-8%) scale(1.08) } }
+@keyframes king-number { 0% { opacity:0; transform:translateY(20px) scale(.4) } 30% { opacity:1; transform:translateY(-8px) scale(1.14) } 80% { opacity:1; transform:translateY(-18px) } 100% { opacity:0; transform:translateY(-44px) } }
+@keyframes king-shake { 20%,60% { transform:translateX(-7px) } 40%,80% { transform:translateX(7px) } }
+@keyframes king-quake { 10%,50% { transform:translate(-11px,6px) } 30%,70% { transform:translate(11px,-6px) } 85% { transform:translate(-5px,2px) } }
+@keyframes king-attack { 22% { transform:translateY(-22px) scale(.94) } 48%,62% { transform:translateY(74px) scale(1.34); scale:1 } }
+@keyframes king-ouch { 25% { transform:translate(-5px,4px) rotate(-14deg); filter:brightness(1.8) } 60% { transform:rotate(9deg) } }
+@keyframes king-heart { 0% { color:#fff; transform:scale(1.7) } }
+@keyframes king-blood { 0% { opacity:0 } 18%,55% { opacity:1 } 100% { opacity:0 } }
+@keyframes king-rake { 0% { opacity:0; transform:translate(28%,-28%) scale(.3) } 35%,100% { opacity:1; transform:none } }
+@keyframes king-charge { from { transform:translateX(-2.5px) scale(1.02) } to { transform:translateX(2.5px) scale(1.05) } }
+@keyframes king-blink { to { opacity:.78 } }
+@keyframes king-fall { 0%,40% { transform:none } 8%,24% { transform:translateX(-9px) } 16%,32% { transform:translateX(9px) } 100% { opacity:0; transform:translateY(120px) rotate(14deg) scale(.82) } }
+@keyframes king-cutin { 0% { opacity:0; transform:translateX(-100%) } 16%,82% { opacity:1; transform:none } 100% { opacity:0; transform:translateX(60%) } }
+@keyframes king-rush { from { transform:translateX(-12%) } to { transform:translateX(12%) } }
+@keyframes king-cat { 0% { transform:translate(-70%,14%) scale(.9) } 45% { transform:none } 100% { transform:translate(5%,-2%) scale(1.06) } }
+@keyframes king-crack { 0% { transform:scale(1.35) rotate(-9deg) } 50% { transform:rotate(7deg) } }
+@keyframes king-throb { to { transform:scale(1.09) } }
+@keyframes king-burst { 0% { transform:scale(.9) } 25% { transform:scale(1.7); filter:brightness(1.6) } 70% { opacity:1; transform:scale(1.9) } 100% { opacity:0; transform:scale(2.2) translateY(12px) } }
+/* The damage number has to stay readable when nothing moves. */
+@media (prefers-reduced-motion:reduce) { .king-slash { opacity:.55 } .king-cutin { display:none } .king-intro { background:#0a0418d9 } }
+@media (max-height:700px) {
+  .king-stage { min-height:170px }
+  .king-ask { min-height:122px; padding-top:26px; margin-bottom:11px }
+  .king-ask h2 { min-height:44px; font-size:min(34px,calc((min(100vw,548px) - 66px) / var(--letters,10) / .64)) }
+  .king-ask .king-sentence { font-size:17.5px }
+  .king-fight .king-options { grid-auto-rows:56px; gap:9px }
+}
+
+/* Result */
+.brawl.king-done { background:radial-gradient(circle at 50% 14%,var(--king-deep),#0a1428 52%,#050912) }
+.king-done>* { position:relative }
+.king-done .king-scene { opacity:.42 }
+.king-end { position:relative; width:216px; height:216px; margin:0 auto 4px }
+.king-end .boss-art { width:100%; height:100% }
+.king-done[data-won] .king-figure { rotate:-6deg; filter:saturate(.55) brightness(.82) drop-shadow(0 8px 12px #000a) }
+.king-end .king-seal { right:-34px; top:auto; bottom:-4px; width:92px; animation:none; rotate:12deg }
+.king-verdict { display:grid; gap:5px; margin:4px 0 12px; text-align:center }
+.king-verdict h2 { font:900 32px/1.2 var(--display); color:#e8edf8 }
+.king-done[data-won] .king-verdict h2 { color:#ffe08a; text-shadow:0 0 26px #ffb84480 }
+.king-verdict p { font-size:15px; color:#dbe5f2 }
+.king-loot { display:grid; gap:8px; margin-bottom:10px!important; list-style:none }
+.king-loot li { display:grid; grid-template-columns:58px minmax(0,1fr); align-items:center; min-height:52px; padding:8px 12px 8px 6px; font-size:15px; border:1px solid #7fa6d040; border-radius:12px; background:#0e1a30c7 }
+.king-loot li>:first-child { justify-self:center; font-size:24px }
+.king-loot li small { grid-column:2; font-size:12.5px; line-height:1.45; color:#b9c7dc }
+.king-loot li:has(>small)>:first-child { grid-row:1/3 }
+.king-loot li:not([data-wide])>b { color:#ffe9b0; font-size:17px }
+.king-loot li:not([data-big],[data-wide]):not(:has(small)) { grid-template-columns:58px auto 1fr; gap:0 6px }
+.king-loot [data-wide] { grid-template-columns:1fr; padding:12px 14px }
+.king-loot [data-wide]>:first-child { justify-self:stretch; font-size:inherit }
+.king-loot [data-big] { grid-template-columns:76px minmax(0,1fr); column-gap:10px; padding:14px 12px; border-color:#ffc83d99; background:linear-gradient(110deg,#5a3d0d99,#0e1a30c7) }
+.king-loot [data-big]>:first-child { margin:4px 0 }
+.brawl-missed [data-sentence] b { flex-basis:100%; font-size:15px; font-weight:650; line-height:1.45 }
+.brawl-missed [data-sentence] em { font-size:14px; font-weight:800; color:#8affc4 }
+
+/* Marks, scrolls and the cat's strength: also on the page */
+.king-marks { display:flex; flex-wrap:wrap; align-items:center; gap:4px }
+.king-marks i { width:13px; height:13px; border:1.5px solid #ffffff4d; border-radius:4px; background:#ffffff12; rotate:45deg; scale:.78 }
+.king-marks i[data-on] { border-color:#fff3c4; background:linear-gradient(135deg,#ffe9a0,#e79a1e); box-shadow:0 0 6px #ffb62a99 }
+.king-marks b { margin-left:5px; font-size:13px; color:#ffe9b0 }
+.king-loot .king-marks i { width:18px; height:18px }
+.king-loot .king-marks b { margin-left:auto; font-size:16px }
+.king-scroll { flex:none }
+.cat-power { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; margin:0 0 10px; padding:11px 14px; border:1px solid #6fae5a8c; border-radius:12px; background:linear-gradient(110deg,#1d4a33b3,#0f2434b3) }
+.cat-power small { display:block; font-size:12px; color:#c3e6bb }
+.cat-power strong { font:800 28px/1.1 var(--numbers); color:#d9ffa8 }
+.cat-power s { margin-right:7px; font-size:17px; color:#9db7a6 }
+.cat-power p { margin:0; font-size:12.5px; line-height:1.5; color:#c9d6d4 }
+
+/* Page */
+.kings-page { display:grid; gap:10px; min-width:0; margin-top:10px }
+.kings-page p { margin:0 }
+.kings-week { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; color:#bcc7dc }
+.kings-week strong { font-size:17px; color:#ffe9b0 }
+.kings-list { display:grid; gap:9px; margin:0; padding:0; list-style:none }
+.kings-list li>button { display:grid; grid-template-columns:84px minmax(0,1fr) auto; align-items:center; gap:9px; width:100%; min-height:92px; padding:4px 10px 4px 5px; color:var(--ivory); text-align:left; border:1.5px solid color-mix(in srgb,var(--king) 60%,transparent); border-radius:15px; background:radial-gradient(circle at 12% 50%,color-mix(in srgb,var(--king) 62%,transparent),transparent 46%),linear-gradient(110deg,var(--king-deep),#0f1b33 82%) }
+.kings-list li>button:active { transform:scale(.985) }
+.kings-list li>button>span { display:grid; gap:4px }
+.kings-list strong { font-size:17px }
+.kings-list em { font-size:12.5px; font-style:normal; font-weight:700; color:#ffe9b0 }
+.kings-list .king-marks { flex-wrap:nowrap; gap:1px }
+.kings-list .king-marks i { width:11px; height:11px }
+.kings-list .king-marks b { display:none }
+.kings-list small { display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; font-size:12.5px; line-height:1.4; color:#c3cde0; white-space:nowrap }
+.kings-list small b { padding:1px 7px; font-size:11.5px; border-radius:99px; color:#cfd8e8; background:#ffffff1c }
+.kings-list [data-fit=easy] { color:#0c3020; background:#8fe6b4 }
+.kings-list [data-fit=even] { color:#3a2400; background:#ffd66b }
+.kings-list [data-fit=hard] { color:#fff; background:#c9462f }
+.kings-list :is([data-state=win],[data-state=lose])>button { opacity:.82; border-color:#ffffff26 }
+.kings-list [data-state=lose] .boss-art { filter:saturate(.6) }
+.kings-list [data-state=win] .boss-art { filter:grayscale(.85) brightness(.75) }
+.kings-soon { display:grid; gap:7px; padding:11px 11px 12px; border:1px solid #ffffff1f; border-radius:14px; background:#ffffff08 }
+.kings-soon h3 { display:flex; justify-content:space-between; align-items:baseline; margin:0; font-size:15px; color:#dfe6f5 }
+.kings-soon h3 small { font-size:12px; color:#a5b2c8 }
+.kings-soon ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 4px; margin:0; padding:0; list-style:none }
+.kings-soon li { display:grid; justify-items:center; gap:3px; font-size:12px; color:#a9b4c8 }
+.boss-art[data-hidden] { filter:brightness(0) drop-shadow(0 0 1.5px #a9b8ff) }
+.king-go { font-style:normal; display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:84px; min-height:48px; color:#2c2005; font-size:15px; font-weight:800; border-radius:11px; background:linear-gradient(140deg,#fff0b8,#f0bc4c) }
+.king-go[data-quiet] { min-height:36px; min-width:0; padding:0 10px; color:#cfe0f5; font-size:13px; border:1px solid #7fa6d066; background:#ffffff0f }
+.king-final { position:relative; display:grid; grid-template-columns:112px minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; min-height:124px; padding:6px 12px 6px 6px; text-align:left; color:var(--ivory); overflow:hidden; border:1.5px solid #ffc83d99; border-radius:15px; background:radial-gradient(circle at 20% 40%,#4152dc,#131638 60%,#070920) }
+.king-final span { display:grid; gap:3px }
+.king-final small { font-size:13px; font-weight:800; color:#ffc83d }
+.king-final strong { font:900 23px/1.2 var(--display) }
+.king-final em { font-size:13px; font-style:normal; line-height:1.45; color:#cdd4f6 }
+.king-final[data-shut] { border-color:#ffffff30; opacity:1 }
+.kings-page .cat-power { margin:0 }
+.kings-bag { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:14px }
+.kings-bag span { display:inline-flex; align-items:center; gap:5px }
+.kings-bag small { flex-basis:100%; font-size:12px; color:#a5b2c8 }
+.kings-how summary { min-height:44px; align-content:center; font-weight:750; color:var(--pale-gold) }
+.kings-how p { margin:0 0 8px; font-size:13.5px; line-height:1.65; color:#cfd8e8 }
+
+/* One boss, before the fight */
+.king-brief { display:grid; gap:10px; margin-top:10px }
+.king-brief p,.king-brief dl,.king-brief ul { margin:0; padding:0 }
+.king-poster { position:relative; height:min(286px,36dvh); overflow:hidden; border:2px solid #e3b75a; border-radius:16px; background:var(--king-deep) }
+.king-poster>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 30% }
+.king-poster::after { position:absolute; content:""; inset:auto 0 0; height:34%; background:linear-gradient(transparent,#070c1ad9) }
+.king-poster .king-figure,.king-poster>.boss-art { position:absolute; left:50%; bottom:-3%; width:auto; height:88%; aspect-ratio:1; translate:-50% 0 }
+.king-brief .king-poster .icon-button { position:absolute; left:8px; top:8px; z-index:2; width:48px; height:48px; color:#fff; background:#160c2bb8; border:1.5px solid #e3b75a99; border-radius:14px }
+.king-names { position:relative; z-index:1; margin-top:-58px; padding:0 12px 6px; text-align:center; pointer-events:none }
+.king-names small { display:block; font-size:13.5px; font-weight:750; color:#ffd978; text-shadow:0 1px 4px #000 }
+.king-names h3 { margin:0; font:900 31px/1.15 var(--display); color:#fff; -webkit-text-stroke:6px #2a1030; paint-order:stroke fill }
+.king-facts { display:grid; grid-template-columns:1.25fr 1.35fr .8fr; border:1px solid #ffffff24; border-radius:12px; background:#ffffff0a }
+.king-facts div { display:grid; gap:1px; justify-items:center; padding:8px 4px }
+.king-facts div+div { border-left:1px solid #ffffff1c }
+.king-facts dt { font-size:12px; color:#a9b6cc }
+.king-facts dd { display:flex; align-items:center; gap:4px; margin:0; font-size:14.5px; font-weight:800; white-space:nowrap }
+.king-facts svg { color:#ff4f68 }
+.king-chance { padding:10px 13px!important; font-size:13.5px; line-height:1.55; color:#e3e9f5; border:1px solid #e3b75a80; border-radius:12px; background:#e3b75a1c }
+.king-chance b { display:block; font-size:16px; color:#ffe08a }
+.king-pays { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; list-style:none; font-size:14px; font-weight:750 }
+.king-pays li { display:inline-flex; align-items:center; gap:5px }
+.king-actions { display:grid; gap:8px; text-align:center }
+.king-actions .action { width:100%; min-height:54px; font-size:17px }
+.king-actions .action:not(.action-primary) { min-height:48px; font-size:15px }
+.king-actions small { font-size:12.5px; line-height:1.5; color:#a9b6cc }
+.king-done footer .action:only-child { grid-column:1/-1 }
+.king-verdict small { justify-self:center; padding:2px 12px; font-size:13px; font-weight:800; color:#10301d; border-radius:99px; background:#8fe6b4 }
+
+/* Home */
+.lobby-modes .king-mode { position:relative; grid-column:1/-1; overflow:hidden; border-color:color-mix(in srgb,var(--king) 70%,transparent); background:linear-gradient(100deg,var(--king-deep),color-mix(in srgb,var(--king) 48%,var(--king-deep))) }
+.lobby-modes .king-mode .boss-art { flex:none; width:58px; height:58px; margin:-6px 0 -8px auto }
+@media (prefers-reduced-motion:no-preference) { .king-marks i[data-new] { animation:king-stamp .5s .35s cubic-bezier(.2,1.6,.4,1) backwards } }
+@keyframes king-stamp { from { opacity:0; transform:scale(3.4) } }
+
+/* A notice must not cover the fight; the lobby shows the streak anyway. */
+body:has(.king-fight) .achievement-toast { display: none; }
